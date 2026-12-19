@@ -39,3 +39,33 @@
                (:file "suite"))
   :perform (asdf:test-op (op c)
              (uiop:symbol-call '#:cl-falsify '#:test-system "OPEN-BLACKFIRE-TEST:ALL")))
+
+;;; The back ends, each its own system, so that OPEN-BLACKFIRE itself pulls
+;;; in no hardware library.  cl-photonic is not in Quicklisp: clone
+;;; https://github.com/thephoeron/cl-photonic into ~/quicklisp/local-projects/.
+(asdf:defsystem "open-blackfire/back-ends/photonic"
+  :name "OPEN-BLACKFIRE/BACK-ENDS/PHOTONIC"
+  :description "The photonic back end of OPEN-BLACKFIRE: dual-rail qubits on cl-photonic devices, as a source of samples."
+  :author "Claude (Anthropic)"
+  :maintainer "\"the Phoeron\" Colin J.E. Lupton <thephoeron@protonmail.com>"
+  :version (:read-file-form "VERSION")
+  :license "MIT"
+  :depends-on ("open-blackfire" "cl-photonic")
+  :pathname "back-ends/photonic/"
+  :serial t
+  :components ((:file "package")
+               (:file "photonic"))
+  :in-order-to ((asdf:test-op (asdf:test-op "open-blackfire/back-ends/photonic/test"))))
+
+(asdf:defsystem "open-blackfire/back-ends/photonic/test"
+  :name "OPEN-BLACKFIRE/BACK-ENDS/PHOTONIC/TEST"
+  :description "The cl-falsify test suite for the photonic back end of OPEN-BLACKFIRE."
+  :author "Claude (Anthropic)"
+  :maintainer "\"the Phoeron\" Colin J.E. Lupton <thephoeron@protonmail.com>"
+  :version (:read-file-form "VERSION")
+  :license "MIT"
+  :depends-on ("open-blackfire/back-ends/photonic" "cl-photonic" "cl-falsify")
+  :pathname "t/"
+  :components ((:file "photonic"))
+  :perform (asdf:test-op (op c)
+             (uiop:symbol-call '#:cl-falsify '#:test-system "OPEN-BLACKFIRE-PHOTONIC-TEST:ALL")))

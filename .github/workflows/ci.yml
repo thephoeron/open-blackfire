@@ -1,4 +1,4 @@
-# Run the open-blackfire test suite (cl-falsify) on seven Common
+# Run the open-blackfire test suites (cl-falsify) on seven Common
 # Lisp implementations, each installed from its most recent binary
 # release.  Each implementation is its own job, so each shows its own
 # result; only SBCL's job decides whether the run passes (the others have
@@ -42,13 +42,20 @@ jobs:
       - name: Check out open-blackfire
         uses: actions/checkout@v4
 
-      # cl-falsify is not in Quicklisp, so it is checked out from GitHub
-      # into Quicklisp's local-projects, where QUICKLOAD finds it.
+      # cl-falsify and cl-photonic are not in Quicklisp, so they are checked
+      # out from GitHub into Quicklisp's local-projects, where QUICKLOAD
+      # finds them.
       - name: Check out cl-falsify
         uses: actions/checkout@v4
         with:
           repository: thephoeron/cl-falsify
           path: cl-falsify
+
+      - name: Check out cl-photonic
+        uses: actions/checkout@v4
+        with:
+          repository: thephoeron/cl-photonic
+          path: cl-photonic
 
       - name: Install ${{ matrix.lisp }}
         # A stalled download or package mirror fails the job here rather
@@ -65,7 +72,7 @@ jobs:
           run-lisp .github/ci/install-quicklisp.lisp 2>&1 | tee quicklisp.log
           grep -qx 'QUICKLISP-INSTALLED' quicklisp.log
           mkdir -p ~/quicklisp/local-projects
-          mv cl-falsify ~/quicklisp/local-projects/
+          mv cl-falsify cl-photonic ~/quicklisp/local-projects/
 
       - name: Run the tests
         timeout-minutes: 20

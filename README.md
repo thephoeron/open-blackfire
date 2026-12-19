@@ -14,16 +14,60 @@ What comes next, in this order:
 1. A hyperlattice virtual quantum system.
 2. A specialization of [PROTOCOL-PHI][] on hyperlattice virtual quantum
    systems.
-3. A `back-ends` module holding the adapters to hardware and cloud
-   libraries: [cl-photonic][] for linear-optical quantum computing, and a
-   proposed stand-alone library for IBM's quantum cloud.
+3. The `back-ends` module grows: the photonic back end becomes a full
+   gate-model back end, and an adapter to a proposed stand-alone library for
+   IBM's quantum cloud joins it.
 
 [PROTOCOL-PHI]: https://github.com/thephoeron/protocol-phi/
 [cl-photonic]: https://github.com/thephoeron/cl-photonic/
 
+## The photonic back end
+
+The system `open-blackfire/back-ends/photonic` (package
+`blackfire/back-ends/photonic`) runs lists of qubit operations on any
+cl-photonic device and returns the results as groups of basis-state samples.
+Each qubit is dual-rail: qubit *q* is modes 2*q* and 2*q*+1, with one photon
+between them. Single-qubit gates and SWAP are exact. CZ is the postselected
+gate of Ralph, Langford, Bell and White (Phys. Rev. A 65, 062324, 2002): it
+adds two vacuum ancilla modes, and a run is accepted with probability 1/9.
+CNOT is H, CZ, H on the target.
+
+A run may hold at most one CZ or CNOT. Postselected CZ gates don't cascade
+when the selection is made once, at the end: in `t/tools/cz-cascades.lisp`,
+200 drawn runs with one entangling gate all matched the ideal state vector,
+but only 130 of 200 with two, and 83 of 200 with three. Some were wholly
+wrong.
+
+```lisp
+(ql:quickload "open-blackfire/back-ends/photonic")
+(in-package #:blackfire/back-ends/photonic)
+
+(let ((source (make-photonic-sample-source 2)))
+  (exact-basis-distribution source '((:h 0) (:cnot 0 1))))
+;; => 1/2 for #*00 and #*11, 0 for #*01 and #*10, and 1/9 accepted,
+;;    as double-floats to within rounding
+
+(let ((group (take-sample-group (make-photonic-sample-source 2)
+                                '((:h 0) (:cnot 0 1)) 900)))
+  (values (sample-group-frequencies group)
+          (sample-group-acceptance-rate group)))
+;; => ((#*00 . 49) (#*11 . 56)), 7/60   ; one run; counts vary
+```
+
+The operations are `:id :x :y :z :h :s :sdg :t :tdg`, `(:rx q angle)`,
+`(:ry q angle)`, `(:rz q angle)`, `(:u3 q theta phi lambda)`, `(:swap a b)`,
+`(:cz control target)` and `(:cnot control target)`. Every sample keeps its
+raw detector pattern, bunched and invalid ones included, its decoded basis
+state (or NIL) and the device's sample record. By default each run gets a
+lossless simulated device; pass `:device` for any other cl-photonic device,
+such as the QuiX preset or a live driver. Gate-model control through
+PROTOCOL-PHI comes later.
+
 ## Installation
 
-Clone this repository into `~/quicklisp/local-projects/`, then:
+Clone this repository into `~/quicklisp/local-projects/`. The photonic back
+end also needs [cl-photonic][], which is not in Quicklisp yet: clone it there
+too. Then:
 
 ```lisp
 (ql:quickload "open-blackfire")
@@ -38,17 +82,22 @@ The tests use [cl-falsify][], which is not in Quicklisp yet: clone it into
 `~/quicklisp/local-projects/` first. Then:
 
 ```lisp
-(ql:quickload "open-blackfire/test")
+(ql:quickload '("open-blackfire/test" "open-blackfire/back-ends/photonic/test"))
 (asdf:test-system "open-blackfire")
+(asdf:test-system "open-blackfire/back-ends/photonic")
 ```
 
-Each test states a prediction that could be false, and the property test
-records its seed, so a failure can be replayed. A pass means the predictions
+Each test states a prediction that could be false, and the property tests
+record their seeds, so a failure can be replayed. The photonic tests compare
+the back end with an ideal state-vector simulator written in the test file,
+with its own gate matrices, and compare sampled groups with exact
+distributions by Wilson intervals. A pass means the predictions
 survived the trials run: they are corroborated, not proven.
 
-Two tools live in `t/tools/`: `coverage.lisp` (coverage with sb-cover,
-report in `./coverage/`) and `deliberate-breaks.lisp` (breaks the library on
-purpose, in a fresh SBCL for each break, to show that the tests notice).
+Three tools live in `t/tools/`: `coverage.lisp` (coverage with sb-cover,
+report in `./coverage/`), `deliberate-breaks.lisp` (breaks the library on
+purpose, in a fresh SBCL for each break, to show that the tests notice) and
+`cz-cascades.lisp` (the brute-force check behind the one-CZ limit).
 
 [cl-falsify]: https://github.com/thephoeron/cl-falsify
 
