@@ -1,70 +1,41 @@
-;; Copyright (c) 2022, "the Phoeron" Colin J.E. Lupton <thephoeron@protonmail.com>
+;; Copyright (c) 2022--2026, "the Phoeron" Colin J.E. Lupton <thephoeron@protonmail.com>
 ;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
-(in-package :cl-user)
+;;; No DEFPACKAGE here: in 0.0.1 this file and blackfire.asd both made a
+;;; package named BLACKFIRE/ASDF (here as a nickname), so loading both
+;;; files clashed.  Plain ASDF:DEFSYSTEM forms need no package of their own.
 
-(defpackage "OPEN-BLACKFIRE/ASDF"
-  (:nicknames blackfire/asdf)
-  (:use cl asdf uiop))
-
-(in-package :open-blackfire/asdf)
-
-(defsystem open-blackfire
+(asdf:defsystem "open-blackfire"
   :name "OPEN-BLACKFIRE"
   :description "Vendor-agnostic quantum computing framework for Common Lisp."
   :author "\"the Phoeron\" Colin J.E. Lupton"
-  :source-control "https://github.com/thephoeron/open-blackfire/"
+  :source-control (:git "https://github.com/thephoeron/open-blackfire.git")
   :bug-tracker "https://github.com/thephoeron/open-blackfire/issues/"
   :mailto "thephoeron@protonmail.com"
   :version (:read-file-form "VERSION")
   :license "MIT"
-  :depends-on (closer-mop
-               protocol-phi
-               alexandria
-               serapeum
-               dexador
-               ;quri
-               uri-template
-               yason
-               json-mop
-               ; json-schema
-               cl-strings
-               simple-config)
-  :serial t
-  :components ((:module quantum-cloud
-                :components ((:module ibm-quantum
-                              :serial t
-                              :components ((:file "package")
-                                           (:file "objects")
-                                           (:file "request-methods")))))
-               (:file "blackfire"))
-  :perform (load-op :after (op c)
+  :depends-on ()
+  :components ((:module "src"
+                :serial t
+                :components ((:file "package"))))
+  :perform (asdf:load-op :after (op c)
              (provide :blackfire)
              (pushnew :blackfire *features*))
-  :in-order-to ((test-op (test-op "open-blackfire/test"))))
+  :in-order-to ((asdf:test-op (asdf:test-op "open-blackfire/test"))))
 
-(defsystem open-blackfire/docs
-  :name "OPEN-BLACKFIRE/DOCS"
-  :description "Documentation for OPEN-BLACKFIRE."
-  :author "\"the Phoeron\" Colin J.E. Lupton"
-  :source-control "https://github.com/thephoeron/open-blackfire/"
-  :bug-tracker "https://github.com/thephoeron/open-blackfire/issues/"
-  :mailto "thephoeron@protonmail.com"
-  :version (:read-file-form "VERSION")
-  :license "MIT"
-  :depends-on (open-blackfire)
-  :serial t
-  :components ())
-
-(defsystem open-blackfire/test
+;;; cl-falsify is not in Quicklisp: clone https://github.com/thephoeron/cl-falsify
+;;; into ~/quicklisp/local-projects/ (or anywhere ASDF looks) first.
+(asdf:defsystem "open-blackfire/test"
   :name "OPEN-BLACKFIRE/TEST"
-  :description "Test-bench for OPEN-BLACKFIRE."
+  :description "The cl-falsify test suite for OPEN-BLACKFIRE."
   :author "\"the Phoeron\" Colin J.E. Lupton"
-  :source-control "https://github.com/thephoeron/open-blackfire/"
-  :bug-tracker "https://github.com/thephoeron/open-blackfire/issues/"
   :mailto "thephoeron@protonmail.com"
   :version (:read-file-form "VERSION")
   :license "MIT"
-  :depends-on (open-blackfire)
+  :depends-on ("open-blackfire" "cl-falsify")
+  :pathname "t/"
   :serial t
-  :components ())
+  :components ((:file "package")
+               (:file "suite"))
+  :perform (asdf:test-op (op c)
+             (uiop:symbol-call '#:cl-falsify '#:test-system "OPEN-BLACKFIRE-TEST:ALL")))
