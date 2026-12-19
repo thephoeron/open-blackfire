@@ -109,13 +109,13 @@ changes Lisp code, a system definition or the CI itself, on Ubuntu 24.04
 
 | Implementation | Version | Result |
 |----------------|---------|--------|
-| SBCL | 2.6.11 (sbcl.org binary release) | passes: 7 tests, 306 trials |
-| Clozure CL | 1.14 (binary release) | passes: 7 tests, 306 trials |
-| ECL | 21.2.1 (Ubuntu's package; ECL publishes no Linux binaries) | passes: 7 tests, 306 trials |
-| ABCL | 1.9.2 (abcl.org binary release) | passes: 7 tests, 306 trials |
-| Clasp | 3.0.1-432-g90f0ff882 (the developers' nightly Ubuntu 24.04 package) | passes: 7 tests, 306 trials |
-| CLISP | 2.49.93+ (Ubuntu's package 1:2.49.20210628.gitde01f0f-3.1build3) | passes: 7 tests, 306 trials |
-| CMUCL | 21f (common-lisp.net binary release) | passes: 7 tests, 306 trials |
+| SBCL | 2.6.11 (sbcl.org binary release) | passes: core 7 tests, 306 trials; photonic 15 tests, 1199 trials |
+| Clozure CL | 1.14 (binary release) | passes: core 7 tests, 306 trials; photonic 15 tests, 1199 trials |
+| ECL | 21.2.1 (Ubuntu's package; ECL publishes no Linux binaries) | passes: core 7 tests, 306 trials; photonic 15 tests, 1199 trials |
+| ABCL | 1.9.2 (abcl.org binary release) | passes: core 7 tests, 306 trials; photonic 15 tests, 1199 trials |
+| Clasp | 3.0.1-432-g90f0ff882 (the developers' nightly Ubuntu 24.04 package) | passes: core 7 tests, 306 trials; photonic 15 tests, 1199 trials |
+| CLISP | 2.49.93+ (Ubuntu's package 1:2.49.20210628.gitde01f0f-3.1build3) | passes: core 7 tests, 306 trials; photonic 15 tests, 1199 trials |
+| CMUCL | 21f (common-lisp.net binary release) | passes: core 7 tests, 306 trials; photonic 15 tests, 1199 trials |
 
 Only SBCL's result decides whether a CI run passes; each of the others shows
 its own result. The library is also meant for LispWorks, which CI can't run.
