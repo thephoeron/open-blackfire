@@ -1,0 +1,88 @@
+# Changelog
+
+All notable changes to OPEN-BLACKFIRE are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.0] - 2026-12-19
+
+A clean slate, and the first back end. Version 0.0.1 no longer loaded: on SBCL 2.6.11 with today's
+Quicklisp, compiling its IBM Quantum package stops at a name conflict
+between `YASON:ENCODE` and `JSON-MOP:ENCODE`. Past that, its 30 request
+methods used a variable that was never bound, five of its eight IBM source
+files were never loaded, and it targeted `api.quantum-computing.ibm.com`,
+which IBM's migration guide says can no longer be used. Under SemVer §4 a
+0.y release may remove public API, so 0.1.0 removes all of it rather than
+deprecating code that never ran.
+
+### Removed
+
+- The package `open-blackfire/quantum-cloud/ibm-quantum` (nickname
+  `obfq/ibm`) and all 71 of its exported symbols: the IBM Quantum v2 JSON
+  serialization classes (`check`, `health-response`, `hub`, `backend`,
+  `object-storage-info`, `hub-info-hub`, `hub-info-group`,
+  `hub-info-project`, `hub-info`, `run-job-response`, `job-input`,
+  `object-storage-url`, `job`, `job-data-uploaded-response`, `info-queue`,
+  `job-status`, `parameter`, `device-props-gate`, `qubit`,
+  `device-properties`, `job-update`, `gate`, `hamiltonian`, `u-channel-lo`,
+  `device`, `cmd-def`, `discriminator`, `meas-kernel`, `pulse`,
+  `device-defaults`, `jobs-limit`, `backend-status`,
+  `booking-hub-info-hub`, `booking-hub-info-group`,
+  `booking-hub-info-project`, `booking-hub-info`, `booking`, `date`,
+  `access-token`, `api-token`, `urls`, `user`, `version-response`), the
+  request methods (`get-user-bookings`,
+  `get-device-bookings-by-backend-name`,
+  `get-my-jobs-statuses-from-project-versioned`,
+  `get-my-jobs-statuses-from-project`, `cancel-job`, `job-data-uploaded`,
+  `get-job-download-url`, `get-job-upload-url`, `get-job-properties`,
+  `get-result-download-url`, `job-result-downloaded`,
+  `get-job-status-versioned`, `get-job-status`, `get-job-versioned`,
+  `update-job`, `get-job`, `run-job`, `get-project-devices-with-version`,
+  `get-device-with-specific-configuration-by-backend-name-by-name-hub`,
+  `get-jobs-limit`, `get-device-properties`, `get-device-queue-status`,
+  `all-hubs-as-collaborator`, `health`, `login-with-api-token`, `me`,
+  `version`) and `*ibmq-server*`.
+- The whole `quantum-cloud/` tree, including the IBM API's OpenAPI files.
+- Reading `~/.blackfirerc` and changing YASON's global settings at load
+  time.
+- The system `open-blackfire/docs`, which had no components.
+- The dependencies on closer-mop, protocol-phi, alexandria, serapeum,
+  dexador, uri-template, yason, json-mop, cl-strings and simple-config.
+  OPEN-BLACKFIRE now depends on nothing; later releases add what they use.
+- The packages `open-blackfire/asdf` and `blackfire/asdf` that the .asd
+  files made. Both files made a package named `BLACKFIRE/ASDF`, so loading
+  both clashed.
+
+### Changed
+
+- The `blackfire` package moved from `blackfire.lisp` to `src/package.lisp`
+  and gained a docstring. It still uses only COMMON-LISP and exports
+  nothing.
+- `VERSION` holds the string `"0.1.0"`. In 0.0.1 it held `0.0.1` unquoted,
+  which READ returns as a symbol, so the systems had no valid version.
+
+### Added
+
+- The photonic back end, `open-blackfire/back-ends/photonic` (package
+  `blackfire/back-ends/photonic`): runs of dual-rail qubit operations on any
+  cl-photonic device, taken as groups of basis-state samples. It exports
+  `make-photonic-sample-source`, `take-sample-group`,
+  `exact-basis-distribution`, `operations-unitary`, `decode-pattern`,
+  `operation-names`, the classes and readers of sources, samples and sample
+  groups, and the condition `photonic-operation-error`. A run may hold at
+  most one CZ or CNOT, because postselected CZ gates don't cascade.
+- A cl-falsify test suite for the core, `open-blackfire/test` (7 tests, 306
+  trials), and one for the photonic back end,
+  `open-blackfire/back-ends/photonic/test` (15 tests, 1199 trials).
+- `t/tools/coverage.lisp`, `t/tools/deliberate-breaks.lisp` and
+  `t/tools/cz-cascades.lisp`.
+- CI on GitHub Actions: SBCL, Clozure CL, ECL, ABCL, Clasp, CLISP and CMUCL,
+  one job each, with only SBCL's result deciding the run.
+- This changelog.
+
+## [0.0.1] - 2022-05-14
+
+The first release.
+
+[0.1.0]: https://github.com/thephoeron/open-blackfire/compare/0827557...v0.1.0
+[0.0.1]: https://github.com/thephoeron/open-blackfire/tree/0827557
