@@ -4,6 +4,20 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2026-12-20
+
+### Added
+
+- An epigraph at the top of the README and the documentation home page:
+  the Torah written in black fire upon white fire, from Midrash Tanchuma,
+  Bereshit 1. The Hebrew is the public-domain Torat Emet text.
+
+### Changed
+
+- The documentation site uses the Minimal theme for GitHub Pages
+  (`pages-themes/minimal@v0.2.0`), as cl-structural-diff does, in place
+  of the Hacker theme. Its home page is now `docs/index.md`.
+
 ## [0.1.0] - 2026-12-19
 
 A clean slate, and the first back end. Version 0.0.1 no longer loaded: on SBCL 2.6.11 with today's
