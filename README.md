@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/assets/images/open-blackfire-logo.svg" alt="" width="160"></p>
+
 # OPEN-BLACKFIRE
 
 <blockquote>

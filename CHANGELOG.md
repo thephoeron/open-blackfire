@@ -4,6 +4,17 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.2] - 2026-12-20
+
+### Added
+
+- A logo for the README and the documentation site: a black flame inside
+  a white flame, after the epigraph's black fire upon white fire. The
+  black flame fades upward through indigo and violet into a soft glow,
+  standing in for the ultraviolet that screens cannot show. It is in
+  `docs/assets/images/` as an SVG and a 512-pixel PNG, placed the way
+  cl-structural-diff places its logo.
+
 ## [0.1.1] - 2026-12-20
 
 ### Added
