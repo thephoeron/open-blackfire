@@ -3,3 +3,4 @@ plugins:
   - jekyll-remote-theme
 title: OPEN-BLACKFIRE
 description: Vendor-agnostic quantum computing framework for Common Lisp.
+logo: /assets/images/open-blackfire-logo.png
