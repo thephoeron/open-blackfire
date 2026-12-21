@@ -4,6 +4,27 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.3] - 2026-12-21
+
+### Added
+
+- Continuous integration with SBCL on macOS (Homebrew) and on Windows
+  (sbcl.org's installer). The three SBCL jobs, on Linux, macOS and Windows,
+  now decide whether a run passes. The Windows job checks every text file
+  out with CR LF line ends, which needs cl-falsify 0.1.2 or later.
+- `t/tools/run-tests-lispworks.ps1`, which runs both suites with LispWorks
+  (`lw81.exe`) on Windows and reports a pass or a failure, in Windows
+  PowerShell 5.1 or PowerShell 7. CI checks it with SBCL.
+
+### Changed
+
+- CI starts on pushes to main and on tags, and once for each commit on a
+  pull request. The tests run only when Lisp source or the CI itself has
+  changed since the last commit on the branch whose run passed with all
+  three SBCL jobs' tests run; otherwise every job is skipped and counts as
+  passed. A newer commit on a pull request cancels the run still going for
+  an older one.
+
 ## [0.1.2] - 2026-12-20
 
 ### Added
