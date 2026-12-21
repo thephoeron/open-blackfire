@@ -107,13 +107,36 @@ report in `./coverage/`), `deliberate-breaks.lisp` (breaks the library on
 purpose, in a fresh SBCL for each break, to show that the tests notice) and
 `cz-cascades.lisp` (the brute-force check behind the one-CZ limit).
 
+With LispWorks on Windows, `t/tools/run-tests-lispworks.ps1` runs both
+suites from the top of the checkout, the way CI runs them with the other
+Lisps. It starts `lw81.exe` from the `PATH` (`-Program` names another),
+which needs Quicklisp in `quicklisp\` under the folder that LispWorks'
+`user-homedir-pathname` names, with cl-falsify and cl-photonic in
+`quicklisp\local-projects\`:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File t/tools/run-tests-lispworks.ps1
+```
+
+It shows what LispWorks printed and ends with `LISPWORKS-TESTS-PASSED` and
+exit status 0 when both suites pass, or `LISPWORKS-TESTS-FAILED` and exit
+status 1. It works in Windows PowerShell 5.1 and in PowerShell 7, and reads
+CR LF and LF alike. CI runs it with SBCL (`-Lisp sbcl`) on Windows to check
+the script itself.
+
 [cl-falsify]: https://github.com/thephoeron/cl-falsify
 
 ## Platform Support
 
-CI runs the test suite on GitHub Actions for every push and pull request that
-changes Lisp code, a system definition or the CI itself, on Ubuntu 24.04
-(x86-64), with each Lisp installed from its most recent binary release:
+CI runs on GitHub Actions for every push to main, every tag and every pull
+request, on Ubuntu 24.04 (x86-64) with each Lisp installed from its most
+recent binary release, and with SBCL on macOS and on Windows. The tests run
+only when Lisp source (`*.lisp`, `*.asd`) or the CI itself
+(`.github/workflows/`, `.github/ci/`, `*.ps1`) has changed since the last
+commit on the branch whose run passed with all three SBCL jobs' tests run;
+otherwise every job finishes as skipped, which GitHub counts as passed. A
+newer commit on a pull request cancels the run still going for an older
+one. Results:
 
 | Implementation | Version | Result |
 |----------------|---------|--------|
@@ -124,9 +147,16 @@ changes Lisp code, a system definition or the CI itself, on Ubuntu 24.04
 | Clasp | 3.0.1-432-g90f0ff882 (the developers' nightly Ubuntu 24.04 package) | passes: core 7 tests, 306 trials; photonic 15 tests, 1199 trials |
 | CLISP | 2.49.93+ (Ubuntu's package 1:2.49.20210628.gitde01f0f-3.1build3) | passes: core 7 tests, 306 trials; photonic 15 tests, 1199 trials |
 | CMUCL | 21f (common-lisp.net binary release) | passes: core 7 tests, 306 trials; photonic 15 tests, 1199 trials |
+| SBCL on macOS | 2.6.11 (Homebrew), macOS 26.7.3 arm64 | passes: core 7 tests, 306 trials; photonic 15 tests, 1199 trials (2026-12-21) |
+| SBCL on Windows | 2.6.11 (sbcl.org installer), Windows Server 2025 x86-64, files with CR LF | passes: core 7 tests, 306 trials; photonic 15 tests, 1199 trials (2026-12-21) |
 
-Only SBCL's result decides whether a CI run passes; each of the others shows
-its own result. The library is also meant for LispWorks, which CI can't run.
+The three SBCL jobs, on Linux, macOS and Windows, decide whether a CI run
+passes; each of the others shows its own result. The Windows job checks every
+text file out with CR LF line ends, so the tests run on files with Windows
+line ends; that needs cl-falsify 0.1.2 or later. The library is also meant
+for LispWorks, which CI can't run: `t/tools/run-tests-lispworks.ps1` runs
+the tests with it on Windows, by hand. It has not yet been run with
+LispWorks.
 
 ## About this release
 
