@@ -131,10 +131,10 @@ the script itself.
 
 CI runs on GitHub Actions for every push to main, every tag and every pull
 request, on Ubuntu 24.04 (x86-64) with each Lisp installed from its most
-recent binary release, and with SBCL on macOS and on Windows. The tests run
-only when Lisp source (`*.lisp`, `*.asd`) or the CI itself
+recent binary release. A second workflow runs the tests with SBCL on macOS and
+on Windows. The tests run only when Lisp source (`*.lisp`, `*.asd`) or the CI itself
 (`.github/workflows/`, `.github/ci/`, `*.ps1`) has changed since the last
-commit on the branch whose run passed with all three SBCL jobs' tests run;
+commit on the branch whose run passed with the tests of SBCL on Linux run;
 otherwise every job finishes as skipped, which GitHub counts as passed. A
 newer commit on a pull request cancels the run still going for an older
 one. Results:
@@ -151,8 +151,9 @@ one. Results:
 | SBCL on macOS | 2.6.11 (Homebrew), macOS 26.7.3 arm64 | passes: core 7 tests, 306 trials; photonic 15 tests, 1199 trials (2026-12-21) |
 | SBCL on Windows | 2.6.11 (sbcl.org installer), Windows Server 2025 x86-64, files with CR LF | passes: core 7 tests, 306 trials; photonic 15 tests, 1199 trials (2026-12-21) |
 
-The three SBCL jobs, on Linux, macOS and Windows, decide whether a CI run
-passes; each of the others shows its own result. The Windows job checks every
+SBCL on Linux decides whether a CI run passes; each of the other Lisps shows
+its own result. macOS and Windows are optional: CI doesn't wait for them, and
+gives up on one that has no machine after 6 minutes. The Windows job checks every
 text file out with CR LF line ends, so the tests run on files with Windows
 line ends; that needs cl-falsify 0.1.2 or later. The library is also meant
 for LispWorks, which CI can't run: `t/tools/run-tests-lispworks.ps1` runs
