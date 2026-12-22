@@ -4,7 +4,7 @@
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 ;;;;
 ;;;; Evidence for the plan in ROADMAP.md. Nothing here is library code. Each
-;;;; script runs by itself, from any directory, and needs hyperlattices 1.6.0
+;;;; script runs by itself, from any directory, and needs hyperlattices 2.0.0
 ;;;; where ASDF can find it:
 ;;;;
 ;;;;   sbcl --non-interactive --no-userinit --load PATH/actions.lisp
@@ -14,8 +14,8 @@
 (let ((*compile-verbose* nil))
   (asdf:load-system "hyperlattices"))
 
-(unless (uiop:version<= "1.6.0" (asdf:component-version (asdf:find-system "hyperlattices")))
-  (error "This evidence needs hyperlattices 1.6.0 or later, not ~A."
+(unless (uiop:version<= "2.0.0" (asdf:component-version (asdf:find-system "hyperlattices")))
+  (error "This evidence needs hyperlattices 2.0.0 or later, not ~A."
          (asdf:component-version (asdf:find-system "hyperlattices"))))
 
 (defpackage #:open-blackfire-gates-evidence

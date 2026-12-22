@@ -1,4 +1,4 @@
-SBCL 2.6.11, hyperlattices 1.6.0 (f68c9a1). Times are from one machine and differ between runs.
+SBCL 2.6.11, hyperlattices 2.0.0 (8358b1d). Times are from one machine and differ between runs.
 
 == actions.lisp
 
@@ -132,14 +132,14 @@ K. How the error grows with the number of T gates
 
 == cost.lisp
 
-L. A gate through the exported functions of 1.6.0, and with a view of the cores
+L. A gate through the exported functions of 2.0.0, and with a view of the cores
    both ways give the same ray, on 40 drawn vectors of 4 qubits: T
    one gate in the middle of 12 qubits, in milliseconds, by the largest cut of the state
       cut    H cores  H exported    CNOT cores  CNOT exported
-        1       0.02        0.11          0.03           0.09
-        2       0.09        0.62          0.10           1.14
-        4       2.03      166.75          1.63         290.89
-        8     206.56     7564.95        192.32          -1.00
+        1       0.03        0.14          0.03           0.13
+        2       0.12        0.76          0.14           1.44
+        4       1.86      147.81          1.19         229.95
+        8     194.80     7779.58        181.82          -1.00
       (-1: not run, to keep this script short)
 
 M. Drawn circuits without structure: the cut doubles for each two qubits
@@ -148,7 +148,7 @@ M. Drawn circuits without structure: the cut doubles for each two qubits
       4      28       2- 4         4      106-   170          16     0.00- 0.00  T
       6      42       5- 8         8      494-   686          64     0.00- 0.01  T
       8      56       2-16        16      122-  2874         256     0.00- 0.07  T
-     10      70      12-32        32     2758- 25356        1024     0.00- 2.63  T
+     10      70      12-32        32     2758- 25356        1024     0.00- 2.26  T
 
 N. Circuits with structure, on many qubits
    GHZ, a chain of CNOT                    16 qubits   16 gates: largest cut 2, 514 octets at the end, 0.00 s, in |0..0> v |1..1>
@@ -160,7 +160,7 @@ N. Circuits with structure, on many qubits
    Bell pairs, partners side by side        8 qubits    8 gates: largest cut 2, 146 octets at the end, 0.00 s
    Bell pairs, partners half apart          8 qubits    8 gates: largest cut 16, 2738 octets at the end, 0.00 s
    Bell pairs, partners side by side       12 qubits   12 gates: largest cut 2, 218 octets at the end, 0.00 s
-   Bell pairs, partners half apart         12 qubits   12 gates: largest cut 64, 43706 octets at the end, 0.01 s
+   Bell pairs, partners half apart         12 qubits   12 gates: largest cut 64, 43706 octets at the end, 0.02 s
 
 O. Measuring one qubit of many
    GHZ of 64 qubits: qubit 40 is 1 with probability 1/2, 0.1 ms
@@ -177,6 +177,7 @@ P. One qubit
    2|0> + |1> has D(1, -) = -1/10
    D is the density matrix read in two bases, so for one qubit it holds nothing more: T
    a state sure of both |0> and |+> is refused: a density matrix with s(0) = 1 is |0><0|, and then s(+) = 1/2
+   the finite quantum-lattice of these two axes accepts it: s(0) = 1 and s(+) = 1
 
 Q. Bell state, and the mixture with the same counts along z
    Bell     z counts (1/2 1/2), D(00, Phi+) = 1/2, s(Phi+) = 1, purity 1, least sure event of rank 1
@@ -223,3 +224,41 @@ U. Room, for states of n qubits
    Bell pairs, partners half apart     12 4096         16777216     300              64    43706
    CCZ on |+++>, four times over       12 4096         16777216     none              2      282
    no structure, entries to 3           8 256          65536        none             16     6264
+
+== hierarchy.lisp
+
+V. The types of a register, and what they answer
+   projection-hyperlattice
+     is a poset, hyperlattice, strong-hyperlattice, orthomodular-hyperlattice, projection-structure
+   projection-quantum-hyperlattice
+     is a poset, hyperlattice, strong-hyperlattice, orthomodular-hyperlattice, quantum-hyperlattice, decoherence-quantum-hyperlattice, projection-structure
+   projection-quantum-lattice
+     is a poset, hyperlattice, strong-hyperlattice, lattice, orthomodular-hyperlattice, orthomodular-lattice, quantum-hyperlattice, decoherence-quantum-hyperlattice, decoherence-quantum-lattice, projection-structure
+   speaks of given events: s 1/2, D 1/2, conditional D 1/2
+   goes through every event: elements not-enumerable, homomorphism-p not-enumerable
+   bounded-p T, but complements simple-hyperlattice-error, since BOTTOM and TOP give no second value: NIL NIL
+   metaclass of its class: standard-class
+   a gate gives a new structure, projection-quantum-hyperlattice, and leaves the old: s(|00>) 0, was 1/2
+
+W. A homomorphism need not be a gate
+   [[1, 1], [0, 1]] on drawn events of one qubit:
+     keeps the meet and the hyperjoin, 400 times: T
+     (z was in x v y in 249 of them)
+     keeps |0> and |1> orthogonal: NIL
+   the six rays along three axes, with 0 and 1, are a finite orthomodular-hyperlattice
+     homomorphism-p holds for H, S and X: T
+     and for the map that only swaps |0> and |+>, which breaks the complement: T
+
+X. Which maps are gates: c with U* U = c, found without the whole matrix
+   agrees with the whole matrix on 200 drawn operators on 3 qubits: T
+     of these, 101 were gates
+   on 64 qubits, c and milliseconds: H 2, 0.1; CNOT of the first and the last 1, 0.8
+     X with 63 controls 1, 0.9; a projection NIL, 0.1
+
+Y. One function for gates and for outcomes
+   K R K* / tr(K R K*), for K = |1><1| on a qubit, is CONDITIONAL-STATE, on 60 drawn mixtures: T
+     and its weight is the probability of the event: T
+   for a gate the weight is c, on 60 drawn mixtures, H, S and the turn with c = 3: T
+   Hadamard, then a flip with chance 1/10, as weights and matrices: the sum of w K* K is 1: T
+     and the outcomes have weights that add to 1, and the right mean, on 60 drawn mixtures: T
+   the same method serves the lattice of the span: projection-quantum-lattice

@@ -23,7 +23,7 @@
       (setf train (transform-basis gate train)
             largest (max largest (largest-cut train))))))
 
-(section "L. A gate through the exported functions of 1.6.0, and with a view of the cores")
+(section "L. A gate through the exported functions of 2.0.0, and with a view of the cores")
 
 (report "both ways give the same ray, on 40 drawn vectors of 4 qubits: ~A"
         (every-sample-p 40

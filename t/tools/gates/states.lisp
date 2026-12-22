@@ -44,7 +44,13 @@
                 (and (= d (aref r 0 0))
                      (= (- (decoherence s zero plus) (decoherence s zero (ray *qubit* 1 -1))) (aref r 0 1)))))))
   (report "a state sure of both |0> and |+> is refused: a density matrix with s(0) = 1 is |0><0|, and then s(+) = ~A"
-          (probability (state *qubit* '(1 1 0)) plus)))
+          (probability (state *qubit* '(1 1 0)) plus))
+  ;; the atoms 1 and -1 are |0> and |1>, and 2 and -2 are |+> and |->
+  (let ((finite (make-quantum-lattice
+                 (horizontal-lattice 2)
+                 '((:bottom . 0) (1 . 1) (-1 . 0) (2 . 1) (-2 . 0) (:top . 1)))))
+    (report "the finite ~(~A~) of these two axes accepts it: s(0) = ~A and s(+) = ~A"
+            (type-of finite) (probability finite 1) (probability finite 2))))
 
 (section "Q. Bell state, and the mixture with the same counts along z")
 
