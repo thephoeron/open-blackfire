@@ -1,0 +1,264 @@
+SBCL 2.6.11, hyperlattices 2.0.0 (8358b1d). Times are from one machine and differ between runs.
+
+== actions.lisp
+
+A. One map on the projections of the whole register
+   1 qubit, 40 drawn gates and events:
+     keeps order, meet, span, complement and hyperjoin: T
+     s and D of the moved state at moved events are the old values: T
+     the moved density matrix is U R U* / c, by whole matrices: T
+     gates drawn: turn, x, h, s
+   2 qubits, 40 drawn gates and events:
+     keeps order, meet, span, complement and hyperjoin: T
+     s and D of the moved state at moved events are the old values: T
+     the moved density matrix is U R U* / c, by whole matrices: T
+     gates drawn: h, cnot, turn, x, s, cz, root-swap
+   3 qubits, 40 drawn gates and events:
+     keeps order, meet, span, complement and hyperjoin: T
+     s and D of the moved state at moved events are the old values: T
+     the moved density matrix is U R U* / c, by whole matrices: T
+     gates drawn: cz, cnot, toffoli, s, h, x, root-swap, turn
+   4 qubits, 15 drawn gates and events:
+     keeps order, meet, span, complement and hyperjoin: T
+     s and D of the moved state at moved events are the old values: T
+     the moved density matrix is U R U* / c, by whole matrices: T
+     gates drawn: h, turn, cnot, s, x, toffoli, root-swap
+
+B. No map on the qubits taken one by one
+   |00> + |11>          parts (#2A((1/2 0) (0 1/2)) #2A((1/2 0) (0 1/2)))
+                        after CNOT (#2A((1/2 1/2) (1/2 1/2)) #2A((1 0) (0 0)))
+   |00> - |11>          parts (#2A((1/2 0) (0 1/2)) #2A((1/2 0) (0 1/2)))
+                        after CNOT (#2A((1/2 -1/2) (-1/2 1/2)) #2A((1 0) (0 0)))
+   half |00>, half |11> parts (#2A((1/2 0) (0 1/2)) #2A((1/2 0) (0 1/2)))
+                        after CNOT (#2A((1/2 0) (0 1/2)) #2A((1 0) (0 0)))
+   equal parts before: T; equal parts after: NIL
+   CNOT takes the product event |+0> to one with Schmidt rank (2)
+
+C. A gate known by its action on the basis states, extended by the hyperjoin
+   |+0> is in |00> v |10>: T
+   CNOT |+0> is in CNOT|00> v CNOT|10> = |00> v |11>: T
+   but so are |00> - |11>, |00> + i|11> and 3|00> + 4|11>: T
+   and they give the event |00> + |11> the probabilities 1, 0, 1/2, 49/50
+   CNOT twice is 1, but the set after two of them still holds |-0>: T
+   on 60 drawn gates and superpositions of two events the right image is in the set: T
+
+D. A gate known by its table of probabilities |U[i, j]|^2
+   H H                      tables of the two steps #2A((1/2 1/2) (1/2 1/2)) and #2A((1/2 1/2) (1/2 1/2)), of the whole #2A((1 0) (0 1))
+   H Z H                    tables of the two steps #2A((1/2 1/2) (1/2 1/2)) and #2A((1/2 1/2) (1/2 1/2)), of the whole #2A((0 1) (1 0))
+   H S H                    tables of the two steps #2A((1/2 1/2) (1/2 1/2)) and #2A((1/2 1/2) (1/2 1/2)), of the whole #2A((1/2 1/2) (1/2 1/2))
+   H diag(1, 3/5 + 4i/5) H  tables of the two steps #2A((1/2 1/2) (1/2 1/2)) and #2A((1/2 1/2) (1/2 1/2)), of the whole #2A((4/5 1/5) (1/5 4/5))
+   one pair of tables, four products: no single-valued product of tables is right
+   the many-valued product holds the right table, on 200 drawn pairs: T
+   samples along z alone can't tell |+>, |-> and half |0>, half |1> apart: probabilities 1/2, 1/2, 1/2
+
+E. An operation with several outcomes
+   measuring one qubit of |00> + |11>: ((1/2 (1 0 0 0)) (1/2 (0 0 0 1)))
+   a gate has one branch, of weight 1: ((1 (#C(1/2 1/2) 0 #C(1/2 1/2) 0)))
+   a CZ that succeeds one time in nine has one branch, of weight 1/9
+   a flip with chance 16/25 has 2 branches; the mean of them has purity 337/625, so it is no ray
+   composition is associative, and the weights multiply, on 40 drawn vectors: T
+   each branch of a measurement is the library's CONDITIONAL-STATE, on 40 drawn vectors: T
+
+F. One qubit alone has maps that are no gates
+   the six rays along three axes have 48 maps that keep order and complement
+   gates give 24 of them; the other 24 reverse the sense of the axes, as conjugation does
+
+== numbers.lisp
+
+G. The gates of protocol-phi, as matrices over the complex rationals up to a factor
+   id                               U* U = 1
+   pauli-x, qnot                    U* U = 1
+   pauli-y                          U* U = 1
+   pauli-z                          U* U = 1
+   hadamard                         U* U = 2
+   square-root-of-not               U* U = 1
+   pi/4 (S)                         U* U = 1
+   sdg                              U* U = 1
+   rotation, u[1], r[z], angle A    U* U = 1
+   r[x], angle A                    U* U = 10/9
+   r[y], angle A                    U* U = 10/9
+   u, u[2], u[3], angles A, B, C    U* U = 29/25
+   cnot, controlled-pauli-x         U* U = 1
+   controlled-pauli-y               U* U = 1
+   controlled-pauli-z               U* U = 1
+   controlled-phase, angle A        U* U = 1
+   swap                             U* U = 1
+   sqrt-swap                        U* U = 1
+   ising, angle A                   U* U = 10/9
+   toffoli                          U* U = 1
+   fredkin                          U* U = 1
+   nand (Toffoli, then X)           U* U = 1
+   d-theta, angle A                 U* U = 1
+   b[3], angles B, C, A             U* U = 1
+   T and t-dagger: the entries have the ratio (1 + i)/sqrt 2, so no multiple is rational
+   controlled-hadamard: the entries have the ratio 1/sqrt 2, so no multiple is rational
+   [[1 + i, 1], [-1, 1 - i]] has U* U = 3; 3 is no sum of two rational squares, so this gate is
+     exact on projections, and yet no unitary matrix over the complex rationals gives it
+
+H. A turn by any angle, by one exact gate near it
+   T, angle pi/4
+     tan(A/2) = 2/5          error 1.22d-2, 5 bits
+     tan(A/2) = 12/29        error 3.59d-4, 9 bits
+     tan(A/2) = 70/169       error 1.06d-5, 15 bits
+     tan(A/2) = 408/985      error 3.11d-7, 19 bits
+     tan(A/2) = 2378/5741    error 9.16d-9, 25 bits
+   angle 1
+     tan(A/2) = 1/2          error 3.64d-2, 3 bits
+     tan(A/2) = 6/11         error 6.53d-4, 7 bits
+     tan(A/2) = 59/108       error 4.77d-6, 13 bits
+     tan(A/2) = 820/1501     error 1.91d-8, 21 bits
+     tan(A/2) = 14701/26910  error 4.86d-11, 29 bits
+
+I. Clifford + T, and controlled H, exactly, with one more qubit
+   L* L = 1, L L = #2A((#C(0 1) 0) (0 #C(0 1)))
+   2 qubits, 12 drawn circuits of 30 steps, all 4 outcomes: r + s sqrt 2 agrees: T
+   3 qubits, 12 drawn circuits of 30 steps, all 8 outcomes: r + s sqrt 2 agrees: T
+   4 qubits, 12 drawn circuits of 30 steps, all 16 outcomes: r + s sqrt 2 agrees: T
+
+J. Three ways to have T, on one circuit whose answer is known
+   4 qubits, 16 T gates: near T, 12/29: largest cut 4, 428 octets; one more qubit: cut 1, 52 octets
+     the exact one is the start again: T
+   6 qubits, 24 T gates: near T, 12/29: largest cut 8, 1288 octets; one more qubit: cut 1, 72 octets
+     the exact one is the start again: T
+   8 qubits, 32 T gates: near T, 12/29: largest cut 16, 4028 octets; one more qubit: cut 1, 92 octets
+     the exact one is the start again: T
+
+K. How the error grows with the number of T gates
+   turn with tan 12/29 for each T, or that turn once, in the extra qubit; error of one: 3.59d-4
+   distance from the true probabilities, the mean and the largest of 10 drawn circuits on 3 qubits
+      4 T gates: each 7.63d-5, 2.54d-4; once 2.73d-8, 9.11d-8
+     16 T gates: each 7.24d-4, 1.07d-3; once 5.69d-8, 9.11d-8
+     64 T gates: each 1.91d-3, 3.02d-3; once 4.83d-8, 6.83d-8
+
+== cost.lisp
+
+L. A gate through the exported functions of 2.0.0, and with a view of the cores
+   both ways give the same ray, on 40 drawn vectors of 4 qubits: T
+   one gate in the middle of 12 qubits, in milliseconds, by the largest cut of the state
+      cut    H cores  H exported    CNOT cores  CNOT exported
+        1       0.03        0.14          0.03           0.13
+        2       0.12        0.76          0.14           1.44
+        4       1.86      147.81          1.19         229.95
+        8     194.80     7779.58        181.82          -1.00
+      (-1: not run, to keep this script short)
+
+M. Drawn circuits without structure: the cut doubles for each two qubits
+   five circuits each; the least and the greatest value
+   qubits  gates  largest cut, possible        octets  2^n numbers        seconds  as without trains
+      4      28       2- 4         4      106-   170          16     0.00- 0.00  T
+      6      42       5- 8         8      494-   686          64     0.00- 0.01  T
+      8      56       2-16        16      122-  2874         256     0.00- 0.07  T
+     10      70      12-32        32     2758- 25356        1024     0.00- 2.26  T
+
+N. Circuits with structure, on many qubits
+   GHZ, a chain of CNOT                    16 qubits   16 gates: largest cut 2, 514 octets at the end, 0.00 s, in |0..0> v |1..1>
+   Cluster state on a line                 16 qubits   31 gates: largest cut 2, 514 octets at the end, 0.00 s
+   Bernstein-Vazirani, the last a helper   16 qubits   38 gates: largest cut 1, 162 octets at the end, 0.00 s, finds the secret
+   GHZ, a chain of CNOT                    64 qubits   64 gates: largest cut 2, 2146 octets at the end, 0.01 s, in |0..0> v |1..1>
+   Cluster state on a line                 64 qubits  127 gates: largest cut 2, 2146 octets at the end, 0.01 s
+   Bernstein-Vazirani, the last a helper   64 qubits  159 gates: largest cut 1, 642 octets at the end, 0.00 s, finds the secret
+   Bell pairs, partners side by side        8 qubits    8 gates: largest cut 2, 146 octets at the end, 0.00 s
+   Bell pairs, partners half apart          8 qubits    8 gates: largest cut 16, 2738 octets at the end, 0.00 s
+   Bell pairs, partners side by side       12 qubits   12 gates: largest cut 2, 218 octets at the end, 0.00 s
+   Bell pairs, partners half apart         12 qubits   12 gates: largest cut 64, 43706 octets at the end, 0.02 s
+
+O. Measuring one qubit of many
+   GHZ of 64 qubits: qubit 40 is 1 with probability 1/2, 0.1 ms
+   after that, qubit 3 is 1 with probability 1
+
+== states.lisp
+
+P. One qubit
+   |+i>                 Bloch (0 1 0), D(0, +) = #C(1/4 -1/4), Wigner (1/2 0 0 1/2), purity 1
+   |-i>                 Bloch (0 -1 0), D(0, +) = #C(1/4 1/4), Wigner (0 1/2 1/2 0), purity 1
+   half |0>, half |1>   Bloch (0 0 0), D(0, +) = 1/4, Wigner (1/4 1/4 1/4 1/4), purity 1/2
+   half |+>, half |->   Bloch (0 0 0), D(0, +) = 1/4, Wigner (1/4 1/4 1/4 1/4), purity 1/2
+   2|0> + |1>           Bloch (4/5 0 3/5), D(0, +) = 3/5, Wigner (3/5 1/5 3/10 -1/10), purity 1
+   2|0> + |1> has D(1, -) = -1/10
+   D is the density matrix read in two bases, so for one qubit it holds nothing more: T
+   a state sure of both |0> and |+> is refused: a density matrix with s(0) = 1 is |0><0|, and then s(+) = 1/2
+   the finite quantum-lattice of these two axes accepts it: s(0) = 1 and s(+) = 1
+
+Q. Bell state, and the mixture with the same counts along z
+   Bell     z counts (1/2 1/2), D(00, Phi+) = 1/2, s(Phi+) = 1, purity 1, least sure event of rank 1
+   mixture  z counts (1/2 1/2), D(00, Phi+) = 1/4, s(Phi+) = 1/2, purity 1/2, least sure event of rank 2
+   the ray of the Bell state is in |00> v |11>: T; so is the plane of the mixture, which is their span: T
+   but |00> - |11> gives the same answer, so the join says that it is a superposition, not which: T
+
+R. Werner states: w of the Bell state |01> - |10>, the rest even noise
+   w = 0    rank of the least sure event 4, value of the transposed matrix on |00> + |11> 1/4    so not shown entangled
+   w = 1/4  rank of the least sure event 4, value of the transposed matrix on |00> + |11> 1/16   so not shown entangled
+   w = 1/3  rank of the least sure event 4, value of the transposed matrix on |00> + |11> 0      so not shown entangled
+   w = 1/2  rank of the least sure event 4, value of the transposed matrix on |00> + |11> -1/8   so entangled
+   w = 7/10 rank of the least sure event 4, value of the transposed matrix on |00> + |11> -11/40 so entangled
+   w = 3/4  rank of the least sure event 4, value of the transposed matrix on |00> + |11> -5/16  so entangled
+   w = 1    rank of the least sure event 1, value of the transposed matrix on |00> + |11> -1/2   so entangled
+   the least sure event is the whole space for every w < 1, so order and join say nothing here
+
+S. GHZ and W
+   GHZ  cuts (2 2), two of the qubits: #2A((1/2 0 0 0) (0 0 0 0) (0 0 0 0) (0 0 0 1/2))
+   W    cuts (2 2), two of the qubits: #2A((1/3 0 0 0) (0 1/3 1/3 0) (0 1/3 1/3 0) (0 0 0 0))
+   two qubits of W: the least sure event is spanned by ((1 0 0 0) (0 1 1 0))
+     the vector a|00> + b(|01> + |10>) has determinant -b^2, so |00> is the only product vector in it,
+     and one product vector can't span a plane: the pair is entangled, by its events alone
+   two qubits of GHZ: spanned by ((1 0 0 0) (0 0 0 1)), both products, and the state is a mixture of them
+   after one qubit of GHZ is found in |0>, the others are ((1 0 0 0))
+   after one qubit of W is found in |0>, the others are ((0 1 1 0)), still entangled
+
+T. Eighteen rays of two qubits that no assignment of yes and no fits
+   18 rays stored, 9 bases, each of orthogonal rays: T
+   each ray is in exactly two of the bases: T, so the yes answers would be even in number, and 9 bases need 9
+   a drawn state gives every basis the sum 1: T
+   no map to 0 and 1 with one 1 in each basis, over all choices: T
+
+U. Room, for states of n qubits
+   state                             qubits  numbers in  in the density stabilizer  largest  octets of
+                                             the vector  matrix         tableau, bits   cut    the train
+   GHZ                                 12 4096         16777216     300               2      378
+   W                                   12 4096         16777216     none              2      378
+   line cluster                        12 4096         16777216     300               2      378
+   GHZ                                 64 2^64         2^128        8256              2     2146
+   W                                   64 2^64         2^128        none              2     2146
+   line cluster                        64 2^64         2^128        8256              2     2146
+   3 by 4 cluster                      12 4096         16777216     300              16    10938
+   Bell pairs, partners half apart     12 4096         16777216     300              64    43706
+   CCZ on |+++>, four times over       12 4096         16777216     none              2      282
+   no structure, entries to 3           8 256          65536        none             16     6264
+
+== hierarchy.lisp
+
+V. The types of a register, and what they answer
+   projection-hyperlattice
+     is a poset, hyperlattice, strong-hyperlattice, orthomodular-hyperlattice, projection-structure
+   projection-quantum-hyperlattice
+     is a poset, hyperlattice, strong-hyperlattice, orthomodular-hyperlattice, quantum-hyperlattice, decoherence-quantum-hyperlattice, projection-structure
+   projection-quantum-lattice
+     is a poset, hyperlattice, strong-hyperlattice, lattice, orthomodular-hyperlattice, orthomodular-lattice, quantum-hyperlattice, decoherence-quantum-hyperlattice, decoherence-quantum-lattice, projection-structure
+   speaks of given events: s 1/2, D 1/2, conditional D 1/2
+   goes through every event: elements not-enumerable, homomorphism-p not-enumerable
+   bounded-p T, but complements simple-hyperlattice-error, since BOTTOM and TOP give no second value: NIL NIL
+   metaclass of its class: standard-class
+   a gate gives a new structure, projection-quantum-hyperlattice, and leaves the old: s(|00>) 0, was 1/2
+
+W. A homomorphism need not be a gate
+   [[1, 1], [0, 1]] on drawn events of one qubit:
+     keeps the meet and the hyperjoin, 400 times: T
+     (z was in x v y in 249 of them)
+     keeps |0> and |1> orthogonal: NIL
+   the six rays along three axes, with 0 and 1, are a finite orthomodular-hyperlattice
+     homomorphism-p holds for H, S and X: T
+     and for the map that only swaps |0> and |+>, which breaks the complement: T
+
+X. Which maps are gates: c with U* U = c, found without the whole matrix
+   agrees with the whole matrix on 200 drawn operators on 3 qubits: T
+     of these, 101 were gates
+   on 64 qubits, c and milliseconds: H 2, 0.1; CNOT of the first and the last 1, 0.8
+     X with 63 controls 1, 0.9; a projection NIL, 0.1
+
+Y. One function for gates and for outcomes
+   K R K* / tr(K R K*), for K = |1><1| on a qubit, is CONDITIONAL-STATE, on 60 drawn mixtures: T
+     and its weight is the probability of the event: T
+   for a gate the weight is c, on 60 drawn mixtures, H, S and the turn with c = 3: T
+   Hadamard, then a flip with chance 1/10, as weights and matrices: the sum of w K* K is 1: T
+     and the outcomes have weights that add to 1, and the right mean, on 60 drawn mixtures: T
+   the same method serves the lattice of the span: projection-quantum-lattice

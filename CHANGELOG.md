@@ -4,6 +4,22 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- ROADMAP.md, the plan for quantum gates and example states, with scripts in
+  `t/tools/gates/` that check what it says.
+
+### Changed
+
+- CI: only SBCL on Linux decides whether a run passes. SBCL on macOS and on
+  Windows is optional, in the new workflow `other-systems.yml`, so a run no
+  longer waits for them. That workflow stops when a machine is still missing
+  after 6 minutes. The time limits of all jobs are shorter: 5 to 20 minutes,
+  where they were 45. A download of a Lisp that fails is tried again for about
+  a minute.
+
 ## [0.1.3] - 2026-12-21
 
 ### Added
