@@ -17,9 +17,10 @@ an unfinished client for a retired version of IBM Quantum's REST API, which
 no longer loaded (see [CHANGELOG.md](./CHANGELOG.md)). The `blackfire`
 package exports nothing yet.
 
-What comes next, in this order:
+What comes next, in this order, with the plan in [ROADMAP.md](./ROADMAP.md):
 
-1. A hyperlattice virtual quantum system.
+1. A hyperlattice virtual quantum system, with quantum gates and worked
+   examples of quantum states.
 2. A specialization of [PROTOCOL-PHI][] on hyperlattice virtual quantum
    systems.
 3. The `back-ends` module grows: the photonic back end becomes a full

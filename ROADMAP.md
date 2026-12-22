@@ -1,0 +1,302 @@
+# OPEN-BLACKFIRE Roadmap
+
+What comes next, in order. The first five milestones build the hyperlattice
+virtual quantum system, with quantum gates and worked examples of quantum
+states, on the projection hyperlattices that [HYPERLATTICES][] has since 1.6.0.
+Nothing here is a promise of a release date.
+
+1. [A register and its exact gates](#1-a-register-and-its-exact-gates)
+2. [Operations with several outcomes](#2-operations-with-several-outcomes)
+3. [T, controlled Hadamard and turns by any angle](#3-t-controlled-hadamard-and-turns-by-any-angle)
+4. [Examples of quantum states](#4-examples-of-quantum-states)
+5. [States from samples](#5-states-from-samples)
+6. [PROTOCOL-PHI on the virtual quantum system](#6-protocol-phi-on-the-virtual-quantum-system)
+7. [The back ends](#7-the-back-ends)
+8. [Full review of the code](#8-full-review-of-the-code)
+
+**Status.** Milestones 1 to 4 are planned here and not built. They wait for the
+class hierarchy of HYPERLATTICES, which is reworked first. The names of classes
+and functions, what the methods specialize on, and which functions of
+HYPERLATTICES are called are therefore left open. Milestones 5 to 7 need plans
+of their own.
+
+**Evidence.** Letters such as (A) are sections of
+[t/tools/gates/output.txt](t/tools/gates/output.txt), which the four scripts in
+`t/tools/gates/` print. They use exact arithmetic and take under a minute
+together. "Drawn" means random with a recorded seed: a check on drawn cases
+corroborates a claim and does not prove it. With HYPERLATTICES 1.6.0 where ASDF
+can find it:
+
+```
+sbcl --non-interactive --no-userinit --load t/tools/gates/actions.lisp
+```
+
+and the same for `numbers`, `cost` and `states`.
+
+[HYPERLATTICES]: https://github.com/thephoeron/hyperlattices/
+
+## What each library holds
+
+| HYPERLATTICES: algebra on spaces | OPEN-BLACKFIRE: quantum computing |
+| --- | --- |
+| Events, order, meet, span, complement, hyperjoin | Registers, qubits by number, circuits |
+| States, D, conditioning, composites, reduced states | Gates by name, measurement, noise |
+| Encodings of vectors | T, angles and error bounds |
+| **To add:** the image of a vector, an event or a state under a linear map | Examples of states |
+
+**One operation has to be added to HYPERLATTICES.** Only an encoding sees how it
+keeps its vectors, so only it can apply a matrix to one qubit cheaply. With the
+functions that 1.6.0 exports it is possible, but not usable. One gate in the
+middle of 12 qubits, in milliseconds (L):
+
+| Largest cut of the state | H, inside the encoding | H, exported functions | CNOT, inside | CNOT, exported |
+| ---: | ---: | ---: | ---: | ---: |
+| 2 | 0.1 | 0.6 | 0.1 | 1.1 |
+| 4 | 2 | 167 | 2 | 291 |
+| 8 | 207 | 7,565 | 192 | not run |
+
+That operation is linear algebra and knows no gate. Everything with a gate's
+name is here. HYPERLATTICES does not depend on OPEN-BLACKFIRE.
+
+## How a gate acts
+
+**A gate is one map on the projections of the whole register,** *x* ↦ U*x*, and
+takes a density matrix R to U R U\*. It keeps order, meet, span, complement and
+hyperjoin, and *s* and D of the moved state at moved events are the old values.
+For a unitary U this is immediate: U is a linear bijection that keeps inner
+products. It was checked on drawn events, states and gates of 1 to 4 qubits,
+Toffoli and the root of SWAP among them, and against whole matrices (A).
+
+**No other description of a gate is right on its own.** Each of these was tried:
+
+| Description of the gate | Is it right? | Witness |
+| --- | --- | --- |
+| One map on the projections of the register | yes | (A) |
+| One map on the states of the qubits, taken one by one | no | \|00⟩ + \|11⟩, \|00⟩ − \|11⟩ and half of each have the same parts, and after CNOT different ones (B) |
+| The images of the basis states, extended by the hyperjoin | holds the right answer, and wrong ones | CNOT\|+0⟩ is in \|00⟩ ∨ \|11⟩, with \|00⟩ − \|11⟩, which gives \|00⟩ + \|11⟩ the probability 0 instead of 1 (C) |
+| The table of probabilities \|Uᵢⱼ\|², with one product | no | H H, H Z H and H S H have equal tables at each step and end with 1, 0 and 1/2 for \|0⟩ (D) |
+| That table, with a set of products | holds the right answer, and wrong ones | the right table is in the set on 200 drawn pairs (D) |
+
+**So sets are the right values where something is unknown or left open.**
+
+- *Phases unknown.* From counts along z alone a gate is known at best up to a phase
+  on each basis state, before it and after it. Such classes of matrices are double
+  cosets of the diagonal unitaries, and the product of two of them is a set.
+  That product makes the double cosets of any group a hypergroup, so it is
+  associative: S. Nakamura and M. L. Reyes, "Categories of hypermagmas,
+  hypergroups, and related hyperstructures", *J. Algebra* (2025), DOI
+  [10.1016/j.jalgebra.2025.03.056](https://doi.org/10.1016/j.jalgebra.2025.03.056),
+  read as [arXiv 2304.09273v3](https://arxiv.org/abs/2304.09273v3), Example 2.15,
+  not compared with the published version. For one qubit the class and the table
+  say the same. For more, the table may say less.
+- *Several outcomes.* Measurement, noise and gates that sometimes fail take one
+  state to a set of states (E). See milestone 2.
+
+**Once every phase is known, the set has one member.** An event's probability in
+every state fixes the event, and a state's probability for every event fixes the
+state. So a set of states that all give the right probabilities holds U*x*
+alone, and anything larger holds a wrong answer.
+
+**One qubit alone does not show which maps are gates.** Its six events along
+three axes have 48 maps that keep order and complement, and gates give 24 of
+them. The others reverse the axes, as complex conjugation does (F). Theorem 2 of
+HYPERLATTICES 1.6.0 excludes them by composites. A gate is therefore built from
+a matrix, never from a table of where events go.
+
+## Which gates are exact
+
+HYPERLATTICES computes with rationals and complex rationals. An event does not
+show a factor, so a gate is exact as soon as *some multiple* of its matrix has
+such entries. Hadamard is [[1, 1], [1, −1]], with no root of 2. The condition is
+U\*U = *c* for a rational *c* > 0. That is more than the unitary matrices over
+the complex rationals: [[1+i, 1], [−1, 1−i]] has *c* = 3, and since 3 is no sum
+of two rational squares, no multiple of it is unitary with such entries (G).
+
+| Gates of PROTOCOL-PHI 2.0.0 | Exact |
+| --- | --- |
+| `id`, `pauli-x`, `qnot`, `pauli-y`, `pauli-z`, `hadamard`, `square-root-of-not`, `pi/4`, `sdg` | yes |
+| `cnot`, `controlled-pauli-x`, `-y` and `-z`, `swap`, `sqrt-swap`, `toffoli`, `fredkin` | yes |
+| `nand`, as a Toffoli gate and X on its target | yes |
+| `rotation`, `r[x]`, `r[y]`, `r[z]`, `u[1]`, `controlled-phase`, `ising`, for an angle A | exactly when tan(A/2) is rational or A is a half turn |
+| `u`, `u[2]`, `u[3]`, `d-theta`, `b[3]` | when that holds for each angle |
+| `pi/8` (T), `t-dagger`, `controlled-hadamard` | no; with one more qubit, yes (milestone 3) |
+| `u-theta`, `u2`, `u[0]` | PROTOCOL-PHI does not define them |
+
+**Universal computation is in the exact part.** The circuits over X, CNOT,
+Toffoli, S and e^(iπ/4)H, with one spare qubit, are exactly the unitary matrices
+with entries in ℤ[1/2, i], and the set is reported as universal: M. Amy, A. N.
+Glaudell and N. J. Ross, "Number-Theoretic Characterizations of Some Restricted
+Clifford+T Circuits", *Quantum* 4, 252 (2020), DOI
+[10.22331/q-2020-04-06-252](https://doi.org/10.22331/q-2020-04-06-252), read as
+[arXiv 1908.06076](https://arxiv.org/abs/1908.06076), not compared with the
+published version. Every other unitary is approached as closely as wanted.
+
+## What it costs
+
+A state is kept as a tensor train, whose size is set by its largest *cut*. For
+*n* qubits a cut can reach 2^(*n*/2).
+
+- *Structure helps.* On 64 qubits the GHZ state, a line cluster state and the
+  Bernstein-Vazirani circuit never pass a cut of 2, and each run takes about
+  0.01 s (N).
+- *Without it, nothing is saved.* Drawn circuits of 70 gates on 10 qubits reach
+  cuts of 12 to 32, where 32 is the most possible, take up to 2.6 s, and need
+  up to 25,356 octets for a state of 1,024 numbers (M).
+- *The order of the qubits matters.* Six Bell pairs need a cut of 2 with partners
+  side by side, and 64 with partners half the register apart: 218 octets against
+  43,706 (N).
+
+So the virtual quantum system agrees with quantum mechanics and does not make it
+fast. No exact encoding is small for every state.
+
+## 1. A register and its exact gates
+
+*After the class hierarchy of HYPERLATTICES, and the linear map above.*
+
+- A **register** of *n* qubits: a projection hyperlattice on *n* factors of
+  dimension 2, with a state, which starts as |0…0⟩. It holds the hyperlattice and
+  does not inherit from it, since a gate changes the register and the
+  hyperlattice does not change.
+- The **exact gates** of the table above. Each is a sum of products of 2 × 2
+  matrices, which is what the linear map takes. Two terms are enough for any
+  number of controls: 1 + P ⊗ (U − 1), for the event P that all controls are 1.
+- **Circuits** as the lists of operations that the photonic back end already
+  takes, such as `((:h 0) (:cnot 0 1))`, so one circuit runs on both. With at
+  most one CZ or CNOT the accepted samples of the back end must agree with the
+  register, which is a test of both.
+- Events, states, D and the hyperjoin of the register are those of
+  HYPERLATTICES. Nothing is wrapped.
+
+*Tests:* against whole matrices up to 4 qubits, as in (A) and (M); U and then
+U\* gives the start back; the photonic back end; circuits of 64 qubits.
+
+## 2. Operations with several outcomes
+
+An **operation** is a list of matrices K with ΣK\*K ≤ 1. It takes a state to the
+set of the states K*x*, each with the weight ‖K*x*‖²/‖*x*‖². One operation
+after another is the set of all products, so composition is associative.
+
+| Case | Number of outcomes | Sum of the weights |
+| --- | --- | --- |
+| A gate | 1 | 1 |
+| Measuring one qubit | up to 2 | 1 |
+| A CZ that succeeds one time in nine, such as the back end's | 1 | 1/9 |
+| A bit flip with chance 16/25 | 2 | 1 |
+
+Gates are the operations with one outcome of weight 1. The mean of several
+outcomes is no single event: for the flip it has purity 337/625 (E). When nobody
+reads the outcome, the mean is a mixed state of the register.
+
+- **Measurement** of chosen qubits along z, or along any axis by a gate first.
+  It returns the outcome and leaves the register in the state that belongs to it,
+  which is the `conditional-state` of HYPERLATTICES (E). The outcome is drawn
+  exactly: a probability is a fraction, and a random integer below its
+  denominator decides. The generator is to be CL-ISAAC, so that one seed gives
+  one run on every Lisp, if it proves to do so on all that CI covers.
+- **Noise**, as operations with several outcomes: flips, dephasing, depolarizing
+  and loss, with rational chances.
+
+*Not claimed:* different lists of matrices can give the same mean, so two
+operations are compared by what they do to states, not by their lists.
+
+## 3. T, controlled Hadamard and turns by any angle
+
+**T exactly, with one more qubit.** Let ω = e^(iπ/4) and L = [[0, 1], [i, 0]], a
+unitary with L² = i. Replace each matrix M₀ + M₁ω by M₀ ⊗ 1 + M₁ ⊗ L. The result
+has complex rational entries, and products go to products. T becomes
+|0⟩⟨0| ⊗ 1 + |1⟩⟨1| ⊗ L, and 1/√2 = ω(1 − i)/2 gives controlled Hadamard. This
+is a published construction: M. Amy, M. Crawford, A. N. Glaudell, M. L. Macasieb,
+S. S. Mendelson and N. J. Ross, "Catalytic Embeddings of Quantum Circuits",
+[arXiv 2305.07720v1](https://arxiv.org/abs/2305.07720v1), Example 9. arXiv has
+one version and names no journal.
+
+*Reading a probability.* With the added qubit at |0⟩ at first, a true probability
+is *r* + *s*√2 with rational *r* and *s*. For an event *x* of the register, *r*
+is the probability of *x* ⊗ 1, and *s* is that of *x* ⊗ |+⟩ plus that of
+*x* ⊗ |+i⟩ minus *r*. This was derived for this roadmap, and agrees with exact
+arithmetic in ℚ(ω) on 36 drawn circuits of 30 gates on 2 to 4 qubits (I).
+
+**Three ways to have T:**
+
+| | Error | Size | A probability is |
+| --- | --- | --- | --- |
+| One more qubit, starting at \|0⟩ | none | one qubit; a cut at most doubles, since each number becomes two | *r* + *s*√2 |
+| One more qubit, starting near an eigenvector of L | the same for any number of T gates | the same | rational |
+| A turn near T, each time | grows with the number of T gates | cuts that should vanish don't | rational |
+
+With a turn that differs from T by 0.0004, drawn circuits of 64 T gates on three
+qubits were off by up to 0.003 with a turn each time, and by at most 0.0000001
+with the added qubit (K). A circuit of 32 T gates on 8 qubits that ends where it
+began kept a cut of 16 with turns, and came back exactly with the added qubit
+(J).
+
+**Turns by any angle.** The turns with rational tan(A/2) come as near to any
+angle as wanted, and each more digit costs about 7 bits: 12/29 is T to 0.0004,
+and 2378/5741 to 0.00000001 (H). An angle in radians is replaced by the simplest
+such turn within a tolerance. The register adds up the bounds, which is enough,
+since errors of gates add at most. An angle given by tan(A/2) stays exact.
+
+## 4. Examples of quantum states
+
+Pages with runnable examples, pure and mixed, that show what a quantum
+hyperlattice does better and worse than other representations of the same state.
+Each is made by a circuit of milestones 1 to 3, and is a test too. Every example
+that favours another representation stays.
+
+| Example | What it shows | For or against |
+| --- | --- | --- |
+| \|+i⟩, \|−i⟩ and an even mixture | D(0, +) is (1 − i)/4, (1 + i)/4 and 1/4, where the counts along z and x are equal (P) | for |
+| Any qubit | D, a discrete Wigner function, the Bloch vector and the density matrix hold the same (P) | against |
+| \|+i⟩ and (2\|0⟩ + \|1⟩)/√5 | For the first D is complex and the Wigner function has no negative value. For the second both have a value of −1/10. So they don't mark the same states as non-classical (P) | neither |
+| Half \|0⟩ and half \|1⟩, or half \|+⟩ and half \|−⟩ | one state: no representation here keeps how it was made (P) | neither |
+| Sure of both \|0⟩ and \|+⟩ | refused, as quantum mechanics does; a finite table accepts it (P) | for |
+| Bell state, and the mixture with its counts along z | D(00, Φ⁺) is 1/2 and 1/4, and the least sure event has rank 1 and 2 (Q) | for |
+| \|00⟩ + \|11⟩ and \|00⟩ − \|11⟩ | both are in \|00⟩ ∨ \|11⟩: the join says that a state is a superposition, not which (Q) | against |
+| Two qubits of a W state | the least sure event is a plane with one product vector, so the pair is entangled, by its events alone (S) | for |
+| Two qubits of a GHZ state | a mixture of \|00⟩ and \|11⟩ (S) | neither |
+| Werner states | entangled above 1/3, by the transposed matrix. The least sure event is everything, so order and join say nothing (R) | against |
+| The 18 rays of Cabello, Estebaranz and García-Alcaine | all 18, with their 9 bases, fit in one projection hyperlattice, and no yes-or-no assignment fits them (T) | for |
+| GHZ, W and line cluster states of 64 qubits | about 2,000 octets, where a vector has 2⁶⁴ numbers (U) | for |
+| Cluster states | a stabilizer tableau is smaller: 300 bits against 10,938 octets for 3 by 4 qubits. W states and CCZ have no tableau (U) | both |
+| 8 qubits without structure | 6,264 octets for 256 small numbers (U) | against |
+
+Sources for the first rows and the 18 rays are in the ROADMAP of HYPERLATTICES
+1.6.0, where this milestone was first planned.
+
+## 5. States from samples
+
+A state built from groups of samples, such as those of the photonic back end, in
+place of a circuit. Counts along one axis give no phase (D), so it needs samples
+along several axes, or a set of states in place of one. Needs its own plan.
+
+## 6. PROTOCOL-PHI on the virtual quantum system
+
+A subclass of `phi:quantum-system` that holds a register, with methods on the
+main names of the gates in the table above, `measure`,
+`non-demolition-measurement` and the functors `adjoint`, `controlled`,
+`double-controlled` and `controlled-adjoint`. Known already:
+
+- No symbol is exported by both PROTOCOL-PHI 2.0.0 and HYPERLATTICES 1.6.0.
+- PROTOCOL-PHI leaves open what `measure` returns, and its docstring calls it a
+  Bell measurement. Here it is to be the measurement of milestone 2, with the
+  outcome as its value.
+- `u-theta`, `u2`, `u[0]`, `hermitian`, `doubled` and `quantum-chaotic` have no
+  definition to implement.
+
+Needs its own plan, for the names that wait on the hierarchy.
+
+## 7. The back ends
+
+The photonic back end becomes a full gate-model back end, and an adapter to a
+proposed stand-alone library for IBM's quantum cloud joins it. Each needs its own
+plan.
+
+## 8. Full review of the code
+
+The last milestone reviews all of the library, its tests and its documentation,
+to find what the milestones missed.
+
+## About this roadmap
+
+Written by Claude (Anthropic), with the evidence in `t/tools/gates/`,
+orchestrated by "the Phoeron" Colin J.E. Lupton, who maintains the library.
