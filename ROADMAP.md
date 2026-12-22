@@ -249,6 +249,7 @@ that favours another representation stays.
 | Any qubit | D, a discrete Wigner function, the Bloch vector and the density matrix hold the same (P) | against |
 | \|+i⟩ and (2\|0⟩ + \|1⟩)/√5 | For the first D is complex and the Wigner function has no negative value. For the second both have a value of −1/10. So they don't mark the same states as non-classical (P) | neither |
 | Half \|0⟩ and half \|1⟩, or half \|+⟩ and half \|−⟩ | one state: no representation here keeps how it was made (P) | neither |
+| Bloch vector (1, 0, 1)/√2 | not exact on one qubit: (20/29, 0, 21/29) is near it, and with the added qubit of milestone 3 it is exact | against |
 | Sure of both \|0⟩ and \|+⟩ | refused, as quantum mechanics does; a finite table accepts it (P) | for |
 | Bell state, and the mixture with its counts along z | D(00, Φ⁺) is 1/2 and 1/4, and the least sure event has rank 1 and 2 (Q) | for |
 | \|00⟩ + \|11⟩ and \|00⟩ − \|11⟩ | both are in \|00⟩ ∨ \|11⟩: the join says that a state is a superposition, not which (Q) | against |
@@ -260,8 +261,16 @@ that favours another representation stays.
 | Cluster states | a stabilizer tableau is smaller: 300 bits against 10,938 octets for 3 by 4 qubits. W states and CCZ have no tableau (U) | both |
 | 8 qubits without structure | 6,264 octets for 256 small numbers (U) | against |
 
-Sources for the first rows and the 18 rays are in the ROADMAP of HYPERLATTICES
-1.6.0, where this milestone was first planned.
+This milestone was first planned in the ROADMAP of HYPERLATTICES 1.6.0. Sources:
+E. F. Galvão, *Phys. Rev. A* 71 (2005) 042302,
+[arXiv quant-ph/0405070v2](https://arxiv.org/abs/quant-ph/0405070v2) (discrete
+Wigner functions and stabilizer states); S. Bravyi and A. Kitaev, *Phys. Rev. A*
+71 (2005) 022316,
+[arXiv quant-ph/0403025v2](https://arxiv.org/abs/quant-ph/0403025v2) (mixtures of
+a qubit's stabilizer states); A. Cabello, J. M. Estebaranz and G. García-Alcaine,
+*Phys. Lett. A* 212 (1996) 183,
+[arXiv quant-ph/9706009v1](https://arxiv.org/abs/quant-ph/9706009v1). Whether the
+arXiv versions match the published papers has not been determined.
 
 ## 5. States from samples
 
