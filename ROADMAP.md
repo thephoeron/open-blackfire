@@ -2,8 +2,8 @@
 
 What comes next, in order. The first five milestones build the hyperlattice
 virtual quantum system, with quantum gates and worked examples of quantum
-states, on the projection hyperlattices that [HYPERLATTICES][] has since 1.6.0.
-Nothing here is a promise of a release date.
+states, on the projection hyperlattices of [HYPERLATTICES][] 2.0.0. Nothing here
+is a promise of a release date.
 
 1. [A register and its exact gates](#1-a-register-and-its-exact-gates)
 2. [Operations with several outcomes](#2-operations-with-several-outcomes)
@@ -14,24 +14,24 @@ Nothing here is a promise of a release date.
 7. [The back ends](#7-the-back-ends)
 8. [Full review of the code](#8-full-review-of-the-code)
 
-**Status.** Milestones 1 to 4 are planned here and not built. They wait for the
-class hierarchy of HYPERLATTICES, which is reworked first. The names of classes
-and functions, what the methods specialize on, and which functions of
-HYPERLATTICES are called are therefore left open. Milestones 5 to 7 need plans
-of their own.
+**Status.** Milestones 1 to 4 are planned here and not built. The class hierarchy
+they waited for is in HYPERLATTICES 2.0.0, so the classes and functions have names
+below. Milestone 1 still needs linear maps in HYPERLATTICES, which come first (see
+[What is built first](#what-is-built-first)). Milestones 5 to 7 need plans of their
+own.
 
 **Evidence.** Letters such as (A) are sections of
-[t/tools/gates/output.txt](t/tools/gates/output.txt), which the four scripts in
+[t/tools/gates/output.txt](t/tools/gates/output.txt), which the five scripts in
 `t/tools/gates/` print. They use exact arithmetic and take under a minute
 together. "Drawn" means random with a recorded seed: a check on drawn cases
-corroborates a claim and does not prove it. With HYPERLATTICES 1.6.0 where ASDF
+corroborates a claim and does not prove it. With HYPERLATTICES 2.0.0 where ASDF
 can find it:
 
 ```
 sbcl --non-interactive --no-userinit --load t/tools/gates/actions.lisp
 ```
 
-and the same for `numbers`, `cost` and `states`.
+and the same for `numbers`, `cost`, `states` and `hierarchy`.
 
 [HYPERLATTICES]: https://github.com/thephoeron/hyperlattices/
 
@@ -42,21 +42,67 @@ and the same for `numbers`, `cost` and `states`.
 | Events, order, meet, span, complement, hyperjoin | Registers, qubits by number, circuits |
 | States, D, conditioning, composites, reduced states | Gates by name, measurement, noise |
 | Encodings of vectors | T, angles and error bounds |
-| **To add:** the image of a vector, an event or a state under a linear map | Examples of states |
+| **To add:** linear maps, and the image of a vector, an event or a state under one | Examples of states |
 
-**One operation has to be added to HYPERLATTICES.** Only an encoding sees how it
+**A register's hyperlattice is now a type of the hierarchy.** In 2.0.0 a
+`projection-quantum-hyperlattice` is a `strong-hyperlattice`, an
+`orthomodular-hyperlattice` and a `decoherence-quantum-hyperlattice`. What speaks of
+given events answers: order, meet, hyperjoin, s, D and the conditional D. What goes
+through every event signals `not-enumerable` (V). So OPEN-BLACKFIRE calls these
+functions as they are, and needs no type of hyperlattice of its own.
+
+**Linear maps have to be added to HYPERLATTICES.** Only an encoding sees how it
 keeps its vectors, so only it can apply a matrix to one qubit cheaply. With the
-functions that 1.6.0 exports it is possible, but not usable. One gate in the
+functions that 2.0.0 exports it is possible, but not usable. One gate in the
 middle of 12 qubits, in milliseconds (L):
 
 | Largest cut of the state | H, inside the encoding | H, exported functions | CNOT, inside | CNOT, exported |
 | ---: | ---: | ---: | ---: | ---: |
-| 2 | 0.1 | 0.6 | 0.1 | 1.1 |
-| 4 | 2 | 167 | 2 | 291 |
-| 8 | 207 | 7,565 | 192 | not run |
+| 2 | 0.1 | 0.8 | 0.1 | 1.4 |
+| 4 | 2 | 148 | 1 | 230 |
+| 8 | 195 | 7,780 | 182 | not run |
 
-That operation is linear algebra and knows no gate. Everything with a gate's
-name is here. HYPERLATTICES does not depend on OPEN-BLACKFIRE.
+| To add, in the package `hyperlattices/linear-map` or the generic interface | What it is |
+| --- | --- |
+| `linear-map`, a class, and `make-linear-map` *factors* *terms* | a linear map of a tensor product of spaces to itself, as a sum of products of one matrix for each factor it touches |
+| `linear-map-terms` | the terms |
+| `unitary-factor` *map* | the *c* > 0 with U\*U = *c*, or NIL |
+| `transform-basis` *map* *basis* | the images of the vectors of a basis, in its encoding: a method on `tensor-train` |
+| `transform` *map* *object* | the image of an event, for a map that has a `unitary-factor`; or a structure with the state K R K\*/tr(K R K\*), and that trace as a second value |
+
+The two functions follow a pair that is there: `tensor-basis` for bases and
+`tensor-product` for events and structures. One method on `projection-structure`,
+the class that 2.0.0 put above both kinds of projection type, serves the hyperlattice
+and the lattice of the span (Y).
+
+- *A map is an object*, not a bare list of matrices, so that *c* is computed once
+  and an event can refuse a map that is no gate. *c* is found from the terms without
+  the whole matrix, which agrees with the whole matrix on 200 drawn operators, and
+  takes 1 ms for X with 63 controls (X).
+- *`homomorphism-p` does not tell a gate.* It goes through every event, so it signals
+  `not-enumerable` for a register. It also asks less: it looks at join and meet and
+  not at the complement. [[1, 1], [0, 1]] keeps the meet and the hyperjoin, since it is
+  linear and invertible, and is no gate, since it does not keep |0⟩ and |1⟩ orthogonal
+  (W). The test is `unitary-factor`.
+
+All of this is linear algebra and knows no gate. Everything with a gate's name is
+here. HYPERLATTICES does not depend on OPEN-BLACKFIRE.
+
+## What is built first
+
+Once this roadmap is approved and merged, each step is one pull request, and starts
+when the one before it is merged, since the tests here load HYPERLATTICES.
+
+1. **HYPERLATTICES, linear maps**: the table above, with tests and documentation. It
+   only adds names, so it is a minor release, 2.1.0. It also mends a small fault of
+   2.0.0: `bottom` and `top` of a projection type leave out their second value, so
+   `complements` says that the structure is not bounded, where `bounded-p` says that it
+   is (V).
+2. **OPEN-BLACKFIRE, milestone 1**, on HYPERLATTICES 2.1.0. The system asks for that
+   version by name, and CI checks HYPERLATTICES out as it does cl-photonic, since the
+   Quicklisp dist of 2026-11-29 still has HYPERLATTICES of October 2023.
+3. The other milestones, in order. None of them needs another change to
+   HYPERLATTICES, as far as is known.
 
 ## How a gate acts
 
@@ -140,7 +186,7 @@ A state is kept as a tensor train, whose size is set by its largest *cut*. For
   Bernstein-Vazirani circuit never pass a cut of 2, and each run takes about
   0.01 s (N).
 - *Without it, nothing is saved.* Drawn circuits of 70 gates on 10 qubits reach
-  cuts of 12 to 32, where 32 is the most possible, take up to 2.6 s, and need
+  cuts of 12 to 32, where 32 is the most possible, take up to 2.3 s, and need
   up to 25,356 octets for a state of 1,024 numbers (M).
 - *The order of the qubits matters.* Six Bell pairs need a cut of 2 with partners
   side by side, and 64 with partners half the register apart: 218 octets against
@@ -151,17 +197,23 @@ fast. No exact encoding is small for every state.
 
 ## 1. A register and its exact gates
 
-*After the class hierarchy of HYPERLATTICES, and the linear map above.*
+*After the linear maps of HYPERLATTICES. The system `open-blackfire` then depends on
+`hyperlattices`, and the package is `blackfire/register`.*
 
-- A **register** of *n* qubits: a projection hyperlattice on *n* factors of
-  dimension 2, with a state, which starts as |0…0⟩. It holds the hyperlattice and
-  does not inherit from it, since a gate changes the register and the
-  hyperlattice does not change.
+- A **`register`** of *n* qubits, made by `make-register`: it holds a
+  `projection-quantum-hyperlattice` on *n* factors of dimension 2, whose state starts
+  as |0…0⟩. `register-qubits` and `register-hyperlattice` read it. It holds the
+  hyperlattice and does not inherit from it: a gate gives a new hyperlattice, with the
+  new state in its encoding, and leaves the old one as it was (V), while the register
+  stays the same object.
 - The **exact gates** of the table above. Each is a sum of products of 2 × 2
-  matrices, which is what the linear map takes. Two terms are enough for any
-  number of controls: 1 + P ⊗ (U − 1), for the event P that all controls are 1.
+  matrices, a `linear-map`. Two terms are enough for any number of controls:
+  1 + P ⊗ (U − 1), for the event P that all controls are 1. `operation-maps`, on an
+  operation such as `(:cnot 0 1)` and the number of qubits, returns the list of its
+  linear maps with their weights (milestone 2), which for a gate has one member.
 - **Circuits** as the lists of operations that the photonic back end already
-  takes, such as `((:h 0) (:cnot 0 1))`, so one circuit runs on both. With at
+  takes, such as `((:h 0) (:cnot 0 1))`, so one circuit runs on both.
+  `apply-operation` does one of them on a register, and `run-circuit` a list. With at
   most one CZ or CNOT the accepted samples of the back end must agree with the
   register, which is a test of both.
 - Events, states, D and the hyperjoin of the register are those of
@@ -172,9 +224,16 @@ U\* gives the start back; the photonic back end; circuits of 64 qubits.
 
 ## 2. Operations with several outcomes
 
-An **operation** is a list of matrices K with ΣK\*K ≤ 1. It takes a state to the
-set of the states K*x*, each with the weight ‖K*x*‖²/‖*x*‖². One operation
-after another is the set of all products, so composition is associative.
+An **operation** is a list of pairs of a rational *w* > 0 and a matrix K, with
+Σ*w*K\*K ≤ 1. It takes a state to the set of the states K*x*, each with the weight
+*w*‖K*x*‖²/‖*x*‖². The number stands apart from the matrix because a chance such as
+1/10 has no rational root; for a gate it is 1/*c*, so 1/2 for Hadamard (Y). One
+operation after another is the set of all products, so composition is associative.
+
+In the library this list is what `operation-maps` returns, and `operation-outcomes`
+gives the outcomes with their weights. `transform` serves gates and outcomes alike: for
+K = |1⟩⟨1| it gives the `conditional-state`, with the probability as its second value,
+and for a gate that value is *c* (Y).
 
 | Case | Number of outcomes | Sum of the weights |
 | --- | --- | --- |
@@ -187,14 +246,15 @@ Gates are the operations with one outcome of weight 1. The mean of several
 outcomes is no single event: for the flip it has purity 337/625 (E). When nobody
 reads the outcome, the mean is a mixed state of the register.
 
-- **Measurement** of chosen qubits along z, or along any axis by a gate first.
-  It returns the outcome and leaves the register in the state that belongs to it,
-  which is the `conditional-state` of HYPERLATTICES (E). The outcome is drawn
+- **Measurement** of chosen qubits, `measure-qubits`, along z, or along any axis by a
+  gate first. It returns the outcome and leaves the register in the state that belongs
+  to it, which is the `conditional-state` of HYPERLATTICES (E). The outcome is drawn
   exactly: a probability is a fraction, and a random integer below its
   denominator decides. The generator is to be CL-ISAAC, so that one seed gives
   one run on every Lisp, if it proves to do so on all that CI covers.
 - **Noise**, as operations with several outcomes: flips, dephasing, depolarizing
-  and loss, with rational chances.
+  and loss, with any rational chance. Amplitude damping with the rate *g* has √(1 − *g*)
+  among the numbers of the mean itself, so it is exact only when that is rational.
 
 *Not claimed:* different lists of matrices can give the same mean, so two
 operations are compared by what they do to states, not by their lists.
@@ -250,7 +310,7 @@ that favours another representation stays.
 | \|+i⟩ and (2\|0⟩ + \|1⟩)/√5 | For the first D is complex and the Wigner function has no negative value. For the second both have a value of −1/10. So they don't mark the same states as non-classical (P) | neither |
 | Half \|0⟩ and half \|1⟩, or half \|+⟩ and half \|−⟩ | one state: no representation here keeps how it was made (P) | neither |
 | Bloch vector (1, 0, 1)/√2 | not exact on one qubit: (20/29, 0, 21/29) is near it, and with the added qubit of milestone 3 it is exact | against |
-| Sure of both \|0⟩ and \|+⟩ | refused, as quantum mechanics does; a finite table accepts it (P) | for |
+| Sure of both \|0⟩ and \|+⟩ | refused, as quantum mechanics does; a finite `quantum-lattice` accepts it (P) | for |
 | Bell state, and the mixture with its counts along z | D(00, Φ⁺) is 1/2 and 1/4, and the least sure event has rank 1 and 2 (Q) | for |
 | \|00⟩ + \|11⟩ and \|00⟩ − \|11⟩ | both are in \|00⟩ ∨ \|11⟩: the join says that a state is a superposition, not which (Q) | against |
 | Two qubits of a W state | the least sure event is a plane with one product vector, so the pair is entangled, by its events alone (S) | for |
@@ -285,14 +345,18 @@ main names of the gates in the table above, `measure`,
 `non-demolition-measurement` and the functors `adjoint`, `controlled`,
 `double-controlled` and `controlled-adjoint`. Known already:
 
-- No symbol is exported by both PROTOCOL-PHI 2.0.0 and HYPERLATTICES 1.6.0.
+- PROTOCOL-PHI 2.0.0 exports 79 symbols. None is among the 202 of HYPERLATTICES
+  2.0.0 or the names planned here, compared by a search of both lists.
+- The classes of PROTOCOL-PHI have the metaclass `blackfire-class`, and those of
+  HYPERLATTICES have `standard-class` (V). The subclass holds a register in a slot, so
+  the two never meet in one class.
 - PROTOCOL-PHI leaves open what `measure` returns, and its docstring calls it a
   Bell measurement. Here it is to be the measurement of milestone 2, with the
   outcome as its value.
 - `u-theta`, `u2`, `u[0]`, `hermitian`, `doubled` and `quantum-chaotic` have no
   definition to implement.
 
-Needs its own plan, for the names that wait on the hierarchy.
+Needs its own plan.
 
 ## 7. The back ends
 
