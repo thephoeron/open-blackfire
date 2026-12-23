@@ -7,6 +7,8 @@
 
 ;;; hyperlattices 2.2.0 is not in Quicklisp, which has an older version: clone
 ;;; https://github.com/thephoeron/hyperlattices into ~/quicklisp/local-projects/.
+;;; The same goes for cl-isaac 2.0.0, from https://github.com/thephoeron/cl-isaac:
+;;; version 1.0.8 of Quicklisp signals an error on SBCL after 256 numbers.
 
 (asdf:defsystem "open-blackfire"
   :name "OPEN-BLACKFIRE"
@@ -17,14 +19,17 @@
   :mailto "thephoeron@protonmail.com"
   :version (:read-file-form "VERSION")
   :license "MIT"
-  :depends-on ((:version "hyperlattices" "2.2.0"))
+  :depends-on ((:version "hyperlattices" "2.2.0")
+               (:version "cl-isaac" "2.0.0"))
   :components ((:module "src"
                 :serial t
                 :components ((:file "package")
                              (:file "conditions")
                              (:file "gate")
                              (:file "gates")
+                             (:file "noise")
                              (:file "operations")
+                             (:file "chance")
                              (:file "register"))))
   :perform (asdf:load-op :after (op c)
              (provide :blackfire)

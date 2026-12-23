@@ -128,6 +128,12 @@ jobs:
           repository: thephoeron/hyperlattices
           path: hyperlattices
 
+      - name: Check out cl-isaac
+        uses: actions/checkout@v4
+        with:
+          repository: thephoeron/cl-isaac
+          path: cl-isaac
+
       - name: Install SBCL
         timeout-minutes: 3
         run: |
@@ -142,7 +148,7 @@ jobs:
           sbcl --non-interactive --no-userinit --load .github/ci/install-quicklisp.lisp 2>&1 | tee quicklisp.log
           grep -qx 'QUICKLISP-INSTALLED' quicklisp.log
           mkdir -p ~/quicklisp/local-projects
-          mv cl-falsify cl-photonic hyperlattices ~/quicklisp/local-projects/
+          mv cl-falsify cl-photonic hyperlattices cl-isaac ~/quicklisp/local-projects/
 
       - name: Run the tests
         timeout-minutes: 3
@@ -240,7 +246,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path $projects | Out-Null
           # Copied, not moved: Move-Item failed here with an access error, moving
           # the checkout from the work drive to the user's folder on C:.
-          Copy-Item -Recurse cl-falsify, cl-photonic, hyperlattices $projects
+          Copy-Item -Recurse cl-falsify, cl-photonic, hyperlattices, cl-isaac $projects
 
       - name: Run the tests
         timeout-minutes: 3

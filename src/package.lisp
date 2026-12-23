@@ -6,7 +6,8 @@
 ;;;; The packages of the OPEN-BLACKFIRE system.  BLACKFIRE exports nothing yet
 ;;;; (version 0.1.0 removed everything 0.0.1 held, see CHANGELOG.md).
 ;;;; BLACKFIRE/REGISTER is the first part of the hyperlattice virtual quantum
-;;;; system: a register of qubits and its exact gates.  The rest of it, and its
+;;;; system: a register of qubits with its exact gates, measurement and noise.
+;;;; The rest of it, and its
 ;;;; PROTOCOL-PHI specialisation, come in later releases.
 ;;;;
 ;;;; The docstrings come from SETF DOCUMENTATION rather than DEFPACKAGE's
@@ -32,14 +33,33 @@ system is in BLACKFIRE/REGISTER, and each back end is in a package of its own.")
                 #:linear-map-terms
                 #:place-linear-map
                 #:unitary-factor
-                #:transform)
+                #:transform
+                #:mix-states
+                #:hyperlattice-error)
+  (:import-from #:cl-isaac
+                #:make-isaac-ctx
+                #:isaac-ctx-randrsl
+                #:scramble
+                #:rand-bits)
   (:export #:register
            #:make-register
            #:register-qubits
            #:register-hyperlattice
+           #:register-seed
+           #:register-success-probability
            #:apply-operation
            #:run-circuit
+           #:sample-circuit
+           #:measure-qubits
+           #:operation-outcomes
            #:operation-maps
+           #:quantum-operation
+           #:make-quantum-operation
+           #:quantum-operation-qubits
+           #:quantum-operation-maps
+           #:find-operation
+           #:operation-parameter-count
+           #:noise-names
            #:gate
            #:monomial-gate
            #:diagonal-gate
@@ -60,4 +80,5 @@ system is in BLACKFIRE/REGISTER, and each back end is in a package of its own.")
 
 (setf (documentation (find-package '#:blackfire/register) t)
       "A register of qubits on a projection hyperlattice of HYPERLATTICES, with
-the quantum gates that are exact over the complex rationals.")
+the quantum gates that are exact over the complex rationals, measurement, and noise with
+exact chances.")

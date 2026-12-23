@@ -8,6 +8,10 @@
 ;;;; hyperlattice, with the new state in its encoding, and leaves the old one as it
 ;;;; was, while the register stays the same object. Events, probabilities and the
 ;;;; hyperjoin are those of HYPERLATTICES.
+;;;;
+;;;; An operation with several outcomes takes the state to a set of states, each with a
+;;;; probability. OPERATION-OUTCOMES returns the set, RUN-CIRCUIT goes on with the mean of
+;;;; it, and SAMPLE-CIRCUIT with one member, drawn.
 
 (in-package #:blackfire/register)
 
@@ -18,20 +22,51 @@
   (:documentation "The PROJECTION-QUANTUM-HYPERLATTICE of HYPERLATTICES that holds the events and the
 present state of REGISTER. No later operation changes it."))
 
+(defgeneric register-seed (register)
+  (:documentation "The integer that the chances of REGISTER come from. A register that is made
+with it, and does the same, has the same outcomes."))
+
+(defgeneric register-success-probability (register)
+  (:documentation "The probability that a run gets as far as REGISTER has. It is 1 until an
+operation such as :LOSE, whose outcomes add up to less than 1, and the state is that of the
+runs that got here."))
+
 (defgeneric apply-operation (register operation)
-  (:documentation "Change the state of REGISTER by OPERATION, and return REGISTER. Signals an
-OPERATION-ERROR, and changes nothing, when OPERATION is malformed or not exact."))
+  (:documentation "Change the state of REGISTER by OPERATION, and return REGISTER. When OPERATION
+has several outcomes, the new state is their mean. Signals an OPERATION-ERROR, and changes
+nothing, when OPERATION is malformed or not exact."))
 
 (defgeneric run-circuit (register circuit)
   (:documentation "Change the state of REGISTER by each operation of the list CIRCUIT, from the
-first to the last, and return REGISTER. All are checked before the first is applied, so an
-OPERATION-ERROR leaves REGISTER as it was."))
+first to the last, and return REGISTER. When an operation has several outcomes, the state
+goes to their mean, as when nobody knows which one it was. All are checked before the first
+is applied, so an OPERATION-ERROR leaves REGISTER as it was."))
+
+(defgeneric sample-circuit (register circuit)
+  (:documentation "Change the state of REGISTER by each operation of the list CIRCUIT, as
+RUN-CIRCUIT does, but draw one outcome of each operation that has several. Return REGISTER."))
+
+(defgeneric operation-outcomes (register operation)
+  (:documentation "What OPERATION can do to REGISTER, which stays as it is: a fresh list of
+conses (PROBABILITY . HYPERLATTICE), one for each outcome that can happen, with the state
+after it. The probabilities add up to 1, or to less for an operation such as :LOSE."))
+
+(defgeneric measure-qubits (register qubits)
+  (:documentation "Measure the qubits in the list QUBITS, along z. Return their bits, as a bit
+vector in the order of QUBITS, and the probability that these had. The state of REGISTER
+becomes the one that belongs to them."))
 
 (defclass register ()
   ((qubits :initarg :qubits :reader register-qubits
            :documentation "The number of qubits.")
    (hyperlattice :initarg :hyperlattice :reader register-hyperlattice
-                 :documentation "The projection hyperlattice with the present state."))
+                 :documentation "The projection hyperlattice with the present state.")
+   (success-probability :initform 1 :reader register-success-probability
+                        :documentation "The probability that a run gets this far.")
+   (seed :initarg :seed
+         :documentation "The integer that seeds the generator, or NIL before anyone needs it.")
+   (generator :initform nil
+              :documentation "The generator, or NIL before the first draw."))
   (:documentation "A register of qubits, numbered from 0. Make instances with
 MAKE-REGISTER."))
 
@@ -40,32 +75,154 @@ MAKE-REGISTER."))
   (print-unreadable-object (register stream :type t :identity t)
     (format stream "of ~D qubit~:P" (register-qubits register))))
 
-(defun make-register (qubits)
-  "A register of QUBITS qubits, all in the state |0>."
+(defmethod register-seed ((register register))
+  "The seed that was given, or a new one that is kept from now on."
+  (with-slots (seed) register
+    (or seed (setf seed (%fresh-seed)))))
+
+(defun make-register (qubits &key seed)
+  "A register of QUBITS qubits, all in the state |0>. SEED, an integer from 0 and below
+2^8192, decides what SAMPLE-CIRCUIT and MEASURE-QUBITS draw. Without it the register has a
+new one."
   (%check-count qubits)
+  (when seed
+    (%check-seed seed))
   (let ((space (make-projection-hyperlattice (make-list qubits :initial-element 2))))
     (make-instance 'register
                    :qubits qubits
+                   :seed seed
                    :hyperlattice (make-projection-quantum-hyperlattice
                                   space
                                   (product-vector space (make-list qubits
                                                                    :initial-element '(1 0)))))))
 
-(defun %transformed (hyperlattice map)
-  "HYPERLATTICE with its state moved by MAP, without the trace."
-  (values (transform map hyperlattice)))
+;;; Outcomes, as a list of conses (PROBABILITY . HYPERLATTICE)
 
-(defmethod run-circuit ((register register) circuit)
-  "Make every linear map first, and set the state once."
+(defun %outcome (hyperlattice weight map)
+  "The state of HYPERLATTICE after MAP, and the probability of this outcome, for its WEIGHT. The
+state is NIL when the probability is 0."
+  (multiple-value-bind (new trace)
+      (handler-case (transform map hyperlattice)
+        ;; MAP is on the factors of HYPERLATTICE, so only a state that goes to 0 is refused.
+        (hyperlattice-error () (values nil 0)))
+    (values new (* weight trace))))
+
+(defun %outcomes (hyperlattice maps)
+  "The outcomes that can happen, for MAPS, a list of conses (WEIGHT . MAP)."
+  (loop for (weight . map) in maps
+        for (new probability) = (multiple-value-list (%outcome hyperlattice weight map))
+        when new collect (cons probability new)))
+
+(defun %mean (hyperlattice maps)
+  "The mean of the outcomes of MAPS, and the sum of their probabilities. The mean is NIL when
+that is 0."
+  (loop with ((total . mean) . others) = (or (%outcomes hyperlattice maps) '((0)))
+        for (probability . new) in others
+        do (incf total probability)
+           (setf mean (mix-states new mean (/ probability total)))
+        finally (return (values mean total))))
+
+(defun %one-drawn (probabilities register)
+  "The position of one of PROBABILITIES, drawn, and their sum, which is not 0."
+  (let ((total (reduce #'+ probabilities)))
+    (values (%draw (loop for probability in probabilities collect (/ probability total))
+                   (%generator register))
+            total)))
+
+(defun %drawn (hyperlattice maps register)
+  "One of the outcomes of MAPS, drawn, and the sum of their probabilities. The outcome is NIL
+when that is 0."
+  (let ((factors (loop for (nil . map) in maps collect (unitary-factor map))))
+    (if (notany #'null factors)
+        ;; The state does not matter, as for flips, so draw first and move it once.
+        (multiple-value-bind (position total)
+            (%one-drawn (loop for (weight) in maps
+                              for factor in factors
+                              collect (* weight factor))
+                        register)
+          (values (%outcome hyperlattice 1 (cdr (nth position maps))) total))
+        (let ((outcomes (%outcomes hyperlattice maps)))
+          (if outcomes
+              (multiple-value-bind (position total)
+                  (%one-drawn (mapcar #'car outcomes) register)
+                (values (cdr (nth position outcomes)) total))
+              (values nil 0))))))
+
+(defun %advance (register circuit choose)
+  "Change the state of REGISTER by CIRCUIT. When an operation has several outcomes, CHOOSE takes
+the present hyperlattice and the list of conses (WEIGHT . MAP), and returns the state to go on
+with, or NIL when nothing can happen, and the sum of the probabilities. Make every linear map
+first, and set the state once."
   (unless (%proper-list-p circuit)
     (%refuse circuit "a circuit is a list of operations"))
-  (let ((maps (loop with count = (register-qubits register)
-                    for operation in circuit
-                    collect (%operation-map operation count))))
-    (setf (slot-value register 'hyperlattice)
-          (reduce #'%transformed maps :initial-value (register-hyperlattice register)))
+  (let ((steps (loop with count = (register-qubits register)
+                     for operation in circuit
+                     collect (%operation-maps operation count)))
+        (hyperlattice (register-hyperlattice register))
+        (success (register-success-probability register)))
+    (loop for maps in steps
+          for operation in circuit
+          do (multiple-value-bind (new probability)
+                 (if (rest maps)
+                     (funcall choose hyperlattice maps)
+                     (%outcome hyperlattice (car (first maps)) (cdr (first maps))))
+               (unless new
+                 (%refuse operation "no outcome of it can happen in the state before it"))
+               (setf hyperlattice new
+                     success (* success probability))))
+    (setf (slot-value register 'hyperlattice) hyperlattice
+          (slot-value register 'success-probability) success)
     register))
+
+(defmethod run-circuit ((register register) circuit)
+  "Go on with the mean."
+  (%advance register circuit #'%mean))
+
+(defmethod sample-circuit ((register register) circuit)
+  "Go on with one outcome."
+  (%advance register circuit (lambda (hyperlattice maps) (%drawn hyperlattice maps register))))
+
+(defmethod operation-outcomes ((register register) operation)
+  "One state for each linear map."
+  (%outcomes (register-hyperlattice register)
+             (%operation-maps operation (register-qubits register))))
 
 (defmethod apply-operation ((register register) operation)
   "A circuit of one operation."
   (run-circuit register (list operation)))
+
+;;; Measurement
+
+(defparameter *is-0* (%tabulated 2 2 (lambda (i j) (if (= 0 i j) 1 0)))
+  "The projection onto |0>.")
+
+(defun %measured (register hyperlattice qubit)
+  "The bit of QUBIT, drawn, with its probability and the state that belongs to it, in the state
+of HYPERLATTICE."
+  (flet ((branch (matrix)
+           (%outcome hyperlattice 1
+                     (place-linear-map (make-linear-map 2 (list (list (cons 0 matrix))))
+                                       (list qubit)
+                                       (make-list (register-qubits register)
+                                                  :initial-element 2)))))
+    (multiple-value-bind (state probability) (branch *is-1*)
+      (if (= 1 (%draw (list (- 1 probability) probability) (%generator register)))
+          (values 1 probability state)
+          (values 0 (- 1 probability) (branch *is-0*))))))
+
+(defmethod measure-qubits ((register register) qubits)
+  "Measure one qubit after another, and set the state once."
+  (unless (%proper-list-p qubits)
+    (%refuse qubits "the qubits to measure are a list"))
+  (%check-qubits qubits qubits (register-qubits register))
+  (let ((hyperlattice (register-hyperlattice register))
+        (bits (make-array (length qubits) :element-type 'bit))
+        (product 1))
+    (loop for qubit in qubits
+          for k from 0
+          do (multiple-value-bind (bit probability new) (%measured register hyperlattice qubit)
+               (setf (sbit bits k) bit
+                     product (* product probability)
+                     hyperlattice new)))
+    (setf (slot-value register 'hyperlattice) hyperlattice)
+    (values bits product)))
