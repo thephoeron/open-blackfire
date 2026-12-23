@@ -134,55 +134,130 @@ that is 0."
 (defun %drawn (hyperlattice maps register)
   "One of the outcomes of MAPS, drawn, and the sum of their probabilities. The outcome is NIL
 when that is 0."
-  (let ((factors (loop for (nil . map) in maps collect (unitary-factor map))))
-    (if (notany #'null factors)
-        ;; The state does not matter, as for flips, so draw first and move it once.
-        (multiple-value-bind (position total)
-            (%one-drawn (loop for (weight) in maps
-                              for factor in factors
-                              collect (* weight factor))
-                        register)
-          (values (%outcome hyperlattice 1 (cdr (nth position maps))) total))
-        (let ((outcomes (%outcomes hyperlattice maps)))
-          (if outcomes
-              (multiple-value-bind (position total)
-                  (%one-drawn (mapcar #'car outcomes) register)
-                (values (cdr (nth position outcomes)) total))
-              (values nil 0))))))
+  (let ((outcomes (%outcomes hyperlattice maps)))
+    (if outcomes
+        (multiple-value-bind (position total) (%one-drawn (mapcar #'car outcomes) register)
+          (values (cdr (nth position outcomes)) total))
+        (values nil 0))))
 
-(defun %advance (register circuit choose)
-  "Change the state of REGISTER by CIRCUIT. When an operation has several outcomes, CHOOSE takes
-the present hyperlattice and the list of conses (WEIGHT . MAP), and returns the state to go on
-with, or NIL when nothing can happen, and the sum of the probabilities. Make every linear map
-first, and set the state once."
+;;; Outcomes that don't depend on the state, as conses (WEIGHT . MAP)
+
+(defun %certain (maps)
+  "The only one of MAPS, or NIL when there are more."
+  (if (rest maps) nil (first maps)))
+
+(defun %drawn-ahead (maps register)
+  "One of MAPS, drawn, when each has the same probability in every state, as those of flips
+have. Otherwise NIL. The weight makes the probability that of all MAPS."
+  (let ((factors (loop for (nil . map) in maps collect (unitary-factor map))))
+    (when (notany #'null factors)
+      (multiple-value-bind (position total)
+          (%one-drawn (loop for (weight) in maps
+                            for factor in factors
+                            collect (* weight factor))
+                      register)
+        (cons (/ total (nth position factors)) (cdr (nth position maps)))))))
+
+;;; Circuits
+
+(defclass circuit-step ()
+  ((operation :initarg :operation :reader step-operation
+              :documentation "The operation, as the circuit has it.")
+   (qubits :initarg :qubits :reader step-qubits
+           :documentation "The list of the qubits that it names.")
+   (maps :initarg :maps :accessor step-maps
+         :documentation "The outcomes that are left, as a list of conses (WEIGHT . MAP), each on those
+qubits only."))
+  (:documentation "An operation of a circuit, checked."))
+
+(defun %circuit-steps (circuit count)
+  "The CIRCUIT-STEPs of CIRCUIT on COUNT qubits. Signals an OPERATION-ERROR when an operation is
+malformed or not exact."
   (unless (%proper-list-p circuit)
     (%refuse circuit "a circuit is a list of operations"))
-  (let ((steps (loop with count = (register-qubits register)
-                     for operation in circuit
-                     collect (%operation-maps operation count)))
-        (hyperlattice (register-hyperlattice register))
-        (success (register-success-probability register)))
-    (loop for maps in steps
-          for operation in circuit
-          do (multiple-value-bind (new probability)
-                 (if (rest maps)
-                     (funcall choose hyperlattice maps)
-                     (%outcome hyperlattice (car (first maps)) (cdr (first maps))))
+  (loop for operation in circuit
+        collect (multiple-value-bind (found qubits) (%quantum-operation operation count)
+                  (make-instance 'circuit-step
+                                 :operation operation
+                                 :qubits qubits
+                                 :maps (quantum-operation-maps found)))))
+
+(defun %never-fails-p (step)
+  "True when the only outcome left of STEP can happen in every state."
+  (unitary-factor (cdr (first (step-maps step)))))
+
+(defun %after-all (hyperlattice steps)
+  "The state of HYPERLATTICE after STEPS, which have one outcome left each, and the probability of
+all of them. The state is NIL when that is 0."
+  (multiple-value-bind (new trace)
+      (handler-case (transform-in-turn (loop for step in steps
+                                             collect (cons (cdr (first (step-maps step)))
+                                                           (step-qubits step)))
+                                       hyperlattice)
+        ;; The maps are on the factors of HYPERLATTICE, so only a state that goes to 0 is refused.
+        (hyperlattice-error () (values nil 0)))
+    (values new (* trace (reduce #'* steps :key (lambda (step) (car (first (step-maps step)))))))))
+
+(defun %impossible-step (hyperlattice steps)
+  "The first of STEPS, which have one outcome left each, that takes the state of HYPERLATTICE to 0."
+  (dolist (step steps)
+    (setf hyperlattice (or (%after-all hyperlattice (list step))
+                           (return step)))))
+
+(defun %advance (register circuit settle choose)
+  "Change the state of REGISTER by CIRCUIT. SETTLE takes the outcomes of an operation, conses
+(WEIGHT . MAP), and returns the one to go on with when it needs no state for that, or NIL.
+Otherwise CHOOSE takes the present hyperlattice and the outcomes, and returns the state to go on
+with, or NIL when nothing can happen, and the sum of the probabilities. All settled operations
+between two others are done in one call. Check every operation first, and set the state once."
+  (let* ((count (register-qubits register))
+         (steps (%circuit-steps circuit count))
+         (hyperlattice (register-hyperlattice register))
+         (success (register-success-probability register))
+         (settled '())
+         (safe t))
+    (labels ((go-on (new probability impossible)
                (unless new
-                 (%refuse operation "no outcome of it can happen in the state before it"))
+                 (%refuse (step-operation (funcall impossible))
+                          "no outcome of it can happen in the state before it"))
                (setf hyperlattice new
-                     success (* success probability))))
+                     success (* success probability)))
+             (catch-up ()
+               (when settled
+                 (let ((run (reverse settled)))
+                   (multiple-value-bind (new probability) (%after-all hyperlattice run)
+                     (go-on new probability (lambda () (%impossible-step hyperlattice run))))
+                   (setf settled '()
+                         safe t)))))
+      (dolist (step steps)
+        (let ((maps (step-maps step)))
+          ;; Nothing is drawn for a run that has ended before.
+          (when (and (rest maps) (not safe))
+            (catch-up))
+          (let ((one (funcall settle maps)))
+            (cond (one
+                   (setf (step-maps step) (list one)
+                         safe (and safe (%never-fails-p step)))
+                   (push step settled))
+                  (t
+                   (catch-up)
+                   (multiple-value-bind (new probability)
+                       (funcall choose hyperlattice (%placed-maps maps (step-qubits step) count))
+                     (go-on new probability (lambda () step))))))))
+      (catch-up))
     (setf (slot-value register 'hyperlattice) hyperlattice
           (slot-value register 'success-probability) success)
     register))
 
 (defmethod run-circuit ((register register) circuit)
   "Go on with the mean."
-  (%advance register circuit #'%mean))
+  (%advance register circuit #'%certain #'%mean))
 
 (defmethod sample-circuit ((register register) circuit)
   "Go on with one outcome."
-  (%advance register circuit (lambda (hyperlattice maps) (%drawn hyperlattice maps register))))
+  (%advance register circuit
+            (lambda (maps) (or (%certain maps) (%drawn-ahead maps register)))
+            (lambda (hyperlattice maps) (%drawn hyperlattice maps register))))
 
 (defmethod operation-outcomes ((register register) operation)
   "One state for each linear map."

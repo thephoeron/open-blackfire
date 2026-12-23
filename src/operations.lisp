@@ -12,7 +12,7 @@
 (defun %check-qubits (qubits operation count)
   "Signal an error unless QUBITS are different numbers of the COUNT qubits."
   (dolist (qubit qubits)
-    (unless (typep qubit `(integer 0 (,count)))
+    (unless (and (integerp qubit) (< -1 qubit count))
       (%refuse operation "~S is no qubit: the qubits are the integers from 0 below ~D"
                qubit count)))
   (unless (= (length qubits) (length (remove-duplicates qubits)))
@@ -71,12 +71,16 @@ qubits it names. Signals an OPERATION-ERROR when it is malformed or not exact."
   (unless (typep count '(integer 1))
     (%refuse count "a number of qubits is a positive integer")))
 
+(defun %placed-maps (maps qubits count)
+  "MAPS, a list of conses (WEIGHT . MAP), with each map on QUBITS among COUNT."
+  (loop with factors = (make-list count :initial-element 2)
+        for (weight . map) in maps
+        collect (cons weight (place-linear-map map qubits factors))))
+
 (defun %operation-maps (operation count)
   "The outcomes of OPERATION on COUNT qubits, as a list of conses (WEIGHT . MAP)."
   (multiple-value-bind (found qubits) (%quantum-operation operation count)
-    (loop with factors = (make-list count :initial-element 2)
-          for (weight . map) in (quantum-operation-maps found)
-          collect (cons weight (place-linear-map map qubits factors)))))
+    (%placed-maps (quantum-operation-maps found) qubits count)))
 
 (defun operation-maps (operation qubits)
   "The linear maps of OPERATION on a register of QUBITS qubits, as a fresh list of

@@ -53,7 +53,8 @@
                (:file "binomial")
                (:file "register")
                (:file "gates")
-               (:file "noise"))
+               (:file "noise")
+               (:file "whole-circuits"))
   :perform (asdf:test-op (op c)
              (uiop:symbol-call '#:cl-falsify '#:test-system "OPEN-BLACKFIRE-TEST:ALL")))
 

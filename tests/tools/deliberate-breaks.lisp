@@ -417,7 +417,60 @@ is the old one."
          '(every-noise-for-every-chance)))
   "Breaks of noise, measurement and draws.")
 
-(setf *breaks* (append *breaks* *register-breaks* *noise-breaks*))
+(defparameter *circuit-breaks*
+  (list
+   (list "a run of operations is done from the last to the first"
+         (wrapped '%after-all '(hyperlattice steps) '(funcall original hyperlattice (reverse steps)))
+         '(circuits-agree-with-whole-matrices long-circuits-agree-with-whole-matrices
+           long-circuits-agree-with-amplitudes a-thousand-qubits whole-circuits-are-their-operations))
+   (list "the last operation before the end is forgotten"
+         (wrapped '%after-all '(hyperlattice steps)
+                  '(funcall original hyperlattice (if (rest steps) (butlast steps) steps)))
+         '(circuits-agree-with-whole-matrices long-circuits-agree-with-whole-matrices
+           whole-circuits-are-their-operations))
+   (list "operations before a mean are done after it"
+         '(let ((original #'blackfire/register::%advance))
+           (setf (fdefinition 'blackfire/register::%advance)
+            (lambda (register circuit settle choose)
+              (funcall original register
+                       (if (listp (rest circuit))
+                           (stable-sort (copy-list circuit) #'<
+                                        :key (lambda (operation)
+                                               (if (and (consp operation)
+                                                        (member (first operation) (noise-names)))
+                                                   0
+                                                   1)))
+                           circuit)
+                       settle choose))))
+         '(noise-agrees-with-whole-matrices whole-circuits-are-their-operations))
+   (list "an outcome drawn ahead counts with its own probability"
+         (wrapped '%drawn-ahead '(maps register)
+                  '(let ((drawn (funcall original maps register)))
+                    (when drawn (rassoc (cdr drawn) maps))))
+         '(samples-are-outcomes))
+   (list "outcomes are drawn ahead whatever the state"
+         '(let ((original (fdefinition 'blackfire/register::%drawn-ahead)))
+           (setf (fdefinition 'blackfire/register::%drawn-ahead)
+            (lambda (maps register)
+              (or (funcall original maps register)
+                  (nth (blackfire/register::%draw (loop with n = (length maps) repeat n collect (/ n))
+                                                  (blackfire/register::%generator register))
+                       maps)))))
+         '(samples-are-outcomes))
+   (list "outcomes are drawn past an operation that may be impossible"
+         '(setf (fdefinition 'blackfire/register::%never-fails-p) (constantly t))
+         '(whole-circuits-are-their-operations))
+   (list "a refusal names the last operation of a run"
+         (wrapped '%impossible-step '(hyperlattice steps)
+                  '(progn original hyperlattice (first (last steps))))
+         '(whole-circuits-are-their-operations))
+   (list "a run forgets the weights"
+         (wrapped '%after-all '(hyperlattice steps)
+                  '(let ((new (funcall original hyperlattice steps))) (values new 1)))
+         '(noise-agrees-with-whole-matrices)))
+  "Breaks of circuits that are done in one call.")
+
+(setf *breaks* (append *breaks* *register-breaks* *noise-breaks* *circuit-breaks*))
 
 (in-package #:open-blackfire-photonic-test)
 

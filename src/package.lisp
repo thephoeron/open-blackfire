@@ -33,7 +33,7 @@ system is in BLACKFIRE/REGISTER, and each back end is in a package of its own.")
                 #:linear-map-terms
                 #:place-linear-map
                 #:unitary-factor
-                #:transform
+                #:transform #:transform-in-turn
                 #:mix-states
                 #:hyperlattice-error)
   (:import-from #:cl-isaac
