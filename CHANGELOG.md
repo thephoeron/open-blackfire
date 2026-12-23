@@ -18,15 +18,18 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 - The conditions `operation-error` and `inexact-operation`. A gate that no complex
   rational matrix gives, such as T, is refused and never rounded.
 - `docs/register.md`, with every exported name and every gate, and
-  `t/tools/examples.lisp`, `t/tools/exports.lisp` and `t/tools/hasse-diagrams.lisp`,
-  which check its examples, check that nothing is missing, and draw its diagram.
+  `tests/tools/examples.lisp`, `tests/tools/exports.lisp` and
+  `tests/tools/hasse-diagrams.lisp`, which check its examples, check that nothing is
+  missing, and draw its diagram.
 - Tests of the register against whole matrices and against the photonic back end, and 20
   deliberate breaks. `BREAKS_PART` runs a part of the breaks.
 - ROADMAP.md, the plan for quantum gates and example states, with scripts in
-  `t/tools/gates/` that check what it says.
+  `tests/tools/gates/` that check what it says.
 
 ### Changed
 
+- The folder of the tests and their tools is `tests/`, and was `t/`. The systems and
+  packages keep their names.
 - `open-blackfire` depends on HYPERLATTICES 2.1.0 or later, which is not in Quicklisp:
   clone it into `~/quicklisp/local-projects/`. It had no dependency before.
 - CI checks HYPERLATTICES out from its main branch. The first push of a new branch runs

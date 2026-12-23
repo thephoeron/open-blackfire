@@ -255,12 +255,12 @@ jobs:
         timeout-minutes: 5
         run: |
           foreach ($shell in @('powershell', 'pwsh')) {
-            & $shell -NoProfile -ExecutionPolicy Bypass -File t/tools/run-tests-lispworks.ps1 -Lisp sbcl | Tee-Object -FilePath "runner-$shell.log"
+            & $shell -NoProfile -ExecutionPolicy Bypass -File tests/tools/run-tests-lispworks.ps1 -Lisp sbcl | Tee-Object -FilePath "runner-$shell.log"
             if ($LASTEXITCODE -ne 0) { throw "run-tests-lispworks.ps1 in $shell ended with status $LASTEXITCODE" }
             if (-not (Select-String -Path "runner-$shell.log" -Pattern '^LISPWORKS-TESTS-PASSED$' -Quiet)) { throw "run-tests-lispworks.ps1 in $shell did not print LISPWORKS-TESTS-PASSED" }
             "run-tests-lispworks.ps1 with SBCL in ${shell}: passed" | Add-Content $env:GITHUB_STEP_SUMMARY
           }
-          powershell -NoProfile -ExecutionPolicy Bypass -File t/tools/run-tests-lispworks.ps1 -Program no-such-lisp | Tee-Object -FilePath runner-fails.log
+          powershell -NoProfile -ExecutionPolicy Bypass -File tests/tools/run-tests-lispworks.ps1 -Program no-such-lisp | Tee-Object -FilePath runner-fails.log
           if ($LASTEXITCODE -ne 1) { throw "run-tests-lispworks.ps1 with no Lisp ended with status $LASTEXITCODE, where 1 was expected" }
           if (-not (Select-String -Path runner-fails.log -Pattern '^LISPWORKS-TESTS-FAILED$' -Quiet)) { throw 'run-tests-lispworks.ps1 with no Lisp did not print LISPWORKS-TESTS-FAILED' }
           'run-tests-lispworks.ps1 fails as it should when the Lisp is missing' | Add-Content $env:GITHUB_STEP_SUMMARY

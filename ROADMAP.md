@@ -19,15 +19,15 @@ HYPERLATTICES 2.1.0: see [The register and its gates](docs/register.md). Milesto
 4 are planned here and not built. Milestones 5 to 7 need plans of their own.
 
 **Evidence.** Letters such as (A) are sections of
-[t/tools/gates/output.txt](t/tools/gates/output.txt), which the five scripts in
-`t/tools/gates/` print. They use exact arithmetic and take under a minute
+[tests/tools/gates/output.txt](tests/tools/gates/output.txt), which the five scripts in
+`tests/tools/gates/` print. They use exact arithmetic and take under a minute
 together. "Drawn" means random with a recorded seed: a check on drawn cases
 corroborates a claim and does not prove it. The output is that of HYPERLATTICES 2.0.0.
 With 2.1.0 it is the same, but for times and the line of (V) on `bottom` and `top`, which
 2.1.0 mends. With either where ASDF can find it:
 
 ```
-sbcl --non-interactive --no-userinit --load t/tools/gates/actions.lisp
+sbcl --non-interactive --no-userinit --load tests/tools/gates/actions.lisp
 ```
 
 and the same for `numbers`, `cost`, `states` and `hierarchy`.
@@ -372,5 +372,5 @@ to find what the milestones missed.
 
 ## About this roadmap
 
-Written by Claude (Anthropic), with the evidence in `t/tools/gates/`,
+Written by Claude (Anthropic), with the evidence in `tests/tools/gates/`,
 orchestrated by "the Phoeron" Colin J.E. Lupton, who maintains the library.

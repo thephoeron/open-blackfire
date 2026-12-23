@@ -1,4 +1,4 @@
-;;;; t/tools/exports.lisp
+;;;; tests/tools/exports.lisp
 
 ;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
@@ -7,7 +7,7 @@
 ;;;; exported symbol has a heading there, in backquotes, and that every gate is
 ;;;; in its tables.  Prints each one that is missing, and exits 1 if any is.
 ;;;; From the repository root:
-;;;;   sbcl --non-interactive --no-userinit --load t/tools/exports.lisp
+;;;;   sbcl --non-interactive --no-userinit --load tests/tools/exports.lisp
 
 (load (merge-pathnames "quicklisp/setup.lisp" (user-homedir-pathname)))
 (push (uiop:getcwd) asdf:*central-registry*)

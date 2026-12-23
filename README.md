@@ -72,7 +72,7 @@ adds two vacuum ancilla modes, and a run is accepted with probability 1/9.
 CNOT is H, CZ, H on the target.
 
 A run may hold at most one CZ or CNOT. Postselected CZ gates don't cascade
-when the selection is made once, at the end: in `t/tools/cz-cascades.lisp`,
+when the selection is made once, at the end: in `tests/tools/cz-cascades.lisp`,
 200 drawn runs with one entangling gate all matched the ideal state vector,
 but only 130 of 200 with two, and 83 of 200 with three. Some were wholly
 wrong.
@@ -136,7 +136,7 @@ with its own gate matrices, and compare sampled groups with exact
 distributions by Wilson intervals. A pass means the predictions
 survived the trials run: they are corroborated, not proven.
 
-These tools live in `t/tools/`:
+These tools live in `tests/tools/`:
 
 - `coverage.lisp`: coverage with sb-cover, report in `./coverage/`.
 - `deliberate-breaks.lisp`: breaks the library on purpose, in a fresh SBCL for each
@@ -147,7 +147,7 @@ These tools live in `t/tools/`:
 - `cz-cascades.lisp`: the brute-force check behind the one-CZ limit.
 - `gates/`: the evidence for the [roadmap](./ROADMAP.md).
 
-With LispWorks on Windows, `t/tools/run-tests-lispworks.ps1` runs both
+With LispWorks on Windows, `tests/tools/run-tests-lispworks.ps1` runs both
 suites from the top of the checkout, the way CI runs them with the other
 Lisps. It starts `lw81.exe` from the `PATH` (`-Program` names another),
 which needs Quicklisp in `quicklisp\` under the folder that LispWorks'
@@ -155,7 +155,7 @@ which needs Quicklisp in `quicklisp\` under the folder that LispWorks'
 `quicklisp\local-projects\`:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File t/tools/run-tests-lispworks.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File tests/tools/run-tests-lispworks.ps1
 ```
 
 It shows what LispWorks printed and ends with `LISPWORKS-TESTS-PASSED` and
@@ -189,14 +189,14 @@ one. Results:
 | CMUCL | 21f (common-lisp.net binary release) | passes: core 24 tests, 1567 trials; photonic 17 tests, 1411 trials |
 | SBCL on macOS | 2.6.11 (Homebrew), macOS 26.7.3 arm64 | passes: core 24 tests, 1567 trials; photonic 17 tests, 1411 trials (2026-12-23) |
 | SBCL on Windows | 2.6.11 (sbcl.org installer), Windows Server 2025 x86-64, files with CR LF | passes: core 24 tests, 1567 trials; photonic 17 tests, 1411 trials (2026-12-23) |
-| LispWorks on Windows | 8.1.2 | passes: core 24 tests, 1567 trials; photonic 17 tests, 1411 trials (2026-12-23); not in CI, run by the maintainer with `t/tools/run-tests-lispworks.ps1` |
+| LispWorks on Windows | 8.1.2 | passes: core 24 tests, 1567 trials; photonic 17 tests, 1411 trials (2026-12-23, before the test folder was renamed from `t/` to `tests/`); not in CI, run by the maintainer with `tests/tools/run-tests-lispworks.ps1` |
 
 SBCL on Linux decides whether a CI run passes; each of the other Lisps shows
 its own result. macOS and Windows are optional: CI doesn't wait for them, and
 gives up on one that has no machine after 6 minutes. The Windows job checks every
 text file out with CR LF line ends, so the tests run on files with Windows
 line ends; that needs cl-falsify 0.1.2 or later. The library is also meant
-for LispWorks, which CI can't run: `t/tools/run-tests-lispworks.ps1` runs
+for LispWorks, which CI can't run: `tests/tools/run-tests-lispworks.ps1` runs
 the tests with it on Windows, by hand.
 
 ## About this release

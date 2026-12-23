@@ -38,7 +38,7 @@
   :version (:read-file-form "VERSION")
   :license "MIT"
   :depends-on ("open-blackfire" "cl-falsify")
-  :pathname "t/"
+  :pathname "tests/"
   :serial t
   :components ((:file "package")
                (:file "suite")
@@ -71,7 +71,7 @@
   :version (:read-file-form "VERSION")
   :license "MIT"
   :depends-on ("open-blackfire/back-ends/photonic" "cl-photonic" "cl-falsify")
-  :pathname "t/"
+  :pathname "tests/"
   :components ((:file "photonic"))
   :perform (asdf:test-op (op c)
              (uiop:symbol-call '#:cl-falsify '#:test-system "OPEN-BLACKFIRE-PHOTONIC-TEST:ALL")))

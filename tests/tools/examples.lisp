@@ -1,4 +1,4 @@
-;;;; t/tools/examples.lisp
+;;;; tests/tools/examples.lisp
 
 ;;;; Copyright (c) 2023--2026, "the Phoeron" Colin J.E. Lupton <thephoeron@protonmail.com>
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
@@ -7,7 +7,7 @@
 ;;;;
 ;;;; Runs every example in docs/ and compares what it returns with what
 ;;;; the page says.  From the repository root, on SBCL:
-;;;;   sbcl --non-interactive --no-userinit --load t/tools/examples.lisp
+;;;;   sbcl --non-interactive --no-userinit --load tests/tools/examples.lisp
 ;;;; runs each page in a fresh SBCL of its own, prints each example whose
 ;;;; result differs from the page, and exits 1 if any does.
 ;;;;
@@ -206,7 +206,7 @@ differences."
          (process (sb-ext:run-program (first sb-ext:*posix-argv*)
                                       (list "--non-interactive" "--no-userinit"
                                             "--eval" "(defvar cl-user::*examples-child* t)"
-                                            "--load" "t/tools/examples.lisp"
+                                            "--load" "tests/tools/examples.lisp"
                                             "--eval" form)
                                       :search t :output t :error nil)))
     (sb-ext:process-exit-code process)))

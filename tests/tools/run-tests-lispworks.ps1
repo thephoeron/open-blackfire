@@ -1,4 +1,4 @@
-# t/tools/run-tests-lispworks.ps1
+# tests/tools/run-tests-lispworks.ps1
 
 # Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 # Released under the MIT License. See open-blackfire/LICENSE for more information.
@@ -7,7 +7,7 @@
 # them with the other Lisps: it starts the Lisp on
 # .github/ci/run-tests.lisp from the top of this checkout.  From there:
 #
-#   powershell -NoProfile -ExecutionPolicy Bypass -File t/tools/run-tests-lispworks.ps1
+#   powershell -NoProfile -ExecutionPolicy Bypass -File tests/tools/run-tests-lispworks.ps1
 #
 # or the same with pwsh, with these options:
 #
@@ -27,7 +27,7 @@
 # status 0. It reads the Lisp's output line by line, so CR LF and LF read
 # alike.
 #
-# The other scripts in t/tools/ are Common Lisp.  This one is PowerShell
+# The other scripts in tests/tools/ are Common Lisp.  This one is PowerShell
 # because it starts the Lisp itself, from Windows.
 
 param(

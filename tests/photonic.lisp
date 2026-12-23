@@ -1,4 +1,4 @@
-;;;; t/photonic.lisp
+;;;; tests/photonic.lisp
 
 ;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.

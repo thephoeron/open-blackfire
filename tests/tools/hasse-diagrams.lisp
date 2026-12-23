@@ -1,4 +1,4 @@
-;;;; t/tools/hasse-diagrams.lisp
+;;;; tests/tools/hasse-diagrams.lisp
 
 ;;;; Copyright (c) 2023--2026, "the Phoeron" Colin J.E. Lupton <thephoeron@protonmail.com>
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
@@ -8,7 +8,7 @@
 ;;;;
 ;;;; Writes the Hasse diagram in docs/assets/images/hasse/ as SVG.  The order and the
 ;;;; images are computed by the library.  From the repository root:
-;;;;   sbcl --non-interactive --no-userinit --load t/tools/hasse-diagrams.lisp
+;;;;   sbcl --non-interactive --no-userinit --load tests/tools/hasse-diagrams.lisp
 
 (load (merge-pathnames "quicklisp/setup.lisp" (user-homedir-pathname)))
 (push (uiop:getcwd) asdf:*central-registry*)

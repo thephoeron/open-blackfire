@@ -1,4 +1,4 @@
-;;;; t/tools/deliberate-breaks.lisp
+;;;; tests/tools/deliberate-breaks.lisp
 
 ;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
@@ -10,7 +10,7 @@
 ;;;; whole suite on the unbroken library, which must pass.  Each break lives
 ;;;; only in its own child process, so nothing needs restoring.  From the
 ;;;; repository root:
-;;;;   sbcl --non-interactive --no-userinit --load t/tools/deliberate-breaks.lisp
+;;;;   sbcl --non-interactive --no-userinit --load tests/tools/deliberate-breaks.lisp
 ;;;; BREAKS_PART in the environment, 1/4, 2/4 and so on, runs a part of the breaks, so
 ;;;; that the parts can run at the same time.
 
