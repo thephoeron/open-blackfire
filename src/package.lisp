@@ -29,6 +29,8 @@ system is in BLACKFIRE/REGISTER, and each back end is in a package of its own.")
                 #:make-projection-quantum-hyperlattice
                 #:product-vector
                 #:make-linear-map
+                #:linear-map-terms
+                #:place-linear-map
                 #:unitary-factor
                 #:transform)
   (:export #:register
@@ -38,6 +40,18 @@ system is in BLACKFIRE/REGISTER, and each back end is in a package of its own.")
            #:apply-operation
            #:run-circuit
            #:operation-maps
+           #:gate
+           #:monomial-gate
+           #:diagonal-gate
+           #:permutation-gate
+           #:identity-gate
+           #:make-gate
+           #:gate-qubits
+           #:gate-map
+           #:gate-adjoint
+           #:controlled-gate
+           #:find-gate
+           #:gate-angle-count
            #:gate-names
            #:operation-error
            #:operation-error-operation
