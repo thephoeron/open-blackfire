@@ -4,6 +4,21 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-12-23
+
+### Added
+
+- A benchmark, in `benchmarks/` and the system `open-blackfire/benchmarks`. One command for
+  LispWorks and one for SBCL time circuits on the register, runs that are measured, noisy
+  runs, and the photonic back end, and write a file of results.
+- `benchmarks/published.sexp`, with times that others have published for the same circuits, each
+  with its paper and table, and `benchmarks/comparison.md`, a page that is written from them
+  and from the results.
+- A suite of tests for the benchmark, `open-blackfire/benchmarks/test`, which CI runs. It
+  judges no times.
+
+The library itself is that of 0.4.0.
+
 ## [0.4.0] - 2026-12-23
 
 ### Added

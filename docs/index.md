@@ -7,7 +7,7 @@
 </blockquote>
 
 Vendor-agnostic Quantum Computing framework for Common Lisp. These pages document
-version 0.4.0.
+version 0.5.0.
 
 | Page | Package | Contents |
 | --- | --- | --- |
@@ -16,7 +16,8 @@ version 0.4.0.
 
 The [README](https://github.com/thephoeron/open-blackfire#readme) describes the photonic
 back end, the package `blackfire/back-ends/photonic`, and how to install the library and
-run its tests. The [roadmap](https://github.com/thephoeron/open-blackfire/blob/main/ROADMAP.md)
+run its tests. [Benchmarks](https://github.com/thephoeron/open-blackfire/tree/main/benchmarks)
+times the register beside published times of other simulators. The [roadmap](https://github.com/thephoeron/open-blackfire/blob/main/ROADMAP.md)
 says what comes next.
 
 ---
