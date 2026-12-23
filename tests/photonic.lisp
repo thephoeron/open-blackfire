@@ -9,10 +9,10 @@
 ;;;; The reference is an ideal state-vector simulator written here, apart
 ;;;; from the library, with its own gate matrices, so that a wrong matrix in
 ;;;; the library can't agree with itself.  Exact distributions are compared
-;;;; with it to 1e-9; sampled groups are compared with the exact
-;;;; distributions by Wilson intervals at 1 - 1e-6 confidence per
-;;;; prediction, so a correct library fails a prediction about once in a
-;;;; million.  Property tests run at least 150 trials and ask for a failure
+;;;; with it to 1e-9; a count in a sampled group is compared with the exact
+;;;; probability by the binomial tail beyond it, so a correct library fails
+;;;; a prediction at most once in a million, however rare the outcome.
+;;;; Property tests run at least 150 trials and ask for a failure
 ;;;; rate below 1/50.  A pass corroborates; it never proves.
 
 (in-package #:cl-user)
@@ -37,7 +37,7 @@
 (defsuite hardening :parent all :documentation "Malformed runs, strangers and misuse.")
 
 (defparameter +tolerance+ 1d-9)
-(defparameter +confidence+ (- 1 1/1000000))
+(defparameter +chance+ 1/1000000)
 
 ;;; ------------------------------------------------------------------
 ;;; The ideal reference: state vectors, qubit 0 the most significant bit.
@@ -342,9 +342,62 @@ for the back end, with SWAPs and at most one CZ or CNOT."
 ;;; ------------------------------------------------------------------
 ;;; Statistics
 
+(defun binomial-term (count total p)
+  "The chance of exactly COUNT of TOTAL when each has chance P, a double."
+  (cond ((<= p 0) (if (zerop count) 1d0 0d0))
+        ((>= p 1) (if (= count total) 1d0 0d0))
+        (t (exp (+ (loop for i from 1 to (min count (- total count))
+                         sum (log (/ (float (+ (- total i) 1) 1d0) i)))
+                   (* count (log p))
+                   (* (- total count) (log (- 1 p))))))))
+
+(defun binomial-tail (count total p)
+  "The chance that a count is as far from its mean TOTAL P as COUNT, or
+farther, on the same side, but for terms below 1e-30."
+  (let* ((p (float p 1d0))
+         (up (>= count (* total p))))
+    (loop for k = count then (if up (1+ k) (1- k))
+          while (<= 0 k total)
+          for term = (binomial-term k total p)
+          sum term
+          until (<= term 1d-30))))
+
+(defun agrees-p (count total p)
+  "True unless COUNT of TOTAL is so far from the probability P that chance
+puts it there less than once in a million.  P may be off by 1e-12, from
+rounding."
+  (let ((off (if (>= count (* total p)) 1d-12 -1d-12)))
+    (>= (binomial-tail count total (min 1 (max 0 (+ p off)))) (/ +chance+ 2))))
+
+(deftest binomial-tails
+    (:suite known-answers
+     :claim "BINOMIAL-TAIL agrees with exact sums of binomial terms, and AGREES-P accepts rare outcomes that a Wilson interval refuses")
+  (flet ((tail (count total p)
+           (flet ((term (k)
+                    (* (/ (loop with x = 1 for i below k do (setf x (* x (- total i))) finally (return x))
+                          (loop with x = 1 for i from 1 to k do (setf x (* x i)) finally (return x)))
+                       (expt p k) (expt (- 1 p) (- total k)))))
+             (if (>= count (* total p))
+                 (loop for k from count to total sum (term k))
+                 (loop for k from 0 to count sum (term k))))))
+    (dolist (case '((0 40 1/9) (4 40 1/9) (5 40 1/9) (17 40 1/9) (40 40 1/2) (0 1 1/2) (48 60 24/25) (60 60 24/25)))
+      (destructuring-bind (count total p) case
+        (let ((exact (tail count total p)))
+          (expect (<= (abs (- (binomial-tail count total p) exact)) (* 1d-9 exact))
+                  (format nil "~D of ~D at ~A" count total p))))))
+  (expect (= 1 (binomial-tail 0 30 0)))
+  (expect (= 0 (binomial-tail 1 30 0)))
+  (expect (= 1 (binomial-tail 30 30 1)))
+  (expect (agrees-p 1 215 0.000174d0) "1 of 215 at 0.000174")
+  (expect (not (agrees-p 1 1800 0)) "an impossible outcome, seen once")
+  (expect (not (agrees-p 1799 1800 1)) "a certain outcome, missed once")
+  (expect (agrees-p 200 1800 1/9))
+  (expect (not (agrees-p 280 1800 1/9)))
+  (expect (not (agrees-p 125 1800 1/9))))
+
 (deftest groups-agree-with-exact
     (:suite statistics :trials 40
-     :claim "In a group of 1800 runs of a run with one CZ or CNOT, the accepted fraction's Wilson interval at 1 - 1e-6 holds 1/9, and each basis state's frequency's interval holds its exact probability")
+     :claim "In a group of 1800 runs, the accepted runs agree with 1/9 when there is one CZ or CNOT, and each basis state's count agrees with its exact probability, by binomial tails of 1e-6")
   (with-factors ((run (runs :max-qubits 3 :max-length 4 :entangling '(1))) (seed (integers 0 (1- (expt 2 62)))))
     (destructuring-bind (n ops) run
       (let* ((source (make-photonic-sample-source n))
@@ -353,21 +406,19 @@ for the back end, with SWAPs and at most one CZ or CNOT."
              (accepted (sample-group-accepted group))
              (exact (exact-basis-distribution source ops)))
         (observe :accepted accepted)
-        (multiple-value-bind (lo hi) (wilson-interval accepted 1800 :confidence +confidence+)
-          (expect (if (find-if (lambda (op) (member (first op) '(:cz :cnot))) ops)
-                      (<= lo 1/9 hi)
-                      (= accepted 1800))
-                  "the accepted fraction agrees with the success probability"))
+        (expect (if (find-if (lambda (op) (member (first op) '(:cz :cnot))) ops)
+                    (agrees-p accepted 1800 1/9)
+                    (= accepted 1800))
+                "the accepted fraction agrees with the success probability")
         (when (plusp accepted)
           (dolist (e exact)
             (let ((k (or (cdr (assoc (car e) (sample-group-frequencies group) :test #'equal)) 0)))
-              (multiple-value-bind (lo hi) (wilson-interval k accepted :confidence +confidence+)
-                (expect (<= (- lo +tolerance+) (cdr e) (+ hi +tolerance+))
-                        (format nil "~A: ~D of ~D, exact ~,4F" (car e) k accepted (cdr e)))))))))))
+              (expect (agrees-p k accepted (cdr e))
+                      (format nil "~A: ~D of ~D, exact ~,4F" (car e) k accepted (cdr e))))))))))
 
 (deftest samples-agree-with-the-register
     (:suite statistics :trials 12
-     :claim "In a group of 600 runs of a circuit on 1 or 2 qubits, each basis state's frequency among the accepted samples has a Wilson interval at 1 - 1e-6 that holds the register's exact probability")
+     :claim "In a group of 600 runs of a circuit on 1 or 2 qubits, each basis state's count among the accepted samples agrees with the register's exact probability, by a binomial tail of 1e-6")
   (with-factors ((circuit (shared-circuits :max-qubits 2 :max-length 4)) (seed (integers 0 (1- (expt 2 62)))))
     (destructuring-bind (n exact radians) circuit
       (let* ((p (make-prng seed))
@@ -380,11 +431,9 @@ for the back end, with SWAPs and at most one CZ or CNOT."
           (loop for k below (expt 2 n)
                 for bits = (coerce (loop for q below n collect (bit-of k q n)) 'bit-vector)
                 for count = (or (cdr (assoc bits (sample-group-frequencies group) :test #'equal)) 0)
-                do (multiple-value-bind (low high)
-                       (wilson-interval count accepted :confidence +confidence+)
-                     (expect (<= (- low +tolerance+) (aref expected k) (+ high +tolerance+))
-                             (format nil "~A: ~D of ~D, exact ~A" bits count accepted
-                                     (aref expected k))))))))))
+                do (expect (agrees-p count accepted (aref expected k))
+                           (format nil "~A: ~D of ~D, exact ~A" bits count accepted
+                                   (aref expected k)))))))))
 
 ;;; ------------------------------------------------------------------
 ;;; Devices

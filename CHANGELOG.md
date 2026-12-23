@@ -4,6 +4,13 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Two tests of the photonic back end compared rare outcomes with an interval that is too
+  narrow for them, so a correct library failed now and then. They use exact binomial tails.
+
 ## [0.3.0] - 2026-12-23
 
 ### Added
