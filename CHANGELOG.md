@@ -4,6 +4,29 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.1] - 2026-12-23
+
+### Changed
+
+- `run-circuit` and `sample-circuit` do all the gates between two operations that need the
+  state in one call of `transform-in-turn`, new in HYPERLATTICES 2.3.0, which joins gates that
+  share a qubit. States, probabilities, draws and refusals are those of 0.5.0, in less time:
+  a GHZ state of 1,000 qubits and one probability take 4.7 ms in place of 1.6 s.
+- `sample-circuit` draws an outcome that doesn't depend on the state, such as a flip, before it
+  moves the state, so that it goes into the same call as the gates around it. The draws keep
+  their order, so a seed gives the bits that it gave.
+- `open-blackfire` depends on HYPERLATTICES 2.3.0 or later.
+- The benchmark gives a circuit to the register in parts of as many operations as there are
+  qubits. It gave one gate at a time, which nobody does who has the whole circuit. Its circuits
+  are the same, and so is its number.
+
+### Added
+
+- Tests of long circuits, against whole matrices, against the amplitudes of circuits on up to 70
+  qubits, on 1,000 qubits, and against the same operations one by one, with eight deliberate
+  breaks.
+- The first results of the benchmark from LispWorks, 8.1.2 on Windows, of version 0.5.0.
+
 ## [0.5.0] - 2026-12-23
 
 ### Added

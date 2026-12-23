@@ -7,7 +7,7 @@
 </blockquote>
 
 Vendor-agnostic Quantum Computing framework for Common Lisp. These pages document
-version 0.5.0.
+version 0.5.1.
 
 | Page | Package | Contents |
 | --- | --- | --- |

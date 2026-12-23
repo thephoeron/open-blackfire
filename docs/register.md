@@ -103,6 +103,11 @@ Changes the state of *register* by each operation of the list *circuit*, from th
 the last, and returns *register*. All the operations are checked before the first is
 applied, so an error leaves the register as it was.
 
+One call with a whole circuit gives the same state as one call for each operation, in less
+time. The gates go to HYPERLATTICES together, which joins those that share a qubit into one
+map where that map is no larger. Only an operation with several outcomes stands between them,
+and in `sample-circuit` not even that, when its probabilities are the same in every state.
+
 These two and the two readers are generic functions, with methods on `register`.
 
 ## Operations

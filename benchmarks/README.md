@@ -8,7 +8,7 @@ the benchmark, how to read the page, and how to add to it.
 
 It needs Quicklisp in the home folder and, in `quicklisp/local-projects/`, what OPEN-BLACKFIRE
 itself needs there:
-[HYPERLATTICES](https://github.com/thephoeron/hyperlattices) 2.2.0 or later and
+[HYPERLATTICES](https://github.com/thephoeron/hyperlattices) 2.3.0 or later and
 [CL-ISAAC](https://github.com/thephoeron/cl-isaac) 2.0.0 or later, since Quicklisp's versions
 are older. With [cl-photonic](https://github.com/thephoeron/cl-photonic) there too, it times
 the photonic back end as well.

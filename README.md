@@ -133,7 +133,7 @@ PROTOCOL-PHI comes later.
 ## Installation
 
 Clone this repository, [HYPERLATTICES][] and [CL-ISAAC][] into
-`~/quicklisp/local-projects/`. HYPERLATTICES has to be version 2.2.0 or later and CL-ISAAC
+`~/quicklisp/local-projects/`. HYPERLATTICES has to be version 2.3.0 or later and CL-ISAAC
 2.0.0 or later, and Quicklisp has older ones: its CL-ISAAC 1.0.8 signals an error on SBCL
 after 256 random numbers. The photonic back end also needs [cl-photonic][], which is not in Quicklisp yet: clone it
 there too. Then:
