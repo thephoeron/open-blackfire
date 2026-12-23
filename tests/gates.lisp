@@ -104,9 +104,70 @@ the angle A with cos(A/2) not 0 has 1 in place of cos(A/2)."
             append (loop for others in (tuples (1- count) members)
                          collect (cons member others)))))
 
+;;; Why three values settle an angle. Let T be its half-tangent, and take the other angles
+;;; as fixed. The entries of the gate, and those of the textbook times LIBRARY-FACTOR, are
+;;;
+;;; - for a turn (:RX, :RY, :RZ, :ISING and the first angle of :U3), 1 and T times numbers,
+;;;   so polynomials of degree 1 or less in T, since cos(A/2) is taken out;
+;;; - for every other angle, numbers times 1, cos A, sin A or exp(+-i A), which are 1, 1 - T^2,
+;;;   2 T and (1 +- i T)^2 over 1 + T^2, but for the 1. So they are polynomials of degree 2 or
+;;;   less when multiplied by 1 + T^2.
+;;;
+;;; Two polynomials of degree 2 or less in each half-tangent are equal when they agree on
+;;; every choice of 3 values for each. A half turn has no half-tangent, and is compared too.
+
+(defun turn-angle-p (name position)
+  "True if the angle at POSITION of the gate NAME is that of a turn, whose cosine of the half
+LIBRARY-FACTOR takes out."
+  (and (zerop position) (member name '(:rx :ry :rz :ising :u3))))
+
+(defun divided-difference (points values)
+  "The divided difference of VALUES at POINTS. It is 0 for a polynomial of a degree less than
+the number of points minus 1."
+  (if (rest points)
+      (/ (- (divided-difference (rest points) (rest values))
+            (divided-difference (butlast points) (butlast values)))
+         (- (first (last points)) (first points)))
+      (first values)))
+
+(deftest entries-have-low-degree-in-each-half-tangent
+    (:suite gate-checks
+     :claim "On 6 values of one half-tangent T, with the other angles on the grid, the entries of each gate and of the textbook lie on polynomials of degree 1 for the angle of a turn, and of degree 2 when multiplied by 1 + T^2 for every other angle")
+  (let* ((angles (loop for m in '(0 1/2 1/3 -1/5 2/3 -3/4)
+                       collect (cons (/ (- 1 (* m m)) (+ 1 (* m m))) (/ (* 2 m) (+ 1 (* m m))))))
+         (points (loop for (c . s) in angles collect (/ s c))))
+    (flet ((low-degree-p (matrices degree)
+             (loop for k below (array-total-size (first matrices))
+                   for values = (loop for matrix in matrices collect (row-major-aref matrix k))
+                   always (loop for start from 0 to (- (length points) degree 2)
+                                for end = (+ start degree 2)
+                                always (zerop (divided-difference (subseq points start end)
+                                                                  (subseq values start end)))))))
+      (loop for (name nil number) in *signatures*
+            do (dotimes (position number)
+                 (let ((turn (turn-angle-p name position)))
+                   (dolist (others (tuples (1- number) *grid*))
+                     (loop for angle in angles
+                           for point in points
+                           for all = (append (subseq others 0 position) (list angle)
+                                             (nthcdr position others))
+                           for times = (if turn 1 (+ 1 (* point point)))
+                           collect (scaled times (gate-matrix
+                                                  (apply #'find-gate name
+                                                         (mapcar #'angle-argument all))))
+                             into gates
+                           collect (scaled (* times (library-factor name all))
+                                           (textbook-matrix name all))
+                             into textbook
+                           finally (expect (low-degree-p gates (if turn 1 2))
+                                           (format nil "~S, angle ~D" name position))
+                                   (expect (low-degree-p textbook (if turn 1 2))
+                                           (format nil "the textbook's ~S, angle ~D"
+                                                   name position))))))))))
+
 (deftest gates-equal-the-textbook-for-every-angle
     (:suite gate-checks
-     :claim "Each of the 23 gates has its textbook matrix times a known positive number, for 3 values of each half-tangent and the half turn. The entries times 1 + T^2 are polynomials of degree 2 or less in each half-tangent T, so this settles every angle")
+     :claim "Each of the 23 gates has its textbook matrix times a known positive number, for 3 values of each half-tangent and the half turn. In each half-tangent T the entries are polynomials of degree 1 or less for a turn, and become polynomials of degree 2 or less when multiplied by 1 + T^2 for every other angle, so this settles every angle")
   (let ((compared 0))
     (loop for (name qubits number) in *signatures*
           do (dolist (angles (tuples number *grid*))
@@ -240,7 +301,7 @@ the angle A with cos(A/2) not 0 has 1 in place of cos(A/2)."
 
 (deftest classes-say-what-a-gate-does-to-states
     (:suite gate-checks :trials 200 :evidence (:max-failure-rate 1/50)
-     :claim "After a drawn circuit, a DIAGONAL-GATE leaves the probability of every basis state as it was. A MONOMIAL-GATE takes a basis state to a basis state, and a PERMUTATION-GATE takes |+...+> to itself, as another MONOMIAL-GATE does only when the rows of its matrix have one sum")
+     :claim "After a drawn circuit, a DIAGONAL-GATE leaves the probability of every basis state as it was. A MONOMIAL-GATE, and no other gate, takes every basis state to a basis state, and a PERMUTATION-GATE takes |+...+> to itself, as another MONOMIAL-GATE does only when the rows of its matrix have one sum")
   (with-factors ((drawn (matrices)) (seed (integers 0 100000)))
     (destructuring-bind (qubits matrix) drawn
       (let* ((gate (make-gate matrix))
@@ -258,11 +319,13 @@ the angle A with cos(A/2) not 0 has 1 in place of cos(A/2)."
           (when (typep gate 'diagonal-gate)
             (expect-equal (counts (after circuit))
                           (counts (after (append circuit (list operation))))))
-          (let ((flips (loop for q below qubits
-                             for bit in (draw (one-of basis) prng)
-                             when (= 1 bit) collect (list :x q))))
-            (when (typep gate 'monomial-gate)
-              (expect (member 1 (counts (after (append flips (list operation))))))))
+          (expect-equal (typep gate 'monomial-gate)
+                        (loop for bits in basis
+                              for flips = (loop for q below qubits
+                                                for bit in bits
+                                                when (= 1 bit) collect (list :x q))
+                              always (and (member 1 (counts (after (append flips (list operation)))))
+                                          t)))
           (let ((all-h (loop for q below qubits collect (list :h q))))
             (when (typep gate 'permutation-gate)
               (expect (equalp (state-of (after all-h))
