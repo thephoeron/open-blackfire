@@ -1,22 +1,23 @@
 # OPEN-BLACKFIRE Roadmap
 
-What comes next, in order. The first five milestones build the hyperlattice
+What comes next, in order. The first six milestones build the hyperlattice
 virtual quantum system, with quantum gates and worked examples of quantum
 states, on the projection hyperlattices of [HYPERLATTICES][]. Nothing here
 is a promise of a release date.
 
 1. [A register and its exact gates](#1-a-register-and-its-exact-gates)
-2. [Operations with several outcomes](#2-operations-with-several-outcomes)
-3. [T, controlled Hadamard and turns by any angle](#3-t-controlled-hadamard-and-turns-by-any-angle)
-4. [Examples of quantum states](#4-examples-of-quantum-states)
-5. [States from samples](#5-states-from-samples)
-6. [PROTOCOL-PHI on the virtual quantum system](#6-protocol-phi-on-the-virtual-quantum-system)
-7. [The back ends](#7-the-back-ends)
-8. [Full review of the code](#8-full-review-of-the-code)
+2. [Gates as objects](#2-gates-as-objects)
+3. [Operations with several outcomes](#3-operations-with-several-outcomes)
+4. [T, controlled Hadamard and turns by any angle](#4-t-controlled-hadamard-and-turns-by-any-angle)
+5. [Examples of quantum states](#5-examples-of-quantum-states)
+6. [States from samples](#6-states-from-samples)
+7. [PROTOCOL-PHI on the virtual quantum system](#7-protocol-phi-on-the-virtual-quantum-system)
+8. [The back ends](#8-the-back-ends)
+9. [Full review of the code](#9-full-review-of-the-code)
 
-**Status.** Milestone 1 is built, in version 0.2.0, on the linear maps of
-HYPERLATTICES 2.1.0: see [The register and its gates](docs/register.md). Milestones 2 to
-4 are planned here and not built. Milestones 5 to 7 need plans of their own.
+**Status.** Milestones 1 and 2 are built, in versions 0.2.0 and 0.3.0, on the linear maps of
+HYPERLATTICES: see [The register and its gates](docs/register.md). Milestones 3 to
+5 are planned here and not built. Milestones 6 to 8 need plans of their own.
 
 **Evidence.** Letters such as (A) are sections of
 [tests/tools/gates/output.txt](tests/tools/gates/output.txt), which the five scripts in
@@ -90,7 +91,7 @@ here. HYPERLATTICES does not depend on OPEN-BLACKFIRE.
 ## What is built first
 
 Each step is one pull request, and starts when the one before it is merged, since the
-tests here load HYPERLATTICES. Steps 1 and 2 are done.
+tests here load HYPERLATTICES. Steps 1 to 4 are done.
 
 1. **HYPERLATTICES, linear maps**: the table above, with tests and documentation. It
    only adds names, so it is a minor release, 2.1.0. It also mends a small fault of
@@ -100,7 +101,10 @@ tests here load HYPERLATTICES. Steps 1 and 2 are done.
 2. **OPEN-BLACKFIRE, milestone 1**, on HYPERLATTICES 2.1.0. The system asks for that
    version by name, and CI checks HYPERLATTICES out as it does cl-photonic, since the
    Quicklisp dist of 2026-11-29 still has HYPERLATTICES of October 2023.
-3. The other milestones, in order. None of them needs another change to
+3. **HYPERLATTICES 2.2.0**: `transform` looks only at the factors where a map acts, and
+   `place-linear-map` puts a map on chosen factors, with its `unitary-factor`.
+4. **OPEN-BLACKFIRE, milestone 2**, on HYPERLATTICES 2.2.0.
+5. The other milestones, in order. None of them needs another change to
    HYPERLATTICES, as far as is known.
 
 ## How a gate acts
@@ -135,7 +139,7 @@ Toffoli and the root of SWAP among them, and against whole matrices (A).
   not compared with the published version. For one qubit the class and the table
   say the same. For more, the table may say less.
 - *Several outcomes.* Measurement, noise and gates that sometimes fail take one
-  state to a set of states (E). See milestone 2.
+  state to a set of states (E). See milestone 3.
 
 **Once every phase is known, the set has one member.** An event's probability in
 every state fixes the event, and a state's probability for every event fixes the
@@ -164,7 +168,7 @@ of two rational squares, no multiple of it is unitary with such entries (G).
 | `nand`, as a Toffoli gate and X on its target | yes |
 | `rotation`, `r[x]`, `r[y]`, `r[z]`, `u[1]`, `controlled-phase`, `ising`, for an angle A | exactly when tan(A/2) is rational or A is a half turn |
 | `u`, `u[2]`, `u[3]`, `d-theta`, `b[3]` | when that holds for each angle |
-| `pi/8` (T), `t-dagger`, `controlled-hadamard` | no; with one more qubit, yes (milestone 3) |
+| `pi/8` (T), `t-dagger`, `controlled-hadamard` | no; with one more qubit, yes (milestone 4) |
 | `u-theta`, `u2`, `u[0]` | PROTOCOL-PHI does not define them |
 
 **Universal computation is in the exact part.** The circuits over X, CNOT,
@@ -211,7 +215,7 @@ radians, so one circuit runs on both when it has no angles.*
   matrices, a `linear-map`. Two terms are enough for any number of controls:
   1 + P ⊗ (U − 1), for the event P that all controls are 1. `operation-maps`, on an
   operation such as `(:cnot 0 1)` and the number of qubits, returns the list of its
-  linear maps with their weights (milestone 2), which for a gate has one member.
+  linear maps with their weights (milestone 3), which for a gate has one member.
 - **Circuits** as the lists of operations that the photonic back end already
   takes, such as `((:h 0) (:cnot 0 1))`, so one circuit runs on both.
   `apply-operation` does one of them on a register, and `run-circuit` a list. With at
@@ -223,7 +227,80 @@ radians, so one circuit runs on both when it has no angles.*
 *Tests:* against whole matrices up to 4 qubits, as in (A) and (M); U and then
 U\* gives the start back; the photonic back end; circuits of 64 qubits.
 
-## 2. Operations with several outcomes
+## 2. Gates as objects
+
+*Built, in version 0.3.0, on HYPERLATTICES 2.2.0. [Its
+documentation](docs/register.md#gates-as-objects) has every name with examples.*
+
+In 0.2.0 each operation made the matrices of its gate, and their linear map on the whole
+register, every time it was applied. Here a gate is an object, made from its matrix once, and
+checked once.
+
+| Name | What it is |
+| --- | --- |
+| `gate`, a class, with `gate-qubits` and `gate-map` | a gate on qubits 0, 1 … of its own, with its phase, as a `linear-map` |
+| `make-gate` *matrix* | the gate with a multiple of *matrix*, checked, in the most specific class below |
+| `find-gate` *name* `&rest` *angles* | the gate of that name: a generic function with a method for each name |
+| `gate-angle-count` *name* | the number of angles that a name takes: a generic function that says 0 unless a method says more |
+| `gate-adjoint` *gate*, `controlled-gate` *gate* `&optional` *controls* | gates made from a gate |
+
+**The classes say how a gate acts.** Each holds the gates of which some *positive*
+multiple has the matrix described:
+
+| Class | Matrix | Gates |
+| --- | --- | --- |
+| `gate` | any | H, √X, RX, RY, U3, √SWAP, ISING, BARENCO, DEUTSCH |
+| `monomial-gate` | one entry in each row | Y |
+| `diagonal-gate` | nothing off the diagonal | Z, S, SDG, PHASE, RZ, CZ |
+| `permutation-gate` | one 1 in each row | X, SWAP, CNOT, TOFFOLI, FREDKIN, NAND |
+| `identity-gate` | 1 | ID |
+
+`diagonal-gate` and `permutation-gate` are under `monomial-gate`, which is under `gate`, and
+`identity-gate` is under both. A gate with angles gets the class of its matrix, so RX by a
+half turn is monomial.
+
+- *Each class is closed under products, adjoints and controls.* A product of matrices with
+  one entry in each row and column has that form again, and so for diagonal matrices and for
+  permutations. The adjoint has the mirrored places, and a permutation has its inverse for
+  its adjoint. A control puts a 1 on the diagonal for each basis state in which it is 0, and the
+  gate itself where it is 1. ∎ With a control the size of the matrix shows, which is why the
+  multiple has to be positive: −X is monomial and no permutation.
+- *What it says about events.* A `monomial-gate` takes basis states to basis states, up to a
+  phase. A `permutation-gate` also takes the state |+…+⟩ to itself, and a `diagonal-gate`
+  leaves the probability of every basis state as it was.
+- *One method adds a gate.* `find-gate` specializes on the name with `eql`, so a method in
+  any package gives a gate that works in circuits, under controls and on any register. A
+  gate with angles needs a method on `gate-angle-count` too, since in `(:rx 0 0)` only the
+  name says which 0 is a qubit. An operation can also begin with a gate itself.
+
+**Speed is no reason for the classes.** No method of `transform` asks for one: it sees by
+itself which factors a map touches, and whether its matrix is diagonal. What a gate made once
+saves is making it again and checking it. Whole circuits in milliseconds, by
+`tests/tools/circuits.lisp` in SBCL 2.6.11 on Linux, where two runs differ by up to half:
+
+| Circuit | Gates | 0.2.0 on HYPERLATTICES 2.1.0 | 0.2.0 on 2.2.0 | 0.3.0 on 2.2.0 |
+| --- | ---: | ---: | ---: | ---: |
+| Bell pair | 2 | 0.02 | 0.07 | 0.01 |
+| One turn of one qubit | 1 | 0.01 | 0.03 | 0.02 |
+| GHZ, 64 qubits | 64 | 23 | 14 | 0.7 |
+| Line cluster, 64 qubits | 127 | 32 | 16 | 1.2 |
+| Hidden bits, 64 qubits | 170 | 30 | 12 | 3.9 |
+| A turn of each of 64 qubits | 64 | 13 | 1.4 | 1.3 |
+| Drawn, 6 qubits | 30 | 3.2 | 2.9 | 0.6 |
+| Drawn, 10 qubits | 30 | 0.9 | 3.8 | 0.2 |
+
+A turn is made anew each time, which takes longer than applying it. A gate that is kept
+saves that.
+
+`operation-maps` keeps its meaning, and so does every name of 0.2.0.
+
+*Tests:* every gate against its textbook matrix for every angle, by 167 exact comparisons;
+the classes of drawn matrices, and of products, adjoints and controls, against the
+definitions written out; a gate added by a method. 1,500 drawn circuits, with 7,580
+operations, end in the same states in 0.2.0 and here, and each operation has the same matrix
+up to a positive factor.
+
+## 3. Operations with several outcomes
 
 An **operation** is a list of pairs of a rational *w* > 0 and a matrix K, with
 Σ*w*K\*K ≤ 1. It takes a state to the set of the states K*x*, each with the weight
@@ -260,7 +337,7 @@ reads the outcome, the mean is a mixed state of the register.
 *Not claimed:* different lists of matrices can give the same mean, so two
 operations are compared by what they do to states, not by their lists.
 
-## 3. T, controlled Hadamard and turns by any angle
+## 4. T, controlled Hadamard and turns by any angle
 
 **T exactly, with one more qubit.** Let ω = e^(iπ/4) and L = [[0, 1], [i, 0]], a
 unitary with L² = i. Replace each matrix M₀ + M₁ω by M₀ ⊗ 1 + M₁ ⊗ L. The result
@@ -297,11 +374,11 @@ and 2378/5741 to 0.00000001 (H). An angle in radians is replaced by the simplest
 such turn within a tolerance. The register adds up the bounds, which is enough,
 since errors of gates add at most. An angle given by tan(A/2) stays exact.
 
-## 4. Examples of quantum states
+## 5. Examples of quantum states
 
 Pages with runnable examples, pure and mixed, that show what a quantum
 hyperlattice does better and worse than other representations of the same state.
-Each is made by a circuit of milestones 1 to 3, and is a test too. Every example
+Each is made by a circuit of milestones 1 to 4, and is a test too. Every example
 that favours another representation stays.
 
 | Example | What it shows | For or against |
@@ -310,7 +387,7 @@ that favours another representation stays.
 | Any qubit | D, a discrete Wigner function, the Bloch vector and the density matrix hold the same (P) | against |
 | \|+i⟩ and (2\|0⟩ + \|1⟩)/√5 | For the first D is complex and the Wigner function has no negative value. For the second both have a value of −1/10. So they don't mark the same states as non-classical (P) | neither |
 | Half \|0⟩ and half \|1⟩, or half \|+⟩ and half \|−⟩ | one state: no representation here keeps how it was made (P) | neither |
-| Bloch vector (1, 0, 1)/√2 | not exact on one qubit: (20/29, 0, 21/29) is near it, and with the added qubit of milestone 3 it is exact | against |
+| Bloch vector (1, 0, 1)/√2 | not exact on one qubit: (20/29, 0, 21/29) is near it, and with the added qubit of milestone 4 it is exact | against |
 | Sure of both \|0⟩ and \|+⟩ | refused, as quantum mechanics does; a finite `quantum-lattice` accepts it (P) | for |
 | Bell state, and the mixture with its counts along z | D(00, Φ⁺) is 1/2 and 1/4, and the least sure event has rank 1 and 2 (Q) | for |
 | \|00⟩ + \|11⟩ and \|00⟩ − \|11⟩ | both are in \|00⟩ ∨ \|11⟩: the join says that a state is a superposition, not which (Q) | against |
@@ -333,13 +410,13 @@ a qubit's stabilizer states); A. Cabello, J. M. Estebaranz and G. García-Alcain
 [arXiv quant-ph/9706009v1](https://arxiv.org/abs/quant-ph/9706009v1). Whether the
 arXiv versions match the published papers has not been determined.
 
-## 5. States from samples
+## 6. States from samples
 
 A state built from groups of samples, such as those of the photonic back end, in
 place of a circuit. Counts along one axis give no phase (D), so it needs samples
 along several axes, or a set of states in place of one. Needs its own plan.
 
-## 6. PROTOCOL-PHI on the virtual quantum system
+## 7. PROTOCOL-PHI on the virtual quantum system
 
 A subclass of `phi:quantum-system` that holds a register, with methods on the
 main names of the gates in the table above, `measure`,
@@ -352,20 +429,20 @@ main names of the gates in the table above, `measure`,
   HYPERLATTICES have `standard-class` (V). The subclass holds a register in a slot, so
   the two never meet in one class.
 - PROTOCOL-PHI leaves open what `measure` returns, and its docstring calls it a
-  Bell measurement. Here it is to be the measurement of milestone 2, with the
+  Bell measurement. Here it is to be the measurement of milestone 3, with the
   outcome as its value.
 - `u-theta`, `u2`, `u[0]`, `hermitian`, `doubled` and `quantum-chaotic` have no
   definition to implement.
 
 Needs its own plan.
 
-## 7. The back ends
+## 8. The back ends
 
 The photonic back end becomes a full gate-model back end, and an adapter to a
 proposed stand-alone library for IBM's quantum cloud joins it. Each needs its own
 plan.
 
-## 8. Full review of the code
+## 9. Full review of the code
 
 The last milestone reviews all of the library, its tests and its documentation,
 to find what the milestones missed.

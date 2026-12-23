@@ -6,7 +6,7 @@
 ;;;; Written by Claude (Anthropic).  HEIGHTS, ESCAPE and WRITE-HASSE-SVG are those of
 ;;;; HYPERLATTICES, from its tests/tools/.
 ;;;;
-;;;; Writes the Hasse diagram in docs/assets/images/hasse/ as SVG.  The order and the
+;;;; Writes the Hasse diagrams in docs/assets/images/hasse/ as SVG.  The orders and the
 ;;;; images are computed by the library.  From the repository root:
 ;;;;   sbcl --non-interactive --no-userinit --load tests/tools/hasse-diagrams.lisp
 
@@ -38,18 +38,20 @@ zero up to it."
                (#\> (write-string "&gt;" out))
                (t (write-char char out))))))
 
-(defun write-hasse-svg (lattice label title path &key note mark)
+(defun write-hasse-svg (lattice label title path &key note mark
+                                                     (spacing 70) (margin 40))
   "Write the Hasse diagram of LATTICE to PATH. LABEL maps an element to its
 text; TITLE is the SVG's title, for screen readers. NOTE, when given, maps an
 element to a short text written to the right of its node, such as its
 probability. MARK, when given, maps an element to the color that fills its
-node, or to NIL for white."
+node, or to NIL for white. SPACING is the least distance between the middles of
+two nodes side by side, and MARGIN the space that the notes get at the right."
   (let* ((height (heights lattice))
          (top (loop for h being the hash-values of height maximize h))
          (rows (loop for r from 0 to top
                      collect (remove-if-not (lambda (x) (= r (gethash x height)))
                                             (elements lattice))))
-         (width (+ (max 160 (* 70 (reduce #'max rows :key #'length))) (if note 40 0)))
+         (width (+ (max 160 (* spacing (reduce #'max rows :key #'length))) (if note margin 0)))
          (depth (+ 60 (* 80 top)))
          (covers (covers lattice))
          (position (make-hash-table :test 'equal)))
@@ -58,7 +60,7 @@ node, or to NIL for white."
                    for x in row
                    for i from 0
                    do (setf (gethash x position)
-                            (cons (* (- width (if note 40 0)) (/ (+ i 1/2) k))
+                            (cons (* (- width (if note margin 0)) (/ (+ i 1/2) k))
                                   (- depth 30 (* 80 (gethash x height))))))))
       (place (first rows))
       (dolist (row (rest rows))
@@ -120,5 +122,21 @@ node, or to NIL for white."
   (write-hasse-svg *events* (lambda (x) (nth x *names*))
                    "Hasse diagram of events of two qubits, each with its image under CNOT beside it: |00> stays, |+0> and the Bell event P+ change places, so do |-0> and P-, and |10> and |11>, and the event B0 that the second bit is 0 changes places with the event E that both bits are equal"
                    path :note #'image-name)
+  (format t "~&wrote ~A~%" path))
+
+(defparameter *classes*
+  (make-poset '(identity-gate diagonal-gate permutation-gate monomial-gate gate)
+              (lambda (a b) (and (subtypep a b) t)))
+  "The classes of gates, ordered as CLOS has them.")
+
+(defun example-of (class)
+  "The name of a gate of CLASS and of no class under it."
+  (string (find class '(:id :z :x :y :h)
+                :key (lambda (name) (class-name (class-of (find-gate name)))))))
+
+(let ((path (merge-pathnames "docs/assets/images/hasse/gates.svg" (uiop:getcwd))))
+  (write-hasse-svg *classes* #'example-of
+                   "Hasse diagram of the five classes of gates, each with the name of a gate inside: IDENTITY-GATE with ID is under DIAGONAL-GATE with Z and PERMUTATION-GATE with X, both are under MONOMIAL-GATE with Y, and that is under GATE with H"
+                   path :note #'string-downcase :spacing 150 :margin 60)
   (format t "~&wrote ~A~%" path))
 (uiop:quit 0)

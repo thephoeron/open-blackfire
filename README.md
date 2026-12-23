@@ -12,7 +12,7 @@ Vendor-agnostic Quantum Computing framework for Common Lisp.
 
 ## Status
 
-Version 0.2.0 has the first part of a hyperlattice virtual quantum system:
+Version 0.3.0 has the first parts of a hyperlattice virtual quantum system:
 [a register of qubits and its exact gates](#a-register-of-qubits), in the package
 `blackfire/register`. Version 0.1.0 was a clean slate, which removed everything
 version 0.0.1 held (see [CHANGELOG.md](./CHANGELOG.md)). The `blackfire` package
@@ -53,7 +53,8 @@ complex rationals:
 ```
 
 There are 23 gates on one to three qubits, and `(:controlled (0 1) (:y 2))` adds any
-number of controls to one. A turn is given by the tangent of half its angle, a rational:
+number of controls to one. A gate is an object, made from its matrix by `make-gate`, and one
+method on `find-gate` adds a gate of your own. A turn is given by the tangent of half its angle, a rational:
 `(:rx 0 (:half-tangent 1/3))`. A gate that no complex rational matrix gives, such as T,
 is refused and never rounded. States with structure stay small: a GHZ state of 64 qubits
 has no cut above 2.
@@ -105,7 +106,7 @@ PROTOCOL-PHI comes later.
 ## Installation
 
 Clone this repository and [HYPERLATTICES][] into `~/quicklisp/local-projects/`.
-HYPERLATTICES has to be version 2.1.0 or later, and Quicklisp has an older one. The
+HYPERLATTICES has to be version 2.2.0 or later, and Quicklisp has an older one. The
 photonic back end also needs [cl-photonic][], which is not in Quicklisp yet: clone it
 there too. Then:
 
@@ -143,7 +144,8 @@ These tools live in `tests/tools/`:
   break, to show that the tests notice.
 - `examples.lisp`: runs every example in `docs/` and compares the result with the page.
 - `exports.lisp`: checks that `docs/register.md` has every exported name and every gate.
-- `hasse-diagrams.lisp`: writes the Hasse diagram in the documentation.
+- `hasse-diagrams.lisp`: writes the Hasse diagrams in the documentation.
+- `circuits.lisp`: times whole circuits.
 - `cz-cascades.lisp`: the brute-force check behind the one-CZ limit.
 - `gates/`: the evidence for the [roadmap](./ROADMAP.md).
 
@@ -180,16 +182,16 @@ one. Results:
 
 | Implementation | Version | Result |
 |----------------|---------|--------|
-| SBCL | 2.6.11 (sbcl.org binary release) | passes: core 24 tests, 1567 trials; photonic 17 tests, 1411 trials |
-| Clozure CL | 1.14 (binary release) | passes: core 24 tests, 1567 trials; photonic 17 tests, 1411 trials |
-| ECL | 21.2.1 (Ubuntu's package; ECL publishes no Linux binaries) | passes: core 24 tests, 1567 trials; photonic 17 tests, 1411 trials |
-| ABCL | 1.9.2 (abcl.org binary release) | passes: core 24 tests, 1567 trials; photonic 17 tests, 1411 trials |
-| Clasp | 3.0.1-432-g90f0ff882 (the developers' nightly Ubuntu 24.04 package) | passes: core 24 tests, 1567 trials; photonic 17 tests, 1411 trials |
-| CLISP | 2.49.93+ (Ubuntu's package 1:2.49.20210628.gitde01f0f-3.1build3) | passes: core 24 tests, 1567 trials; photonic 17 tests, 1411 trials |
-| CMUCL | 21f (common-lisp.net binary release) | passes: core 24 tests, 1567 trials; photonic 17 tests, 1411 trials |
-| SBCL on macOS | 2.6.11 (Homebrew), macOS 26.7.3 arm64 | passes: core 24 tests, 1567 trials; photonic 17 tests, 1411 trials (2026-12-23) |
-| SBCL on Windows | 2.6.11 (sbcl.org installer), Windows Server 2025 x86-64, files with CR LF | passes: core 24 tests, 1567 trials; photonic 17 tests, 1411 trials (2026-12-23) |
-| LispWorks on Windows | 8.1.2 | passes: core 24 tests, 1567 trials; photonic 17 tests, 1411 trials (2026-12-23, before the test folder was renamed from `t/` to `tests/`); not in CI, run by the maintainer with `tests/tools/run-tests-lispworks.ps1` |
+| SBCL | 2.6.11 (sbcl.org binary release) | passes: core 37 tests, 2675 trials; photonic 17 tests, 1411 trials |
+| Clozure CL | 1.14 (binary release) | passes: core 37 tests, 2675 trials; photonic 17 tests, 1411 trials |
+| ECL | 21.2.1 (Ubuntu's package; ECL publishes no Linux binaries) | passes: core 37 tests, 2675 trials; photonic 17 tests, 1411 trials |
+| ABCL | 1.9.2 (abcl.org binary release) | passes: core 37 tests, 2675 trials; photonic 17 tests, 1411 trials |
+| Clasp | 3.0.1-432-g90f0ff882 (the developers' nightly Ubuntu 24.04 package) | passes: core 37 tests, 2675 trials; photonic 17 tests, 1411 trials |
+| CLISP | 2.49.93+ (Ubuntu's package 1:2.49.20210628.gitde01f0f-3.1build3) | passes: core 37 tests, 2675 trials; photonic 17 tests, 1411 trials |
+| CMUCL | 21f (common-lisp.net binary release) | passes: core 37 tests, 2675 trials; photonic 17 tests, 1411 trials |
+| SBCL on macOS | 2.6.11 (Homebrew), macOS 26.7.3 arm64 | passes: core 37 tests, 2675 trials; photonic 17 tests, 1411 trials (2026-12-23) |
+| SBCL on Windows | 2.6.11 (sbcl.org installer), Windows Server 2025 x86-64, files with CR LF | passes: core 37 tests, 2675 trials; photonic 17 tests, 1411 trials (2026-12-23) |
+| LispWorks on Windows | 8.1.2 | passes: core 37 tests, 2675 trials; photonic 17 tests, 1411 trials (2026-12-23); not in CI, run by the maintainer with `tests/tools/run-tests-lispworks.ps1` |
 
 SBCL on Linux decides whether a CI run passes; each of the other Lisps shows
 its own result. macOS and Windows are optional: CI doesn't wait for them, and
@@ -201,7 +203,7 @@ the tests with it on Windows, by hand.
 
 ## About this release
 
-Version 0.2.0, with the register and its gates, was prepared by Claude (Anthropic),
+Version 0.3.0, with gates as objects, was prepared by Claude (Anthropic),
 orchestrated by "the Phoeron" Colin J.E. Lupton, who wrote OPEN-BLACKFIRE and
 maintains it.
 

@@ -5,7 +5,7 @@
 ;;; package named BLACKFIRE/ASDF (here as a nickname), so loading both
 ;;; files clashed.  Plain ASDF:DEFSYSTEM forms need no package of their own.
 
-;;; hyperlattices 2.1.0 is not in Quicklisp, which has an older version: clone
+;;; hyperlattices 2.2.0 is not in Quicklisp, which has an older version: clone
 ;;; https://github.com/thephoeron/hyperlattices into ~/quicklisp/local-projects/.
 
 (asdf:defsystem "open-blackfire"
@@ -17,10 +17,13 @@
   :mailto "thephoeron@protonmail.com"
   :version (:read-file-form "VERSION")
   :license "MIT"
-  :depends-on ((:version "hyperlattices" "2.1.0"))
+  :depends-on ((:version "hyperlattices" "2.2.0"))
   :components ((:module "src"
                 :serial t
                 :components ((:file "package")
+                             (:file "conditions")
+                             (:file "gate")
+                             (:file "gates")
                              (:file "operations")
                              (:file "register"))))
   :perform (asdf:load-op :after (op c)
@@ -42,7 +45,8 @@
   :serial t
   :components ((:file "package")
                (:file "suite")
-               (:file "register"))
+               (:file "register")
+               (:file "gates"))
   :perform (asdf:test-op (op c)
              (uiop:symbol-call '#:cl-falsify '#:test-system "OPEN-BLACKFIRE-TEST:ALL")))
 

@@ -14,6 +14,7 @@ a gate that has none is refused, never rounded.
 - [The gates](#the-gates)
 - [Angles](#angles)
 - [Controls](#controls)
+- [Gates as objects](#gates-as-objects)
 - [What a gate does to events](#what-a-gate-does-to-events)
 - [Linear maps](#linear-maps)
 - [What is refused](#what-is-refused)
@@ -107,14 +108,14 @@ These two and the two readers are generic functions, with methods on `register`.
 
 An operation is a list of a name, the qubits, and the angles if the gate has any:
 `(:h 0)`, `(:cnot 0 1)`, `(:rz 2 (:half-tangent 1/3))`. A circuit is a list of
-operations. The [photonic back end](../README.md#the-photonic-back-end) takes the same
+operations. In place of a name an operation can have [a gate itself](#gates-as-objects). The [photonic back end](../README.md#the-photonic-back-end) takes the same
 lists, for one-qubit gates, SWAP and at most one CZ or CNOT, so such a circuit runs on
 both when it has no angles. The back end takes an angle in radians, and the register
 takes one [by its half-tangent](#angles).
 
 ### `gate-names`
 
-The names of the gates, as a fresh list.
+The names of the gates below, as a fresh list. A gate that [a method adds](#adding-a-gate) is not in it.
 
 ```lisp
 (gate-names)
@@ -205,7 +206,7 @@ Lindemann and Weierstrass:
 ;; signals INEXACT-OPERATION: The register refused (:RX 0 1/2): no turn by 1/2 radians is exact: give (:half-tangent T), for the angle A with tan(A/2) = T, a rational, or :half-turn
 ```
 
-Turns by any angle, to an error that is known, are milestone 3 of the
+Turns by any angle, to an error that is known, are milestone 4 of the
 [roadmap](../ROADMAP.md).
 
 ## Controls
@@ -252,11 +253,158 @@ T = p/q the condition is that p² + q² is a square:
 (apply-operation *bell* '(:controlled (0) (:rx 1 (:half-tangent 3/4))))
 (probability (register-hyperlattice *bell*) *phi+*)  ; => 81/100
 (apply-operation *bell* '(:controlled (0) (:rx 1 (:half-tangent 1/2))))
-;; signals INEXACT-OPERATION: The register refused (:CONTROLLED (0) (:RX 1 (:HALF-TANGENT 1/2))): with a control, (:RX 1 (:HALF-TANGENT 1/2)) needs a root that is not rational
+;; signals INEXACT-OPERATION: The register refused (:CONTROLLED (0) (:RX 1 (:HALF-TANGENT 1/2))): with a control the gate needs a root that is not rational
 ```
 
 `:phase`, `:barenco` and `:deutsch` take a control for any T, since their entries are
 complex rationals as they stand.
+
+## Gates as objects
+
+An operation finds its gate by the name, and puts it on the qubits. The gate itself is an
+object. It is made from its matrix, on qubits 0, 1 … of its own, and is checked once.
+
+![Hasse diagram of the five classes of gates, each with the name of a gate inside: IDENTITY-GATE with ID is under DIAGONAL-GATE with Z and PERMUTATION-GATE with X, both are under MONOMIAL-GATE with Y, and that is under GATE with H](assets/images/hasse/gates.svg)
+
+### `gate`
+
+The class of all gates, and of those that have none of the forms below: `:h`, `:sqrt-x`,
+`:rx`, `:ry`, `:u3`, `:sqrt-swap`, `:ising`, `:barenco` and `:deutsch`, for most angles.
+
+### `monomial-gate`
+
+A `gate` whose matrix has one entry in each row that is not 0: `:y`. It takes basis states
+to basis states, up to a phase.
+
+### `diagonal-gate`
+
+A `monomial-gate` whose matrix is 0 off the diagonal: `:z`, `:s`, `:sdg`, `:phase`, `:rz` and
+`:cz`. It leaves the probability of every basis state as it was.
+
+### `permutation-gate`
+
+A `monomial-gate` with a *positive* multiple that has a single 1 in each row: `:x`, `:swap`,
+`:cnot`, `:toffoli`, `:fredkin` and `:nand`. It takes basis states to basis states without a
+phase, and |+…+⟩ to itself.
+
+### `identity-gate`
+
+A gate that is both, and so a positive multiple of 1: `:id`.
+
+The multiple is positive because a control makes a phase show: −1 is a `diagonal-gate` and no
+`identity-gate`. The classes say how a gate acts. They don't make it faster, since
+`transform` sees the form of a matrix by itself.
+
+### `make-gate` *matrix*
+
+The gate with *matrix* or any positive multiple of it, in the most specific class. A row's
+number has qubit 0 as its leftmost bit. The entries are rationals and complex rationals, and
+a matrix that is no multiple of a unitary matrix is refused.
+
+```lisp
+(defparameter *mixer* (make-gate #2A((3 #C(0 4)) (#C(0 4) 3))))
+(class-name (class-of *mixer*))    ; => GATE
+(class-name (class-of (make-gate #2A((0 1 0 0) (0 0 1 0) (0 0 0 1) (1 0 0 0)))))
+;; => PERMUTATION-GATE
+(make-gate #2A((1 1) (0 1)))
+;; signals OPERATION-ERROR: The register refused #2A((1 1) (0 1)): it is no multiple of a unitary matrix
+```
+
+An operation can begin with a gate:
+
+```lisp
+(defparameter *mixed* (run-circuit (make-register 1) (list (list *mixer* 0))))
+(density-matrix (register-hyperlattice *mixed*))
+;; => #2A((9/25 #C(0 -12/25)) (#C(0 12/25) 16/25))
+```
+
+### `gate-qubits` *gate*
+
+The number of qubits that *gate* acts on.
+
+### `gate-map` *gate*
+
+Its [linear map](#linear-maps) on that many qubits.
+
+```lisp
+(gate-qubits (find-gate :toffoli))  ; => 3
+(gate-map (find-gate :toffoli))    ; => #<LINEAR-MAP on 2^3, 2 terms>
+```
+
+### `find-gate` *name* `&rest` *angles*
+
+The gate of that name: a generic function, with a method for each name. A gate without angles
+is made when the library is loaded, and is the same object at every call. One with angles is
+made when it is asked for, so a circuit that uses it often is faster with the gate itself. A
+gate is a name of itself.
+
+```lisp
+(eq (find-gate :x) (find-gate :x))  ; => T
+(class-name (class-of (find-gate :rx '(:half-tangent 1/3))))  ; => GATE
+(class-name (class-of (find-gate :rx :half-turn)))  ; => MONOMIAL-GATE
+```
+
+### `gate-angle-count` *name*
+
+The number of angles that a name takes: a generic function that says 0 unless a method says
+more. In `(:rx 0 0)`, only the name says which 0 is a qubit.
+
+### `gate-adjoint` *gate*
+
+The gate that undoes *gate*, its phase included. It has the class of *gate*.
+
+### `controlled-gate` *gate* `&optional` *controls*
+
+*gate* with *controls* controls, 1 by default, on the qubits before its own. It has the class
+of *gate*, and [needs a root](#controls) as `:controlled` does.
+
+```lisp
+(defparameter *back* (gate-adjoint *mixer*))
+(run-circuit *mixed* (list (list *back* 0)))
+(density-matrix (register-hyperlattice *mixed*))  ; => #2A((1 0) (0 0))
+(gate-map (controlled-gate *mixer* 5))  ; => #<LINEAR-MAP on 2^6, 2 terms>
+```
+
+**Why the class stays.** The adjoint of a matrix has its entries in the mirrored places, and
+the adjoint of a permutation is its inverse. With controls the matrix has the block of the
+gate, scaled to be unitary, and 1 on the rest of the diagonal. So each form stays, and comes
+only from a gate that has it. Products stay in a class for the same reason, and can also fall
+into one under it: Y after Y is 1.
+
+### Adding a gate
+
+One method on `find-gate` adds a gate, in any package. It works in circuits, under controls and
+on any qubits:
+
+```lisp
+(defmethod find-gate ((name (eql :mixer)) &rest angles)
+  "The gate *MIXER*."
+  (declare (ignore angles))
+  *mixer*)
+
+(defparameter *three* (run-circuit (make-register 3) '((:x 2) (:controlled (2) (:mixer 0)))))
+(density-matrix (reduced-state (register-hyperlattice *three*) '(0)))
+;; => #2A((9/25 #C(0 -12/25)) (#C(0 12/25) 16/25))
+```
+
+A gate with angles needs a method on `gate-angle-count` as well. What it takes need not be an
+angle. This one adds a number to two qubits, modulo 4:
+
+```lisp
+(defmethod gate-angle-count ((name (eql :add)))
+  "One number."
+  1)
+
+(defmethod find-gate ((name (eql :add)) &rest angles)
+  "Add the integer in ANGLES to the number that two qubits hold, modulo 4."
+  (let ((matrix (make-array '(4 4) :initial-element 0)))
+    (dotimes (j 4 (make-gate matrix))
+      (setf (aref matrix (mod (+ j (first angles)) 4) j) 1))))
+
+(defparameter *sum* (run-circuit (make-register 2) '((:x 1) (:add 0 1 2))))
+(density-matrix (register-hyperlattice *sum*))
+;; => #2A((0 0 0 0) (0 0 0 0) (0 0 0 0) (0 0 0 1))
+```
 
 ## What a gate does to events
 
@@ -280,7 +428,7 @@ The [linear maps](https://github.com/thephoeron/hyperlattices/blob/main/docs/lin
 of *operation* on a register of *qubits* qubits, as a fresh list of conses of a weight *w*
 and a map K. The state R goes to the sum of *w* K R K\* over the list. A gate has one map,
 with the weight 1/*c* for its `unitary-factor` *c*. Operations with several outcomes, such
-as measurement, are milestone 2 of the roadmap, and will have more.
+as measurement, are milestone 3 of the roadmap, and will have more.
 
 ```lisp
 (operation-maps '(:h 1) 2)         ; => ((1/2 . #<LINEAR-MAP on 2^2, 1 term>))
@@ -303,7 +451,7 @@ as measurement, are milestone 2 of the roadmap, and will have more.
 
 An operation, a circuit or a number of qubits that a register can't use: an unknown name,
 a wrong number of arguments, a qubit that there is not or that is named twice, an argument
-that is no angle.
+that is no angle, a matrix that is no gate.
 
 ### `operation-error-operation` *condition*
 
@@ -329,7 +477,7 @@ An `operation-error` for a gate that exists and that no complex rational matrix 
 
 [PROTOCOL-PHI](https://github.com/thephoeron/protocol-phi/) names its gates as generic
 functions. Its documentation gives their matrices, and these are the operations with those
-matrices. The methods themselves are milestone 6 of the roadmap.
+matrices. The methods themselves are milestone 7 of the roadmap.
 
 | PROTOCOL-PHI 2.0.0 | Operation |
 | --- | --- |
@@ -345,7 +493,7 @@ matrices. The methods themselves are milestone 6 of the roadmap.
 | `controlled-phase` | `(:controlled (a) (:phase b A))` |
 | `b[3]`, `d-theta` | `:barenco`, `:deutsch` |
 | `toffoli`, `fredkin`, `nand` | `:toffoli`, `:fredkin`, `:nand` |
-| `pi/8`, `t-dagger`, `controlled-hadamard` | refused as inexact until milestone 3 |
+| `pi/8`, `t-dagger`, `controlled-hadamard` | refused as inexact until milestone 4 |
 | `u-theta`, `u2`, `u[0]` | none: PROTOCOL-PHI does not define them |
 
 PROTOCOL-PHI does not say which qubit of `nand` holds the result, and here it is the third.
@@ -373,7 +521,8 @@ qubits, and states without it double with every two qubits. Here are 64 qubits i
 ```
 
 The register agrees with quantum mechanics and does not make it fast. The
-[roadmap](../ROADMAP.md#what-it-costs) has measurements.
+[roadmap](../ROADMAP.md#what-it-costs) has measurements, and
+[`tests/tools/circuits.lisp`](../tests/tools/circuits.lisp) times whole circuits.
 
 ## Experiments
 
