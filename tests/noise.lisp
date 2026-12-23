@@ -395,7 +395,7 @@ a list of an operation and a function that takes a density matrix to the one aft
 
 (deftest impossible-outcomes-change-nothing
     (:suite noise-checks
-     :claim "A circuit that asks for an outcome of probability 0 is refused by RUN-CIRCUIT and SAMPLE-CIRCUIT, and leaves the state, the success probability and later draws as they were")
+     :claim "A circuit that asks for an outcome of probability 0 is refused by RUN-CIRCUIT and SAMPLE-CIRCUIT, and leaves the state and the success probability as they were")
   (let* ((is-1 (make-quantum-operation '((1 . #2A((0 0) (0 1))))))
          (two (make-quantum-operation '((1/2 . #2A((0 0) (0 1))) (1/2 . #2A((0 1) (0 0))))))
          (register (run-circuit (make-register 2 :seed 5) '((:h 1) (:lose 1 1/2))))

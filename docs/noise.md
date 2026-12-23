@@ -393,7 +393,8 @@ The same as for gates, with an [`operation-error`](register.md#operation-error):
 name, a wrong number of qubits or parameters, a chance below 0 or above 1. A float, or a rate
 of damping without a rational root, is an [`inexact-operation`](register.md#inexact-operation).
 A circuit that asks for something that can't happen is refused when it gets there, and leaves
-the register as it was before the circuit:
+the register in the state from before the circuit. What `sample-circuit` had drawn by then
+stays drawn, so a later run differs:
 
 ```lisp
 (run-circuit (make-register 1) '((:bit-flip 0 0.1)))

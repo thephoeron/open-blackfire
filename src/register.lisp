@@ -44,7 +44,8 @@ is applied, so an OPERATION-ERROR leaves REGISTER as it was."))
 
 (defgeneric sample-circuit (register circuit)
   (:documentation "Change the state of REGISTER by each operation of the list CIRCUIT, as
-RUN-CIRCUIT does, but draw one outcome of each operation that has several. Return REGISTER."))
+RUN-CIRCUIT does, but draw one outcome of each operation that has several. Return REGISTER.
+An OPERATION-ERROR leaves its state as it was."))
 
 (defgeneric operation-outcomes (register operation)
   (:documentation "What OPERATION can do to REGISTER, which stays as it is: a fresh list of
