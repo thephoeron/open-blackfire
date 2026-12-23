@@ -220,7 +220,7 @@ one. Results:
 | CMUCL | 21f (common-lisp.net binary release) | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials |
 | SBCL on macOS | 2.6.11 (Homebrew), macOS 26.7.3 arm64 | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials (2026-12-23) |
 | SBCL on Windows | 2.6.11 (sbcl.org installer), Windows Server 2025 x86-64, files with CR LF | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials (2026-12-23) |
-| LispWorks on Windows | 8.1.2 | version 0.3.0 passes: core 37 tests, 2675 trials; photonic 17 tests, 1411 trials (2026-12-23); not in CI, run by the maintainer with `tests/tools/run-tests-lispworks.ps1` |
+| LispWorks on Windows | 8.1.2 | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials (2026-12-23); not in CI, run by the maintainer with `tests/tools/run-tests-lispworks.ps1` |
 
 SBCL on Linux decides whether a CI run passes; each of the other Lisps shows
 its own result. macOS and Windows are optional: CI doesn't wait for them, and
