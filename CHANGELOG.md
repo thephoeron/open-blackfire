@@ -4,15 +4,33 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-23
 
 ### Added
 
+- The package `blackfire/register`: a register of qubits on a projection hyperlattice of
+  HYPERLATTICES, with `make-register`, `register-qubits`, `register-hyperlattice`,
+  `apply-operation` and `run-circuit`. Circuits are the lists of operations that the
+  photonic back end takes.
+- 23 exact gates, listed by `gate-names`, any number of controls with `:controlled`, and
+  turns by any angle A for which tan(A/2) is rational. `operation-maps` gives the linear
+  maps of an operation.
+- The conditions `operation-error` and `inexact-operation`. A gate that no complex
+  rational matrix gives, such as T, is refused and never rounded.
+- `docs/register.md`, with every exported name and every gate, and
+  `t/tools/examples.lisp`, `t/tools/exports.lisp` and `t/tools/hasse-diagrams.lisp`,
+  which check its examples, check that nothing is missing, and draw its diagram.
+- Tests of the register against whole matrices and against the photonic back end, and 20
+  deliberate breaks. `BREAKS_PART` runs a part of the breaks.
 - ROADMAP.md, the plan for quantum gates and example states, with scripts in
   `t/tools/gates/` that check what it says.
 
 ### Changed
 
+- `open-blackfire` depends on HYPERLATTICES 2.1.0 or later, which is not in Quicklisp:
+  clone it into `~/quicklisp/local-projects/`. It had no dependency before.
+- CI checks HYPERLATTICES out from its main branch. The first push of a new branch runs
+  the tests only when it differs from main in Lisp source or in the CI itself.
 - CI: only SBCL on Linux decides whether a run passes. SBCL on macOS and on
   Windows is optional, in the new workflow `other-systems.yml`, so a run no
   longer waits for them. That workflow stops when a machine is still missing
