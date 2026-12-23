@@ -108,8 +108,9 @@ These two and the two readers are generic functions, with methods on `register`.
 An operation is a list of a name, the qubits, and the angles if the gate has any:
 `(:h 0)`, `(:cnot 0 1)`, `(:rz 2 (:half-tangent 1/3))`. A circuit is a list of
 operations. The [photonic back end](../README.md#the-photonic-back-end) takes the same
-lists, so a circuit without angles runs on both. It takes an angle in radians, and the
-register takes one [by its half-tangent](#angles).
+lists, for one-qubit gates, SWAP and at most one CZ or CNOT, so such a circuit runs on
+both when it has no angles. The back end takes an angle in radians, and the register
+takes one [by its half-tangent](#angles).
 
 ### `gate-names`
 
