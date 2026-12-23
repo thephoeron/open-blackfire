@@ -22,8 +22,9 @@ HYPERLATTICES 2.1.0: see [The register and its gates](docs/register.md). Milesto
 [t/tools/gates/output.txt](t/tools/gates/output.txt), which the five scripts in
 `t/tools/gates/` print. They use exact arithmetic and take under a minute
 together. "Drawn" means random with a recorded seed: a check on drawn cases
-corroborates a claim and does not prove it. With HYPERLATTICES 2.0.0 where ASDF
-can find it:
+corroborates a claim and does not prove it. The output is that of HYPERLATTICES 2.0.0.
+With 2.1.0 it is the same, but for times and the line of (V) on `bottom` and `top`, which
+2.1.0 mends. With either where ASDF can find it:
 
 ```
 sbcl --non-interactive --no-userinit --load t/tools/gates/actions.lisp

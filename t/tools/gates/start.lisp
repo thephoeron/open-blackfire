@@ -5,7 +5,7 @@
 ;;;;
 ;;;; Evidence for the plan in ROADMAP.md. Nothing here is library code. Each
 ;;;; script runs by itself, from any directory, and needs hyperlattices 2.0.0
-;;;; where ASDF can find it:
+;;;; or later where ASDF can find it:
 ;;;;
 ;;;;   sbcl --non-interactive --no-userinit --load PATH/actions.lisp
 
@@ -20,6 +20,8 @@
 
 (defpackage #:open-blackfire-gates-evidence
   (:use #:common-lisp #:hyperlattices)
+  ;; hyperlattices 2.1.0 has a TRANSFORM-BASIS of its own, and these scripts another.
+  (:shadow #:transform-basis)
   (:documentation "Evidence for the gates and state examples of OPEN-BLACKFIRE."))
 
 (load (merge-pathnames "dense.lisp" *load-truename*))
