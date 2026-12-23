@@ -203,6 +203,12 @@ jobs:
           repository: thephoeron/hyperlattices
           path: hyperlattices
 
+      - name: Check out cl-isaac
+        uses: actions/checkout@v4
+        with:
+          repository: thephoeron/cl-isaac
+          path: cl-isaac
+
       - name: Show the line ends
         run: |
           $crlf = @(git ls-files --eol -- '*.lisp' '*.asd' | Select-String 'w/crlf').Count
