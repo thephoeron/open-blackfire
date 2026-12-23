@@ -19,6 +19,10 @@ is a promise of a release date.
 maps of HYPERLATTICES: see [The register and its gates](docs/register.md) and [Measurement
 and noise](docs/noise.md). Milestones 4 and 5 are planned here and not built. Milestones 6 to 8 need plans of their own.
 
+**Speed.** Since 0.5.0 [benchmarks/comparison.md](benchmarks/comparison.md) has the times of
+the register beside published times of other simulators, and those of each later version are
+added to it.
+
 **Evidence.** Letters such as (A) are sections of
 [tests/tools/gates/output.txt](tests/tools/gates/output.txt), which the five scripts in
 `tests/tools/gates/` print. They use exact arithmetic and take under a minute

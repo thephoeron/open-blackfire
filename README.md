@@ -12,9 +12,10 @@ Vendor-agnostic Quantum Computing framework for Common Lisp.
 
 ## Status
 
-Version 0.4.0 has the first parts of a hyperlattice virtual quantum system:
+Version 0.5.0 has the first parts of a hyperlattice virtual quantum system:
 [a register of qubits and its exact gates](#a-register-of-qubits), and [measurement and
-noise](#measurement-and-noise), in the package `blackfire/register`. Version 0.1.0 was a clean slate, which removed everything
+noise](#measurement-and-noise), in the package `blackfire/register`, and
+[a benchmark](#benchmarks) of them. Version 0.1.0 was a clean slate, which removed everything
 version 0.0.1 held (see [CHANGELOG.md](./CHANGELOG.md)). The `blackfire` package
 itself exports nothing yet.
 
@@ -144,15 +145,43 @@ there too. Then:
 The system `blackfire` is another name for `open-blackfire`. Loading either
 provides the module `BLACKFIRE` and adds `:blackfire` to `*features*`.
 
+## Benchmarks
+
+`benchmarks/` times the register and puts the times beside those that others have published
+for the same circuits: [the comparison](./benchmarks/comparison.md), and [how to run it and
+read it](./benchmarks/README.md). From the top of the checkout, in LispWorks and in SBCL:
+
+```
+lw81.exe -init - -siteinit - -build benchmarks/run.lisp
+sbcl --dynamic-space-size 4GB --non-interactive --no-userinit --load benchmarks/run.lisp
+```
+
+The first results are from SBCL, on one thread of a 2.1 GHz Xeon. The published ones are from
+other machines, so a factor below 4 says little.
+
+| Circuit | OPEN-BLACKFIRE | Published |
+| --- | ---: | --- |
+| Bernstein-Vazirani, 1,000 qubits, and one probability | 1.0 s | FeynmanDD 0.2 s, DDSIM 0.3 s, SliQSim 104.6 s |
+| GHZ, 1,000 qubits, and one probability | 1.6 s | FeynmanDD 0.04 s, DDSIM 0.3 s, SliQSim 0.9 s |
+| GHZ, 100 qubits, 1,000 samples | 22 s | tensor trains, on 12 threads: MIMIQ 0.003 s, Qiskit 0.02 s, QMatchaTea 2.82 s, Quimb 14.34 s |
+| GHZ, 64 qubits, 30,000 noisy runs | 1200 s | stochastic DDSIM 2.72 s, on several cores; Qiskit and Atos QLM more than 3600 s |
+
+So the register is slower than decision diagrams on most of these, and far slower at many
+samples or noisy runs: a measurement uses up the state, so every sample runs the circuit
+again. The last two times are scaled up from 100 runs, and the papers of those two circuits
+don't give the order of their gates. All of the register's results are exact.
+
 ## Running the Tests
 
 The tests use [cl-falsify][], which is not in Quicklisp yet: clone it into
 `~/quicklisp/local-projects/` first. Then:
 
 ```lisp
-(ql:quickload '("open-blackfire/test" "open-blackfire/back-ends/photonic/test"))
+(ql:quickload '("open-blackfire/test" "open-blackfire/back-ends/photonic/test"
+                "open-blackfire/benchmarks/test"))
 (asdf:test-system "open-blackfire")
 (asdf:test-system "open-blackfire/back-ends/photonic")
+(asdf:test-system "open-blackfire/benchmarks")
 ```
 
 Each test states a prediction that could be false, and the property tests
@@ -163,7 +192,8 @@ the back end with an ideal state-vector simulator written in the test file,
 with its own gate matrices, and compare sampled groups with exact
 distributions by binomial tails. Noise is compared with what it does to a density
 matrix, by whole matrices and partial traces, and drawn runs with the mean by binomial
-tails too. A pass means the predictions
+tails too. The tests of the benchmark check its circuits, its noise and its page, and judge no
+times. A pass means the predictions
 survived the trials run: they are corroborated, not proven.
 
 These tools live in `tests/tools/`:
@@ -178,8 +208,8 @@ These tools live in `tests/tools/`:
 - `cz-cascades.lisp`: the brute-force check behind the one-CZ limit.
 - `gates/`: the evidence for the [roadmap](./ROADMAP.md).
 
-With LispWorks on Windows, `tests/tools/run-tests-lispworks.ps1` runs both
-suites from the top of the checkout, the way CI runs them with the other
+With LispWorks on Windows, `tests/tools/run-tests-lispworks.ps1` runs all
+three suites from the top of the checkout, the way CI runs them with the other
 Lisps. It starts `lw81.exe` from the `PATH` (`-Program` names another),
 which needs Quicklisp in `quicklisp\` under the folder that LispWorks'
 `user-homedir-pathname` names, with cl-falsify, cl-photonic, HYPERLATTICES and CL-ISAAC in
@@ -190,7 +220,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tests/tools/run-tests-lispwo
 ```
 
 It shows what LispWorks printed and ends with `LISPWORKS-TESTS-PASSED` and
-exit status 0 when both suites pass, or `LISPWORKS-TESTS-FAILED` and exit
+exit status 0 when all three pass, or `LISPWORKS-TESTS-FAILED` and exit
 status 1. It works in Windows PowerShell 5.1 and in PowerShell 7, and reads
 CR LF and LF alike. CI runs it with SBCL (`-Lisp sbcl`) on Windows to check
 the script itself.
@@ -211,16 +241,16 @@ one. Results:
 
 | Implementation | Version | Result |
 |----------------|---------|--------|
-| SBCL | 2.6.11 (sbcl.org binary release) | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials |
-| Clozure CL | 1.14 (binary release) | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials |
-| ECL | 21.2.1 (Ubuntu's package; ECL publishes no Linux binaries) | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials |
-| ABCL | 1.9.2 (abcl.org binary release) | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials |
-| Clasp | 3.0.1-432-g90f0ff882 (the developers' nightly Ubuntu 24.04 package) | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials |
-| CLISP | 2.49.93+ (Ubuntu's package 1:2.49.20210628.gitde01f0f-3.1build3) | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials |
-| CMUCL | 21f (common-lisp.net binary release) | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials |
-| SBCL on macOS | 2.6.11 (Homebrew), macOS 26.7.3 arm64 | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials (2026-12-23) |
-| SBCL on Windows | 2.6.11 (sbcl.org installer), Windows Server 2025 x86-64, files with CR LF | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials (2026-12-23) |
-| LispWorks on Windows | 8.1.2 | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials (2026-12-23); not in CI, run by the maintainer with `tests/tools/run-tests-lispworks.ps1` |
+| SBCL | 2.6.11 (sbcl.org binary release) | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials; benchmark 17 tests, 763 trials |
+| Clozure CL | 1.14 (binary release) | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials; benchmark 17 tests, 763 trials |
+| ECL | 21.2.1 (Ubuntu's package; ECL publishes no Linux binaries) | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials; benchmark 17 tests, 763 trials |
+| ABCL | 1.9.2 (abcl.org binary release) | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials; benchmark 17 tests, 763 trials |
+| Clasp | 3.0.1-432-g90f0ff882 (the developers' nightly Ubuntu 24.04 package) | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials; benchmark 17 tests, 763 trials |
+| CLISP | 2.49.93+ (Ubuntu's package 1:2.49.20210628.gitde01f0f-3.1build3) | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials; benchmark 17 tests, 763 trials |
+| CMUCL | 21f (common-lisp.net binary release) | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials; benchmark 17 tests, 763 trials |
+| SBCL on macOS | 2.6.11 (Homebrew), macOS 26.7.3 arm64 | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials of version 0.4.0 (2026-12-23) |
+| SBCL on Windows | 2.6.11 (sbcl.org installer), Windows Server 2025 x86-64, files with CR LF | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials; benchmark 17 tests, 763 trials (2026-12-23) |
+| LispWorks on Windows | 8.1.2 | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials of version 0.4.0 (2026-12-23); the benchmark and its suite have not been run with LispWorks yet; not in CI, run by the maintainer with `tests/tools/run-tests-lispworks.ps1` |
 
 SBCL on Linux decides whether a CI run passes; each of the other Lisps shows
 its own result. macOS and Windows are optional: CI doesn't wait for them, and
@@ -232,7 +262,7 @@ the tests with it on Windows, by hand.
 
 ## About this release
 
-Version 0.4.0, with measurement and noise, was prepared by Claude (Anthropic),
+Version 0.5.0, with the benchmark, was prepared by Claude (Anthropic),
 orchestrated by "the Phoeron" Colin J.E. Lupton, who wrote OPEN-BLACKFIRE and
 maintains it.
 

@@ -1,0 +1,446 @@
+;;;; tests/benchmarks.lisp
+
+;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
+;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
+
+(in-package #:cl-user)
+
+(defpackage #:open-blackfire-benchmarks-test
+  (:use #:cl #:cl-falsify #:blackfire/benchmarks)
+  (:import-from #:blackfire/register
+                #:make-register
+                #:register-hyperlattice
+                #:run-circuit)
+  (:import-from #:hyperlattices
+                #:density-matrix)
+  (:export #:all))
+
+(in-package #:open-blackfire-benchmarks-test)
+
+;;; The cl-falsify suite for OPEN-BLACKFIRE/BENCHMARKS. It judges no time that it measures,
+;;; since times differ from machine to machine. It checks that the circuits are the ones that
+;;; the page names, that they leave the right states, that a run stays within its limits and
+;;; can be read back, and that the page says what the data say.
+
+(defsuite all :documentation "Every test of the benchmark and of the comparison.")
+(defsuite circuits :parent all :documentation "The circuits and their states.")
+(defsuite runs :parent all :documentation "Runs of the benchmark, and their limits.")
+(defsuite pages :parent all :documentation "The published figures and the page.")
+
+;;; A state vector of its own, exact: whole numbers and complex whole numbers, with a common
+;;; factor kept apart. Qubit 0 is the leftmost in |01...>.
+
+(defun gate-numbers (name)
+  "The entries a, b, c and d of [[a, b], [c, d]], a multiple of the textbook matrix of the
+gate NAME, and as a second value the sum |a|^2 + |c|^2. A turn is by the angle whose half has
+the cosine 2/sqrt(5) and the sine 1/sqrt(5)."
+  (ecase name
+    (:h (values '(1 1 1 -1) 2))
+    (:x (values '(0 1 1 0) 1))
+    (:s (values '(1 0 0 #C(0 1)) 1))
+    (:rx (values '(2 #C(0 -1) #C(0 -1) 2) 5))
+    (:ry (values '(2 -1 1 2) 5))
+    (:rz (values '(#C(2 -1) 0 0 #C(2 1)) 5))))
+
+(defun turn-pairs (vector place numbers)
+  "Apply the gate of NUMBERS to the qubit of weight 2^PLACE, in place in VECTOR."
+  (destructuring-bind (a b c d) numbers
+    (dotimes (index (length vector) vector)
+      (unless (logbitp place index)
+        (let* ((other (logior index (ash 1 place)))
+               (zero (aref vector index))
+               (one (aref vector other)))
+          (setf (aref vector index) (+ (* a zero) (* b one))
+                (aref vector other) (+ (* c zero) (* d one))))))))
+
+(defun vector-after (count circuit)
+  "The state vector of COUNT qubits after CIRCUIT, and as a second value the square of its
+length."
+  (let ((vector (make-array (expt 2 count) :initial-element 0)) (square 1))
+    (setf (aref vector 0) 1)
+    (loop for (name first second) in circuit
+          for place = (- count 1 first)
+          do (case name
+               (:cz (dotimes (index (length vector))
+                      (when (and (logbitp place index) (logbitp (- count 1 second) index))
+                        (setf (aref vector index) (- (aref vector index))))))
+               (:cnot (dotimes (index (length vector))
+                        (when (and (logbitp place index) (not (logbitp (- count 1 second) index)))
+                          (rotatef (aref vector index)
+                                   (aref vector (logior index (ash 1 (- count 1 second))))))))
+               (t (multiple-value-bind (numbers factor) (gate-numbers name)
+                    (setf square (* square factor))
+                    (turn-pairs vector place numbers)))))
+    (values vector square)))
+
+(defun square-of (number)
+  "The square of the absolute value of NUMBER, exactly."
+  (+ (* (realpart number) (realpart number)) (* (imagpart number) (imagpart number))))
+
+(defun chance-along (count circuit zero one)
+  "The exact chance that after CIRCUIT each of COUNT qubits is found along ZERO|0> + ONE|1>."
+  (multiple-value-bind (vector square) (vector-after count circuit)
+    (/ (square-of (loop for index below (length vector)
+                        sum (* (aref vector index)
+                               (expt one (logcount index))
+                               (expt zero (- count (logcount index))))))
+       square
+       (expt (+ (* zero zero) (* one one)) count))))
+
+(defun register-after (count circuit)
+  "The hyperlattice that holds the state after CIRCUIT, by the benchmark's own function."
+  (register-hyperlattice (blackfire/benchmarks::run-within-limits count circuit)))
+
+(defun circuit-maker (kind)
+  "The function from a number of qubits and a seed to a circuit of KIND."
+  (ecase kind
+    (:ghz (lambda (count seed) (declare (ignore seed)) (ghz count)))
+    (:ghz-chain (lambda (count seed) (declare (ignore seed)) (ghz-chain count)))
+    (:bernstein-vazirani (lambda (count seed) (declare (ignore seed)) (bernstein-vazirani count)))
+    (:clifford (lambda (count seed) (drawn-circuit #'clifford-gate count (* 6 count) seed)))
+    (:turns (lambda (count seed) (drawn-circuit #'turn-gate count (* 6 count) seed)))))
+
+(defun drawn-circuit (gate count length seed)
+  "A circuit of LENGTH gates on COUNT qubits, drawn by GATE from SEED."
+  (let ((draw (make-draw seed)))
+    (loop repeat length collect (funcall gate count draw))))
+
+(deftest circuits-leave-the-right-state
+    (:suite circuits :trials 150 :evidence (:max-failure-rate 1/40)
+     :claim "After every kind of circuit in the benchmark, the register gives the exact chances of a state vector computed apart from it, along |0...0> and along 2|0> + |1> on every qubit")
+  (with-factors ((kind (one-of '(:ghz :ghz-chain :bernstein-vazirani :clifford :turns)))
+                 (count (integers 2 6))
+                 (seed (integers 0 4294967295)))
+    (let* ((circuit (funcall (circuit-maker kind) count seed))
+           (space (register-after count circuit)))
+      (expect-equal (chance-along count circuit 1 0)
+                    (blackfire/benchmarks::product-probability space count '(1 0)))
+      (expect-equal (chance-along count circuit 2 1)
+                    (blackfire/benchmarks::product-probability space count '(2 1))))))
+
+(deftest published-circuits-are-the-published-ones
+    (:suite circuits
+     :claim "GHZ and BERNSTEIN-VAZIRANI have the gates of FeynmanDD's files exp/GHZ/100.qasm and exp/BV/bv100.qasm, copied here in short or for fewer qubits, and as many gates as Tables 4 and 5 give")
+  (expect-equal '((:h 0) (:cnot 0 1) (:cnot 0 2) (:cnot 0 3)) (subseq (ghz 100) 0 4))
+  (expect-equal '((:cnot 0 98) (:cnot 0 99)) (last (ghz 100) 2))
+  (expect-equal '((:h 0) (:h 1) (:h 2) (:x 3) (:h 3)
+                  (:cnot 0 3) (:cnot 1 3) (:cnot 2 3)
+                  (:h 0) (:h 1) (:h 2))
+                (bernstein-vazirani 4))
+  (loop for (count gates) in '((100 299) (500 1499) (1000 2999) (5000 14999))
+        do (expect-equal gates (length (bernstein-vazirani count)))
+           (expect-equal count (length (ghz count)))))
+
+;;; A density matrix of its own, for the noise as the paper defines it
+
+(defun kron-place (count qubit matrix)
+  "The function of a row and a column that gives the entry of MATRIX on QUBIT of COUNT, and of
+the identity on the others."
+  (let ((place (- count 1 qubit)))
+    (lambda (i j)
+      (if (= (logandc2 i (ash 1 place)) (logandc2 j (ash 1 place)))
+          (aref matrix (ldb (byte 1 place) i) (ldb (byte 1 place) j))
+          0))))
+
+(defun conjugated (entry density)
+  "K D K*, for the real matrix K with the entries that the function ENTRY gives, and D = DENSITY."
+  (let* ((side (array-dimension density 0))
+         (new (make-array (list side side) :initial-element 0)))
+    (dotimes (i side new)
+      (dotimes (j side)
+        (setf (aref new i j)
+              (loop for a below side
+                    unless (eql 0 (funcall entry i a))
+                      sum (loop for b below side
+                                sum (* (funcall entry i a) (aref density a b)
+                                       (funcall entry j b)))))))))
+
+(defun mixed (count qubit weighted-matrices density)
+  "The sum of W K D K* over WEIGHTED-MATRICES, a list of lists (W K), on QUBIT of COUNT."
+  (let ((sum (make-array (array-dimensions density) :initial-element 0)))
+    (loop for (weight matrix) in weighted-matrices
+          for term = (conjugated (kron-place count qubit matrix) density)
+          do (dotimes (k (array-total-size sum))
+               (incf (row-major-aref sum k) (* weight (row-major-aref term k)))))
+    sum))
+
+(defparameter *paper-noise*
+  (let ((one #2A((1 0) (0 1))) (x #2A((0 1) (1 0))) (z #2A((1 0) (0 -1)))
+        ;; Y is i times this real matrix, and the i falls out of Y D Y*.
+        (y #2A((0 -1) (1 0))))
+    (list `((999/1000 ,one) (1/4000 ,one) (1/4000 ,x) (1/4000 ,y) (1/4000 ,z))
+          `((1 #2A((1 0) (0 999/1000))) (1999/1000000 #2A((0 1) (0 0))))
+          `((999/1000 ,one) (1/1000 ,z))))
+  "Section II-B and Section V of the paper: depolarizing with 0.1 %, which puts I, X, Y or Z
+on the qubit, then damping, then a phase flip with 0.1 %.")
+
+(defun noisy-ghz-density (count)
+  "The density matrix of GHZ on COUNT qubits with *PAPER-NOISE* on each qubit of each gate."
+  (let ((density (make-array (list (expt 2 count) (expt 2 count)) :initial-element 0)))
+    (dolist (i (list 0 (ash 1 (1- count))))
+      (dolist (j (list 0 (ash 1 (1- count))))
+        (setf (aref density i j) 1/2)))
+    (flet ((spoil (qubit)
+             (dolist (noise *paper-noise*)
+               (setf density (mixed count qubit noise density)))))
+      (spoil 0)
+      (loop for target from 1 below count
+            for bit = (ash 1 (- count 1 target))
+            do (setf density
+                     (conjugated (lambda (i j)
+                                   (if (= i (if (logbitp (1- count) j) (logxor j bit) j)) 1 0))
+                                 density))
+               (spoil 0)
+               (spoil target)))
+    density))
+
+(deftest noise-is-the-noise-of-the-paper
+    (:suite circuits
+     :claim "The mean of the GHZ circuit WITH-NOISE is, entry for entry, a density matrix that is computed apart from it with the noise as the paper defines it, on 1, 2 and 3 qubits")
+  (loop for count from 1 to 3
+        for register = (run-circuit (make-register count) (with-noise (ghz count)))
+        do (expect (equalp (noisy-ghz-density count)
+                           (density-matrix (register-hyperlattice register)))
+                   (format nil "they agree on ~D qubits" count))
+           (expect-equal (+ count (* 3 (1- (* 2 count)))) (length (with-noise (ghz count))))))
+
+(deftest runs-draw-what-the-circuit-gives
+    (:suite circuits :trials 100 :evidence (:max-failure-rate 1/30)
+     :claim "A run of GHZ finds all bits equal, a run of BERNSTEIN-VAZIRANI finds the hidden string of 1s, and the same seed finds the same bits again")
+  (with-factors ((count (integers 2 12))
+                 (seed (integers 0 4294967295)))
+    (flet ((bits (circuit)
+             (blackfire/benchmarks::drawn-run count (funcall circuit count) seed)))
+      (let ((bits (bits #'ghz)))
+        (expect (= 1 (length (remove-duplicates bits))) "the bits of GHZ are equal")
+        (expect-equal bits (bits #'ghz)))
+      (expect (every #'plusp (subseq (bits #'bernstein-vazirani) 0 (1- count)))
+              "the hidden string is found"))))
+
+(deftest draws-are-jenkins-numbers
+    (:suite circuits
+     :claim "With the seed 0, the draws of MAKE-DRAW are Jenkins' numbers for ISAAC-32: his rand() hands out each block of 256 words from its end, and randvect.txt starts with the second block, so its first three words are the draws 512, 511 and 510")
+  (let ((draw (make-draw 0)))
+    (expect-equal '(#xF650E4C8 #xE448E96D #x98DB2FB4)
+                  (reverse (last (loop repeat 512 collect (funcall draw 4294967296)) 3)))))
+
+(deftest draws-stay-in-range
+    (:suite circuits :trials 200 :evidence (:max-failure-rate 1/60)
+     :claim "MAKE-DRAW returns integers from 0 below N, and the same ones from the same seed")
+  (with-factors ((seed (integers 0 4294967295))
+                 (n (integers 1 5000)))
+    (let ((first (make-draw seed)) (second (make-draw seed)))
+      (loop repeat 20
+            for drawn = (funcall first n)
+            do (expect (typep drawn `(integer 0 (,n))) "it is in range")
+               (expect-equal drawn (funcall second n))))))
+
+;;; Runs
+
+(defclass endless-workload (workload)
+  ()
+  (:documentation "Work that never ends by itself, and looks at the limits as it goes."))
+
+(defmethod trials ((workload endless-workload) size)
+  "One, that goes on until a limit is passed."
+  (declare (ignore size))
+  (list (lambda () (loop (blackfire/benchmarks::check-limits)))))
+
+(defun small-run (workloads)
+  "The records of a run of WORKLOADS, read back from the file it wrote in a folder of its own,
+so that tests that run at the same time stay apart."
+  (uiop:with-temporary-file (:pathname name)
+    (let ((folder (merge-pathnames
+                   (make-pathname :directory (list :relative (pathname-name name))
+                                  :name nil :type nil)
+                   (uiop:pathname-directory-pathname name))))
+      (unwind-protect
+           (let ((*standard-output* (make-broadcast-stream)))
+             (read-records (run-benchmark :workloads workloads :folder folder)))
+        (dolist (file (uiop:directory-files folder))
+          (delete-file file))
+        (uiop:delete-empty-directory folder)))))
+
+(deftest a-run-can-be-read-back
+    (:suite runs
+     :claim "The file of a run holds a heading and then a record for each circuit, with positive times in order and the circuit's state")
+  (destructuring-bind (heading &rest records)
+      (small-run (list (make-instance 'register-workload
+                                      :name :ghz :task :amplitude :sizes '(2 3)
+                                      :circuits (lambda (count) (list (ghz count))))))
+    (expect-equal *benchmark-number* (getf heading :benchmark))
+    (expect (assoc "open-blackfire" (getf heading :libraries) :test #'equal)
+            "the heading names the library")
+    (expect-equal '((:ghz :amplitude 2 2) (:ghz :amplitude 3 2))
+                  (loop for record in records
+                        collect (list (getf record :workload) (getf record :task)
+                                      (getf record :qubits) (getf record :largest-cut))))
+    (dolist (record records)
+      (expect (< 0 (getf record :least)) "the time is positive")
+      (expect (<= (getf record :least) (getf record :median) (getf record :greatest))
+              "the times are in order"))))
+
+(deftest every-workload-works
+    (:suite runs
+     :claim "Every kind of work in the benchmark, those of the photonic back end included, can be done on 3 qubits or photons and gives findings to write down")
+  (let ((workloads (workloads)))
+    (expect-equal 13 (length workloads))
+    (dolist (workload workloads)
+      (dolist (trial (trials workload 3))
+        (expect (listp (findings workload 3 (funcall trial)))
+                (format nil "~A, ~A" (workload-name workload) (workload-task workload)))))))
+
+(deftest runs-are-counted
+    (:suite runs
+     :claim "The record of runs that are timed together says how many there were, and how many bits were 1")
+  (destructuring-bind (record)
+      (rest (small-run (list (make-instance 'runs-workload
+                                            :name :ones :sizes '(3) :runs 4
+                                            :circuits (lambda (count)
+                                                        (list (loop for qubit below count
+                                                                    collect (list :x qubit))))))))
+    (expect-equal 4 (getf record :runs))
+    (expect-equal '(12 4095) (getf record :fingerprint))))
+
+(deftest a-call-is-given-up-at-its-limit
+    (:suite runs
+     :claim "Work that never ends is stopped after its limit, the record says so, and no larger size is started")
+  (let* ((start (get-internal-real-time))
+         (records (rest (small-run (list (make-instance 'endless-workload
+                                                        :name :endless :sizes '(1 2) :limit 1)))))
+         (seconds (/ (- (get-internal-real-time) start) internal-time-units-per-second)))
+    (expect (< seconds 5) "it stops soon after the limit of 1 second")
+    (expect-equal 1 (length records))
+    (expect-equal :time (getf (first records) :stopped))
+    (expect-equal 1 (getf (first records) :limit))))
+
+;;; The published figures and the page
+
+(defun checkout-file (name)
+  "The file NAME in the folder benchmarks/ of the checkout."
+  (asdf:system-relative-pathname "open-blackfire" (concatenate 'string "benchmarks/" name)))
+
+(deftest published-figures-are-well-formed
+    (:suite pages
+     :claim "Every published time in published.sexp is positive or a remark, stands at increasing numbers of qubits, and names a source that the file describes with an address and what was read")
+  (let* ((records (read-records (checkout-file "published.sexp")))
+         (sources (remove-if-not (lambda (record) (getf record :source)) records))
+         (series (remove-if-not (lambda (record) (getf record :simulator)) records)))
+    (expect-equal (length records) (+ (length sources) (length series)))
+    (dolist (source sources)
+      (dolist (key '(:title :authors :url :read :published :note))
+        (expect (stringp (getf source key))
+                (format nil "~S has ~S" (getf source :source) key))))
+    (dolist (one series)
+      (expect (find (getf one :from) sources :key (lambda (source) (getf source :source)))
+              (format nil "~A has a source" (getf one :simulator)))
+      (expect (apply #'< (mapcar #'first (getf one :times))) "the sizes increase")
+      (dolist (time (mapcar #'second (getf one :times)))
+        (expect (or (stringp time) (and (realp time) (plusp time)))
+                (format nil "~S is a time or a remark" time))))))
+
+(defun made-up-run (date version lisp &rest records)
+  "A run of DATE on VERSION in LISP, on a made-up machine, with RECORDS."
+  (cons (list :benchmark *benchmark-number* :date date :lisp (list lisp "1.0")
+              :libraries (list (list "open-blackfire" version nil)) :processor "Abacus")
+        records))
+
+(defun made-up-record (qubits median)
+  "A record of the circuit :GHZ with QUBITS qubits that took MEDIAN seconds, or was stopped
+after 5 for :TIME."
+  (list* :workload :ghz :task :state :qubits qubits
+         (if (eq :time median)
+             (list :stopped :time :limit 5)
+             (list :median median))))
+
+(defparameter *made-up-figures*
+  '((:source :paper :title "On Beads" :authors "A. Bead" :url "https://example.org/beads"
+     :read "today" :published "never" :processor nil :threads nil :note "Made up.")
+    (:circuit :ghz :task :state :simulator "Beads" :numbers :exact :threads 1
+     :from :paper :place "Table 9" :times ((3 0.25) (1000 "lost"))))
+  "One made-up source with one made-up simulator.")
+
+(deftest the-page-shows-the-data
+    (:suite pages
+     :claim "For made-up runs and figures the page has one row for each size, our last run at each place beside the published figures, the median of three trials, a stopped trial as more than its limit, and every version in its own column")
+  (let ((lines (comparison *made-up-figures*
+                           (list (made-up-run "2026-01-01T00:00:00Z" "0.1.0" "SBCL"
+                                              (made-up-record 3 9d0))
+                                 (made-up-run "2026-02-01T00:00:00Z" "0.2.0" "SBCL"
+                                              (made-up-record 3 0.0123d0)
+                                              (made-up-record 3 4d0)
+                                              (made-up-record 3 0.5d0)
+                                              (made-up-record 1000 :time))))))
+    (dolist (line '("| Qubits | **open-blackfire 0.2.0**, exact, SBCL, run 2 | Beads, exact |"
+                    "| 3 | 0.50 | 0.25 |"
+                    "| 1,000 | >5 | lost |"
+                    "- Beads: Table 9 of [paper](#paper)."
+                    "| Qubits | Circuit | Task | 0.1.0, run 1 | 0.2.0, run 2 |"
+                    "| 3 | GHZ states, every CNOT from the first qubit | the final state | 9.0 | 0.50 |"
+                    "| 1,000 | GHZ states, every CNOT from the first qubit | the final state |  | >5 |"
+                    "2. 2026-02-01T00:00:00Z: SBCL 1.0, Abacus; open-blackfire 0.2.0."))
+      (expect-equal 1 (count line lines :test #'string=)
+                    :description (format nil "the page has the line ~A once" line)))))
+
+(deftest runs-are-scaled
+    (:suite pages
+     :claim "100 timed noisy runs stand beside a published time of 30,000 as 300 times as long, and the page says so and that the order of our gates is our own")
+  (let ((lines (comparison
+                (list (first *made-up-figures*)
+                      '(:circuit :ghz-unknown-order :task :noisy-runs :simulator "Beads"
+                        :numbers :exact :threads nil :from :paper :place "Table 8"
+                        :times ((21 7.5))))
+                (list (made-up-run "2026-01-01T00:00:00Z" "0.4.0" "SBCL"
+                                   '(:workload :ghz :task :noisy-runs :qubits 21 :median 0.5d0
+                                     :runs 100))))))
+    (dolist (line '("| 21 | 150 | 7.5 |"
+                    "- open-blackfire ran the circuit with every CNOT from the first qubit."
+                    "- open-blackfire's time is that of 100 runs, times 300. Each run starts from a new register, measures every qubit and uses one thread."))
+      (expect-equal 1 (count line lines :test #'string=)
+                    :description (format nil "the page has the line ~A once" line)))))
+
+(deftest arithmetic-is-named
+    (:suite pages
+     :claim "The heading of our column says exact for the register, and floating point for boson sampling, which cl-photonic does alone in double-floats")
+  (let ((run '((:lisp ("SBCL" "1.0")
+                :libraries (("open-blackfire" "0.2.0" nil) ("cl-photonic" "0.5.0" nil))))))
+    (expect-equal "**open-blackfire 0.2.0**, exact, SBCL, run 1"
+                  (blackfire/benchmarks::run-heading run :ghz 1))
+    (expect-equal "**cl-photonic 0.5.0**, floating point, SBCL, run 1"
+                  (blackfire/benchmarks::run-heading run :boson-sampling 1))))
+
+(deftest times-have-two-digits
+    (:suite pages
+     :claim "Times on the page are rounded to two significant digits, on either side of each power of ten")
+  (loop for (seconds shown) in '((95/1000000 "0.000095") (0.0123d0 "0.012") (997/1000 "1.0")
+                                 (9.9d0 "9.9") (997/100 "10") (96 "96") (997/10 "100")
+                                 (1234 "1200"))
+        do (expect-equal shown (blackfire/benchmarks::two-digits seconds))))
+
+(deftest two-digits-are-near-the-time
+    (:suite pages :trials 300 :evidence (:max-failure-rate 1/90)
+     :claim "A time on the page is within 5 % of the time measured, for times from a microsecond to a day")
+  (with-factors ((digits (integers 1 99999))
+                 (power (integers -11 0)))
+    (let* ((seconds (* digits (expt 10 power)))
+           (shown (blackfire/benchmarks::two-digits seconds))
+           (dot (position #\. shown))
+           (value (if dot
+                      (/ (parse-integer (remove #\. shown)) (expt 10 (- (length shown) dot 1)))
+                      (parse-integer shown))))
+      (expect (<= (abs (- value seconds)) (* 1/20 seconds))
+              (format nil "~A is shown for ~F" shown seconds)))))
+
+(defun text-lines (file)
+  "The lines of FILE, whether they end in CR LF or in LF."
+  (with-open-file (stream file)
+    (loop for line = (read-line stream nil)
+          while line
+          collect (string-right-trim '(#\Return) line))))
+
+(deftest the-page-is-up-to-date
+    (:suite pages
+     :claim "benchmarks/comparison.md is what compare.lisp would write now")
+  (expect-equal (comparison (read-records (checkout-file "published.sexp"))
+                            (blackfire/benchmarks::read-runs (checkout-file "results/")))
+                (text-lines (checkout-file "comparison.md"))))

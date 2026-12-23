@@ -1,0 +1,349 @@
+;;;; benchmarks/comparison.lisp
+
+;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
+;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
+
+;;;; Writes benchmarks/comparison.md from the results in benchmarks/results/ and the figures
+;;;; in benchmarks/published.sexp.
+;;;;
+;;;; A record is a property list. A run is the list of the records of one file of results,
+;;;; its heading first.
+
+(in-package #:blackfire/benchmarks)
+
+(defparameter *titles*
+  '((:ghz . "GHZ states, every CNOT from the first qubit")
+    (:ghz-chain . "GHZ states, each CNOT from the qubit before")
+    (:ghz-unknown-order . "GHZ states, the order of the gates not known")
+    (:bernstein-vazirani . "Bernstein-Vazirani, a hidden string of 1s")
+    (:clifford . "Drawn Clifford circuits, 6 gates for each qubit")
+    (:turns-shallow . "Drawn circuits with turns, 6 gates for each qubit")
+    (:turns-deep . "Drawn circuits with turns, 20 gates for each qubit")
+    (:photon-sample . "Photonic back end, one sample")
+    (:photon-exact . "Photonic back end, exact distribution")
+    (:boson-sampling . "Boson sampling, one photon in each mode"))
+  "What each circuit is called on the page.")
+
+(defparameter *tasks*
+  '((:state . "the final state")
+    (:amplitude . "the state, then the amplitude or probability of all zeros")
+    (:sample . "one sample of every qubit or photon")
+    (:distribution . "the probability of every outcome")
+    (:thousand-samples . "1,000 samples")
+    (:noisy-runs . "30,000 noisy runs"))
+  "What each task is called on the page.")
+
+(defparameter *run-counts*
+  '((:thousand-samples . 1000)
+    (:noisy-runs . 30000))
+  "The number of runs in a published time of each task that has many.")
+
+(defparameter *stand-ins*
+  '((:ghz-unknown-order . :ghz))
+  "The circuits that the page compares with a published one whose gates are not all known.")
+
+(defun title-of (keyword titles)
+  "What the association list TITLES calls KEYWORD, or its name in lower case."
+  (or (cdr (assoc keyword titles))
+      (substitute #\Space #\- (string-downcase keyword))))
+
+;;; Reading
+
+(defun read-records (file)
+  "The records of FILE, a list of property lists. It evaluates nothing it reads."
+  (with-open-file (stream file)
+    (with-standard-io-syntax
+      (let ((*read-eval* nil))
+        (loop for record = (read stream nil nil)
+              while record
+              collect record)))))
+
+(defun read-runs (folder)
+  "The runs of the present benchmark in the files of FOLDER, the oldest first."
+  (sort (loop for file in (directory (merge-pathnames "*.sexp" folder))
+              for run = (read-records file)
+              when (eql *benchmark-number* (getf (first run) :benchmark)) collect run)
+        #'string< :key (lambda (run) (getf (first run) :date))))
+
+;;; Runs
+
+(defun run-lisp (run)
+  "The name of the Lisp of RUN."
+  (first (getf (first run) :lisp)))
+
+(defun library-version (run library)
+  "The version of LIBRARY, a string, that RUN used."
+  (second (assoc library (getf (first run) :libraries) :test #'string=)))
+
+(defun run-version (run)
+  "The version of open-blackfire that RUN timed."
+  (library-version run "open-blackfire"))
+
+(defun run-place (run)
+  "A list of the processor and the Lisp of RUN. Times are compared from version to version
+only where it is the same."
+  (list (getf (first run) :processor) (run-lisp run)))
+
+(defun places (runs)
+  "Each place of RUNS once, in the order they first appear."
+  (remove-duplicates (mapcar #'run-place runs) :test #'equal :from-end t))
+
+(defun runs-at (place runs)
+  "Those of RUNS at PLACE, in the same order."
+  (remove place runs :key #'run-place :test-not #'equal))
+
+(defun latest-runs (runs)
+  "The last of RUNS at each place."
+  (mapcar (lambda (place) (first (last (runs-at place runs)))) (places runs)))
+
+(defun median (numbers)
+  "The middle one of NUMBERS, the greater of two."
+  (elt (sort (copy-list numbers) #'<) (floor (length numbers) 2)))
+
+(defun scaled-time (record)
+  "The median seconds of RECORD. When its task has many runs and only some were timed, it is
+multiplied to give the time of all."
+  (* (getf record :median)
+     (/ (or (cdr (assoc (getf record :task) *run-counts*)) 1)
+        (getf record :runs 1))))
+
+(defun run-time (run circuit task qubits)
+  "The seconds that RUN gives to TASK on CIRCUIT with QUBITS qubits: the median over its
+trials, a string when one of them was stopped, or NIL when there is none."
+  (let* ((records (remove-if-not (lambda (record)
+                                   (and (eq circuit (getf record :workload))
+                                        (eq task (getf record :task))
+                                        (eql qubits (getf record :qubits))))
+                                 (rest run)))
+         (stopped (find-if (lambda (record) (getf record :stopped)) records)))
+    (cond ((null records) nil)
+          ((null stopped) (median (mapcar #'scaled-time records)))
+          ((eq :time (getf stopped :stopped)) (format nil ">~D" (getf stopped :limit)))
+          (t "stopped"))))
+
+;;; Formatting
+
+(defun two-digits (seconds)
+  "The positive number SECONDS as a decimal of two significant digits."
+  (let ((exact (rational seconds)))
+    (if (>= exact 995/100)
+        (let ((unit (loop for unit = 1 then (* 10 unit)
+                          until (< (/ exact unit) 995/10)
+                          finally (return unit))))
+          (format nil "~D" (* unit (round exact unit))))
+        (let ((places (loop for places from 1
+                            until (>= (* exact (expt 10 places)) 995/100)
+                            finally (return places))))
+          (decimal (round (* exact (expt 10 places))) places)))))
+
+(defun decimal (integer places)
+  "INTEGER over 10^PLACES as a decimal."
+  (multiple-value-bind (whole rest) (floor integer (expt 10 places))
+    (format nil "~D.~V,'0D" whole places rest)))
+
+(defun published-digits (seconds)
+  "SECONDS of a published figure, with the digits it was published with."
+  (if (floatp seconds)
+      (string-right-trim "." (format nil "~F" seconds))
+      (princ-to-string seconds)))
+
+(defun cell (seconds format)
+  "What a table shows for SECONDS: nothing for NIL, a string as it is, and else what the
+function FORMAT makes of it."
+  (cond ((null seconds) "")
+        ((stringp seconds) seconds)
+        (t (funcall format seconds))))
+
+(defun run-number (run runs)
+  "The number of RUN on the page: its place in RUNS, from 1."
+  (1+ (position run runs)))
+
+(defun row (cells)
+  "The line of a Markdown table with CELLS."
+  (format nil "| ~{~A~^ | ~} |" cells))
+
+(defun table (headings rows)
+  "The lines of a Markdown table with HEADINGS and ROWS, lists of strings. The names of
+circuits and tasks start on the left, and numbers end on the right."
+  (list* (row headings)
+         (row (mapcar (lambda (heading) (if (member heading '("Circuit" "Task") :test #'string=) "---" "---:")) headings))
+         (mapcar #'row rows)))
+
+;;; The page
+
+(defun series (published)
+  "Those records of PUBLISHED that hold the times of a simulator."
+  (remove-if-not (lambda (record) (getf record :simulator)) published))
+
+(defun series-key (series)
+  "The circuit and the task of SERIES, a list."
+  (list (getf series :circuit) (getf series :task)))
+
+(defun sizes-of (circuit task published runs)
+  "The numbers of qubits that RUNS or the series PUBLISHED have for TASK on CIRCUIT, in
+increasing order."
+  (sort (remove-duplicates
+         (append (loop for one in published append (mapcar #'first (getf one :times)))
+                 (loop for run in runs
+                       append (loop for record in (rest run)
+                                    when (and (eq circuit (getf record :workload))
+                                              (eq task (getf record :task)))
+                                      collect (getf record :qubits)))))
+        #'<))
+
+(defun run-heading (run circuit number)
+  "The heading of the column of RUN, which has NUMBER on the page, for CIRCUIT. Boson sampling
+is timed in cl-photonic alone, which works in double-floats."
+  (destructuring-bind (library numbers)
+      (if (eq :boson-sampling circuit)
+          '("cl-photonic" "floating point")
+          '("open-blackfire" "exact"))
+    (format nil "**~A ~A**, ~A, ~A, run ~D" library (library-version run library) numbers
+            (run-lisp run) number)))
+
+(defun published-heading (series)
+  "The heading of the column of SERIES."
+  (format nil "~A, ~A" (getf series :simulator)
+          (ecase (getf series :numbers)
+            (:exact "exact")
+            (:floating-point "floating point")
+            (:unknown "arithmetic not checked"))))
+
+(defun source-line (series)
+  "The line that says where SERIES come from, all from one source."
+  (format nil "- ~{~A~^, ~}: ~A of [~(~A~)](#~(~A~))."
+          (mapcar (lambda (one) (getf one :simulator)) series)
+          (getf (first series) :place) (getf (first series) :from) (getf (first series) :from)))
+
+(defun remarks (circuit task runs)
+  "The lines on how the times of RUNS for TASK stand in for the published ones on CIRCUIT."
+  (append
+   (when (assoc circuit *stand-ins*)
+     (list "- open-blackfire ran the circuit with every CNOT from the first qubit."))
+   (loop for timed in (remove-duplicates
+                       (loop for run in runs
+                             append (loop for record in (rest run)
+                                          when (and (eq task (getf record :task))
+                                                    (getf record :runs))
+                                            collect (getf record :runs))))
+         for all = (cdr (assoc task *run-counts*))
+         when all
+           collect (format nil "- open-blackfire's time is that of ~:D run~:P, times ~:D. Each run starts from a new register, measures every qubit and uses one thread."
+                           timed (/ all timed)))))
+
+(defun section (key published runs)
+  "The lines of the section on KEY, a list of a circuit and a task: a table with a column for
+the last of RUNS at each place, and for each series of PUBLISHED on it."
+  (destructuring-bind (circuit task) key
+    (let* ((columns (remove-if-not (lambda (one) (equal key (series-key one))) published))
+           (our-circuit (or (cdr (assoc circuit *stand-ins*)) circuit))
+           (ours (remove-if-not (lambda (run) (sizes-of our-circuit task '() (list run)))
+                                (latest-runs runs))))
+      (append
+       (list (format nil "### ~A: ~A" (title-of circuit *titles*) (title-of task *tasks*)) "")
+       (table (append (list "Qubits")
+                      (mapcar (lambda (run) (run-heading run circuit (run-number run runs))) ours)
+                      (mapcar #'published-heading columns))
+              (loop for size in (sizes-of our-circuit task columns ours)
+                    collect (append (list (format nil "~:D" size))
+                                    (mapcar (lambda (run)
+                                              (cell (run-time run our-circuit task size) #'two-digits))
+                                            ours)
+                                    (mapcar (lambda (one)
+                                              (cell (second (assoc size (getf one :times)))
+                                                    #'published-digits))
+                                            columns))))
+       (unless ours (list "" "open-blackfire has not been timed on this yet."))
+       (list "")
+       (when ours (remarks circuit task ours))
+       (loop for source in (remove-duplicates (mapcar (lambda (one) (getf one :from)) columns)
+                                              :from-end t)
+             collect (source-line (remove source columns
+                                          :key (lambda (one) (getf one :from)) :test-not #'eq)))
+       (list "")))))
+
+(defun version-table (place all)
+  "The lines on every version that the runs ALL timed at PLACE: one column for each run."
+  (let ((runs (runs-at place all)))
+    (append
+     (list (format nil "### ~A, ~A" (second place) (or (first place) "processor not known")) "")
+     (table (list* "Qubits" "Circuit" "Task"
+                   (mapcar (lambda (run)
+                             (format nil "~A, run ~D" (run-version run)
+                                     (run-number run all)))
+                           runs))
+            (loop for (circuit task size)
+                    in (remove-duplicates
+                        (loop for run in runs
+                              append (loop for record in (rest run)
+                                           collect (list (getf record :workload)
+                                                         (getf record :task)
+                                                         (getf record :qubits))))
+                        :test #'equal :from-end t)
+                  collect (list* (format nil "~:D" size)
+                                 (title-of circuit *titles*)
+                                 (title-of task *tasks*)
+                                 (mapcar (lambda (run)
+                                           (cell (run-time run circuit task size) #'two-digits))
+                                         runs))))
+     (list ""))))
+
+(defun run-line (number run)
+  "The line on the machine and the libraries of RUN, which has NUMBER on the page."
+  (destructuring-bind (&key date lisp libraries processor memory system &allow-other-keys)
+      (first run)
+    (format nil "~D. ~A: ~{~A ~A~}, ~{~A~^, ~}~{; ~A~}." number date lisp
+            (remove nil (list processor memory system))
+            (loop for (name version commit) in libraries
+                  collect (format nil "~A ~A~@[ (~A)~]" name version
+                                  (and commit (subseq commit 0 7)))))))
+
+(defun source-lines (source)
+  "The lines on SOURCE, a record of the published figures."
+  (destructuring-bind (&key ((:source name)) title authors url read published processor threads
+                         note)
+      source
+    (list (format nil "### ~(~A~)" name)
+          ""
+          (format nil "~A, *~A*, ~A." authors title url)
+          ""
+          (format nil "- Read: ~A." read)
+          (format nil "- Published: ~A." published)
+          (format nil "- Machine: ~A." (or processor "not stated"))
+          (format nil "- Threads: ~A." (or threads "not stated for every figure"))
+          (format nil "- ~A" note)
+          "")))
+
+(defun comparison (published runs)
+  "The lines of the page that compares RUNS, the oldest first, with the records PUBLISHED."
+  (let ((series (series published)))
+    (append
+     (list "# open-blackfire and published simulators"
+           ""
+           "Written by `benchmarks/compare.lisp`, so change the data and not this page."
+           "[README.md](./README.md) says how to read it. All times are in seconds."
+           ""
+           "## Published circuits"
+           "")
+     (loop for key in (remove-duplicates (mapcar #'series-key series) :test #'equal :from-end t)
+           append (section key series runs))
+     (list "## Every circuit, version by version" "")
+     (loop for place in (places runs) append (version-table place runs))
+     (list "## The runs" "")
+     (loop for run in runs for number from 1 collect (run-line number run))
+     (list "" "## The sources" "")
+     (loop for record in published when (getf record :source) append (source-lines record)))))
+
+(defun benchmarks-file (name)
+  "The file NAME in the folder benchmarks/ of this checkout."
+  (asdf:system-relative-pathname "open-blackfire" (concatenate 'string "benchmarks/" name)))
+
+(defun write-comparison (&key (published (benchmarks-file "published.sexp"))
+                           (folder (results-folder))
+                           (page (benchmarks-file "comparison.md")))
+  "Write the page of COMPARISON to the file PAGE from the figures in the file PUBLISHED and the
+results in FOLDER. Returns PAGE."
+  (let ((lines (comparison (read-records published) (read-runs folder))))
+    (with-open-file (stream page :direction :output :if-exists :supersede)
+      (dolist (line lines page)
+        (write-line line stream)))))

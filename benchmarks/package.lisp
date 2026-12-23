@@ -1,0 +1,54 @@
+;;;; benchmarks/package.lisp
+
+;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
+;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
+
+;;;; The benchmark of OPEN-BLACKFIRE, and the comparison of its results with published ones.
+;;;; benchmarks/README.md says how to run both.
+
+(in-package #:cl-user)
+
+(defpackage #:blackfire/benchmarks
+  (:use #:cl)
+  (:import-from #:blackfire/register
+                #:make-register
+                #:register-hyperlattice
+                #:apply-operation
+                #:sample-circuit
+                #:measure-qubits
+                #:find-operation)
+  (:import-from #:hyperlattices
+                #:probability
+                #:product-vector
+                #:projection-onto
+                #:schmidt-ranks)
+  (:export #:*benchmark-number*
+           #:*run-limit*
+           #:*memory-limit*
+           #:make-draw
+           #:ghz
+           #:ghz-chain
+           #:bernstein-vazirani
+           #:clifford-gate
+           #:turn-gate
+           #:drawn-circuits
+           #:with-noise
+           #:workload
+           #:register-workload
+           #:runs-workload
+           #:workload-name
+           #:workload-task
+           #:workload-sizes
+           #:workload-limit
+           #:trials
+           #:findings
+           #:too-long-p
+           #:workloads
+           #:run-benchmark
+           #:read-records
+           #:comparison
+           #:write-comparison))
+
+(setf (documentation (find-package '#:blackfire/benchmarks) t)
+      "The benchmark of OPEN-BLACKFIRE, and the comparison of its results with
+those that others have published for their simulators.")

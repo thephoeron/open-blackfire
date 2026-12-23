@@ -1,0 +1,378 @@
+;;;; benchmarks/workloads.lisp
+
+;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
+;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
+
+;;;; What is timed, and the run over all of it. To time another circuit, add a
+;;;; REGISTER-WORKLOAD to the function REGISTER-WORKLOADS. To time another kind of work, add a
+;;;; subclass of WORKLOAD with methods on TRIALS and FINDINGS.
+
+(in-package #:blackfire/benchmarks)
+
+(defparameter *benchmark-number* 2
+  "The number of this benchmark. It changes whenever a circuit or a way of timing does, since
+results are comparable from version to version only under the same number.")
+
+(defparameter *run-limit* 1200
+  "The time after which no new size is started, in seconds.")
+
+(defparameter *results* (make-broadcast-stream)
+  "The stream to the file of results. By default they go nowhere.")
+
+(defclass workload ()
+  ((name :initarg :name :reader workload-name
+         :documentation "A keyword, the name of the circuit in published.sexp if it is there.")
+   (task :initarg :task :initform :state :reader workload-task
+         :documentation "What is timed after the circuit, a keyword: :STATE for nothing more,
+:AMPLITUDE for the probability of finding every qubit in |0>, :SAMPLE, :DISTRIBUTION,
+:THOUSAND-SAMPLES or :NOISY-RUNS.")
+   (sizes :initarg :sizes :reader workload-sizes
+          :documentation "The numbers of qubits or photons to try, in increasing order.")
+   (limit :initarg :limit :initform 20 :reader workload-limit
+          :documentation "The longest that one call may take, in seconds."))
+  (:documentation "Work of one kind, on more and more qubits."))
+
+(defclass register-workload (workload)
+  ((circuits :initarg :circuits :reader workload-circuits
+             :documentation "A function from a number of qubits to a list of circuits."))
+  (:documentation "Circuits on the register, gate by gate."))
+
+(defclass runs-workload (register-workload)
+  ((runs :initarg :runs :initform 1 :reader workload-runs
+         :documentation "The number of runs that are timed together. The page scales the time
+to the number of runs that a published result has."))
+  (:default-initargs :task :sample)
+  (:documentation "Runs of a circuit on the register, each from a new register to the bits of
+all its qubits. The runs have the seeds 1, 2 and so on, so every Lisp draws the same bits."))
+
+(defclass sample-workload (workload)
+  ()
+  (:default-initargs :task :sample)
+  (:documentation "One sample at a time from the photonic back end."))
+
+(defclass distribution-workload (workload)
+  ()
+  (:default-initargs :task :distribution)
+  (:documentation "The exact distribution of the photonic back end. A call can't be given up
+halfway, so a size whose time is likely to pass the limit is not started."))
+
+(defclass boson-workload (workload)
+  ()
+  (:default-initargs :task :sample)
+  (:documentation "One sample at a time of as many photons as modes, in one unitary drawn
+evenly from all, by cl-photonic alone."))
+
+(defgeneric trials (workload size)
+  (:documentation "A list of functions of no arguments. Each does the work of WORKLOAD on SIZE
+qubits once, from the start, and returns its result."))
+
+(defgeneric findings (workload size result)
+  (:documentation "A property list on RESULT, which a trial of WORKLOAD on SIZE qubits returned.")
+  (:method (workload size result)
+    "Nothing."
+    (declare (ignore workload size result))
+    '()))
+
+(defgeneric too-long-p (workload times)
+  (:documentation "True when the next size of WORKLOAD should not be started. TIMES are the
+seconds of one call at the sizes so far, the last one first.")
+  (:method (workload times)
+    "Never."
+    (declare (ignore workload times))
+    nil))
+
+;;; Circuits on the register
+
+(defun product-probability (space size vector)
+  "The exact probability in the state of SPACE that each of SIZE qubits is found along VECTOR."
+  (probability space
+               (projection-onto space
+                                (product-vector space (make-list size :initial-element vector)))))
+
+(defun run-within-limits (count circuit)
+  "The register that CIRCUIT leaves, from a new one of COUNT qubits. It does what RUN-CIRCUIT
+does, except that it looks at the limits after each gate."
+  (let ((register (make-register count)))
+    (dolist (operation circuit register)
+      (apply-operation register operation)
+      (check-limits))))
+
+(defun run-and-read (count circuit)
+  "What RUN-WITHIN-LIMITS returns, after the probability of finding every qubit in |0> has
+been computed too."
+  (let ((register (run-within-limits count circuit)))
+    (product-probability (register-hyperlattice register) count '(1 0))
+    register))
+
+(defmethod trials ((workload register-workload) size)
+  "One for each circuit."
+  (let ((function (ecase (workload-task workload)
+                    (:state #'run-within-limits)
+                    (:amplitude #'run-and-read))))
+    (mapcar (lambda (circuit) (lambda () (funcall function size circuit)))
+            (funcall (workload-circuits workload) size))))
+
+(defun fingerprint (space size)
+  "The exact probability in the state of SPACE that each of SIZE qubits is found along
+2|0> + |1>, as its numerator and denominator modulo 2^31 - 1. The arithmetic is exact, so
+the same circuit gives the same two numbers on every Lisp."
+  (let ((chance (product-probability space size '(2 1))))
+    (list (mod (numerator chance) 2147483647) (mod (denominator chance) 2147483647))))
+
+(defmethod findings ((workload register-workload) size result)
+  "The largest cut of the state, and its fingerprint."
+  (let ((space (register-hyperlattice result)))
+    (list :largest-cut (reduce #'max (schmidt-ranks space) :initial-value 1)
+          :fingerprint (fingerprint space size))))
+
+(defun drawn-run (count circuit seed)
+  "The bits of COUNT qubits after a run of CIRCUIT, drawn from SEED. It does what SAMPLE-CIRCUIT
+and MEASURE-QUBITS do, except that it looks at the limits after each gate and each qubit."
+  (let ((register (make-register count :seed seed))
+        (bits (make-array count :element-type 'bit)))
+    (dolist (operation circuit)
+      (sample-circuit register (list operation))
+      (check-limits))
+    (dotimes (qubit count bits)
+      (setf (sbit bits qubit) (sbit (measure-qubits register (list qubit)) 0))
+      (check-limits))))
+
+(defmethod trials ((workload runs-workload) size)
+  "One for each circuit: a list of the bits of each run."
+  (mapcar (lambda (circuit)
+            (lambda ()
+              (loop for seed from 1 to (workload-runs workload)
+                    collect (drawn-run size circuit seed))))
+          (funcall (workload-circuits workload) size)))
+
+(defmethod findings ((workload runs-workload) size result)
+  "The number of runs, and as their fingerprint how many bits are 1 and all the bits, read as
+one number, modulo 2^31 - 1."
+  (declare (ignore size))
+  (list :runs (workload-runs workload)
+        :fingerprint (list (loop for bits in result sum (count 1 bits))
+                           (let ((number 0))
+                             (dolist (bits result number)
+                               (loop for bit across bits
+                                     do (setf number (mod (+ (* 2 number) bit) 2147483647))))))))
+
+;;; Photons. The back end is another system, so its functions are found by name.
+
+(defun photonic (name &rest arguments)
+  "Call the function NAME of the photonic back end with ARGUMENTS."
+  (apply #'uiop:symbol-call "BLACKFIRE/BACK-ENDS/PHOTONIC" name arguments))
+
+(defun even-run (count)
+  "H on each of COUNT qubits and one CNOT, the most that the photonic back end allows. All
+basis states come out equally likely."
+  (append (loop for qubit below count collect (list :h qubit)) '((:cnot 0 1))))
+
+(defun make-uniform (seed)
+  "A function of no arguments that returns double-floats from 0 below 1, the same ones from
+the same SEED on every Lisp."
+  (let ((draw (make-draw seed)))
+    (lambda () (/ (funcall draw 4294967296) 4294967296d0))))
+
+(defmethod trials ((workload sample-workload) size)
+  "One, that takes a sample."
+  (let ((source (photonic "MAKE-PHOTONIC-SAMPLE-SOURCE" size))
+        (run (even-run size))
+        (uniform (make-uniform size)))
+    (list (lambda () (photonic "TAKE-SAMPLE-GROUP" source run 1 :uniform uniform)))))
+
+(defmethod trials ((workload distribution-workload) size)
+  "One, that computes the distribution."
+  (let ((source (photonic "MAKE-PHOTONIC-SAMPLE-SOURCE" size))
+        (run (even-run size)))
+    (list (lambda () (photonic "EXACT-BASIS-DISTRIBUTION" source run)))))
+
+(defmethod findings ((workload distribution-workload) size result)
+  "The largest distance of a probability from the right one, which is 2^-SIZE."
+  (list :largest-error (loop for (nil . chance) in result
+                             maximize (abs (- chance (expt 0.5d0 size))))))
+
+(defmethod too-long-p ((workload distribution-workload) times)
+  "Expect the time to grow twice as fast as it last did."
+  (and (rest times)
+       (> (* 2 (first times) (/ (first times) (second times))) (workload-limit workload))))
+
+(defmethod trials ((workload boson-workload) size)
+  "One, that takes a sample."
+  (let* ((uniform (make-uniform size))
+         (unitary (uiop:symbol-call "CL-PHOTONIC" "RANDOM-UNITARY" size :uniform uniform))
+         (input (make-list size :initial-element 1)))
+    (list (lambda ()
+            (uiop:symbol-call "CL-PHOTONIC" "BOSON-SAMPLES" unitary input 1 :uniform uniform)))))
+
+(defmethod too-long-p ((workload boson-workload) times)
+  "Expect the time to double with each photon, over the five between two sizes."
+  (> (* 32 (first times)) (workload-limit workload)))
+
+;;; All the workloads
+
+(defun one-circuit (function)
+  "The function that gives FUNCTION's circuit for a number of qubits as the only one."
+  (lambda (count) (list (funcall function count))))
+
+(defun drawn (gate gates-per-qubit)
+  "The function that gives three drawn circuits for a number of qubits."
+  (lambda (count) (drawn-circuits gate count (* gates-per-qubit count))))
+
+(defun evens (from to)
+  "The even numbers from FROM to TO, for an even FROM."
+  (loop for size from from to to by 2 collect size))
+
+(defun register-workloads ()
+  "The kinds of circuit for the register. The first six have published results at these
+sizes, and the others none."
+  (list (make-instance 'register-workload
+                       :name :ghz :task :amplitude :sizes '(100 500 1000 5000) :limit 90
+                       :circuits (one-circuit #'ghz))
+        (make-instance 'register-workload
+                       :name :bernstein-vazirani :task :amplitude :sizes '(100 500 1000 5000)
+                       :limit 90 :circuits (one-circuit #'bernstein-vazirani))
+        (make-instance 'runs-workload
+                       :name :ghz :sizes '(100 500 1000 5000) :limit 120
+                       :circuits (one-circuit #'ghz))
+        (make-instance 'runs-workload
+                       :name :bernstein-vazirani :sizes '(100 500 1000 5000) :limit 120
+                       :circuits (one-circuit #'bernstein-vazirani))
+        (make-instance 'runs-workload
+                       :name :ghz :task :thousand-samples :sizes '(100) :runs 100 :limit 60
+                       :circuits (one-circuit #'ghz))
+        (make-instance 'runs-workload
+                       :name :ghz :task :noisy-runs :sizes '(21 22 23 27 28 29 63 64) :runs 100
+                       :limit 60 :circuits (one-circuit (lambda (count) (with-noise (ghz count)))))
+        (make-instance 'register-workload
+                       :name :ghz-chain :sizes '(100 1000 10000)
+                       :circuits (one-circuit #'ghz-chain))
+        (make-instance 'register-workload
+                       :name :clifford :sizes (evens 4 30) :circuits (drawn #'clifford-gate 6))
+        (make-instance 'register-workload
+                       :name :turns-shallow :sizes (evens 4 30) :circuits (drawn #'turn-gate 6))
+        (make-instance 'register-workload
+                       :name :turns-deep :sizes (loop for size from 3 to 20 collect size)
+                       :circuits (drawn #'turn-gate 20))))
+
+(defun photonic-workloads ()
+  "The kinds of work for photons, or none when the photonic back end can't be loaded."
+  (handler-case
+      (progn
+        (handler-bind ((warning #'muffle-warning))
+          (let ((*standard-output* (make-broadcast-stream)))
+            (asdf:load-system "open-blackfire/back-ends/photonic")))
+        (list (make-instance 'sample-workload :name :photon-sample :sizes '(4 8 12 16 20))
+              (make-instance 'distribution-workload :name :photon-exact :sizes '(2 3 4 5 6))
+              (make-instance 'boson-workload :name :boson-sampling :sizes '(5 10 15 20 25))))
+    (error (condition)
+      (format t "The photonic back end can't be loaded, so it is left out: ~A~%" condition)
+      '())))
+
+(defun workloads ()
+  "All the kinds of work, in the order of a run."
+  (append (register-workloads) (photonic-workloads)))
+
+;;; The run
+
+(defun duration (seconds)
+  "SECONDS in a readable unit."
+  (cond ((< seconds 1d-3) (format nil "~,1F us" (* 1d6 seconds)))
+        ((< seconds 1) (format nil "~,2F ms" (* 1d3 seconds)))
+        (t (format nil "~,2F s" seconds))))
+
+(defun report (facts)
+  "Print one line on the result FACTS."
+  (format t "~(~20A~) ~5D qubits, #~D: " (getf facts :workload) (getf facts :qubits)
+          (getf facts :trial))
+  (if (getf facts :stopped)
+      (format t "stopped, ~A" (case (getf facts :stopped)
+                                (:time (format nil "more than ~D s" (getf facts :limit)))
+                                (:memory "too much memory")
+                                (t (getf facts :stopped))))
+      (format t "~10@A (~A to ~A)~@[, largest cut ~D~]~@[, state ~{~D/~D~}~]"
+              (duration (getf facts :median)) (duration (getf facts :least))
+              (duration (getf facts :greatest)) (getf facts :largest-cut)
+              (getf facts :fingerprint)))
+  (terpri)
+  (finish-output))
+
+(defun write-record (record)
+  "Write the property list RECORD on a line of its own to *RESULTS*, at once."
+  (with-standard-io-syntax
+    (let ((*print-readably* nil))
+      (write record :stream *results* :pretty nil)))
+  (terpri *results*)
+  (finish-output *results*))
+
+(defun trial-outcome (workload size trial)
+  "The times and the findings of TRIAL, or :STOPPED with the reason and the limit."
+  (handler-case (multiple-value-bind (times result) (time-trial trial)
+                  (append times (findings workload size result)))
+    (out-of-bounds (condition)
+      (list :stopped (out-of-bounds-reason condition) :limit (workload-limit workload)))
+    (storage-condition () (list :stopped :memory))
+    (error (condition) (list :stopped (first-line (princ-to-string condition))))))
+
+(defun time-size (workload size)
+  "The results of the trials of WORKLOAD on SIZE qubits, a list of property lists. The last
+has :STOPPED in place of a time when a limit was passed."
+  (loop for trial in (trials workload size)
+        for number from 1
+        for facts = (list* :workload (workload-name workload) :task (workload-task workload)
+                           :qubits size :trial number
+                           (trial-outcome workload size trial))
+        do (report facts)
+           (write-record facts)
+        collect facts
+        until (getf facts :stopped)))
+
+(defun time-workload (workload start)
+  "Time WORKLOAD at each size, until a limit is passed. START is when the run began."
+  (let ((*call-limit* (workload-limit workload)) (times '()))
+    (loop for size in (workload-sizes workload)
+          for results = (time-size workload size)
+          until (or (getf (first (last results)) :stopped)
+                    (> (seconds-since start) *run-limit*)
+                    (progn (push (getf (first results) :median) times)
+                           (too-long-p workload times))))))
+
+(defun heading ()
+  "The property list on what is timed, where and when."
+  (append (list :benchmark *benchmark-number*
+                :date (timestamp)
+                :lisp (list (lisp-implementation-type) (lisp-version))
+                :fixnum-bits (integer-length most-positive-fixnum)
+                :libraries (remove nil (mapcar #'library
+                                               '("open-blackfire" "hyperlattices"
+                                                 "cl-photonic" "cl-isaac"))))
+          (machine)))
+
+(defun result-file (heading folder)
+  "A new name in FOLDER for the results under HEADING."
+  (merge-pathnames (format nil "~A-~(~A~).sexp"
+                           (remove #\: (getf heading :date))
+                           (remove-if-not #'alphanumericp (first (getf heading :lisp))))
+                   folder))
+
+(defun results-folder ()
+  "The folder of the results in this checkout."
+  (asdf:system-relative-pathname "open-blackfire" "benchmarks/results/"))
+
+(defun run-benchmark (&key (workloads (workloads)) (folder (results-folder)))
+  "Time each of WORKLOADS, print each result as it comes, and write it to a new file in
+FOLDER. Returns the file."
+  (let* ((start (get-internal-real-time))
+         (heading (heading))
+         (file (result-file heading folder)))
+    (format t "~&~{~S ~S~%~}~%" heading)
+    (finish-output)
+    ;; Appending writes to the file itself, so a run that is stopped keeps its results.
+    (with-open-file (*results* (ensure-directories-exist file)
+                               :direction :output :if-exists :append :if-does-not-exist :create)
+      (write-record heading)
+      (dolist (workload workloads)
+        (time-workload workload start)))
+    (format t "~%Took ~D s. The results are in benchmarks/results/~A.~%"
+            (round (seconds-since start)) (file-namestring file))
+    (finish-output)
+    file))
