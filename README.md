@@ -189,6 +189,7 @@ one. Results:
 | CMUCL | 21f (common-lisp.net binary release) | passes: core 24 tests, 1567 trials; photonic 17 tests, 1411 trials |
 | SBCL on macOS | 2.6.11 (Homebrew), macOS 26.7.3 arm64 | passes: core 24 tests, 1567 trials; photonic 17 tests, 1411 trials (2026-12-23) |
 | SBCL on Windows | 2.6.11 (sbcl.org installer), Windows Server 2025 x86-64, files with CR LF | passes: core 24 tests, 1567 trials; photonic 17 tests, 1411 trials (2026-12-23) |
+| LispWorks on Windows | 8.1.2 | passes: core 24 tests, 1567 trials; photonic 17 tests, 1411 trials (2026-12-23); not in CI, run by the maintainer with `t/tools/run-tests-lispworks.ps1` |
 
 SBCL on Linux decides whether a CI run passes; each of the other Lisps shows
 its own result. macOS and Windows are optional: CI doesn't wait for them, and
@@ -196,8 +197,7 @@ gives up on one that has no machine after 6 minutes. The Windows job checks ever
 text file out with CR LF line ends, so the tests run on files with Windows
 line ends; that needs cl-falsify 0.1.2 or later. The library is also meant
 for LispWorks, which CI can't run: `t/tools/run-tests-lispworks.ps1` runs
-the tests with it on Windows, by hand. It has not yet been run with
-LispWorks.
+the tests with it on Windows, by hand.
 
 ## About this release
 
