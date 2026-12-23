@@ -20,6 +20,12 @@
 (defpackage #:open-blackfire-photonic-test
   (:use #:cl #:cl-falsify #:blackfire/back-ends/photonic)
   (:shadowing-import-from #:cl-falsify #:observe)
+  (:import-from #:blackfire/register
+                #:make-register
+                #:register-hyperlattice
+                #:run-circuit)
+  (:import-from #:hyperlattices
+                #:density-matrix)
   (:export #:all))
 
 (in-package #:open-blackfire-photonic-test)
@@ -283,6 +289,57 @@ many CZ or CNOT gates as one of ENTANGLING, at random places.  Each value is
                   "the acceptance rate is accepted over runs"))))))
 
 ;;; ------------------------------------------------------------------
+;;; The register of BLACKFIRE/REGISTER, which is exact
+
+(defun register-distribution (n circuit)
+  "The exact probabilities of the basis states of N qubits after CIRCUIT on a register,
+as a vector indexed as IDEAL-DISTRIBUTION is."
+  (let ((state (density-matrix (register-hyperlattice (run-circuit (make-register n) circuit)))))
+    (coerce (loop for k below (expt 2 n) collect (aref state k k)) 'vector)))
+
+(defun draw-exact-single (n prng)
+  "A list of a drawn exact gate on one of N qubits as the register takes it, and as the
+back end takes it, with its angles in radians."
+  (let* ((name (draw (one-of '(:id :x :y :z :h :s :sdg :rx :ry :rz :u3)) prng))
+         (q (draw (integers 0 (1- n)) prng))
+         (tangents (loop repeat (case name ((:rx :ry :rz) 1) (:u3 3) (t 0))
+                         collect (/ (draw (integers -12 12) prng) (draw (integers 1 6) prng)))))
+    (list (list* name q (loop for tangent in tangents collect (list :half-tangent tangent)))
+          (list* name q (loop for tangent in tangents
+                              collect (* 2 (atan (coerce tangent 'double-float))))))))
+
+(defun shared-circuits (&key (max-qubits 3) (max-length 6))
+  "A generator of lists of a number of qubits, a circuit for the register and the same one
+for the back end, with SWAPs and at most one CZ or CNOT."
+  (make-generator
+   (lambda (prng)
+     (let* ((n (draw (integers 1 max-qubits) prng))
+            (pairs (loop repeat (draw (integers 0 max-length) prng)
+                         collect (if (and (> n 1) (zerop (draw (integers 0 3) prng)))
+                                     (let ((swap (cons :swap (draw-pair n prng)))) (list swap swap))
+                                     (draw-exact-single n prng))))
+            (place (draw (integers 0 (length pairs)) prng))
+            (gate (when (> n 1)
+                    (let ((gate (cons (draw (one-of '(:cz :cnot)) prng) (draw-pair n prng))))
+                      (list (list gate gate)))))
+            (all (append (subseq pairs 0 place) gate (nthcdr place pairs))))
+       (list n (mapcar #'first all) (mapcar #'second all))))
+   "circuits for the register and the back end"))
+
+(deftest register-agrees-with-the-back-end
+    (:suite properties :trials 200 :evidence (:max-failure-rate 1/50)
+     :claim "For a drawn circuit of exact gates with at most one CZ or CNOT, the register's exact probabilities are within 1e-9 of the back end's accepted distribution")
+  (with-factors ((circuit (shared-circuits)))
+    (destructuring-bind (n exact radians) circuit
+      (let ((expected (register-distribution n exact))
+            (got (exact-basis-distribution (make-photonic-sample-source n) radians)))
+        (observe :length (length exact))
+        (expect (<= (loop for k below (expt 2 n)
+                          for bits = (coerce (loop for q below n collect (bit-of k q n)) 'bit-vector)
+                          maximize (abs (- (aref expected k) (probability-of bits got))))
+                    +tolerance+))))))
+
+;;; ------------------------------------------------------------------
 ;;; Statistics
 
 (deftest groups-agree-with-exact
@@ -307,6 +364,27 @@ many CZ or CNOT gates as one of ENTANGLING, at random places.  Each value is
               (multiple-value-bind (lo hi) (wilson-interval k accepted :confidence +confidence+)
                 (expect (<= (- lo +tolerance+) (cdr e) (+ hi +tolerance+))
                         (format nil "~A: ~D of ~D, exact ~,4F" (car e) k accepted (cdr e)))))))))))
+
+(deftest samples-agree-with-the-register
+    (:suite statistics :trials 12
+     :claim "In a group of 600 runs of a circuit on 1 or 2 qubits, each basis state's frequency among the accepted samples has a Wilson interval at 1 - 1e-6 that holds the register's exact probability")
+  (with-factors ((circuit (shared-circuits :max-qubits 2 :max-length 4)) (seed (integers 0 (1- (expt 2 62)))))
+    (destructuring-bind (n exact radians) circuit
+      (let* ((p (make-prng seed))
+             (group (take-sample-group (make-photonic-sample-source n) radians 600
+                                       :uniform (lambda () (prng-float p))))
+             (accepted (sample-group-accepted group))
+             (expected (register-distribution n exact)))
+        (observe :accepted accepted)
+        (when (plusp accepted)
+          (loop for k below (expt 2 n)
+                for bits = (coerce (loop for q below n collect (bit-of k q n)) 'bit-vector)
+                for count = (or (cdr (assoc bits (sample-group-frequencies group) :test #'equal)) 0)
+                do (multiple-value-bind (low high)
+                       (wilson-interval count accepted :confidence +confidence+)
+                     (expect (<= (- low +tolerance+) (aref expected k) (+ high +tolerance+))
+                             (format nil "~A: ~D of ~D, exact ~A" bits count accepted
+                                     (aref expected k))))))))))
 
 ;;; ------------------------------------------------------------------
 ;;; Devices

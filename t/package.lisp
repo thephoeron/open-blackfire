@@ -6,5 +6,19 @@
 (in-package #:cl-user)
 
 (defpackage #:open-blackfire-test
-  (:use #:cl #:cl-falsify)
+  (:use #:cl #:cl-falsify #:blackfire/register)
+  (:import-from #:hyperlattices
+                #:decoherence
+                #:density-matrix
+                #:equal-states-p
+                #:in-join-p
+                #:linear-map-terms
+                #:probability
+                #:product-vector
+                #:projection-onto
+                #:purity
+                #:reduced-state
+                #:schmidt-ranks
+                #:transform
+                #:unitary-factor)
   (:export #:all #:semver-core-p))

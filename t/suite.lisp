@@ -5,11 +5,12 @@
 
 (in-package #:open-blackfire-test)
 
-;;; The cl-falsify suite for OPEN-BLACKFIRE 0.1.0.  Run it with
+;;; The cl-falsify suite for OPEN-BLACKFIRE.  Run it with
 ;;; (asdf:test-system "open-blackfire") or (cl-falsify:run 'open-blackfire-test:all).
+;;; The tests of the register are in register.lisp.
 ;;;
-;;; Version 0.1.0 is a clean slate: the BLACKFIRE package exports nothing,
-;;; and the systems carry no code beyond it.  So the tests check what the
+;;; Version 0.1.0 was a clean slate, and the BLACKFIRE package still exports
+;;; nothing.  So the tests in this file check what the
 ;;; release promises: what 0.0.1 held is gone, the package and the systems
 ;;; are what CHANGELOG.md says, and loading registers the module and the
 ;;; feature.  The one function here, SEMVER-CORE-P, is the test's own
@@ -18,7 +19,7 @@
 
 (defsuite all :documentation "Every test of OPEN-BLACKFIRE.")
 (defsuite known-answers :parent all
-  :documentation "The 0.1.0 release compared with what CHANGELOG.md says.")
+  :documentation "The packages and systems compared with what CHANGELOG.md says.")
 (defsuite properties :parent all
   :documentation "Claims tested on drawn inputs.")
 
@@ -90,8 +91,8 @@ non-negative decimal integers with no leading zeros, separated by dots."
 
 (deftest systems-have-their-dependencies
     (:suite known-answers
-     :claim "OPEN-BLACKFIRE depends on nothing, BLACKFIRE only on OPEN-BLACKFIRE, and the test system on OPEN-BLACKFIRE and CL-FALSIFY")
-  (expect-equal '() (dependency-names "open-blackfire"))
+     :claim "OPEN-BLACKFIRE depends only on HYPERLATTICES, BLACKFIRE only on OPEN-BLACKFIRE, and the test system on OPEN-BLACKFIRE and CL-FALSIFY")
+  (expect-equal '("hyperlattices") (dependency-names "open-blackfire"))
   (expect-equal '("open-blackfire") (dependency-names "blackfire"))
   (expect-equal '("open-blackfire" "cl-falsify") (dependency-names "open-blackfire/test")))
 
