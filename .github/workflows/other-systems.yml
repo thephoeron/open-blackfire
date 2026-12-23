@@ -122,6 +122,12 @@ jobs:
           repository: thephoeron/cl-photonic
           path: cl-photonic
 
+      - name: Check out hyperlattices
+        uses: actions/checkout@v4
+        with:
+          repository: thephoeron/hyperlattices
+          path: hyperlattices
+
       - name: Install SBCL
         timeout-minutes: 3
         run: |
@@ -136,7 +142,7 @@ jobs:
           sbcl --non-interactive --no-userinit --load .github/ci/install-quicklisp.lisp 2>&1 | tee quicklisp.log
           grep -qx 'QUICKLISP-INSTALLED' quicklisp.log
           mkdir -p ~/quicklisp/local-projects
-          mv cl-falsify cl-photonic ~/quicklisp/local-projects/
+          mv cl-falsify cl-photonic hyperlattices ~/quicklisp/local-projects/
 
       - name: Run the tests
         timeout-minutes: 3
@@ -185,6 +191,12 @@ jobs:
           repository: thephoeron/cl-photonic
           path: cl-photonic
 
+      - name: Check out hyperlattices
+        uses: actions/checkout@v4
+        with:
+          repository: thephoeron/hyperlattices
+          path: hyperlattices
+
       - name: Show the line ends
         run: |
           $crlf = @(git ls-files --eol -- '*.lisp' '*.asd' | Select-String 'w/crlf').Count
@@ -228,7 +240,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path $projects | Out-Null
           # Copied, not moved: Move-Item failed here with an access error, moving
           # the checkout from the work drive to the user's folder on C:.
-          Copy-Item -Recurse cl-falsify, cl-photonic $projects
+          Copy-Item -Recurse cl-falsify, cl-photonic, hyperlattices $projects
 
       - name: Run the tests
         timeout-minutes: 3
