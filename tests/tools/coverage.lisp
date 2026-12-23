@@ -1,11 +1,11 @@
-;;;; t/tools/coverage.lisp
+;;;; tests/tools/coverage.lisp
 
 ;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
 ;;;; Branch coverage of OPEN-BLACKFIRE and its photonic back end under their
 ;;;; cl-falsify suites, on SBCL with sb-cover.  From the repository root:
-;;;;   sbcl --non-interactive --no-userinit --load t/tools/coverage.lisp
+;;;;   sbcl --non-interactive --no-userinit --load tests/tools/coverage.lisp
 ;;;; writes an HTML report to ./coverage/.
 
 (load (merge-pathnames "quicklisp/setup.lisp" (user-homedir-pathname)))

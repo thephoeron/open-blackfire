@@ -1,0 +1,124 @@
+;;;; tests/tools/hasse-diagrams.lisp
+
+;;;; Copyright (c) 2023--2026, "the Phoeron" Colin J.E. Lupton <thephoeron@protonmail.com>
+;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
+
+;;;; Written by Claude (Anthropic).  HEIGHTS, ESCAPE and WRITE-HASSE-SVG are those of
+;;;; HYPERLATTICES, from its tests/tools/.
+;;;;
+;;;; Writes the Hasse diagram in docs/assets/images/hasse/ as SVG.  The order and the
+;;;; images are computed by the library.  From the repository root:
+;;;;   sbcl --non-interactive --no-userinit --load tests/tools/hasse-diagrams.lisp
+
+(load (merge-pathnames "quicklisp/setup.lisp" (user-homedir-pathname)))
+(push (uiop:getcwd) asdf:*central-registry*)
+(ql:quickload "open-blackfire" :silent t)
+
+(defpackage #:open-blackfire/hasse-diagrams
+  (:use #:common-lisp #:hyperlattices #:blackfire/register))
+(in-package #:open-blackfire/hasse-diagrams)
+
+(defun heights (lattice)
+  "Hash table from each element to the length of a longest chain from the
+zero up to it."
+  (let ((height (make-hash-table :test 'equal)))
+    (flet ((ideal (x) (remove-if-not (lambda (y) (leq lattice y x)) (elements lattice))))
+      (dolist (x (sort (elements lattice) #'< :key (lambda (x) (length (ideal x)))) height)
+        (setf (gethash x height)
+              (loop for y in (ideal x)
+                    unless (equal x y) maximize (1+ (gethash y height))))))))
+
+(defun escape (text)
+  "TEXT with &, < and > as character references."
+  (with-output-to-string (out)
+    (loop for char across text
+          do (case char
+               (#\& (write-string "&amp;" out))
+               (#\< (write-string "&lt;" out))
+               (#\> (write-string "&gt;" out))
+               (t (write-char char out))))))
+
+(defun write-hasse-svg (lattice label title path &key note mark)
+  "Write the Hasse diagram of LATTICE to PATH. LABEL maps an element to its
+text; TITLE is the SVG's title, for screen readers. NOTE, when given, maps an
+element to a short text written to the right of its node, such as its
+probability. MARK, when given, maps an element to the color that fills its
+node, or to NIL for white."
+  (let* ((height (heights lattice))
+         (top (loop for h being the hash-values of height maximize h))
+         (rows (loop for r from 0 to top
+                     collect (remove-if-not (lambda (x) (= r (gethash x height)))
+                                            (elements lattice))))
+         (width (+ (max 160 (* 70 (reduce #'max rows :key #'length))) (if note 40 0)))
+         (depth (+ 60 (* 80 top)))
+         (covers (covers lattice))
+         (position (make-hash-table :test 'equal)))
+    (flet ((place (row)
+             (loop with k = (length row)
+                   for x in row
+                   for i from 0
+                   do (setf (gethash x position)
+                            (cons (* (- width (if note 40 0)) (/ (+ i 1/2) k))
+                                  (- depth 30 (* 80 (gethash x height))))))))
+      (place (first rows))
+      (dolist (row (rest rows))
+        (place (stable-sort (copy-list row) #'<
+                            :key (lambda (x)
+                                   (let ((below (loop for (a . b) in covers
+                                                      when (equal b x)
+                                                        collect (car (gethash a position)))))
+                                     (/ (reduce #'+ below) (length below))))))))
+    (with-open-file (out path :direction :output :if-exists :supersede
+                              :external-format :utf-8)
+      (format out "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"~D\" height=\"~D\" viewBox=\"0 0 ~D ~D\" role=\"img\">~%"
+              width depth width depth)
+      (format out "<title>~A</title>~%" (escape title))
+      (format out "<rect width=\"100%\" height=\"100%\" fill=\"white\"/>~%")
+      (loop for (a . b) in covers
+            do (destructuring-bind ((x1 . y1) (x2 . y2)) (list (gethash a position) (gethash b position))
+                 (format out "<line x1=\"~,1F\" y1=\"~,1F\" x2=\"~,1F\" y2=\"~,1F\" stroke=\"#333\" stroke-width=\"1.5\"/>~%"
+                         x1 y1 x2 y2)))
+      (dolist (x (elements lattice))
+        (destructuring-bind (cx . cy) (gethash x position)
+          (format out "<circle cx=\"~,1F\" cy=\"~,1F\" r=\"15\" fill=\"~A\" stroke=\"#333\" stroke-width=\"1.5\"/>~%"
+                  cx cy (or (and mark (funcall mark x)) "white"))
+          (format out "<text x=\"~,1F\" y=\"~,1F\" font-family=\"Helvetica, Arial, sans-serif\" font-size=\"13\" text-anchor=\"middle\">~A</text>~%"
+                  cx (+ cy 4.5) (escape (funcall label x)))
+          (when note
+            (format out "<text x=\"~,1F\" y=\"~,1F\" font-family=\"Helvetica, Arial, sans-serif\" font-size=\"12\" fill=\"#555\">~A</text>~%"
+                    (+ cx 19) (+ cy 4.5) (escape (funcall note x))))))
+      (format out "</svg>~%"))
+    path))
+
+(defparameter *names* '("0" "10" "+0" "-0" "00" "P+" "P-" "11" "B0" "E" "1")
+  "The events in *EVENTS*, by position. P+ and P- are the Bell events |00> + |11> and
+|00> - |11>, B0 says that the second bit is 0, and E that both bits are equal.")
+
+(defparameter *events*
+  (let* ((space (register-hyperlattice (make-register 2)))
+         (index (make-projection-index space)))
+    (store-element index (bottom space))
+    (dolist (vectors '(((0 0 1 0)) ((1 0 1 0)) ((1 0 -1 0)) ((1 0 0 0))
+                       ((1 0 0 1)) ((1 0 0 -1)) ((0 0 0 1))
+                       ((1 0 0 0) (0 0 1 0)) ((1 0 0 0) (0 0 0 1))))
+      (store-element index (projection-onto space vectors)))
+    (store-element index (top space))
+    index)
+  "An index of events of two qubits, which CNOT permutes.")
+
+(defparameter *cnot* (cdr (first (operation-maps '(:cnot 0 1) 2)))
+  "The linear map of CNOT.")
+
+(defun image-name (x)
+  "The name of the image under CNOT of the event at X."
+  (let ((image (transform *cnot* (stored-element *events* x))))
+    (nth (or (stored-position *events* image) (error "~A goes out of the diagram" x))
+         *names*)))
+
+(let ((path (merge-pathnames "docs/assets/images/hasse/cnot.svg" (uiop:getcwd))))
+  (ensure-directories-exist path)
+  (write-hasse-svg *events* (lambda (x) (nth x *names*))
+                   "Hasse diagram of events of two qubits, each with its image under CNOT beside it: |00> stays, |+0> and the Bell event P+ change places, so do |-0> and P-, and |10> and |11>, and the event B0 that the second bit is 0 changes places with the event E that both bits are equal"
+                   path :note #'image-name)
+  (format t "~&wrote ~A~%" path))
+(uiop:quit 0)

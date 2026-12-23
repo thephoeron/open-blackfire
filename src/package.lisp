@@ -3,12 +3,13 @@
 ;;;; Copyright (c) 2022--2026, "the Phoeron" Colin J.E. Lupton <thephoeron@protonmail.com>
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
-;;;; The BLACKFIRE package.  Version 0.1.0 removed everything 0.0.1 held
-;;;; (see CHANGELOG.md), so the package exports nothing yet.  The
-;;;; hyperlattice virtual quantum system, its PROTOCOL-PHI specialisation
-;;;; and the back ends come in later releases.
+;;;; The packages of the OPEN-BLACKFIRE system.  BLACKFIRE exports nothing yet
+;;;; (version 0.1.0 removed everything 0.0.1 held, see CHANGELOG.md).
+;;;; BLACKFIRE/REGISTER is the first part of the hyperlattice virtual quantum
+;;;; system: a register of qubits and its exact gates.  The rest of it, and its
+;;;; PROTOCOL-PHI specialisation, come in later releases.
 ;;;;
-;;;; The docstring comes from SETF DOCUMENTATION rather than DEFPACKAGE's
+;;;; The docstrings come from SETF DOCUMENTATION rather than DEFPACKAGE's
 ;;;; :DOCUMENTATION option, which ABCL 1.9.2 drops.
 
 (in-package #:cl-user)
@@ -18,5 +19,31 @@
 
 (setf (documentation (find-package '#:blackfire) t)
       "OPEN-BLACKFIRE, a vendor-agnostic quantum computing framework for
-Common Lisp.  It exports nothing yet: its virtual quantum system and back
-ends come in later releases.")
+Common Lisp.  It exports nothing yet: the register of its virtual quantum
+system is in BLACKFIRE/REGISTER, and each back end is in a package of its own.")
+
+(defpackage #:blackfire/register
+  (:use #:cl)
+  (:import-from #:hyperlattices
+                #:make-projection-hyperlattice
+                #:make-projection-quantum-hyperlattice
+                #:product-vector
+                #:make-linear-map
+                #:unitary-factor
+                #:transform)
+  (:export #:register
+           #:make-register
+           #:register-qubits
+           #:register-hyperlattice
+           #:apply-operation
+           #:run-circuit
+           #:operation-maps
+           #:gate-names
+           #:operation-error
+           #:operation-error-operation
+           #:operation-error-reason
+           #:inexact-operation))
+
+(setf (documentation (find-package '#:blackfire/register) t)
+      "A register of qubits on a projection hyperlattice of HYPERLATTICES, with
+the quantum gates that are exact over the complex rationals.")

@@ -5,6 +5,9 @@
 ;;; package named BLACKFIRE/ASDF (here as a nickname), so loading both
 ;;; files clashed.  Plain ASDF:DEFSYSTEM forms need no package of their own.
 
+;;; hyperlattices 2.1.0 is not in Quicklisp, which has an older version: clone
+;;; https://github.com/thephoeron/hyperlattices into ~/quicklisp/local-projects/.
+
 (asdf:defsystem "open-blackfire"
   :name "OPEN-BLACKFIRE"
   :description "Vendor-agnostic quantum computing framework for Common Lisp."
@@ -14,10 +17,12 @@
   :mailto "thephoeron@protonmail.com"
   :version (:read-file-form "VERSION")
   :license "MIT"
-  :depends-on ()
+  :depends-on ((:version "hyperlattices" "2.1.0"))
   :components ((:module "src"
                 :serial t
-                :components ((:file "package"))))
+                :components ((:file "package")
+                             (:file "operations")
+                             (:file "register"))))
   :perform (asdf:load-op :after (op c)
              (provide :blackfire)
              (pushnew :blackfire *features*))
@@ -33,10 +38,11 @@
   :version (:read-file-form "VERSION")
   :license "MIT"
   :depends-on ("open-blackfire" "cl-falsify")
-  :pathname "t/"
+  :pathname "tests/"
   :serial t
   :components ((:file "package")
-               (:file "suite"))
+               (:file "suite")
+               (:file "register"))
   :perform (asdf:test-op (op c)
              (uiop:symbol-call '#:cl-falsify '#:test-system "OPEN-BLACKFIRE-TEST:ALL")))
 
@@ -65,7 +71,7 @@
   :version (:read-file-form "VERSION")
   :license "MIT"
   :depends-on ("open-blackfire/back-ends/photonic" "cl-photonic" "cl-falsify")
-  :pathname "t/"
+  :pathname "tests/"
   :components ((:file "photonic"))
   :perform (asdf:test-op (op c)
              (uiop:symbol-call '#:cl-falsify '#:test-system "OPEN-BLACKFIRE-PHOTONIC-TEST:ALL")))

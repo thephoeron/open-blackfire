@@ -6,7 +6,17 @@
 <p><em>Midrash Tanchuma, Bereshit 1</em></p>
 </blockquote>
 
-Vendor-agnostic Quantum Computing framework for Common Lisp.
+Vendor-agnostic Quantum Computing framework for Common Lisp. These pages document
+version 0.2.0.
+
+| Page | Package | Contents |
+| --- | --- | --- |
+| [The register and its gates](register.md) | `blackfire/register` | A register of qubits on a projection hyperlattice, the exact gates, circuits, and what they cost. |
+
+The [README](https://github.com/thephoeron/open-blackfire#readme) describes the photonic
+back end, the package `blackfire/back-ends/photonic`, and how to install the library and
+run its tests. The [roadmap](https://github.com/thephoeron/open-blackfire/blob/main/ROADMAP.md)
+says what comes next.
 
 ---
 

@@ -1,16 +1,18 @@
-;;;; t/tools/deliberate-breaks.lisp
+;;;; tests/tools/deliberate-breaks.lisp
 
 ;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
-;;;; Shows that the tests can fail, for the core and the photonic back end:
-;;;; for each break, a fresh SBCL loads the
+;;;; Shows that the tests can fail, for the core, which has the register, and for the
+;;;; photonic back end: for each break, a fresh SBCL loads the
 ;;;; library and its tests, breaks the library on purpose, and runs the tests
 ;;;; aimed at the break, which must end falsified.  A last fresh SBCL runs the
 ;;;; whole suite on the unbroken library, which must pass.  Each break lives
 ;;;; only in its own child process, so nothing needs restoring.  From the
 ;;;; repository root:
-;;;;   sbcl --non-interactive --no-userinit --load t/tools/deliberate-breaks.lisp
+;;;;   sbcl --non-interactive --no-userinit --load tests/tools/deliberate-breaks.lisp
+;;;; BREAKS_PART in the environment, 1/4, 2/4 and so on, runs a part of the breaks, so
+;;;; that the parts can run at the same time.
 
 (load (merge-pathnames "quicklisp/setup.lisp" (user-homedir-pathname)))
 (push (uiop:getcwd) asdf:*central-registry*)
@@ -63,6 +65,121 @@
     ("SEMVER-CORE-P accepts any string"
      (defun semver-core-p (object) (stringp object))
      (semver-check-known-answers semver-check-properties))))
+
+(defun matrix-break (name function)
+  "A form that makes the matrix of the gate NAME the value of FUNCTION on it."
+  `(let ((original #'blackfire/register::%one-qubit-matrix))
+     (setf (fdefinition 'blackfire/register::%one-qubit-matrix)
+           (lambda (name angles)
+             (let ((matrix (funcall original name angles)))
+               (if (eq name ,name) (funcall ,function matrix) matrix))))))
+
+(defun sum-break (name function)
+  "A form that makes the sum of the gate NAME the value of FUNCTION on its qubits, its
+angles and the function that was there."
+  `(let ((original #'blackfire/register::%gate-sum))
+     (setf (fdefinition 'blackfire/register::%gate-sum)
+           (lambda (name qubits angles)
+             (if (eq name ,name)
+                 (funcall ,function qubits angles original)
+                 (funcall original name qubits angles))))))
+
+(defparameter *register-breaks*
+  (list
+   (list "S is its own inverse"
+         (matrix-break :s '(function dagger))
+         '(gates-have-textbook-matrices quarter-turns-are-phases maps-are-the-textbook-matrices))
+   (list "RY turns the wrong way"
+         (matrix-break :ry '(function dagger))
+         '(gates-have-textbook-matrices circuits-agree-with-whole-matrices))
+   (list "RZ loses its phase, which only a control shows"
+         (matrix-break :rz '(lambda (m) (scaled (/ (aref m 0 0)) m)))
+         '(gates-have-textbook-matrices controlled-maps-are-exact))
+   (list "H gets a minus sign"
+         (matrix-break :h '(lambda (m) (scaled -1 m)))
+         '(gates-have-textbook-matrices))
+   (list "CNOT's control and target change places"
+         (sum-break :cnot '(lambda (qubits angles original)
+                            (funcall original :cnot (reverse qubits) angles)))
+         '(gates-have-textbook-matrices controls-say-the-same-in-every-way
+           circuits-agree-with-whole-matrices))
+   (list "the root of SWAP is the other one"
+         (sum-break :sqrt-swap '(lambda (qubits angles original)
+                                 (declare (ignore angles original))
+                                 (blackfire/register::%pauli-sum #C(3/4 -1/4) #C(1/4 1/4) #C(1/4 1/4)
+                                  #C(1/4 1/4) (first qubits) (second qubits))))
+         '(gates-have-textbook-matrices))
+   (list "NAND is AND"
+         (sum-break :nand '(lambda (qubits angles original)
+                            (funcall original :toffoli qubits angles)))
+         '(gates-have-textbook-matrices circuits-can-be-undone))
+   (list "the Deutsch gate turns the wrong way"
+         (sum-break :deutsch '(lambda (qubits angles original)
+                               (destructuring-bind ((c s)) angles
+                                 (funcall original :deutsch qubits (list (list c (- s)))))))
+         '(gates-have-textbook-matrices))
+   (list "a control adds the gate and does not take 1 off"
+         '(setf (fdefinition 'blackfire/register::%minus-one) #'identity)
+         '(gates-have-textbook-matrices controlled-maps-are-exact))
+   (list "a controlled gate has a third term"
+         '(setf (fdefinition 'blackfire/register::%minus-one) (lambda (sum) (cons (list -1) sum)))
+         '(sixty-four-qubits))
+   (list "a control does not look at the size of the matrix"
+         '(setf (fdefinition 'blackfire/register::%rational-root) (constantly 1))
+         '(malformed-operations-are-refused controlled-maps-are-exact controls-need-a-rational-root))
+   (list "the weight of every map is 1"
+         '(setf (fdefinition 'blackfire/register:operation-maps)
+           (let ((original #'blackfire/register:operation-maps))
+             (lambda (operation qubits) (list (cons 1 (cdr (first (funcall original operation qubits))))))))
+         '(maps-are-the-textbook-matrices))
+   (list "a qubit may be named twice"
+         '(setf (fdefinition 'blackfire/register::%check-qubits) (constantly nil))
+         '(malformed-operations-are-refused))
+   (list "an angle in radians is taken for a tangent"
+         '(let ((original #'blackfire/register::%half-angle))
+           (setf (fdefinition 'blackfire/register::%half-angle)
+            (lambda (angle operation)
+              (if (realp angle) (list 1 (rational angle)) (funcall original angle operation)))))
+         '(malformed-operations-are-refused))
+   (list "T is taken for S"
+         '(let ((original #'blackfire/register::%operation-sum))
+           (setf (fdefinition 'blackfire/register::%operation-sum)
+            (lambda (operation count)
+              (funcall original (if (and (consp operation) (eq :t (first operation)))
+                                    (cons :s (rest operation))
+                                    operation)
+                       count))))
+         '(malformed-operations-are-refused refused-circuits-change-nothing))
+   (list "a register starts at |1...1>"
+         '(let ((original #'blackfire/register:make-register))
+           (setf (fdefinition 'blackfire/register:make-register)
+            (lambda (qubits)
+              (run-circuit (funcall original qubits)
+                           (loop for q below qubits collect (list :x q))))))
+         '(register-starts-at-zero bell-state-by-circuit))
+   (list "a circuit runs backwards"
+         '(defmethod run-circuit :around ((register register) circuit)
+           (call-next-method register (if (ignore-errors (list-length circuit)) (reverse circuit) circuit)))
+         ;; CIRCUITS-CAN-BE-UNDONE can't see this one: the inverse runs backwards too.
+         '(bell-state-by-circuit circuits-agree-with-whole-matrices))
+   (list "a circuit is applied before all of it is checked"
+         '(defmethod run-circuit :around ((register register) circuit)
+           (if (and (consp circuit) (rest circuit) (ignore-errors (list-length circuit)))
+               (dolist (operation circuit register) (call-next-method register (list operation)))
+               (call-next-method)))
+         '(refused-circuits-change-nothing))
+   (list "an operation returns a new register"
+         '(defmethod apply-operation :around ((register register) operation)
+           (let ((new (make-register (register-qubits register))))
+             (setf (slot-value new 'blackfire/register::hyperlattice) (register-hyperlattice register))
+             (call-next-method new operation)))
+         '(register-stays-and-hyperlattice-is-new))
+   (list "BLACKFIRE/REGISTER exports another name"
+         '(export 'blackfire/register::%refuse "BLACKFIRE/REGISTER")
+         '(register-package-api)))
+  "Breaks of the register and its gates.")
+
+(setf *breaks* (append *breaks* *register-breaks*))
 
 (in-package #:open-blackfire-photonic-test)
 
@@ -149,6 +266,14 @@
      open-blackfire-photonic-test::*photonic-breaks*))
   "Each suite's key, test system, package and list of breaks.")
 
+(defparameter *part*
+  (let ((part (uiop:getenv "BREAKS_PART")))
+    (if part
+        (let ((slash (position #\/ part)))
+          (list (1- (parse-integer part :end slash)) (parse-integer part :start (1+ slash))))
+        '(0 1)))
+  "Which part of the breaks to run, from 0, and how many parts there are.")
+
 (defun child-setup (system package)
   "Evals that load SYSTEM in a child SBCL and enter PACKAGE.  Each is read
 only after the ones before it have run, so later ones can name their packages."
@@ -178,17 +303,18 @@ only after the ones before it have run, so later ones can name their packages."
           when (and (> (length line) 8) (string= "VERDICT " line :end2 8))
             collect (subseq line 8))))
 
-(let ((failures 0) (n 0) (all-clean t))
+(let ((failures 0) (n 0) (seen 0) (all-clean t))
   (dolist (suite *suites*)
     (destructuring-bind (key system package breaks) suite
       (format t "~&~A breaks:~%" key)
       (dolist (b (symbol-value breaks))
         (destructuring-bind (description form tests) b
+          (when (= (first *part*) (mod (1- (incf seen)) (second *part*)))
           (incf n)
           (let* ((vs (verdicts (run-child (child-script system package form tests))))
                  (caught (and vs (every (lambda (v) (search "FALSIFIED" v)) vs) (= (length vs) (length tests)))))
             (unless caught (incf failures))
-            (format t "~&~:[NOT CAUGHT~;caught    ~]  ~A~%~{            ~A~%~}" caught description vs))))
+            (format t "~&~:[NOT CAUGHT~;caught    ~]  ~A~%~{            ~A~%~}" caught description vs)))))
       (let* ((output (run-child (append (child-setup system package)
                                         (list (format nil "(format t \"~~&VERDICT all ~~A~~%\" (cl-falsify:report-passed-p (cl-falsify:run (find-symbol \"ALL\" ~S) :print nil)))" package)
                                               "(uiop:quit 0)"))))

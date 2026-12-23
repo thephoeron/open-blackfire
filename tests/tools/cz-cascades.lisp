@@ -1,4 +1,4 @@
-;;;; t/tools/cz-cascades.lisp
+;;;; tests/tools/cz-cascades.lisp
 
 ;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
@@ -8,7 +8,7 @@
 ;;;; compiles each run without that limit, computes the exact accepted
 ;;;; distribution with cl-photonic, and compares it with the ideal state
 ;;;; vector.  From the repository root:
-;;;;   sbcl --non-interactive --no-userinit --load t/tools/cz-cascades.lisp [SEED] [RUNS]
+;;;;   sbcl --non-interactive --no-userinit --load tests/tools/cz-cascades.lisp [SEED] [RUNS]
 
 (load (merge-pathnames "quicklisp/setup.lisp" (user-homedir-pathname)))
 (push (uiop:getcwd) asdf:*central-registry*)

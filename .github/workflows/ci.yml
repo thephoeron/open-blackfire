@@ -11,9 +11,10 @@
 # first job, changes (.github/ci/changes.sh), decides whether the tests
 # run: they run when Lisp source (*.lisp, *.asd) or the CI itself
 # (.github/workflows/**, .github/ci/**, *.ps1) changed since the last
-# commit on the branch whose run passed with the tests of SBCL on Linux
-# run, and when there is no such commit or it can't tell.  Otherwise the
-# tests are skipped, and GitHub counts the skipped jobs as passed.
+# commit on the branch, or for a new branch on main, whose run passed with
+# the tests of SBCL on Linux run, and when there is no such commit or it
+# can't tell.  Otherwise the tests are skipped, and GitHub counts the
+# skipped jobs as passed.
 
 name: CI
 
@@ -75,9 +76,10 @@ jobs:
         if: needs.changes.outputs.test != 'false'
         uses: actions/checkout@v4
 
-      # cl-falsify and cl-photonic are not in Quicklisp, so they are checked
-      # out from GitHub into Quicklisp's local-projects, where QUICKLOAD
-      # finds them.
+      # cl-falsify and cl-photonic are not in Quicklisp, and Quicklisp's
+      # hyperlattices is older than the version needed here, so the three
+      # are checked out from GitHub into Quicklisp's local-projects, where
+      # QUICKLOAD finds them first.
       - name: Check out cl-falsify
         if: needs.changes.outputs.test != 'false'
         uses: actions/checkout@v4
@@ -91,6 +93,13 @@ jobs:
         with:
           repository: thephoeron/cl-photonic
           path: cl-photonic
+
+      - name: Check out hyperlattices
+        if: needs.changes.outputs.test != 'false'
+        uses: actions/checkout@v4
+        with:
+          repository: thephoeron/hyperlattices
+          path: hyperlattices
 
       - name: Install ${{ matrix.lisp }}
         if: needs.changes.outputs.test != 'false'
@@ -109,7 +118,7 @@ jobs:
           run-lisp .github/ci/install-quicklisp.lisp 2>&1 | tee quicklisp.log
           grep -qx 'QUICKLISP-INSTALLED' quicklisp.log
           mkdir -p ~/quicklisp/local-projects
-          mv cl-falsify cl-photonic ~/quicklisp/local-projects/
+          mv cl-falsify cl-photonic hyperlattices ~/quicklisp/local-projects/
 
       - name: Run the tests
         if: needs.changes.outputs.test != 'false'

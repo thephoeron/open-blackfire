@@ -2,7 +2,7 @@
 
 What comes next, in order. The first five milestones build the hyperlattice
 virtual quantum system, with quantum gates and worked examples of quantum
-states, on the projection hyperlattices of [HYPERLATTICES][] 2.0.0. Nothing here
+states, on the projection hyperlattices of [HYPERLATTICES][]. Nothing here
 is a promise of a release date.
 
 1. [A register and its exact gates](#1-a-register-and-its-exact-gates)
@@ -14,21 +14,20 @@ is a promise of a release date.
 7. [The back ends](#7-the-back-ends)
 8. [Full review of the code](#8-full-review-of-the-code)
 
-**Status.** Milestones 1 to 4 are planned here and not built. The class hierarchy
-they waited for is in HYPERLATTICES 2.0.0, so the classes and functions have names
-below. Milestone 1 still needs linear maps in HYPERLATTICES, which come first (see
-[What is built first](#what-is-built-first)). Milestones 5 to 7 need plans of their
-own.
+**Status.** Milestone 1 is built, in version 0.2.0, on the linear maps of
+HYPERLATTICES 2.1.0: see [The register and its gates](docs/register.md). Milestones 2 to
+4 are planned here and not built. Milestones 5 to 7 need plans of their own.
 
 **Evidence.** Letters such as (A) are sections of
-[t/tools/gates/output.txt](t/tools/gates/output.txt), which the five scripts in
-`t/tools/gates/` print. They use exact arithmetic and take under a minute
+[tests/tools/gates/output.txt](tests/tools/gates/output.txt), which the five scripts in
+`tests/tools/gates/` print. They use exact arithmetic and take under a minute
 together. "Drawn" means random with a recorded seed: a check on drawn cases
-corroborates a claim and does not prove it. With HYPERLATTICES 2.0.0 where ASDF
-can find it:
+corroborates a claim and does not prove it. The output is that of HYPERLATTICES 2.0.0.
+With 2.1.0 it is the same, but for times and the line of (V) on `bottom` and `top`, which
+2.1.0 mends. With either where ASDF can find it:
 
 ```
-sbcl --non-interactive --no-userinit --load t/tools/gates/actions.lisp
+sbcl --non-interactive --no-userinit --load tests/tools/gates/actions.lisp
 ```
 
 and the same for `numbers`, `cost`, `states` and `hierarchy`.
@@ -42,7 +41,7 @@ and the same for `numbers`, `cost`, `states` and `hierarchy`.
 | Events, order, meet, span, complement, hyperjoin | Registers, qubits by number, circuits |
 | States, D, conditioning, composites, reduced states | Gates by name, measurement, noise |
 | Encodings of vectors | T, angles and error bounds |
-| **To add:** linear maps, and the image of a vector, an event or a state under one | Examples of states |
+| Linear maps, and the image of a vector, an event or a state under one (since 2.1.0) | Examples of states |
 
 **A register's hyperlattice is now a type of the hierarchy.** In 2.0.0 a
 `projection-quantum-hyperlattice` is a `strong-hyperlattice`, an
@@ -51,9 +50,9 @@ given events answers: order, meet, hyperjoin, s, D and the conditional D. What g
 through every event signals `not-enumerable` (V). So OPEN-BLACKFIRE calls these
 functions as they are, and needs no type of hyperlattice of its own.
 
-**Linear maps have to be added to HYPERLATTICES.** Only an encoding sees how it
+**Linear maps were added to HYPERLATTICES, in 2.1.0.** Only an encoding sees how it
 keeps its vectors, so only it can apply a matrix to one qubit cheaply. With the
-functions that 2.0.0 exports it is possible, but not usable. One gate in the
+functions that 2.0.0 exports it was possible, but not usable. One gate in the
 middle of 12 qubits, in milliseconds (L):
 
 | Largest cut of the state | H, inside the encoding | H, exported functions | CNOT, inside | CNOT, exported |
@@ -62,7 +61,7 @@ middle of 12 qubits, in milliseconds (L):
 | 4 | 2 | 148 | 1 | 230 |
 | 8 | 195 | 7,780 | 182 | not run |
 
-| To add, in the package `hyperlattices/linear-map` or the generic interface | What it is |
+| Added, in the package `hyperlattices/linear-map` or the generic interface | What it is |
 | --- | --- |
 | `linear-map`, a class, and `make-linear-map` *factors* *terms* | a linear map of a tensor product of spaces to itself, as a sum of products of one matrix for each factor it touches |
 | `linear-map-terms` | the terms |
@@ -90,8 +89,8 @@ here. HYPERLATTICES does not depend on OPEN-BLACKFIRE.
 
 ## What is built first
 
-Once this roadmap is approved and merged, each step is one pull request, and starts
-when the one before it is merged, since the tests here load HYPERLATTICES.
+Each step is one pull request, and starts when the one before it is merged, since the
+tests here load HYPERLATTICES. Steps 1 and 2 are done.
 
 1. **HYPERLATTICES, linear maps**: the table above, with tests and documentation. It
    only adds names, so it is a minor release, 2.1.0. It also mends a small fault of
@@ -197,8 +196,10 @@ fast. No exact encoding is small for every state.
 
 ## 1. A register and its exact gates
 
-*After the linear maps of HYPERLATTICES. The system `open-blackfire` then depends on
-`hyperlattices`, and the package is `blackfire/register`.*
+*Built, in version 0.2.0. The system `open-blackfire` depends on `hyperlattices`, and the
+package is `blackfire/register`. [Its documentation](docs/register.md) has the gates by
+name. An exact angle is given by its half-tangent, where the photonic back end takes
+radians, so one circuit runs on both when it has no angles.*
 
 - A **`register`** of *n* qubits, made by `make-register`: it holds a
   `projection-quantum-hyperlattice` on *n* factors of dimension 2, whose state starts
@@ -371,5 +372,5 @@ to find what the milestones missed.
 
 ## About this roadmap
 
-Written by Claude (Anthropic), with the evidence in `t/tools/gates/`,
+Written by Claude (Anthropic), with the evidence in `tests/tools/gates/`,
 orchestrated by "the Phoeron" Colin J.E. Lupton, who maintains the library.

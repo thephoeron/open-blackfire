@@ -1,0 +1,449 @@
+# The register and its gates
+
+Package: `blackfire/register`, in the system `open-blackfire`.
+
+A **register** is a number of qubits in a joint state. It holds a
+[projection hyperlattice](https://github.com/thephoeron/hyperlattices/blob/main/docs/projection-hyperlattice.md)
+of [HYPERLATTICES](https://github.com/thephoeron/hyperlattices), and quantum gates move
+its state. Everything is exact: a gate is a matrix of rationals and complex rationals, and
+a gate that has none is refused, never rounded.
+
+- [Quick start](#quick-start)
+- [Registers](#registers)
+- [Operations](#operations)
+- [The gates](#the-gates)
+- [Angles](#angles)
+- [Controls](#controls)
+- [What a gate does to events](#what-a-gate-does-to-events)
+- [Linear maps](#linear-maps)
+- [What is refused](#what-is-refused)
+- [The names of PROTOCOL-PHI](#the-names-of-protocol-phi)
+- [What it costs](#what-it-costs)
+- [Experiments](#experiments)
+
+## Quick start
+
+```lisp
+(ql:quickload "open-blackfire")
+
+(defpackage #:my-circuits
+  (:use #:cl #:blackfire/register #:hyperlattices))
+
+(in-package #:my-circuits)
+```
+
+A new register has every qubit in the state |0⟩. A Hadamard gate and a CNOT make a Bell
+pair:
+
+```lisp
+(defparameter *bell* (make-register 2))
+
+(run-circuit *bell* '((:h 0) (:cnot 0 1)))
+(density-matrix (register-hyperlattice *bell*))
+;; => #2A((1/2 0 0 1/2) (0 0 0 0) (0 0 0 0) (1/2 0 0 1/2))
+```
+
+Events, probabilities, decoherence and the hyperjoin are those of HYPERLATTICES:
+
+```lisp
+(defparameter *space* (register-hyperlattice *bell*))
+(defparameter *e00* (projection-onto *space* '((1 0 0 0))))
+(defparameter *e11* (projection-onto *space* '((0 0 0 1))))
+(defparameter *phi+* (projection-onto *space* '((1 0 0 1))))
+
+(probability *space* *e00*)        ; => 1/2
+(probability *space* *phi+*)       ; => 1
+(decoherence *space* *e00* *phi+*)  ; => 1/2
+(in-join-p *space* *phi+* *e00* *e11*)  ; => T
+```
+
+The last line says that the Bell event is in the hyperjoin of 00 and 11: it is a
+superposition of the two.
+
+## Registers
+
+### `register`
+
+The class of registers. It holds a hyperlattice and is none itself: a gate gives a new hyperlattice
+with the new state, and leaves the old one as it was, while the register stays the same
+object. A register prints its number of qubits.
+
+### `make-register` *qubits*
+
+A register of *qubits* qubits, all in the state |0⟩. The qubits are numbered from 0, and
+qubit 0 is the leftmost in |01…⟩ and in a vector.
+
+### `register-qubits` *register*
+
+The number of qubits.
+
+### `register-hyperlattice` *register*
+
+The `projection-quantum-hyperlattice` that holds the events and the present state. No
+later operation changes it, so it can be kept to compare with:
+
+```lisp
+(defparameter *one* (make-register 1))
+(defparameter *before* (register-hyperlattice *one*))
+(register-qubits *one*)            ; => 1
+(progn (apply-operation *one* '(:x 0)) (density-matrix (register-hyperlattice *one*)))
+;; => #2A((0 0) (0 1))
+(density-matrix *before*)          ; => #2A((1 0) (0 0))
+```
+
+### `apply-operation` *register operation*
+
+Changes the state of *register* by one operation and returns *register*.
+
+### `run-circuit` *register circuit*
+
+Changes the state of *register* by each operation of the list *circuit*, from the first to
+the last, and returns *register*. All the operations are checked before the first is
+applied, so an error leaves the register as it was.
+
+These two and the two readers are generic functions, with methods on `register`.
+
+## Operations
+
+An operation is a list of a name, the qubits, and the angles if the gate has any:
+`(:h 0)`, `(:cnot 0 1)`, `(:rz 2 (:half-tangent 1/3))`. A circuit is a list of
+operations. The [photonic back end](../README.md#the-photonic-back-end) takes the same
+lists, for one-qubit gates, SWAP and at most one CZ or CNOT, so such a circuit runs on
+both when it has no angles. The back end takes an angle in radians, and the register
+takes one [by its half-tangent](#angles).
+
+### `gate-names`
+
+The names of the gates, as a fresh list.
+
+```lisp
+(gate-names)
+;; => (:ID :X :Y :Z :H :S :SDG :SQRT-X :PHASE :RX :RY :RZ :U3 :SWAP :SQRT-SWAP :ISING :CNOT :CZ :BARENCO :TOFFOLI :FREDKIN :NAND :DEUTSCH)
+```
+
+## The gates
+
+Matrices are written row by row, with the qubits in the order of the operation. An event
+does not show a common factor of a gate's matrix, so a gate is exact as soon as *some
+multiple* of its matrix has complex rational entries. Hadamard is [[1, 1], [1, −1]] with
+no root of 2.
+
+On one qubit:
+
+| Operation | Matrix |
+| --- | --- |
+| `(:id q)` | 1 |
+| `(:x q)`, `(:y q)`, `(:z q)` | the Pauli matrices [[0, 1], [1, 0]], [[0, −i], [i, 0]] and [[1, 0], [0, −1]] |
+| `(:h q)` | [[1, 1], [1, −1]]/√2 |
+| `(:s q)`, `(:sdg q)` | [[1, 0], [0, i]] and its inverse [[1, 0], [0, −i]] |
+| `(:sqrt-x q)` | [[1+i, 1−i], [1−i, 1+i]]/2, which twice is X |
+| `(:phase q A)` | [[1, 0], [0, e^(iA)]] |
+| `(:rx q A)` | [[cos(A/2), −i sin(A/2)], [−i sin(A/2), cos(A/2)]] |
+| `(:ry q A)` | [[cos(A/2), −sin(A/2)], [sin(A/2), cos(A/2)]] |
+| `(:rz q A)` | [[e^(−iA/2), 0], [0, e^(iA/2)]] |
+| `(:u3 q θ φ λ)` | [[cos(θ/2), −e^(iλ) sin(θ/2)], [e^(iφ) sin(θ/2), e^(i(φ+λ)) cos(θ/2)]] |
+
+On two:
+
+| Operation | Matrix |
+| --- | --- |
+| `(:swap a b)` | \|01⟩ and \|10⟩ change places |
+| `(:sqrt-swap a b)` | [[1+i, 1−i], [1−i, 1+i]]/2 on \|01⟩ and \|10⟩, which twice is SWAP |
+| `(:ising a b A)` | cos(A/2) − i sin(A/2) X⊗X |
+| `(:cnot control target)` | X on the target when the control is 1 |
+| `(:cz control target)` | Z on the target when the control is 1 |
+| `(:barenco control target φ α θ)` | e^(iα) [[cos θ, −i e^(−iφ) sin θ], [−i e^(iφ) sin θ, cos θ]] on the target when the control is 1 |
+
+On three:
+
+| Operation | Matrix |
+| --- | --- |
+| `(:toffoli a b target)` | X on the target when *a* and *b* are 1 |
+| `(:fredkin control a b)` | SWAP on *a* and *b* when the control is 1 |
+| `(:nand a b target)` | Toffoli, and then X on the target: \|a, b, 0⟩ goes to \|a, b, NAND(a, b)⟩ |
+| `(:deutsch a b target θ)` | [[i cos θ, sin θ], [sin θ, i cos θ]] on the target when *a* and *b* are 1 |
+
+```lisp
+(defparameter *nand* (run-circuit (make-register 3) '((:x 0) (:nand 0 1 2))))
+(probability (register-hyperlattice *nand*)
+             (projection-onto (register-hyperlattice *nand*)
+                              (product-vector (register-hyperlattice *nand*)
+                                              '((0 1) (1 0) (0 1)))))  ; => 1
+```
+
+**Is that enough?** Yes, up to any precision. The circuits over X, CNOT, Toffoli, S and
+e^(iπ/4)H, with one spare qubit, are the unitary matrices with entries in ℤ[1/2, i], and
+that set is reported as universal (M. Amy, A. N. Glaudell and N. J. Ross, *Quantum* 4, 252
+(2020), DOI [10.22331/q-2020-04-06-252](https://doi.org/10.22331/q-2020-04-06-252), read
+as [arXiv 1908.06076](https://arxiv.org/abs/1908.06076), not compared with the published
+version). Of those gates only the factor e^(iπ/4) is missing here, and no event shows it.
+
+## Angles
+
+An angle A is one of these:
+
+| Argument | Angle |
+| --- | --- |
+| `(:half-tangent T)`, for a rational T | the A with tan(A/2) = T, between −π and π |
+| `:half-turn` | π |
+| `0` | 0 |
+
+A turn by A is exact when tan(A/2) is rational, or A is a half turn. So T = 1 is a quarter
+turn, T = −1 a quarter turn back, and T = 1/2 has the cosine 3/5 and the sine 4/5:
+
+```lisp
+(defparameter *turned* (run-circuit (make-register 1) '((:ry 0 (:half-tangent 1/2)))))
+(density-matrix (register-hyperlattice *turned*))  ; => #2A((4/5 2/5) (2/5 1/5))
+```
+
+An angle in radians is refused, even one near a half turn. For a nonzero algebraic A,
+which every rational and every float is, tan(A/2) is transcendental, by the theorem of
+Lindemann and Weierstrass:
+
+```lisp
+(apply-operation *turned* '(:rx 0 1/2))
+;; signals INEXACT-OPERATION: The register refused (:RX 0 1/2): no turn by 1/2 radians is exact: give (:half-tangent T), for the angle A with tan(A/2) = T, a rational, or :half-turn
+```
+
+Turns by any angle, to an error that is known, are milestone 3 of the
+[roadmap](../ROADMAP.md).
+
+## Controls
+
+`(:controlled (c …) operation)` does *operation* when every qubit in the list is 1. The
+operation inside can have controls itself. For any number of controls the gate is
+1 + P ⊗ (U − 1), for the event P that all controls are 1, so for a gate U on one qubit it
+has two terms:
+
+```lisp
+(cdr (first (operation-maps '(:controlled (0 1 2 3 4 5 6) (:y 7)) 8)))
+;; => #<LINEAR-MAP on 2^8, 2 terms>
+```
+
+**A control shows what an event does not.** Alone, `(:rz q :half-turn)` and `(:z q)` do
+the same to every state, since their matrices differ by the factor −i. With a control the
+factor counts, and the first is then an S on the control as well, backwards:
+
+```lisp
+(defun after (&rest operations)
+  "The density matrix of two qubits, each in the state |+>, after OPERATIONS."
+  (density-matrix (register-hyperlattice
+                   (run-circuit (make-register 2) (list* '(:h 0) '(:h 1) operations)))))
+
+(equalp (after '(:rz 1 :half-turn)) (after '(:z 1)))  ; => T
+(equalp (after '(:controlled (0) (:rz 1 :half-turn))) (after '(:cz 0 1)))  ; => NIL
+(equalp (after '(:controlled (0) (:rz 1 :half-turn))) (after '(:cz 0 1) '(:sdg 0)))  ; => T
+```
+
+So the matrices above are the gates with their phases, and a control uses them.
+
+**And it needs a root.** Let M be a multiple of the gate U with complex rational entries,
+and M\*M = *c*. Then the controlled gate is exact exactly when the root of *c* is rational:
+
+- If it is, then U = M/√*c*, for the positive multiples kept here, has complex rational
+  entries, and so has the controlled gate.
+- If some multiple λ(1 ⊕ U) has such entries, then λ is one of them, and so U = M/√*c* has
+  such entries, and √*c* as well.
+
+For Hadamard *c* is 2, so a controlled Hadamard is refused. For `:rx`, `:ry` and `:rz` with
+T = p/q the condition is that p² + q² is a square:
+
+```lisp
+(apply-operation *bell* '(:controlled (0) (:rx 1 (:half-tangent 3/4))))
+(probability (register-hyperlattice *bell*) *phi+*)  ; => 81/100
+(apply-operation *bell* '(:controlled (0) (:rx 1 (:half-tangent 1/2))))
+;; signals INEXACT-OPERATION: The register refused (:CONTROLLED (0) (:RX 1 (:HALF-TANGENT 1/2))): with a control, (:RX 1 (:HALF-TANGENT 1/2)) needs a root that is not rational
+```
+
+`:phase`, `:barenco` and `:deutsch` take a control for any T, since their entries are
+complex rationals as they stand.
+
+## What a gate does to events
+
+A gate moves events as well as states, by the same map. Order, meet, hyperjoin and
+complement stay as they were, and an event has the probability after the gate that the
+event it came from had before.
+
+![Hasse diagram of events of two qubits, each with its image under CNOT beside it: |00> stays, |+0> and the Bell event P+ change places, so do |-0> and P-, and |10> and |11>, and the event B0 that the second bit is 0 changes places with the event E that both bits are equal](assets/images/hasse/cnot.svg)
+
+The diagram has the image of each event under CNOT beside it. The four events under B0,
+"the second bit is 0", go to the four under E, "both bits are equal", and |00⟩ is under
+both and stays. The events |+0⟩ and |−0⟩ are of one qubit each, and their images P+ and P−
+are the Bell events. So a gate on the register does not come down to one map for each
+qubit, and that is why the register keeps one hyperlattice for all of them.
+
+## Linear maps
+
+### `operation-maps` *operation qubits*
+
+The [linear maps](https://github.com/thephoeron/hyperlattices/blob/main/docs/linear-map.md)
+of *operation* on a register of *qubits* qubits, as a fresh list of conses of a weight *w*
+and a map K. The state R goes to the sum of *w* K R K\* over the list. A gate has one map,
+with the weight 1/*c* for its `unitary-factor` *c*. Operations with several outcomes, such
+as measurement, are milestone 2 of the roadmap, and will have more.
+
+```lisp
+(operation-maps '(:h 1) 2)         ; => ((1/2 . #<LINEAR-MAP on 2^2, 1 term>))
+(defparameter *cnot* (cdr (first (operation-maps '(:cnot 0 1) 2))))
+(unitary-factor *cnot*)            ; => 1
+```
+
+`transform` applies such a map to an event:
+
+```lisp
+(defparameter *pair* (register-hyperlattice (make-register 2)))
+(equal-elements-p *pair*
+                  (transform *cnot* (projection-onto *pair* '((1 0 1 0))))  ; |+0>
+                  (projection-onto *pair* '((1 0 0 1))))  ; => T
+```
+
+## What is refused
+
+### `operation-error`
+
+An operation, a circuit or a number of qubits that a register can't use: an unknown name,
+a wrong number of arguments, a qubit that there is not or that is named twice, an argument
+that is no angle.
+
+### `operation-error-operation` *condition*
+
+What was refused.
+
+### `operation-error-reason` *condition*
+
+Why, as a string.
+
+### `inexact-operation`
+
+An `operation-error` for a gate that exists and that no complex rational matrix gives:
+`:t`, `:tdg`, a controlled Hadamard, a turn by an angle in radians.
+
+```lisp
+(handler-case (run-circuit (make-register 2) '((:h 0) (:t 0)))
+  (inexact-operation (condition) (operation-error-operation condition)))  ; => (:T 0)
+(run-circuit (make-register 2) '((:h 0) (:cnot 0 2)))
+;; signals OPERATION-ERROR: The register refused (:CNOT 0 2): 2 is no qubit: the qubits are the integers from 0 below 2
+```
+
+## The names of PROTOCOL-PHI
+
+[PROTOCOL-PHI](https://github.com/thephoeron/protocol-phi/) names its gates as generic
+functions. Its documentation gives their matrices, and these are the operations with those
+matrices. The methods themselves are milestone 6 of the roadmap.
+
+| PROTOCOL-PHI 2.0.0 | Operation |
+| --- | --- |
+| `id`, `pauli-x`, `qnot`, `pauli-y`, `pauli-z`, `hadamard` | `:id`, `:x`, `:x`, `:y`, `:z`, `:h` |
+| `square-root-of-not`, `pi/4`, `sdg` | `:sqrt-x`, `:s`, `:sdg` |
+| `rotation`, `u[1]` | `:phase` |
+| `r[x]`, `r[y]`, `r[z]` | `:rx`, `:ry`, `:rz` |
+| `u`, `u[3]` | `:u3` |
+| `u[2]` with φ and λ | `:u3` with `(:half-tangent 1)`, φ and λ |
+| `swap`, `sqrt-swap`, `ising` | `:swap`, `:sqrt-swap`, `:ising` |
+| `cnot`, `controlled-pauli-x`, `controlled-pauli-z` | `:cnot`, `:cnot`, `:cz` |
+| `controlled-pauli-y` | `(:controlled (a) (:y b))` |
+| `controlled-phase` | `(:controlled (a) (:phase b A))` |
+| `b[3]`, `d-theta` | `:barenco`, `:deutsch` |
+| `toffoli`, `fredkin`, `nand` | `:toffoli`, `:fredkin`, `:nand` |
+| `pi/8`, `t-dagger`, `controlled-hadamard` | refused as inexact until milestone 3 |
+| `u-theta`, `u2`, `u[0]` | none: PROTOCOL-PHI does not define them |
+
+PROTOCOL-PHI does not say which qubit of `nand` holds the result, and here it is the third.
+OpenQASM defines `u[1]`, `u[2]` and `u[3]` with another phase, which only a control would
+show.
+
+## What it costs
+
+A state is kept as a
+[tensor train](https://github.com/thephoeron/hyperlattices/blob/main/docs/tensor-train.md),
+and its size is set by its largest cut. States with structure stay small on any number of
+qubits, and states without it double with every two qubits. Here are 64 qubits in the state
+(|0…0⟩ + |1…1⟩)/√2:
+
+```lisp
+(defun ghz (count)
+  "A register of COUNT qubits in the state |0...0> + |1...1>."
+  (run-circuit (make-register count)
+               (cons '(:h 0) (loop for q from 1 below count collect (list :cnot (1- q) q)))))
+
+(defparameter *ghz* (register-hyperlattice (ghz 64)))
+(reduce #'max (schmidt-ranks *ghz*))  ; => 2
+(density-matrix (reduced-state *ghz* '(5 40)))
+;; => #2A((1/2 0 0 0) (0 0 0 0) (0 0 0 0) (0 0 0 1/2))
+```
+
+The register agrees with quantum mechanics and does not make it fast. The
+[roadmap](../ROADMAP.md#what-it-costs) has measurements.
+
+## Experiments
+
+Things to try at the REPL, with no particular goal.
+
+**Find hidden bits.** The circuit of Bernstein and Vazirani finds a list of bits with one
+use of the CNOTs that hide it:
+
+```lisp
+(defun find-bits (bits)
+  "The bits of the basis state in which the circuit that hides BITS ends."
+  (let* ((count (length bits))
+         (all (loop for q below count collect (list :h q)))
+         (space (register-hyperlattice
+                 (run-circuit (make-register (1+ count))
+                              (append all (list (list :x count) (list :h count))
+                                      (loop for bit in bits
+                                            for q from 0
+                                            when (= bit 1) collect (list :cnot q count))
+                                      all)))))
+    (loop for q below count
+          collect (aref (density-matrix (reduced-state space (list q))) 1 1))))
+
+(find-bits '(1 0 1 1 0 0 1 0 1 1 1 0))  ; => (1 0 1 1 0 0 1 0 1 1 1 0)
+```
+
+Every probability is 0 or 1, exactly. What happens without the last row of Hadamards?
+
+**Turn a little, many times.** An angle with a rational half-tangent, apart from 0, a
+quarter turn and a half turn, is no rational part of a full turn (a theorem of Niven), so
+the turns never come back to the start, and the numbers grow:
+
+```lisp
+(defun turned (times)
+  "The probability of 1 after TIMES turns with the half-tangent 1/2."
+  (aref (density-matrix
+         (register-hyperlattice
+          (run-circuit (make-register 1)
+                       (loop repeat times collect '(:ry 0 (:half-tangent 1/2))))))
+        1 1))
+
+(loop for times from 0 to 5 collect (turned times))
+;; => (0 1/5 16/25 121/125 576/625 1681/3125)
+```
+
+How many turns bring the qubit within 1/1000 of |1⟩?
+
+**Order the qubits badly.** `(ghz 64)` has no cut above 2. Six Bell pairs do too, with
+partners side by side. Put the partners half the register apart and look again:
+
+```lisp
+(defun largest-cut-of-pairs (distance)
+  "The largest cut of six Bell pairs with partners DISTANCE apart, 1 or 6."
+  (reduce #'max
+          (schmidt-ranks
+           (register-hyperlattice
+            (run-circuit (make-register 12)
+                         (loop for k below 6
+                               for a = (if (= distance 1) (* 2 k) k)
+                               collect (list :h a)
+                               collect (list :cnot a (+ a distance))))))))
+
+(list (largest-cut-of-pairs 1) (largest-cut-of-pairs 6))  ; => (2 64)
+```
+
+Which `:swap` gates bring it down again?
+
+---
+
+Written by Claude (Anthropic), orchestrated by "the Phoeron" Colin J.E. Lupton, who
+maintains the library.
+
+Back to the [documentation index](index.md).
