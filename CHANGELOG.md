@@ -10,6 +10,9 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 
 - Two tests of the photonic back end compared rare outcomes with an interval that is too
   narrow for them, so a correct library failed now and then. They use exact binomial tails.
+- The test `decoding-patterns` of the photonic back end claimed nothing when it drew a
+  bunched photon with one qubit, or a photon in an extra mode with no extra modes. It draws
+  only cases that it can check.
 
 ## [0.3.0] - 2026-12-23
 
