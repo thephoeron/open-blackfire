@@ -12,16 +12,16 @@ Vendor-agnostic Quantum Computing framework for Common Lisp.
 
 ## Status
 
-Version 0.3.0 has the first parts of a hyperlattice virtual quantum system:
-[a register of qubits and its exact gates](#a-register-of-qubits), in the package
-`blackfire/register`. Version 0.1.0 was a clean slate, which removed everything
+Version 0.4.0 has the first parts of a hyperlattice virtual quantum system:
+[a register of qubits and its exact gates](#a-register-of-qubits), and [measurement and
+noise](#measurement-and-noise), in the package `blackfire/register`. Version 0.1.0 was a clean slate, which removed everything
 version 0.0.1 held (see [CHANGELOG.md](./CHANGELOG.md)). The `blackfire` package
 itself exports nothing yet.
 
 What comes next, in this order, with the plan in [ROADMAP.md](./ROADMAP.md):
 
-1. The rest of the virtual quantum system: measurement and noise, T and turns by
-   any angle, and worked examples of quantum states.
+1. The rest of the virtual quantum system: T and turns by any angle, and worked
+   examples of quantum states.
 2. A specialization of [PROTOCOL-PHI][] on hyperlattice virtual quantum
    systems.
 3. The `back-ends` module grows: the photonic back end becomes a full
@@ -60,6 +60,32 @@ is refused and never rounded. States with structure stay small: a GHZ state of 6
 has no cut above 2.
 
 [The register and its gates](./docs/register.md) documents every name, with examples.
+
+## Measurement and noise
+
+Measuring a qubit draws its bit with exactly the probability that the state gives it.
+Noise goes into a circuit as a gate does, with a rational for its chance. `run-circuit`
+gives the mean of what can happen, `sample-circuit` makes one run, and
+`operation-outcomes` returns every outcome with its probability:
+
+```lisp
+(measure-qubits (run-circuit (make-register 2 :seed 42) '((:h 0) (:cnot 0 1))) '(0 1))
+;; => #*11, 1/2
+
+(defparameter *noisy* '((:h 0) (:cnot 0 1) (:depolarize 0 1/10)))
+(density-matrix (register-hyperlattice (run-circuit (make-register 2) *noisy*)))
+;; => #2A((7/15 0 0 13/30) (0 1/30 0 0) (0 0 1/30 0) (13/30 0 0 7/15))
+(measure-qubits (sample-circuit (make-register 2 :seed 1) *noisy*) '(0 1))
+;; => #*00, 1/2
+```
+
+There are bit and phase flips, depolarizing on one and two qubits, resets, amplitude damping
+and loss, and `make-quantum-operation` takes a list of weights and matrices for any other. A
+seed gives one run on every Lisp, by ISAAC-32 of [CL-ISAAC][].
+
+[Measurement and noise](./docs/noise.md) documents every name, with examples.
+
+[CL-ISAAC]: https://github.com/thephoeron/cl-isaac/
 
 ## The photonic back end
 
@@ -105,9 +131,10 @@ PROTOCOL-PHI comes later.
 
 ## Installation
 
-Clone this repository and [HYPERLATTICES][] into `~/quicklisp/local-projects/`.
-HYPERLATTICES has to be version 2.2.0 or later, and Quicklisp has an older one. The
-photonic back end also needs [cl-photonic][], which is not in Quicklisp yet: clone it
+Clone this repository, [HYPERLATTICES][] and [CL-ISAAC][] into
+`~/quicklisp/local-projects/`. HYPERLATTICES has to be version 2.2.0 or later and CL-ISAAC
+2.0.0 or later, and Quicklisp has older ones: its CL-ISAAC 1.0.8 signals an error on SBCL
+after 256 random numbers. The photonic back end also needs [cl-photonic][], which is not in Quicklisp yet: clone it
 there too. Then:
 
 ```lisp
@@ -134,7 +161,9 @@ it with whole matrices, multiplied out in the test file from textbook matrices o
 gates, and with the photonic back end. The photonic tests compare
 the back end with an ideal state-vector simulator written in the test file,
 with its own gate matrices, and compare sampled groups with exact
-distributions by Wilson intervals. A pass means the predictions
+distributions by binomial tails. Noise is compared with what it does to a density
+matrix, by whole matrices and partial traces, and drawn runs with the mean by binomial
+tails too. A pass means the predictions
 survived the trials run: they are corroborated, not proven.
 
 These tools live in `tests/tools/`:
@@ -143,9 +172,9 @@ These tools live in `tests/tools/`:
 - `deliberate-breaks.lisp`: breaks the library on purpose, in a fresh SBCL for each
   break, to show that the tests notice.
 - `examples.lisp`: runs every example in `docs/` and compares the result with the page.
-- `exports.lisp`: checks that `docs/register.md` has every exported name and every gate.
+- `exports.lisp`: checks that `docs/` has every exported name, every gate and every noise.
 - `hasse-diagrams.lisp`: writes the Hasse diagrams in the documentation.
-- `circuits.lisp`: times whole circuits.
+- `circuits.lisp`: times whole circuits, noise and measurement.
 - `cz-cascades.lisp`: the brute-force check behind the one-CZ limit.
 - `gates/`: the evidence for the [roadmap](./ROADMAP.md).
 
@@ -153,7 +182,7 @@ With LispWorks on Windows, `tests/tools/run-tests-lispworks.ps1` runs both
 suites from the top of the checkout, the way CI runs them with the other
 Lisps. It starts `lw81.exe` from the `PATH` (`-Program` names another),
 which needs Quicklisp in `quicklisp\` under the folder that LispWorks'
-`user-homedir-pathname` names, with cl-falsify, cl-photonic and HYPERLATTICES in
+`user-homedir-pathname` names, with cl-falsify, cl-photonic, HYPERLATTICES and CL-ISAAC in
 `quicklisp\local-projects\`:
 
 ```powershell
@@ -203,7 +232,7 @@ the tests with it on Windows, by hand.
 
 ## About this release
 
-Version 0.3.0, with gates as objects, was prepared by Claude (Anthropic),
+Version 0.4.0, with measurement and noise, was prepared by Claude (Anthropic),
 orchestrated by "the Phoeron" Colin J.E. Lupton, who wrote OPEN-BLACKFIRE and
 maintains it.
 

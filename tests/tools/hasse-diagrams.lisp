@@ -125,18 +125,21 @@ two nodes side by side, and MARGIN the space that the notes get at the right."
   (format t "~&wrote ~A~%" path))
 
 (defparameter *classes*
-  (make-poset '(identity-gate diagonal-gate permutation-gate monomial-gate gate)
+  (make-poset '(identity-gate diagonal-gate permutation-gate monomial-gate gate
+                quantum-operation)
               (lambda (a b) (and (subtypep a b) t)))
-  "The classes of gates, ordered as CLOS has them.")
+  "The classes of operations, ordered as CLOS has them.")
 
 (defun example-of (class)
-  "The name of a gate of CLASS and of no class under it."
-  (string (find class '(:id :z :x :y :h)
-                :key (lambda (name) (class-name (class-of (find-gate name)))))))
+  "The name of a gate of CLASS and of no class under it, or N for noise."
+  (if (eq class (class-name (class-of (find-operation :bit-flip 1/2))))
+      "N"
+      (string (find class '(:id :z :x :y :h)
+                    :key (lambda (name) (class-name (class-of (find-gate name))))))))
 
 (let ((path (merge-pathnames "docs/assets/images/hasse/gates.svg" (uiop:getcwd))))
   (write-hasse-svg *classes* #'example-of
-                   "Hasse diagram of the five classes of gates, each with the name of a gate inside: IDENTITY-GATE with ID is under DIAGONAL-GATE with Z and PERMUTATION-GATE with X, both are under MONOMIAL-GATE with Y, and that is under GATE with H"
+                   "Hasse diagram of six classes, each with the name of an operation inside: IDENTITY-GATE with ID is under DIAGONAL-GATE with Z and PERMUTATION-GATE with X, both are under MONOMIAL-GATE with Y, that is under GATE with H, and GATE is under QUANTUM-OPERATION with N, for noise such as a bit flip"
                    path :note #'string-downcase :spacing 150 :margin 60)
   (format t "~&wrote ~A~%" path))
 (uiop:quit 0)

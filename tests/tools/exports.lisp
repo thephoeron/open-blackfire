@@ -18,13 +18,13 @@
 (in-package #:open-blackfire/exports)
 
 (defun lines-starting-with (prefix)
-  "The lines of docs/register.md that start with PREFIX."
-  (with-open-file (in (merge-pathnames "docs/register.md" (uiop:getcwd))
-                      :external-format :utf-8)
-    (loop for line = (read-line in nil)
-          while line
-          when (eql 0 (search prefix line))
-            collect line)))
+  "The lines of docs/register.md and docs/noise.md that start with PREFIX."
+  (loop for page in '("docs/register.md" "docs/noise.md")
+        append (with-open-file (in (merge-pathnames page (uiop:getcwd)) :external-format :utf-8)
+                 (loop for line = (read-line in nil)
+                       while line
+                       when (eql 0 (search prefix line))
+                         collect line))))
 
 (defun missing (texts lines)
   "The members of TEXTS that are in none of LINES."
@@ -40,10 +40,11 @@
     (sort names #'string<)))
 
 (let* ((names (external-names "BLACKFIRE/REGISTER"))
-       (gates (loop for name in (blackfire/register:gate-names)
+       (gates (loop for name in (append (blackfire/register:gate-names)
+                                        (blackfire/register:noise-names))
                     collect (format nil "`(~(~S~) " name)))
        (missing (append (missing names (lines-starting-with "### "))
                         (missing gates (lines-starting-with "| `(")))))
-  (format t "~&~D exported symbols and ~D gates~@[; missing: ~{~A~^, ~}~].~%"
+  (format t "~&~D exported symbols and ~D gates and noises~@[; missing: ~{~A~^, ~}~].~%"
           (length names) (length gates) missing)
   (uiop:quit (if missing 1 0)))

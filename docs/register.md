@@ -69,10 +69,11 @@ The class of registers. It holds a hyperlattice and is none itself: a gate gives
 with the new state, and leaves the old one as it was, while the register stays the same
 object. A register prints its number of qubits.
 
-### `make-register` *qubits*
+### `make-register` *qubits* `&key` *seed*
 
 A register of *qubits* qubits, all in the state |0⟩. The qubits are numbered from 0, and
-qubit 0 is the leftmost in |01…⟩ and in a vector.
+qubit 0 is the leftmost in |01…⟩ and in a vector. The [*seed*](noise.md#seeds) decides what is
+drawn in measurements and in runs with noise.
 
 ### `register-qubits` *register*
 
@@ -115,7 +116,9 @@ takes one [by its half-tangent](#angles).
 
 ### `gate-names`
 
-The names of the gates below, as a fresh list. A gate that [a method adds](#adding-a-gate) is not in it.
+The names of the gates below, as a fresh list. A gate that [a method adds](#adding-a-gate) is
+not in it. [Noise](noise.md#noise-by-name) has names of its own, and goes into circuits as gates
+do.
 
 ```lisp
 (gate-names)
@@ -264,7 +267,10 @@ complex rationals as they stand.
 An operation finds its gate by the name, and puts it on the qubits. The gate itself is an
 object. It is made from its matrix, on qubits 0, 1 … of its own, and is checked once.
 
-![Hasse diagram of the five classes of gates, each with the name of a gate inside: IDENTITY-GATE with ID is under DIAGONAL-GATE with Z and PERMUTATION-GATE with X, both are under MONOMIAL-GATE with Y, and that is under GATE with H](assets/images/hasse/gates.svg)
+![Hasse diagram of six classes, each with the name of an operation inside: IDENTITY-GATE with ID is under DIAGONAL-GATE with Z and PERMUTATION-GATE with X, both are under MONOMIAL-GATE with Y, that is under GATE with H, and GATE is under QUANTUM-OPERATION with N, for noise such as a bit flip](assets/images/hasse/gates.svg)
+
+The class above them, [`quantum-operation`](noise.md#quantum-operations-as-objects), is that of
+noise. A gate is the quantum operation with one outcome, which is certain.
 
 ### `gate`
 
@@ -427,8 +433,8 @@ qubit, and that is why the register keeps one hyperlattice for all of them.
 The [linear maps](https://github.com/thephoeron/hyperlattices/blob/main/docs/linear-map.md)
 of *operation* on a register of *qubits* qubits, as a fresh list of conses of a weight *w*
 and a map K. The state R goes to the sum of *w* K R K\* over the list. A gate has one map,
-with the weight 1/*c* for its `unitary-factor` *c*. Operations with several outcomes, such
-as measurement, are milestone 3 of the roadmap, and will have more.
+with the weight 1/*c* for its `unitary-factor` *c*. [Noise](noise.md) has one for each of its
+outcomes.
 
 ```lisp
 (operation-maps '(:h 1) 2)         ; => ((1/2 . #<LINEAR-MAP on 2^2, 1 term>))
