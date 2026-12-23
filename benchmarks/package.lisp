@@ -13,7 +13,7 @@
   (:import-from #:blackfire/register
                 #:make-register
                 #:register-hyperlattice
-                #:apply-operation
+                #:run-circuit
                 #:sample-circuit
                 #:measure-qubits
                 #:find-operation)

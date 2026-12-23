@@ -89,13 +89,26 @@ seconds of one call at the sizes so far, the last one first.")
                (projection-onto space
                                 (product-vector space (make-list size :initial-element vector)))))
 
+(defun call-in-parts (function circuit length &optional (patience 1))
+  "Call FUNCTION on one part of the list CIRCUIT after another, LENGTH operations each, and look at
+the limits after each part. After a part that took more than PATIENCE seconds, the parts are
+single operations, so that the limits are seen in time."
+  (loop while circuit
+        do (let* ((start (get-internal-real-time))
+                  (rest (nthcdr length circuit)))
+             (funcall function (ldiff circuit rest))
+             (check-limits)
+             (when (> (seconds-since start) patience)
+               (setf length 1))
+             (setf circuit rest))))
+
 (defun run-within-limits (count circuit)
   "The register that CIRCUIT leaves, from a new one of COUNT qubits. It does what RUN-CIRCUIT
-does, except that it looks at the limits after each gate."
+does, except that it gives it the circuit in parts of COUNT gates and looks at the limits
+between them."
   (let ((register (make-register count)))
-    (dolist (operation circuit register)
-      (apply-operation register operation)
-      (check-limits))))
+    (call-in-parts (lambda (part) (run-circuit register part)) circuit count)
+    register))
 
 (defun run-and-read (count circuit)
   "What RUN-WITHIN-LIMITS returns, after the probability of finding every qubit in |0> has
@@ -127,12 +140,11 @@ the same circuit gives the same two numbers on every Lisp."
 
 (defun drawn-run (count circuit seed)
   "The bits of COUNT qubits after a run of CIRCUIT, drawn from SEED. It does what SAMPLE-CIRCUIT
-and MEASURE-QUBITS do, except that it looks at the limits after each gate and each qubit."
+and MEASURE-QUBITS do, except that it looks at the limits after each COUNT operations and after
+each qubit."
   (let ((register (make-register count :seed seed))
         (bits (make-array count :element-type 'bit)))
-    (dolist (operation circuit)
-      (sample-circuit register (list operation))
-      (check-limits))
+    (call-in-parts (lambda (part) (sample-circuit register part)) circuit count)
     (dotimes (qubit count bits)
       (setf (sbit bits qubit) (sbit (measure-qubits register (list qubit)) 0))
       (check-limits))))

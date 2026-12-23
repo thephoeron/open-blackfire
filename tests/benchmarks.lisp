@@ -261,6 +261,24 @@ so that tests that run at the same time stay apart."
           (delete-file file))
         (uiop:delete-empty-directory folder)))))
 
+(deftest parts-make-the-whole
+    (:suite runs :trials 60
+     :claim "A circuit given in parts is given whole and in order, in parts of the length that was asked for while they are fast enough, and one by one after the first that is not")
+  (with-factors ((length (integers 0 30)) (part-length (integers 1 12)))
+    (let ((circuit (loop for k below length collect k)))
+      ;; Every part is faster than 1000 seconds, and none than -1.
+      (loop for patience in '(1000 -1)
+            for later-length in (list part-length 1)
+            do (let ((parts '()))
+                 (blackfire/benchmarks::call-in-parts (lambda (part) (push part parts))
+                                                      circuit part-length patience)
+                 (expect-equal circuit (reduce #'append (reverse parts)))
+                 (loop for (part . more) on (reverse parts)
+                       for asked = part-length then later-length
+                       do (expect (if more
+                                      (= asked (length part))
+                                      (<= 1 (length part) asked)))))))))
+
 (deftest a-run-can-be-read-back
     (:suite runs
      :claim "The file of a run holds a heading and then a record for each circuit, with positive times in order and the circuit's state")
