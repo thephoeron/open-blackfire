@@ -45,7 +45,8 @@
   :serial t
   :components ((:file "package")
                (:file "suite")
-               (:file "register"))
+               (:file "register")
+               (:file "gates"))
   :perform (asdf:test-op (op c)
              (uiop:symbol-call '#:cl-falsify '#:test-system "OPEN-BLACKFIRE-TEST:ALL")))
 
