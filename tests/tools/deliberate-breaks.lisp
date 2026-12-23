@@ -118,7 +118,7 @@
    (list "a control adds the gate and does not take 1 off"
          '(setf (fdefinition 'blackfire/register::%minus-one)
            (lambda (terms qubits) (declare (ignore qubits)) terms))
-         '(gates-have-textbook-matrices controlled-maps-are-exact controls-keep-the-class))
+         '(gates-have-textbook-matrices controlled-maps-are-exact))
    (list "a controlled gate has a third term"
          '(setf (fdefinition 'blackfire/register::%minus-one)
            (lambda (terms qubits)
@@ -127,8 +127,7 @@
          '(sixty-four-qubits matrices-become-few-terms))
    (list "a control does not look at the size of the matrix"
          '(setf (fdefinition 'blackfire/register::%rational-root) (constantly 1))
-         '(malformed-operations-are-refused controlled-maps-are-exact controls-need-a-rational-root
-           controls-keep-the-class))
+         '(malformed-operations-are-refused controlled-maps-are-exact controls-need-a-rational-root))
    (list "MAKE-GATE does not see permutations"
          (class-break '(lambda (name m)
                         (declare (ignore m))
@@ -204,14 +203,14 @@
            (lambda (name angles gate) (declare (ignore name angles)) gate))
          '(wrong-gates-are-refused))
    (list "a refusal names the gate and not the operation"
-         '(setf (fdefinition 'blackfire/register::%gate-for)
+         '(setf (fdefinition 'blackfire/register::%made-for)
            (lambda (operation function &rest arguments)
              (declare (ignore operation))
              (apply function arguments)))
          '(wrong-gates-are-refused))
    (list "a gate goes on its qubits in ascending order"
-         '(let ((original (fdefinition 'blackfire/register::%operation-gate)))
-           (setf (fdefinition 'blackfire/register::%operation-gate)
+         '(let ((original (fdefinition 'blackfire/register::%quantum-operation)))
+           (setf (fdefinition 'blackfire/register::%quantum-operation)
             (lambda (operation count)
               (multiple-value-bind (gate qubits) (funcall original operation count)
                 (values gate (sort (copy-list qubits) #'<))))))
@@ -238,8 +237,8 @@
    (list "a register starts at |1...1>"
          '(let ((original #'blackfire/register:make-register))
            (setf (fdefinition 'blackfire/register:make-register)
-            (lambda (qubits)
-              (run-circuit (funcall original qubits)
+            (lambda (qubits &rest arguments)
+              (run-circuit (apply original qubits arguments)
                            (loop for q below qubits collect (list :x q))))))
          '(register-starts-at-zero bell-state-by-circuit))
    (list "a circuit runs backwards"
@@ -264,7 +263,161 @@
          '(register-package-api)))
   "Breaks of the register and its gates.")
 
-(setf *breaks* (append *breaks* *register-breaks*))
+(defun wrapped (name lambda-list body)
+  "A form that makes the internal function NAME one with LAMBDA-LIST and BODY, in which ORIGINAL
+is the old one."
+  (let ((symbol (find-symbol (symbol-name name) "BLACKFIRE/REGISTER")))
+    `(let ((original (fdefinition ',symbol)))
+       (setf (fdefinition ',symbol) (lambda ,lambda-list ,body)))))
+
+(defparameter *noise-breaks*
+  (list
+   (list "a flip changes the qubit when it should not"
+         (wrapped '%one-of '(matrix chance) '(funcall original matrix (- 1 chance)))
+         '(every-noise-for-every-chance noise-agrees-with-whole-matrices outcomes-of-known-operations))
+   (list "a phase flip is a bit flip"
+         '(defmethod find-operation ((name (eql :phase-flip)) &rest parameters)
+           (apply #'find-operation :bit-flip parameters))
+         '(every-noise-for-every-chance))
+   (list "depolarizing counts the chance as Qiskit does"
+         (wrapped '%depolarizing '(qubits chance)
+                  '(funcall original qubits (* chance (- 1 (expt 4 (- qubits))))))
+         '(every-noise-for-every-chance noise-agrees-with-whole-matrices))
+   (list "depolarizing two qubits depolarizes the first"
+         (wrapped '%kronecker '(a b)
+                  '(progn b (funcall original a (unit-matrix 2))))
+         '(every-noise-for-every-chance))
+   (list "a reset keeps |1> out, and forgets that it was there"
+         '(defmethod find-operation ((name (eql :reset)) &rest parameters)
+           (let ((chance (first parameters)))
+             (make-quantum-operation (list (cons (- 1 chance) (unit-matrix 2))
+                                           (cons chance #2A((1 0) (0 0)))))))
+         '(every-noise-for-every-chance noise-agrees-with-whole-matrices))
+   (list "damping lets the coherences stay"
+         '(defmethod find-operation ((name (eql :damp)) &rest parameters)
+           (let ((rate (first parameters)))
+             (make-quantum-operation (list (cons (- 1 rate) (unit-matrix 2))
+                                           (cons rate #2A((1 0) (0 0)))
+                                           (cons rate #2A((0 1) (0 0)))))))
+         '(every-noise-for-every-chance))
+   (list "a lost run counts"
+         '(defmethod find-operation ((name (eql :lose)) &rest parameters)
+           (declare (ignore parameters))
+           (find-operation :id))
+         '(every-noise-for-every-chance noise-agrees-with-whole-matrices))
+   (list "the success probability is that of the last operation"
+         '(defmethod run-circuit :after ((register register) circuit)
+           (when circuit
+             (let ((new (make-register (register-qubits register))))
+               (setf (slot-value new 'blackfire/register::hyperlattice)
+                     (register-hyperlattice register)
+                     (slot-value register 'blackfire/register::success-probability)
+                     (reduce #'+ (operation-outcomes new (first (last circuit))) :key #'car)))))
+         '(noise-agrees-with-whole-matrices))
+   (list "the mean forgets the probabilities"
+         (wrapped '%outcomes '(hyperlattice maps)
+                  '(loop with outcomes = (funcall original hyperlattice maps)
+                         for (nil . new) in outcomes
+                         collect (cons (/ (length outcomes)) new)))
+         '(every-noise-for-every-chance outcomes-are-the-images-of-the-maps
+           outcomes-of-known-operations))
+   (list "the mean is the first outcome"
+         (wrapped '%mean '(hyperlattice maps)
+                  '(funcall original hyperlattice (subseq maps 0 1)))
+         '(every-noise-for-every-chance outcomes-are-the-images-of-the-maps))
+   (list "OPERATION-OUTCOMES leaves the last one out"
+         '(defmethod operation-outcomes :around ((register register) operation)
+           (let ((outcomes (call-next-method)))
+             (if (rest outcomes) (butlast outcomes) outcomes)))
+         '(outcomes-are-the-images-of-the-maps outcomes-of-known-operations))
+   (list "outcomes that never happen are returned"
+         (wrapped '%outcomes '(hyperlattice maps)
+                  '(or (funcall original hyperlattice maps) (list (cons 0 hyperlattice))))
+         '(impossible-outcomes-change-nothing))
+   (list "chances may add up to more than 1"
+         '(setf (fdefinition 'blackfire/register::%no-negative-eigenvalue-p) (constantly t))
+         '(operations-add-up-to-one-at-most wrong-noise-is-refused))
+   (list "only the diagonal shows whether the chances add up to more than 1"
+         '(setf (fdefinition 'blackfire/register::%no-negative-eigenvalue-p)
+           (lambda (matrix) (loop for k below (array-dimension matrix 0) always (<= 0 (aref matrix k k)))))
+         '(operations-add-up-to-one-at-most))
+   (list "a certain outcome is no gate"
+         '(setf (fdefinition 'blackfire/register::make-gate)
+           (lambda (matrix)
+             (make-instance 'quantum-operation
+                            :qubits (1- (integer-length (array-dimension matrix 0)))
+                            :maps (quantum-operation-maps (find-gate :x)))))
+         '(a-certain-outcome-is-a-gate))
+   (list "noise can have a control"
+         '(progn
+           (defmethod controlled-gate ((gate quantum-operation) &optional (controls 1))
+             (declare (ignore controls))
+             (find-gate :cnot))
+           (defclass blackfire/register::gate-again (quantum-operation) ())
+           (let ((original (fdefinition 'blackfire/register::%controlled-operation)))
+             (setf (fdefinition 'blackfire/register::%controlled-operation)
+                   (lambda (operation count)
+                     (if (member (first (third operation)) (noise-names))
+                         (values (find-gate :cnot) '(0 1))
+                         (funcall original operation count))))))
+         '(wrong-noise-is-refused))
+   (list "a float is taken for a chance"
+         (wrapped '%chance '(name parameters)
+                  '(funcall original name
+                            (if (floatp (first parameters)) (list (rational (first parameters))) parameters)))
+         '(wrong-noise-is-refused))
+   (list "a measured bit is the other one"
+         (wrapped '%measured '(register hyperlattice qubit)
+                  '(multiple-value-bind (bit probability state) (funcall original register hyperlattice qubit)
+                    (values (- 1 bit) probability state)))
+         '(measuring-projects-the-state teleported-states-arrive many-qubits-are-measured))
+   (list "a measurement leaves the state as it was"
+         (wrapped '%measured '(register hyperlattice qubit)
+                  '(multiple-value-bind (bit probability) (funcall original register hyperlattice qubit)
+                    (values bit probability hyperlattice)))
+         '(measuring-projects-the-state many-qubits-are-measured teleported-states-arrive))
+   (list "the bits come in the order of the qubits' numbers"
+         '(defmethod measure-qubits :around ((register register) qubits)
+           (call-next-method register (if (ignore-errors (every #'integerp qubits)) (sort (copy-list qubits) #'<) qubits)))
+         '(measuring-projects-the-state many-qubits-are-measured))
+   (list "each bit is as likely, whatever the state"
+         (wrapped '%draw '(probabilities generator)
+                  '(or (position 1 probabilities)
+                    (funcall original (loop with n = (length probabilities) repeat n collect (/ n)) generator)))
+         '(samples-agree-with-the-mean samples-are-outcomes draws-are-exact))
+   (list "the likeliest outcome is drawn every time"
+         (wrapped '%draw '(probabilities generator)
+                  '(progn original generator (position (reduce #'max probabilities) probabilities)))
+         '(samples-agree-with-the-mean samples-are-outcomes draws-are-exact one-seed-one-run))
+   (list "a draw takes the remainder, so low numbers come too often"
+         (wrapped '%random-below '(bound generator)
+                  '(progn original (mod (cl-isaac:rand-bits generator (integer-length (1- bound))) bound)))
+         '(draws-are-exact))
+   (list "SAMPLE-CIRCUIT gives the mean"
+         '(defmethod sample-circuit ((register register) circuit) (run-circuit register circuit))
+         '(samples-are-outcomes one-seed-one-run))
+   (list "SAMPLE-CIRCUIT does not count lost runs"
+         '(defmethod sample-circuit :after ((register register) circuit)
+           (declare (ignore circuit))
+           (setf (slot-value register 'blackfire/register::success-probability) 1))
+         '(samples-are-outcomes))
+   (list "every register draws the same"
+         '(let ((original (fdefinition 'blackfire/register::%seeded-generator)))
+           (setf (fdefinition 'blackfire/register::%seeded-generator)
+            (lambda (seed) (declare (ignore seed)) (funcall original 0))))
+         '(one-seed-one-run))
+   (list "only the lowest 32 bits of a seed count"
+         (wrapped '%seeded-generator '(seed) '(funcall original (ldb (byte 32 0) seed)))
+         '(one-seed-one-run))
+   (list "a new register has the seed 0"
+         '(setf (fdefinition 'blackfire/register::%fresh-seed) (constantly 0))
+         '(one-seed-one-run))
+   (list "the library does not list its noise"
+         '(setf (fdefinition 'noise-names) (constantly '(:bit-flip)))
+         '(every-noise-for-every-chance)))
+  "Breaks of noise, measurement and draws.")
+
+(setf *breaks* (append *breaks* *register-breaks* *noise-breaks*))
 
 (in-package #:open-blackfire-photonic-test)
 
