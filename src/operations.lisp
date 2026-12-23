@@ -67,10 +67,10 @@ such as T, or a turn by an angle in radians."))
               (rationalp (second angle)))
          (list 1 (second angle)))
         ((realp angle)
-         (%refuse-inexact operation "no turn by ~S radians is exact: give (:half-tangent T), ~
-for the angle A with tan(A/2) = T, a rational, or :half-turn" angle))
-        (t (%refuse operation "~S is no angle: an angle is (:half-tangent T), for a rational T, ~
-:half-turn or 0" angle))))
+         (%refuse-inexact operation "no turn by ~S radians is exact: give ~A" angle
+                          "(:half-tangent T), for the angle A with tan(A/2) = T, a rational, or :half-turn"))
+        (t (%refuse operation "~S is no angle: an angle is ~A" angle
+                    "(:half-tangent T), for a rational T, :half-turn or 0"))))
 
 (defun %cosine (half-angle)
   "The cosine of the whole angle."
@@ -267,8 +267,8 @@ names. Signals an OPERATION-ERROR when it is malformed or not exact."
     (%refuse-inexact operation "T needs the root of 2, which no multiple of its matrix avoids"))
   (destructuring-bind (&optional name (arity 0) (angles 0)) (assoc (first operation) *gates*)
     (unless name
-      (%refuse operation "there is no gate of that name: the gates are ~{~S~^ ~}, and ~
-:controlled adds controls to one" (gate-names)))
+      (%refuse operation "there is no gate of that name: the gates are ~{~S~^ ~}, and ~A"
+               (gate-names) ":controlled adds controls to one"))
     (unless (= (length (rest operation)) (+ arity angles))
       (%refuse operation "~S takes ~D qubit~:P and ~D angle~:P" name arity angles))
     (let ((qubits (subseq operation 1 (1+ arity))))
