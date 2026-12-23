@@ -87,3 +87,35 @@
   :components ((:file "photonic"))
   :perform (asdf:test-op (op c)
              (uiop:symbol-call '#:cl-falsify '#:test-system "OPEN-BLACKFIRE-PHOTONIC-TEST:ALL")))
+
+;;; The benchmark and the comparison with published results.
+(asdf:defsystem "open-blackfire/benchmarks"
+  :name "OPEN-BLACKFIRE/BENCHMARKS"
+  :description "The benchmark of OPEN-BLACKFIRE, and the comparison with published results."
+  :author "Claude (Anthropic)"
+  :maintainer "\"the Phoeron\" Colin J.E. Lupton <thephoeron@protonmail.com>"
+  :version (:read-file-form "VERSION")
+  :license "MIT"
+  :depends-on ("open-blackfire" (:version "cl-isaac" "2.0.0"))
+  :pathname "benchmarks/"
+  :serial t
+  :components ((:file "package")
+               (:file "circuits")
+               (:file "machine")
+               (:file "timing")
+               (:file "workloads")
+               (:file "comparison"))
+  :in-order-to ((asdf:test-op (asdf:test-op "open-blackfire/benchmarks/test"))))
+
+(asdf:defsystem "open-blackfire/benchmarks/test"
+  :name "OPEN-BLACKFIRE/BENCHMARKS/TEST"
+  :description "The cl-falsify test suite for the benchmark of OPEN-BLACKFIRE."
+  :author "Claude (Anthropic)"
+  :maintainer "\"the Phoeron\" Colin J.E. Lupton <thephoeron@protonmail.com>"
+  :version (:read-file-form "VERSION")
+  :license "MIT"
+  :depends-on ("open-blackfire/benchmarks" "cl-falsify")
+  :pathname "tests/"
+  :components ((:file "benchmarks"))
+  :perform (asdf:test-op (op c)
+             (uiop:symbol-call '#:cl-falsify '#:test-system "OPEN-BLACKFIRE-BENCHMARKS-TEST:ALL")))
