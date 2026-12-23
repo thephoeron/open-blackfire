@@ -66,67 +66,156 @@
      (defun semver-core-p (object) (stringp object))
      (semver-check-known-answers semver-check-properties))))
 
-(defun matrix-break (name function)
+(defun gate-break (name function)
   "A form that makes the matrix of the gate NAME the value of FUNCTION on it."
-  `(let ((original #'blackfire/register::%one-qubit-matrix))
-     (setf (fdefinition 'blackfire/register::%one-qubit-matrix)
-           (lambda (name angles)
-             (let ((matrix (funcall original name angles)))
-               (if (eq name ,name) (funcall ,function matrix) matrix))))))
+  `(defmethod find-gate :around ((name (eql ,name)) &rest angles)
+     (declare (ignore angles))
+     (make-gate (funcall ,function (gate-matrix (call-next-method))))))
 
-(defun sum-break (name function)
-  "A form that makes the sum of the gate NAME the value of FUNCTION on its qubits, its
-angles and the function that was there."
-  `(let ((original #'blackfire/register::%gate-sum))
-     (setf (fdefinition 'blackfire/register::%gate-sum)
-           (lambda (name qubits angles)
-             (if (eq name ,name)
-                 (funcall ,function qubits angles original)
-                 (funcall original name qubits angles))))))
+(defun class-break (function)
+  "A form that makes the class of a gate the value of FUNCTION on its name and the matrix."
+  `(let ((original (fdefinition 'blackfire/register::%gate-class)))
+     (setf (fdefinition 'blackfire/register::%gate-class)
+           (lambda (matrix) (funcall ,function (funcall original matrix) matrix)))))
+
+;;; A gate without angles is made when the library is loaded, before the break, so a break
+;;; of what makes gates shows in those that are made later.
 
 (defparameter *register-breaks*
   (list
    (list "S is its own inverse"
-         (matrix-break :s '(function dagger))
-         '(gates-have-textbook-matrices quarter-turns-are-phases maps-are-the-textbook-matrices))
+         (gate-break :s '(function dagger))
+         '(gates-have-textbook-matrices quarter-turns-are-phases maps-are-the-textbook-matrices
+           gates-equal-the-textbook-for-every-angle))
    (list "RY turns the wrong way"
-         (matrix-break :ry '(function dagger))
-         '(gates-have-textbook-matrices circuits-agree-with-whole-matrices))
+         (gate-break :ry '(function dagger))
+         '(gates-have-textbook-matrices circuits-agree-with-whole-matrices
+           gates-equal-the-textbook-for-every-angle))
    (list "RZ loses its phase, which only a control shows"
-         (matrix-break :rz '(lambda (m) (scaled (/ (aref m 0 0)) m)))
+         (gate-break :rz '(lambda (m) (scaled (/ (aref m 0 0)) m)))
          '(gates-have-textbook-matrices controlled-maps-are-exact))
    (list "H gets a minus sign"
-         (matrix-break :h '(lambda (m) (scaled -1 m)))
+         (gate-break :h '(lambda (m) (scaled -1 m)))
          '(gates-have-textbook-matrices))
+   (list "RX is twice its matrix, which changes no state"
+         (gate-break :rx '(lambda (m) (scaled 2 m)))
+         '(gates-equal-the-textbook-for-every-angle))
    (list "CNOT's control and target change places"
-         (sum-break :cnot '(lambda (qubits angles original)
-                            (funcall original :cnot (reverse qubits) angles)))
+         (gate-break :cnot '(lambda (m) (embedded m '(1 0) 2)))
          '(gates-have-textbook-matrices controls-say-the-same-in-every-way
            circuits-agree-with-whole-matrices))
    (list "the root of SWAP is the other one"
-         (sum-break :sqrt-swap '(lambda (qubits angles original)
-                                 (declare (ignore angles original))
-                                 (blackfire/register::%pauli-sum #C(3/4 -1/4) #C(1/4 1/4) #C(1/4 1/4)
-                                  #C(1/4 1/4) (first qubits) (second qubits))))
+         (gate-break :sqrt-swap '(function dagger))
          '(gates-have-textbook-matrices))
    (list "NAND is AND"
-         (sum-break :nand '(lambda (qubits angles original)
-                            (funcall original :toffoli qubits angles)))
+         (gate-break :nand '(lambda (m) (declare (ignore m)) (gate-matrix (find-gate :toffoli))))
          '(gates-have-textbook-matrices circuits-can-be-undone))
    (list "the Deutsch gate turns the wrong way"
-         (sum-break :deutsch '(lambda (qubits angles original)
-                               (destructuring-bind ((c s)) angles
-                                 (funcall original :deutsch qubits (list (list c (- s)))))))
+         '(defmethod find-gate :around ((name (eql :deutsch)) &rest angles)
+           (let ((angle (first angles)))
+             (call-next-method name (if (eql 0 angle) 0 (opposite angle)))))
          '(gates-have-textbook-matrices))
    (list "a control adds the gate and does not take 1 off"
-         '(setf (fdefinition 'blackfire/register::%minus-one) #'identity)
-         '(gates-have-textbook-matrices controlled-maps-are-exact))
+         '(setf (fdefinition 'blackfire/register::%minus-one)
+           (lambda (terms qubits) (declare (ignore qubits)) terms))
+         '(gates-have-textbook-matrices controlled-maps-are-exact controls-keep-the-class))
    (list "a controlled gate has a third term"
-         '(setf (fdefinition 'blackfire/register::%minus-one) (lambda (sum) (cons (list -1) sum)))
-         '(sixty-four-qubits))
+         '(setf (fdefinition 'blackfire/register::%minus-one)
+           (lambda (terms qubits)
+             (declare (ignore qubits))
+             (cons (blackfire/register::%scaled-term -1 '()) terms)))
+         '(sixty-four-qubits matrices-become-few-terms))
    (list "a control does not look at the size of the matrix"
          '(setf (fdefinition 'blackfire/register::%rational-root) (constantly 1))
-         '(malformed-operations-are-refused controlled-maps-are-exact controls-need-a-rational-root))
+         '(malformed-operations-are-refused controlled-maps-are-exact controls-need-a-rational-root
+           controls-keep-the-class))
+   (list "MAKE-GATE does not see permutations"
+         (class-break '(lambda (name m)
+                        (declare (ignore m))
+                        (if (eq 'permutation-gate name) 'monomial-gate name)))
+         '(gates-have-their-classes made-gates-have-their-matrix-and-class
+           products-stay-in-the-class))
+   (list "-X and iX are taken for permutations"
+         (class-break '(lambda (name m)
+                        (if (and (eq 'monomial-gate name)
+                                 (= 1 (length (remove 0 (remove-duplicates
+                                                         (loop for k below (array-total-size m)
+                                                               collect (row-major-aref m k)))))))
+                            'permutation-gate
+                            name)))
+         '(made-gates-have-their-matrix-and-class))
+   (list "-1 and i are taken for the gate that changes nothing"
+         (class-break '(lambda (name m)
+                        (if (and (eq 'diagonal-gate name)
+                                 (loop for i below (array-dimension m 0)
+                                       always (= (aref m 0 0) (aref m i i))))
+                            'identity-gate
+                            name)))
+         '(made-gates-have-their-matrix-and-class))
+   (list "a diagonal gate is only monomial"
+         (class-break '(lambda (name m)
+                        (declare (ignore m))
+                        (if (eq 'diagonal-gate name) 'monomial-gate name)))
+         '(gates-have-their-classes made-gates-have-their-matrix-and-class
+           products-stay-in-the-class))
+   (list "gates made from gates are plain ones"
+         '(let ((original (fdefinition 'blackfire/register::%gate)))
+           (setf (fdefinition 'blackfire/register::%gate)
+            (lambda (class qubits terms)
+              (funcall original (if (symbolp class) class 'gate) qubits terms))))
+         '(adjoints-undo-gates-and-keep-the-class controls-keep-the-class))
+   (list "the adjoint is only the transpose"
+         '(setf (fdefinition 'blackfire/register::%adjoint)
+           (lambda (m) (table 2 2 (lambda (i j) (aref m j i)))))
+         '(adjoints-undo-gates-and-keep-the-class))
+   (list "the blocks of a matrix change places"
+         '(let ((original (fdefinition 'blackfire/register::%block)))
+           (setf (fdefinition 'blackfire/register::%block)
+            (lambda (m k) (funcall original m (nth k '(0 2 1 3))))))
+         '(made-gates-have-their-matrix-and-class))
+   (list "a term keeps the qubits where it is a number"
+         '(setf (fdefinition 'blackfire/register::%scalar-of) (constantly nil))
+         '(matrices-become-few-terms))
+   (list "every block of a matrix gets a term, needed or not"
+         '(setf (fdefinition 'blackfire/register::%spanned)
+           (lambda (blocks)
+             (loop for b in blocks
+                   for k from 0
+                   collect (list (table 2 2 (lambda (i j) (if (= k (+ (* 2 i) j)) 1 0))) b))))
+         '(matrices-become-few-terms))
+   (list "MAKE-GATE does not ask for a multiple of a unitary matrix"
+         '(setf (fdefinition 'make-gate)
+           (lambda (m)
+             (blackfire/register::%check-matrix m)
+             (let ((qubits (1- (integer-length (array-dimension m 0)))))
+               (blackfire/register::%gate 'gate qubits
+                                          (blackfire/register::%product-terms m 0)))))
+         '(wrong-gates-are-refused))
+   (list "MAKE-GATE takes floats"
+         '(let ((original (fdefinition 'blackfire/register::%check-matrix)))
+           (setf (fdefinition 'blackfire/register::%check-matrix)
+            (lambda (m) (handler-case (funcall original m) (inexact-operation () nil)))))
+         '(wrong-gates-are-refused))
+   (list "X is made anew at every call"
+         (gate-break :x '(function identity))
+         '(gates-are-made-once))
+   (list "FIND-GATE ignores angles that a gate does not take"
+         '(setf (fdefinition 'blackfire/register::%without-angles)
+           (lambda (name angles gate) (declare (ignore name angles)) gate))
+         '(wrong-gates-are-refused))
+   (list "a refusal names the gate and not the operation"
+         '(setf (fdefinition 'blackfire/register::%gate-for)
+           (lambda (operation function &rest arguments)
+             (declare (ignore operation))
+             (apply function arguments)))
+         '(wrong-gates-are-refused))
+   (list "a gate goes on its qubits in ascending order"
+         '(let ((original (fdefinition 'blackfire/register::%operation-gate)))
+           (setf (fdefinition 'blackfire/register::%operation-gate)
+            (lambda (operation count)
+              (multiple-value-bind (gate qubits) (funcall original operation count)
+                (values gate (sort (copy-list qubits) #'<))))))
+         '(maps-are-the-textbook-matrices controlled-maps-are-exact one-method-adds-a-gate))
    (list "the weight of every map is 1"
          '(setf (fdefinition 'blackfire/register:operation-maps)
            (let ((original #'blackfire/register:operation-maps))
@@ -142,13 +231,9 @@ angles and the function that was there."
               (if (realp angle) (list 1 (rational angle)) (funcall original angle operation)))))
          '(malformed-operations-are-refused))
    (list "T is taken for S"
-         '(let ((original #'blackfire/register::%operation-sum))
-           (setf (fdefinition 'blackfire/register::%operation-sum)
-            (lambda (operation count)
-              (funcall original (if (and (consp operation) (eq :t (first operation)))
-                                    (cons :s (rest operation))
-                                    operation)
-                       count))))
+         '(defmethod find-gate ((name (eql :t)) &rest angles)
+           (declare (ignore angles))
+           (find-gate :s))
          '(malformed-operations-are-refused refused-circuits-change-nothing))
    (list "a register starts at |1...1>"
          '(let ((original #'blackfire/register:make-register))

@@ -181,6 +181,22 @@ the angle A with cos(A/2) not 0 has 1 in place of cos(A/2)."
         (expect-equal (class-by-definition matrix) (class-name-of gate))
         (expect (<= (length (linear-map-terms (gate-map gate))) (expt 4 (1- qubits))))))))
 
+(deftest matrices-become-few-terms
+    (:suite gate-checks
+     :claim "MAKE-GATE writes the textbook matrices of CNOT, CZ, TOFFOLI, NAND and a turn of two qubits as sums of 2 products, those of SWAP and its root as 4, and that of FREDKIN as 5. A control adds one term or none")
+  (loop for (terms . names) in '((1 :id :h) (2 :cnot :cz :toffoli :nand) (4 :swap :sqrt-swap) (5 :fredkin))
+        do (dolist (name names)
+             (let ((made (make-gate (textbook-matrix name '()))))
+               (expect (= terms (length (linear-map-terms (gate-map made)))) (format nil "~S" name))
+               (expect (= terms (length (linear-map-terms (gate-map (find-gate name)))))
+                       (format nil "~S by name" name)))))
+  (expect-equal 2 (length (linear-map-terms (gate-map (find-gate :ising '(:half-tangent 1/3))))))
+  (expect-equal '(()) (linear-map-terms (gate-map (make-gate (unit-matrix 8)))))
+  (loop for (name terms) in '((:id 1) (:x 2) (:cnot 2) (:toffoli 2) (:nand 3) (:swap 5) (:fredkin 5))
+        do (expect-equal terms (length (linear-map-terms
+                                        (gate-map (controlled-gate
+                                                   (make-gate (textbook-matrix name '())))))))))
+
 (deftest adjoints-undo-gates-and-keep-the-class
     (:suite gate-checks :trials 200 :evidence (:max-failure-rate 1/50)
      :claim "GATE-ADJOINT has the adjoint matrix and the class of the gate, for drawn gates")

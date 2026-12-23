@@ -248,11 +248,14 @@ first entry real."
 
 (defmethod find-gate ((name (eql :fredkin)) &rest angles)
   "SWAP with a control."
-  (%without-angles name angles
-                   (load-time-value (controlled-gate (make-gate #2A((1 0 0 0)
-                                                                    (0 0 1 0)
-                                                                    (0 1 0 0)
-                                                                    (0 0 0 1)))))))
+  (%without-angles name angles (load-time-value (make-gate #2A((1 0 0 0 0 0 0 0)
+                                                               (0 1 0 0 0 0 0 0)
+                                                               (0 0 1 0 0 0 0 0)
+                                                               (0 0 0 1 0 0 0 0)
+                                                               (0 0 0 0 1 0 0 0)
+                                                               (0 0 0 0 0 0 1 0)
+                                                               (0 0 0 0 0 1 0 0)
+                                                               (0 0 0 0 0 0 0 1))))))
 
 (defmethod find-gate ((name (eql :nand)) &rest angles)
   "Toffoli, and then X on its target."

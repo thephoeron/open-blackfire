@@ -100,9 +100,9 @@ unitary matrix of GATE is not complex rational, as for Hadamard."))
 ;;;
 ;;; The matrix of n qubits has four blocks, one for each entry of a 2 by 2 matrix on its
 ;;; first qubit. In a basis B1 ... Br of the span of the blocks, r being 4 at most, it
-;;; is the sum of Ak (x) Bk, and each Bk is written that way in turn. Fewer terms make
-;;; a faster map, and taking 1 (x) B off first, for a matrix B on the last qubit, often
-;;; saves some: a gate with controls then has two.
+;;; is the sum of Ak (x) Bk, and each Bk is written that way in turn. The basis comes
+;;; from the blocks by taking multiples of earlier ones off, which leaves few terms: two for
+;;; a turn with controls, 1 + P (x) (U - 1).
 
 (defun %spanned (blocks)
   "Matrices B1 ... Br, a basis of the span of BLOCKS, as a list of lists (A B). The K-th of
@@ -125,40 +125,29 @@ BLOCKS is the sum of the K-th entries of the 2 by 2 matrices A, each times its B
                                                    pivot)))))))
     (loop for (a b) in spanned collect (list a b))))
 
+(defun %scaled-term (number term)
+  "NUMBER times TERM."
+  (cond ((= 1 number) term)
+        ((null term) (list (cons 0 (%scalar-matrix number))))
+        (t (destructuring-bind ((qubit . matrix) &rest others) term
+             (acons qubit (%combined number matrix 0 matrix) others)))))
+
+(defun %scalar-of (matrix)
+  "The number that the 2 by 2 MATRIX is times 1, or NIL."
+  (let ((number (aref matrix 0 0)))
+    (and (equalp matrix (%scalar-matrix number)) number)))
+
 (defun %product-terms (matrix qubit)
-  "MATRIX as a list of terms on QUBIT and the qubits after it."
-  (cond ((%zero-matrix-p matrix) '())
-        ((= 2 (array-dimension matrix 0)) (list (list (cons qubit matrix))))
-        (t (loop for (a b) in (%spanned (loop for k below 4 collect (%block matrix k)))
-                 append (loop for term in (%product-terms b (1+ qubit))
-                              collect (cons (cons qubit a) term))))))
-
-(defun %terms-beside (matrix part qubits)
-  "MATRIX, on QUBITS qubits, as terms of which the first is PART on the last qubit."
-  (let ((rest (%tabulated (array-dimension matrix 0) (array-dimension matrix 1)
-                          (lambda (i j)
-                            (multiple-value-bind (i-before i-last) (floor i 2)
-                              (multiple-value-bind (j-before j-last) (floor j 2)
-                                (if (= i-before j-before)
-                                    (- (aref matrix i j) (aref part i-last j-last))
-                                    (aref matrix i j))))))))
-    (cons (if (equalp part (%scalar-matrix 1)) '() (list (cons (1- qubits) part)))
-          (%product-terms rest 0))))
-
-(defun %matrix-terms (matrix qubits)
-  "MATRIX, on QUBITS qubits, as terms, the shortest list of four that are tried."
-  (if (= 1 qubits)
-      (%product-terms matrix 0)
-      (let* ((size (array-dimension matrix 0))
-             (mean (/ (loop for i below size sum (aref matrix i i)) size))
-             (corner (%tabulated 2 2 (lambda (i j) (aref matrix i j))))
-             (parts (remove-if #'%zero-matrix-p
-                               (list (%scalar-matrix 1) (%scalar-matrix mean) corner)))
-             (tried (append (loop for part in parts
-                                  collect (%terms-beside matrix part qubits))
-                            (list (%product-terms matrix 0)))))
-        (reduce (lambda (best terms) (if (< (length terms) (length best)) terms best))
-                tried))))
+  "MATRIX as a list of terms on QUBIT and the qubits after it. A term leaves a qubit out
+where it is a number, and has that number somewhere else."
+  (flet ((with-part (part term)
+           (let ((number (%scalar-of part)))
+             (if number (%scaled-term number term) (acons qubit part term)))))
+    (cond ((%zero-matrix-p matrix) '())
+          ((= 2 (array-dimension matrix 0)) (list (with-part matrix '())))
+          (t (loop for (a b) in (%spanned (loop for k below 4 collect (%block matrix k)))
+                   append (loop for term in (%product-terms b (1+ qubit))
+                                collect (with-part a term)))))))
 
 ;;; Making gates
 
@@ -209,7 +198,7 @@ being the leftmost bit of a row's number, and its entries are rational or comple
 Signals an OPERATION-ERROR when it is no multiple of a unitary matrix."
   (%check-matrix matrix)
   (let* ((qubits (1- (integer-length (array-dimension matrix 0))))
-         (gate (%gate (%gate-class matrix) qubits (%matrix-terms matrix qubits))))
+         (gate (%gate (%gate-class matrix) qubits (%product-terms matrix 0))))
     (unless (unitary-factor (gate-map gate))
       (%refuse matrix "it is no multiple of a unitary matrix"))
     gate))
@@ -232,23 +221,32 @@ Signals an OPERATION-ERROR when it is no multiple of a unitary matrix."
   (let ((root (/ (isqrt (numerator number)) (isqrt (denominator number)))))
     (and (= number (* root root)) root)))
 
-(defun %scaled-term (number term)
-  "NUMBER times TERM."
-  (destructuring-bind (&optional (first (cons 0 (%scalar-matrix 1))) &rest others) term
-    (destructuring-bind (qubit . matrix) first
-      (acons qubit (%combined number matrix 0 matrix) others))))
+(defun %terms-matrix (terms qubits)
+  "The matrix of TERMS on QUBITS qubits."
+  (%tabulated
+   (expt 2 qubits) (expt 2 qubits)
+   (lambda (i j)
+     (loop for term in terms
+           sum (loop with product = 1
+                     for qubit below qubits
+                     for bit = (byte 1 (- qubits 1 qubit))
+                     for row = (ldb bit i)
+                     for column = (ldb bit j)
+                     for part = (assoc qubit term)
+                     until (eql 0 product)
+                     do (setf product (cond (part (* product (aref (cdr part) row column)))
+                                            ((= row column) product)
+                                            (t 0)))
+                     finally (return product))))))
 
-(defun %minus-one (terms)
-  "TERMS less 1. A term on at most one qubit takes it in, so that a controlled gate has as
-few terms as it can."
-  (let ((term (or (member '() terms) (member 1 terms :key #'length))))
-    (cond ((null term) (cons (%scaled-term -1 '()) terms))
-          ((null (first term)) (append (ldiff terms term) (rest term)))
-          (t (destructuring-bind ((qubit . matrix)) (first term)
-               (let ((less (%combined 1 matrix -1 (%scalar-matrix 1))))
-                 (append (ldiff terms term)
-                         (unless (%zero-matrix-p less) (list (list (cons qubit less))))
-                         (rest term))))))))
+(defun %minus-one (terms qubits)
+  "TERMS on QUBITS qubits, less 1. A gate with controls has the term 1. Without it the matrix
+is written out, and is no larger than one that was given to MAKE-GATE."
+  (if (member '() terms)
+      (remove '() terms :count 1)
+      (%product-terms (let ((matrix (%terms-matrix terms qubits)))
+                        (%tabulated (expt 2 qubits) (expt 2 qubits)
+                                    (lambda (i j) (- (aref matrix i j) (if (= i j) 1 0))))) 0)))
 
 (defmethod controlled-gate ((gate gate) &optional (controls 1))
   "1 + P (x) (U - 1), for the unitary matrix U and the event P that all controls are 1."
@@ -262,9 +260,8 @@ few terms as it can."
     (%gate (class-of gate) (+ controls (gate-qubits gate))
            (cons '()
                  (loop for term in (%minus-one (loop for term in (linear-map-terms (gate-map gate))
-                                                     collect (if (= 1 root)
-                                                                 term
-                                                                 (%scaled-term (/ root) term))))
+                                                     collect (%scaled-term (/ root) term))
+                                               (gate-qubits gate))
                        collect (append all-1
                                        (loop for (qubit . matrix) in term
                                              collect (cons (+ controls qubit) matrix))))))))
