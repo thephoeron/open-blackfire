@@ -116,11 +116,12 @@ state is NIL when the probability is 0."
 (defun %mean (hyperlattice maps)
   "The mean of the outcomes of MAPS, and the sum of their probabilities. The mean is NIL when
 that is 0."
-  (loop with ((total . mean) . others) = (or (%outcomes hyperlattice maps) '((0)))
-        for (probability . new) in others
-        do (incf total probability)
-           (setf mean (mix-states new mean (/ probability total)))
-        finally (return (values mean total))))
+  (let ((mean nil)
+        (total 0))
+    (loop for (probability . new) in (%outcomes hyperlattice maps)
+          do (incf total probability)
+             (setf mean (if mean (mix-states new mean (/ probability total)) new)))
+    (values mean total)))
 
 (defun %one-drawn (probabilities register)
   "The position of one of PROBABILITIES, drawn, and their sum, which is not 0."
