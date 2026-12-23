@@ -16,15 +16,29 @@
 
 (in-package #:blackfire/register)
 
-;;; The classes, by the matrix: how a gate acts on the basis states
+;;; An operation and its outcomes
 
-(defclass gate ()
-  ((qubits :initarg :qubits :reader gate-qubits
+(defclass quantum-operation ()
+  ((qubits :initarg :qubits :reader quantum-operation-qubits
+           :documentation "The number of qubits that the operation acts on.")
+   (maps :initarg :maps :reader quantum-operation-maps
+         :documentation "The outcomes, as a list of conses (WEIGHT . MAP). The WEIGHT is a
+positive rational, and the MAP a linear map on as many factors of dimension 2."))
+  (:documentation "What can happen to some qubits, as a list of outcomes. The outcome with the
+weight W and the matrix K takes the state R to a multiple of K R K*, with the probability
+W tr(K R K*). Make instances with MAKE-QUANTUM-OPERATION, or get one by its name with
+FIND-OPERATION."))
+
+;;; The classes of gates, by the matrix: how a gate acts on the basis states
+
+(defclass gate (quantum-operation)
+  ((qubits :reader gate-qubits
            :documentation "The number of qubits that the gate acts on.")
    (map :initarg :map :reader gate-map
         :documentation "The linear map, on that many factors of dimension 2."))
   (:documentation "A quantum gate: a positive multiple of a unitary matrix, with complex
-rational entries. Make instances with MAKE-GATE, or get one by its name with FIND-GATE."))
+rational entries. It is the operation with one outcome, which is certain. Make instances with
+MAKE-GATE, or get one by its name with FIND-GATE."))
 
 (defclass monomial-gate (gate)
   ()
@@ -44,6 +58,12 @@ takes basis states to basis states without a phase."))
 (defclass identity-gate (diagonal-gate permutation-gate)
   ()
   (:documentation "A gate that changes nothing, a phase under a control included."))
+
+(defmethod print-object ((operation quantum-operation) stream)
+  "Print the numbers of qubits and outcomes."
+  (print-unreadable-object (operation stream :type t :identity t)
+    (format stream "on ~D qubit~:P, ~D outcome~:P" (quantum-operation-qubits operation)
+            (length (quantum-operation-maps operation)))))
 
 (defmethod print-object ((gate gate) stream)
   "Print the number of qubits."
@@ -151,10 +171,16 @@ where it is a number, and has that number somewhere else."
 
 ;;; Making gates
 
-(defun %gate (class qubits terms)
-  "An instance of CLASS, the gate with TERMS on QUBITS qubits."
-  (make-instance class :qubits qubits
-                       :map (make-linear-map (make-list qubits :initial-element 2) terms)))
+(defun %gate (class qubits terms matrix)
+  "An instance of CLASS, the gate with TERMS on QUBITS qubits. Refuses MATRIX, from which the
+TERMS come, unless they are a multiple of a unitary matrix."
+  (let* ((map (make-linear-map (make-list qubits :initial-element 2) terms))
+         (factor (unitary-factor map)))
+    (unless factor
+      (%refuse matrix "it is no multiple of a unitary matrix"))
+    (make-instance class :qubits qubits
+                         :map map
+                         :maps (list (cons (/ factor) map)))))
 
 (defun %gate-class (matrix)
   "The name of the most specific class for the gate with MATRIX, a multiple of a unitary
@@ -176,13 +202,14 @@ matrix."
           (t 'gate))))
 
 (defun %check-matrix (matrix)
-  "Signal an error unless MATRIX is a square matrix of exact numbers for some qubits."
+  "Signal an error unless MATRIX is a square matrix of exact numbers for some qubits. Return the
+number of qubits."
   (unless (and (arrayp matrix)
                (= 2 (array-rank matrix))
                (= (array-dimension matrix 0) (array-dimension matrix 1))
                (< 1 (array-dimension matrix 0))
                (= 1 (logcount (array-dimension matrix 0))))
-    (%refuse matrix "the matrix of a gate has 2 rows and columns for one qubit, 4 for two, and so on"))
+    (%refuse matrix "a matrix has 2 rows and columns for one qubit, 4 for two, and so on"))
   (dotimes (k (array-total-size matrix))
     (let ((entry (row-major-aref matrix k)))
       (unless (numberp entry)
@@ -190,19 +217,16 @@ matrix."
       ;; Clasp takes a complex float for a (COMPLEX RATIONAL), so ask for each part.
       (unless (and (rationalp (realpart entry)) (rationalp (imagpart entry)))
         (%refuse-inexact matrix "its entry ~S is not exact: give rational numbers, and complex ones with rational parts"
-                         entry)))))
+                         entry))))
+  (1- (integer-length (array-dimension matrix 0))))
 
 (defun make-gate (matrix)
   "The gate with MATRIX or a positive multiple of it, as an instance of the most specific
 class of gates. MATRIX has 2 rows and columns for one qubit, 4 for two and so on, qubit 0
 being the leftmost bit of a row's number, and its entries are rational or complex rational.
 Signals an OPERATION-ERROR when it is no multiple of a unitary matrix."
-  (%check-matrix matrix)
-  (let* ((qubits (1- (integer-length (array-dimension matrix 0))))
-         (gate (%gate (%gate-class matrix) qubits (%product-terms matrix 0))))
-    (unless (unitary-factor (gate-map gate))
-      (%refuse matrix "it is no multiple of a unitary matrix"))
-    gate))
+  (let ((qubits (%check-matrix matrix)))
+    (%gate (%gate-class matrix) qubits (%product-terms matrix 0) matrix)))
 
 ;;; Gates from gates
 ;;;
@@ -215,10 +239,11 @@ Signals an OPERATION-ERROR when it is no multiple of a unitary matrix."
   (%gate (class-of gate) (gate-qubits gate)
          (loop for term in (linear-map-terms (gate-map gate))
                collect (loop for (qubit . matrix) in term
-                             collect (cons qubit (%adjoint matrix))))))
+                             collect (cons qubit (%adjoint matrix))))
+         gate))
 
 (defun %rational-root (number)
-  "The root of the positive rational NUMBER, or NIL if it is not rational."
+  "The root of the rational NUMBER, 0 or more, or NIL if it is not rational."
   (let ((root (/ (isqrt (numerator number)) (isqrt (denominator number)))))
     (and (= number (* root root)) root)))
 
@@ -265,4 +290,5 @@ is written out, and is no larger than one that was given to MAKE-GATE."
                                                (gate-qubits gate))
                        collect (append all-1
                                        (loop for (qubit . matrix) in term
-                                             collect (cons (+ controls qubit) matrix))))))))
+                                             collect (cons (+ controls qubit) matrix)))))
+           gate)))

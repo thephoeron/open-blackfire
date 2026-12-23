@@ -4,6 +4,45 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-23
+
+### Added
+
+- Operations with several outcomes. The class `quantum-operation` holds a list of weights and
+  linear maps, one for each outcome. `make-quantum-operation` makes one from matrices, and
+  refuses outcomes whose probabilities could add up to more than 1.
+  `quantum-operation-qubits` and `quantum-operation-maps` read it.
+- Noise by name, in circuits as gates are: `:bit-flip`, `:phase-flip`, `:bit-phase-flip`,
+  `:depolarize` on one or two qubits, `:reset`, `:damp` and `:lose`, with rational chances.
+  `noise-names` lists them. A method on `find-operation`, with one on
+  `operation-parameter-count`, adds more.
+- `measure-qubits`, which returns the bits and their probability, and leaves the register in
+  the state that belongs to them.
+- `operation-outcomes`, the set of states that an operation can lead to, with their
+  probabilities, and `sample-circuit`, which goes on with one that is drawn.
+- `make-register` takes a `:seed`, and `register-seed` reads it. The same seed gives the same
+  run on every Lisp. `register-success-probability` is the chance of a run that counts.
+- A page of documentation, `docs/noise.md`, 17 tests of noise and measurement, and 29
+  deliberate breaks. `tests/tools/circuits.lisp` times noise as well.
+
+### Changed
+
+- `open-blackfire` depends on CL-ISAAC 2.0.0 or later. Quicklisp has 1.0.8, which signals an
+  error on SBCL after 256 numbers, so CL-ISAAC has to be cloned from GitHub.
+- `gate` is a subclass of `quantum-operation`, since a gate is the operation with one outcome,
+  which is certain. The classes of gates and their functions stay.
+- `run-circuit` and `apply-operation` go on with the mean when an operation has several
+  outcomes, and `operation-maps` returns one map for each. For gates nothing changes.
+- An `operation-error` for a matrix of a wrong size or for an unknown name is worded anew.
+
+### Fixed
+
+- Two tests of the photonic back end compared rare outcomes with an interval that is too
+  narrow for them, so a correct library failed now and then. They use exact binomial tails.
+- The test `decoding-patterns` of the photonic back end claimed nothing when it drew a
+  bunched photon with one qubit, or a photon in an extra mode with no extra modes. It draws
+  only cases that it can check.
+
 ## [0.3.0] - 2026-12-23
 
 ### Added

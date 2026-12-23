@@ -270,18 +270,26 @@ rational."
      :claim "BLACKFIRE/REGISTER exports the names its documentation lists, each with a docstring, and none is a name that HYPERLATTICES exports")
   (let ((names '()))
     (do-external-symbols (symbol "BLACKFIRE/REGISTER") (push symbol names))
-    (expect-equal '("APPLY-OPERATION" "CONTROLLED-GATE" "DIAGONAL-GATE" "FIND-GATE" "GATE"
-                    "GATE-ADJOINT" "GATE-ANGLE-COUNT" "GATE-MAP" "GATE-NAMES" "GATE-QUBITS"
-                    "IDENTITY-GATE" "INEXACT-OPERATION" "MAKE-GATE" "MAKE-REGISTER"
-                    "MONOMIAL-GATE" "OPERATION-ERROR" "OPERATION-ERROR-OPERATION"
-                    "OPERATION-ERROR-REASON" "OPERATION-MAPS" "PERMUTATION-GATE" "REGISTER"
-                    "REGISTER-HYPERLATTICE" "REGISTER-QUBITS" "RUN-CIRCUIT")
+    (expect-equal '("APPLY-OPERATION" "CONTROLLED-GATE" "DIAGONAL-GATE" "FIND-GATE"
+                    "FIND-OPERATION" "GATE" "GATE-ADJOINT" "GATE-ANGLE-COUNT" "GATE-MAP"
+                    "GATE-NAMES" "GATE-QUBITS" "IDENTITY-GATE" "INEXACT-OPERATION" "MAKE-GATE"
+                    "MAKE-QUANTUM-OPERATION" "MAKE-REGISTER" "MEASURE-QUBITS" "MONOMIAL-GATE"
+                    "NOISE-NAMES" "OPERATION-ERROR" "OPERATION-ERROR-OPERATION"
+                    "OPERATION-ERROR-REASON" "OPERATION-MAPS" "OPERATION-OUTCOMES"
+                    "OPERATION-PARAMETER-COUNT" "PERMUTATION-GATE" "QUANTUM-OPERATION"
+                    "QUANTUM-OPERATION-MAPS" "QUANTUM-OPERATION-QUBITS" "REGISTER"
+                    "REGISTER-HYPERLATTICE" "REGISTER-QUBITS" "REGISTER-SEED"
+                    "REGISTER-SUCCESS-PROBABILITY" "RUN-CIRCUIT" "SAMPLE-CIRCUIT")
                   (sort (mapcar #'symbol-name names) #'string<))
     (dolist (name '(apply-operation controlled-gate find-gate gate-adjoint gate-angle-count
                     gate-names make-gate make-register operation-maps
-                    register-hyperlattice register-qubits run-circuit))
+                    register-hyperlattice register-qubits run-circuit find-operation
+                    make-quantum-operation measure-qubits noise-names operation-outcomes
+                    operation-parameter-count register-seed register-success-probability
+                    sample-circuit))
       (expect (documentation name 'function) (format nil "~S has a docstring" name)))
-    (dolist (name '(gate monomial-gate diagonal-gate permutation-gate identity-gate register))
+    (dolist (name '(gate monomial-gate diagonal-gate permutation-gate identity-gate register
+                    quantum-operation))
       (expect (documentation name 'type) (format nil "~S has a docstring" name)))
     (dolist (symbol names)
       (expect (not (eq :external (nth-value 1 (find-symbol (symbol-name symbol) "HYPERLATTICES"))))

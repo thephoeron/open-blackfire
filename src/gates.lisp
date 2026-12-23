@@ -27,11 +27,20 @@ operation needs it to tell its angles from its qubits.")
     :barenco :toffoli :fredkin :nand :deutsch)
   "The names of the gates in this file.")
 
+(defparameter *noise-names*
+  '(:bit-flip :phase-flip :bit-phase-flip :depolarize :reset :damp :lose)
+  "The names of the noise in noise.lisp.")
+
 (defun gate-names ()
   "The names of the exact gates of this library, as a fresh list. A gate that a method on
 FIND-GATE added elsewhere is not among them, nor is :CONTROLLED, which adds controls to a
 gate."
   (copy-list *gate-names*))
+
+(defun noise-names ()
+  "The names of the noise of this library, as a fresh list. A name that a method on
+FIND-OPERATION added elsewhere is not among them."
+  (copy-list *noise-names*))
 
 ;;; Angles
 ;;;
@@ -89,8 +98,9 @@ NAME takes."
 
 (defmethod find-gate (name &rest angles)
   "Refuse NAME."
-  (%refuse (cons name angles) "there is no gate of that name: this library has ~{~S~^ ~}, and ~A"
-           *gate-names* ":controlled adds controls to a gate"))
+  (%refuse (cons name angles) "there is no gate of that name: this library has ~{~S~^ ~}, and ~A~{ ~S~}"
+           *gate-names* ":controlled adds controls to a gate. The noise, for FIND-OPERATION, is"
+           *noise-names*))
 
 (defmethod find-gate ((name gate) &rest angles)
   "NAME itself."

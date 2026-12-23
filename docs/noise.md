@@ -1,0 +1,502 @@
+# Measurement and noise
+
+Package: `blackfire/register`, in the system `open-blackfire`.
+
+A gate takes a state to one state. A measurement and noise take it to a *set* of states, each
+with a probability, and only one of them happens. This page is about such operations: the set
+of their outcomes, the mean over it, and one outcome that is drawn. It goes on from [The
+register and its gates](register.md), and is as exact: a chance is a rational, and what is
+drawn has exactly the chance that it says.
+
+- [Quick start](#quick-start)
+- [Measuring](#measuring)
+- [Noise by name](#noise-by-name)
+- [All outcomes, their mean, or one](#all-outcomes-their-mean-or-one)
+- [Runs that do not count](#runs-that-do-not-count)
+- [Quantum operations as objects](#quantum-operations-as-objects)
+- [Seeds](#seeds)
+- [What is refused](#what-is-refused)
+- [What it costs](#what-it-costs)
+- [Experiments](#experiments)
+
+## Quick start
+
+```lisp
+(ql:quickload "open-blackfire")
+
+(defpackage #:my-noise
+  (:use #:cl #:blackfire/register #:hyperlattices))
+
+(in-package #:my-noise)
+```
+
+Each bit of a Bell pair is 0 or 1 with the probability 1/2, and both are the same:
+
+```lisp
+(defparameter *bell* (run-circuit (make-register 2 :seed 42) '((:h 0) (:cnot 0 1))))
+
+(measure-qubits *bell* '(0 1))     ; => #*11, 1/2
+(measure-qubits *bell* '(0 1))     ; => #*11, 1
+```
+
+The first qubit flips one time in ten before the CNOT copies it. `run-circuit` gives the mean
+of what can happen, and `sample-circuit` makes one run:
+
+```lisp
+(defparameter *noisy* '((:bit-flip 0 1/10) (:cnot 0 1)))
+
+(density-matrix (register-hyperlattice (run-circuit (make-register 2) *noisy*)))
+;; => #2A((9/10 0 0 0) (0 0 0 0) (0 0 0 0) (0 0 0 1/10))
+(density-matrix (register-hyperlattice (sample-circuit (make-register 2 :seed 3) *noisy*)))
+;; => #2A((1 0 0 0) (0 0 0 0) (0 0 0 0) (0 0 0 0))
+```
+
+## Measuring
+
+### `measure-qubits` *register qubits*
+
+Measures the qubits in the list *qubits* along z. It returns their bits, as a bit vector in
+the order of the list, and the probability that these bits had. The register is then in the
+state that belongs to them, which is the `conditional-state` of HYPERLATTICES. The same
+measurement again finds the same bits, with the probability 1.
+
+To measure along another axis, turn it onto z first: `(:h q)` for x, and `(:sdg q)` and then
+`(:h q)` for y.
+
+The register goes on after a measurement, so a gate can depend on the bits, in ordinary Lisp.
+This is teleportation. The state of qubit 0 goes to qubit 2, through a Bell pair and two
+bits:
+
+```lisp
+(defun teleport (register)
+  "Take the state of qubit 0 to qubit 2, which starts at |0> as qubit 1 does. Return the bits."
+  (run-circuit register '((:h 1) (:cnot 1 2) (:cnot 0 1) (:h 0)))
+  (let ((bits (measure-qubits register '(0 1))))
+    (when (= 1 (sbit bits 1)) (apply-operation register '(:x 2)))
+    (when (= 1 (sbit bits 0)) (apply-operation register '(:z 2)))
+    bits))
+
+(defparameter *sent* (run-circuit (make-register 3 :seed 1) '((:ry 0 (:half-tangent 1/2)) (:s 0))))
+(density-matrix (reduced-state (register-hyperlattice *sent*) '(0)))
+;; => #2A((4/5 #C(0 -2/5)) (#C(0 2/5) 1/5))
+(teleport *sent*)                  ; => #*10
+(density-matrix (reduced-state (register-hyperlattice *sent*) '(2)))
+;; => #2A((4/5 #C(0 -2/5)) (#C(0 2/5) 1/5))
+```
+
+A circuit holds no measurements. When nobody reads the bit, measuring a qubit is
+`(:phase-flip q 1/2)`.
+
+## Noise by name
+
+Noise is an operation in a circuit, like a gate, with a chance after its qubits. A chance is a
+rational from 0 to 1.
+
+| Operation | What happens, with the chance p |
+| --- | --- |
+| `(:bit-flip q p)` | X: \|0⟩ and \|1⟩ change places |
+| `(:phase-flip q p)` | Z. This is dephasing: the entries between \|0⟩ and \|1⟩ shrink by 1 − 2p |
+| `(:bit-phase-flip q p)` | Y |
+| `(:depolarize q p)` | X, Y or Z, each with p/3 |
+| `(:depolarize a b p)` | one of the 15 products of 1, X, Y and Z on two qubits other than 1 ⊗ 1, each with p/15 |
+| `(:reset q p)` | the qubit is put to \|0⟩ |
+| `(:damp q p)` | \|1⟩ falls to \|0⟩, and \|0⟩ stays: amplitude damping with the rate p |
+| `(:lose q p)` | the qubit is lost, and [the run does not count](#runs-that-do-not-count) |
+
+```lisp
+(defun after (&rest operations)
+  "The density matrix of a qubit in the state |+> after OPERATIONS."
+  (density-matrix (register-hyperlattice (run-circuit (make-register 1) (cons '(:h 0) operations)))))
+
+(after)                            ; => #2A((1/2 1/2) (1/2 1/2))
+(after '(:phase-flip 0 1/10))      ; => #2A((1/2 2/5) (2/5 1/2))
+(after '(:depolarize 0 1/10))      ; => #2A((1/2 13/30) (13/30 1/2))
+(after '(:reset 0 1/10))           ; => #2A((11/20 9/20) (9/20 9/20))
+(after '(:damp 0 9/25))            ; => #2A((17/25 2/5) (2/5 8/25))
+```
+
+**What the chance of `:depolarize` counts.** Here it is the chance that an error happens, as in
+[Stim](https://pypi.org/project/stim/1.2) and
+[Cirq](https://balopat-cirq-rtd.readthedocs.io/en/stable/generated/cirq.depolarize.html).
+[Qiskit Aer](https://qiskit.github.io/qiskit-aer/stubs/qiskit_aer.noise.depolarizing_error.html)
+gives the chance λ that the qubits are replaced by fully mixed ones, which is 4p/3 for one
+qubit and 16p/15 for two. So the chance 3/4 leaves nothing of a qubit:
+
+```lisp
+(after '(:depolarize 0 3/4))       ; => #2A((1/2 0) (0 1/2))
+```
+
+**Damping needs a root.** The entries between |0⟩ and |1⟩ shrink by √(1 − p), so the rate is
+exact only when that root is rational. The rates 9/25, 5/9 and 3/4 are, with the roots 4/5,
+2/3 and 1/2. Any other is refused.
+
+### `noise-names`
+
+The names in the table, as a fresh list. Noise that [a method adds](#adding-noise) is not in
+it.
+
+```lisp
+(noise-names)
+;; => (:BIT-FLIP :PHASE-FLIP :BIT-PHASE-FLIP :DEPOLARIZE :RESET :DAMP :LOSE)
+```
+
+## All outcomes, their mean, or one
+
+### `operation-outcomes` *register operation*
+
+What *operation* can do to *register*, as a fresh list of conses of a probability and a
+hyperlattice with the state after it, one for each outcome that can happen. The register stays
+as it was. This is the operation as a hyperoperation: it takes a state to a set of states.
+
+```lisp
+(defun outcomes (register operation)
+  "The probability and the density matrix of each outcome."
+  (loop for (probability . hyperlattice) in (operation-outcomes register operation)
+        collect (list probability (density-matrix hyperlattice))))
+
+(defparameter *plus* (run-circuit (make-register 1) '((:h 0))))
+
+(outcomes *plus* '(:z 0))          ; => ((1 #2A((1/2 -1/2) (-1/2 1/2))))
+(outcomes *plus* '(:damp 0 9/25))
+;; => ((41/50 #2A((25/41 20/41) (20/41 16/41))) (9/50 #2A((1 0) (0 0))))
+```
+
+Two outcomes can hold the same state, as X does to |+⟩, and they stay two:
+
+```lisp
+(outcomes *plus* '(:bit-flip 0 1/4))
+;; => ((3/4 #2A((1/2 1/2) (1/2 1/2))) (1/4 #2A((1/2 1/2) (1/2 1/2))))
+```
+
+### The mean
+
+`run-circuit` and `apply-operation` go on with the mean of the outcomes. That is the state for
+someone who does not know which one happened. It is no outcome itself, and is mixed when the
+outcomes differ:
+
+```lisp
+(defparameter *flipped* (register-hyperlattice (run-circuit (make-register 1) '((:bit-flip 0 16/25)))))
+(density-matrix *flipped*)         ; => #2A((9/25 0) (0 16/25))
+(purity *flipped*)                 ; => 337/625
+```
+
+[`operation-maps`](register.md#operation-maps-operation-qubits) has the numbers behind it: the
+state R goes to the sum of *w* K R K\* over the list.
+
+### `sample-circuit` *register circuit*
+
+Changes the state of *register* by each operation of the list *circuit*, as `run-circuit` does,
+but goes on with one outcome where an operation has several, and returns *register*. A pure
+state stays pure under every noise in the table. The bits that many runs measure come as often
+as the mean says:
+
+```lisp
+(defun count-ones (runs)
+  "How many of RUNS runs measure 1 after a flip with chance 1/10."
+  (loop for seed below runs
+        for register = (sample-circuit (make-register 1 :seed seed) '((:bit-flip 0 1/10)))
+        sum (sbit (measure-qubits register '(0)) 0)))
+
+(count-ones 1000)                  ; => 95
+```
+
+**Which one to use.** The mean gives every probability exactly, and [its size can double with
+each noisy operation](#what-it-costs). One run stays small, and many runs give the
+probabilities to within what chance allows.
+
+## Runs that do not count
+
+The probabilities of the outcomes can add up to less than 1. The rest are runs in which the
+operation failed, and one knows that it did: a photon was lost, or a gate did not succeed.
+Such a run does not count. The state is that of the runs that do, and the register keeps the
+probability of getting there.
+
+### `register-success-probability` *register*
+
+The probability that a run gets as far as *register* has: the product, over the operations, of
+the sum of their probabilities. It is 1 for gates and for all noise but `:lose`.
+
+```lisp
+(defparameter *lossy* (run-circuit (make-register 2) '((:h 0) (:lose 0 1/10) (:cnot 0 1) (:lose 1 1/10))))
+(register-success-probability *lossy*)  ; => 81/100
+(purity (register-hyperlattice *lossy*))  ; => 1
+```
+
+The [photonic back end](../README.md#the-photonic-back-end) treats a lost photon like this:
+a pattern without it decodes to no basis state. To let the run go on with |0⟩ in the place of
+the qubit, use `:reset`.
+
+## Quantum operations as objects
+
+An operation is made once, from a list of weights and matrices, on qubits 0, 1 … of its own,
+and is an object. Nielsen and Chuang call it a *quantum operation* in *Quantum Computation and
+Quantum Information*, chapter 8, and its matrices operation elements.
+
+![Hasse diagram of six classes: the five classes of gates, from IDENTITY-GATE with ID up to GATE with H, and QUANTUM-OPERATION with N, for noise such as a bit flip, above them all](assets/images/hasse/gates.svg)
+
+### `quantum-operation`
+
+The class of all of them. A [`gate`](register.md#gate) is a quantum operation: the one with a
+single outcome that is certain.
+
+### `make-quantum-operation` *outcomes*
+
+The operation with *outcomes*, a list of conses of a weight *w* and a matrix K. A weight is a
+rational of 0 or more, and the matrices are as for [`make-gate`](register.md#make-gate-matrix),
+all of one size. The outcome takes the state R to *w* K R K\*, scaled, with the trace of that
+as its probability. The weight stands apart from the matrix because a chance such as 1/10 has
+no rational root.
+
+Measuring a qubit has the two projections, and an operation can begin with the object:
+
+```lisp
+(defparameter *measurement*
+  (make-quantum-operation '((1 . #2A((1 0) (0 0))) (1 . #2A((0 0) (0 1))))))
+(outcomes *plus* (list *measurement* 0))
+;; => ((1/2 #2A((1 0) (0 0))) (1/2 #2A((0 0) (0 1))))
+```
+
+The CZ of the photonic back end succeeds one time in nine:
+
+```lisp
+(defparameter *photonic-cz*
+  (make-quantum-operation '((1/9 . #2A((1 0 0 0) (0 1 0 0) (0 0 1 0) (0 0 0 -1))))))
+(register-success-probability
+ (run-circuit (make-register 2) (list '(:h 0) '(:h 1) (list *photonic-cz* 0 1))))  ; => 1/9
+```
+
+The probabilities must not add up to more than 1 in any state. That holds exactly when
+1 − Σ *w* K\*K has no negative eigenvalue, and it is checked in rationals:
+
+```lisp
+(make-quantum-operation '((9/10 . #2A((1 0) (0 1))) (1/5 . #2A((0 1) (1 0)))))
+;; signals OPERATION-ERROR: The register refused ((9/10 . #2A((1 0) (0 1))) (1/5 . #2A((0 1) (1 0)))): the probabilities of its outcomes add up to more than 1 in some state
+```
+
+When there is one outcome and it is certain, the result is a gate, in its class. An outcome
+with the weight 0 is left out:
+
+```lisp
+(class-name (class-of (make-quantum-operation '((1/2 . #2A((1 1) (1 -1)))))))  ; => GATE
+(class-name (class-of (find-operation :bit-flip 1)))  ; => PERMUTATION-GATE
+```
+
+### `quantum-operation-qubits` *operation*
+
+The number of qubits that *operation* acts on. For a gate it is `gate-qubits`.
+
+### `quantum-operation-maps` *operation*
+
+Its outcomes, as a list of conses of a weight and a
+[linear map](https://github.com/thephoeron/hyperlattices/blob/main/docs/linear-map.md) on that
+many qubits. [`operation-maps`](register.md#operation-maps-operation-qubits) gives them on the
+qubits of a register.
+
+### `find-operation` *name* `&rest` *parameters*
+
+The operation of that name: a generic function, with a method for each noise. For any other
+name it asks [`find-gate`](register.md#find-gate-name-rest-angles). An operation is a name of
+itself. `:depolarize` takes a second parameter 2 for two qubits.
+
+```lisp
+(length (quantum-operation-maps (find-operation :bit-flip 1/10)))  ; => 2
+(length (quantum-operation-maps (find-operation :depolarize 1/10 2)))  ; => 16
+(eq (find-operation :x) (find-gate :x))  ; => T
+```
+
+Noise is made when it is asked for, so a circuit that uses one often is faster with the
+object.
+
+### `operation-parameter-count` *name*
+
+The number of parameters that a name takes, such as chances and angles: a generic function that
+says what `gate-angle-count` does, unless a method says otherwise.
+
+### Adding noise
+
+One method on `find-operation` adds noise, and one on `operation-parameter-count` says how many
+numbers come after its qubits. This one flips a bit and a phase with chances of their own:
+
+```lisp
+(defmethod operation-parameter-count ((name (eql :biased)))
+  "Two chances."
+  2)
+
+(defmethod find-operation ((name (eql :biased)) &rest parameters)
+  "X with the first of PARAMETERS as its chance, and Z with the second."
+  (destructuring-bind (x z) parameters
+    (make-quantum-operation (list (cons (- 1 x z) #2A((1 0) (0 1)))
+                                  (cons x #2A((0 1) (1 0)))
+                                  (cons z #2A((1 0) (0 -1)))))))
+
+(after '(:biased 0 1/100 1/10))    ; => #2A((1/2 2/5) (2/5 1/2))
+```
+
+### No controls on noise
+
+`:controlled` takes a gate only. What noise does to a state does not say what it does with a
+control. Z half of the time and −Z half of the time are the same noise, since no state shows
+the sign. Under a control the sign shows, and they differ. The control is in |+⟩ and the
+target in |0⟩:
+
+```lisp
+(defun half-controlled (matrix)
+  "The purity after a controlled MATRIX, half of the time."
+  (let ((whole (make-array '(4 4) :initial-element 0))
+        (one (make-array '(4 4) :initial-element 0)))
+    (dotimes (k 4)
+      (setf (aref whole k k) (if (< k 2) 1 (aref matrix (- k 2) (- k 2)))
+            (aref one k k) 1))
+    (purity (register-hyperlattice
+             (run-circuit (make-register 2)
+                          (list '(:h 0)
+                                (list (make-quantum-operation
+                                       (list (cons 1/2 one) (cons 1/2 whole)))
+                                      0 1)))))))
+
+(half-controlled #2A((1 0) (0 -1)))  ; => 1
+(half-controlled #2A((-1 0) (0 1)))  ; => 1/2
+```
+
+## Seeds
+
+What `measure-qubits` and `sample-circuit` draw comes from ISAAC-32, by Bob Jenkins, in
+[CL-ISAAC](https://github.com/thephoeron/cl-isaac). Each register has a generator of its own.
+The probabilities of the outcomes are fractions, and a random integer below their common
+denominator decides, so no float and no rounding is involved.
+
+`make-register` takes the seed as `:seed`, an integer from 0 and below 2⁸¹⁹². The same seed and
+the same operations give the same run, on every Lisp. Without `:seed` a register takes a new
+one when it first needs it.
+
+### `register-seed` *register*
+
+The seed of *register*. Keep it to repeat a run:
+
+```lisp
+(defun bits-of (register)
+  "The bits of 8 qubits that are 0 and 1 at once."
+  (run-circuit register (loop for q below 8 collect (list :h q)))
+  (values (measure-qubits register '(0 1 2 3 4 5 6 7))))
+
+(bits-of (make-register 8 :seed 42))  ; => #*10011000
+(let ((register (make-register 8)))
+  (equal (bits-of register) (bits-of (make-register 8 :seed (register-seed register)))))  ; => T
+```
+
+A seed is no secret here. ISAAC was made for cryptography, but this library makes no claim of
+that kind.
+
+## What is refused
+
+The same as for gates, with an [`operation-error`](register.md#operation-error): an unknown
+name, a wrong number of qubits or parameters, a chance below 0 or above 1. A float, or a rate
+of damping without a rational root, is an [`inexact-operation`](register.md#inexact-operation).
+A circuit that asks for something that can't happen is refused when it gets there, and leaves
+the register in the state from before the circuit. What `sample-circuit` had drawn by then
+stays drawn, so a later run differs:
+
+```lisp
+(run-circuit (make-register 1) '((:bit-flip 0 0.1)))
+;; signals INEXACT-OPERATION: The register refused (:BIT-FLIP 0 0.1): the chance 0.1 is not exact: give a rational, such as 1/10
+(run-circuit (make-register 1) '((:damp 0 1/10)))
+;; signals INEXACT-OPERATION: The register refused (:DAMP 0 1/10): 1 less the rate has to be the square of a rational, as for 9/25 or 3/4
+(defparameter *is-1* (make-quantum-operation '((1 . #2A((0 0) (0 1))))))
+(operation-outcomes (make-register 1) (list *is-1* 0))  ; => NIL
+```
+
+## What it costs
+
+**The mean can double with every noisy operation.** Here a GHZ state of 10 qubits has a flip
+with chance 1/100 on one qubit after another, with SBCL 2.6.11 on one machine
+([`tests/tools/circuits.lisp`](../tests/tools/circuits.lisp)):
+
+| Flips so far | Rank of the mean | Time of the last flip |
+| ---: | ---: | ---: |
+| 5 | 32 | 4 ms |
+| 6 | 64 | 20 ms |
+| 7 | 128 | 160 ms |
+| 8 | 256 | 1,208 ms |
+
+**One run stays small**, since its state stays pure. These are the times of one run from a new
+register to the last bit, for the GHZ circuit with all qubits measured at the end:
+
+| Qubits | No noise | A possible flip on each | Damping on each |
+| ---: | ---: | ---: | ---: |
+| 10 | 0.3 ms | 0.5 ms | 0.6 ms |
+| 32 | 1.1 ms | 1.7 ms | 3.0 ms |
+| 64 | 3.1 ms | 4.3 ms | 8.9 ms |
+
+The probabilities of a flip do not depend on the state, so the outcome is drawn first, and the
+state is moved once. Damping has to try both outcomes.
+
+## Experiments
+
+Things to try at the REPL, with no particular goal.
+
+**Correct a flip.** Three qubits hold one, as |000⟩ and |111⟩, and two more ask whether
+neighbors agree. The answers say which qubit to flip back, and nothing about the state:
+
+```lisp
+(defun corrected (seed chance)
+  "One run: hide a state in three qubits, flip each with CHANCE, ask, and mend. True if the
+state came back."
+  (let* ((state '((:ry 0 (:half-tangent 1/3)) (:cnot 0 1) (:cnot 0 2)))
+         (register (run-circuit (make-register 5 :seed seed) state))
+         (before (reduced-state (register-hyperlattice register) '(0 1 2))))
+    (sample-circuit register (loop for q below 3 collect (list :bit-flip q chance)))
+    (run-circuit register '((:cnot 0 3) (:cnot 1 3) (:cnot 1 4) (:cnot 2 4)))
+    (let* ((answers (measure-qubits register '(3 4)))
+           (wrong (cond ((equal answers #*10) 0) ((equal answers #*11) 1) ((equal answers #*01) 2))))
+      (when wrong (apply-operation register (list :x wrong))))
+    (equal-states-p before (reduced-state (register-hyperlattice register) '(0 1 2)))))
+
+(loop for seed below 1000 count (corrected seed 1/10))  ; => 974
+```
+
+One qubit alone comes through 900 times in 1000, on average. Two flips or three fool the
+answers, which happens with the probability 7/250. At what chance does it stop helping?
+
+**Watch a qubit, and hold it.** A qubit turns a little at a time. When nobody looks, 32 such
+turns take it to |1⟩ with a probability of about 0.7. With a look after each turn it hardly
+leaves |0⟩, which is known as the quantum Zeno effect:
+
+```lisp
+(defun chance-to-stay (turns)
+  "The probability of 0 at every one of TURNS looks, each after a turn with the tangent 1/TURNS."
+  (let ((register (make-register 1))
+        (is-0 (make-quantum-operation '((1 . #2A((1 0) (0 0)))))))
+    (loop repeat turns
+          do (run-circuit register (list (list :ry 0 (list :half-tangent (/ turns))) (list is-0 0))))
+    (float (register-success-probability register))))
+
+(mapcar #'chance-to-stay '(1 2 4 8 16 32))
+;; => (0.5 0.64 0.7846649 0.88335025 0.93952745 0.969248)
+```
+
+Each look is an outcome that has to happen, and `register-success-probability` multiplies them
+up. What does the last number go to?
+
+**Lose the phase, keep the bits.** A GHZ state has coherence between |0…0⟩ and |1…1⟩ alone.
+How fast does one `(:phase-flip q 1/10)` on each qubit take it away, and does the number of
+qubits matter?
+
+```lisp
+(defun coherence (count)
+  "Twice the entry between |0...0> and |1...1> of a GHZ state on COUNT qubits after a phase flip
+with chance 1/10 on each."
+  (let ((register (run-circuit (make-register count)
+                               (append '((:h 0))
+                                       (loop for q from 1 below count collect (list :cnot (1- q) q))
+                                       (loop for q below count collect (list :phase-flip q 1/10))))))
+    (* 2 (aref (density-matrix (register-hyperlattice register)) 0 (1- (expt 2 count))))))
+
+(mapcar #'coherence '(1 2 3 4 5))  ; => (4/5 16/25 64/125 256/625 1024/3125)
+```
+
+---
+
+Written by Claude (Anthropic), orchestrated by "the Phoeron" Colin J.E. Lupton, who
+maintains the library.
+
+Back to the [documentation index](index.md).

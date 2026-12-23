@@ -15,9 +15,9 @@ is a promise of a release date.
 8. [The back ends](#8-the-back-ends)
 9. [Full review of the code](#9-full-review-of-the-code)
 
-**Status.** Milestones 1 and 2 are built, in versions 0.2.0 and 0.3.0, on the linear maps of
-HYPERLATTICES: see [The register and its gates](docs/register.md). Milestones 3 to
-5 are planned here and not built. Milestones 6 to 8 need plans of their own.
+**Status.** Milestones 1 to 3 are built, in versions 0.2.0, 0.3.0 and 0.4.0, on the linear
+maps of HYPERLATTICES: see [The register and its gates](docs/register.md) and [Measurement
+and noise](docs/noise.md). Milestones 4 and 5 are planned here and not built. Milestones 6 to 8 need plans of their own.
 
 **Evidence.** Letters such as (A) are sections of
 [tests/tools/gates/output.txt](tests/tools/gates/output.txt), which the five scripts in
@@ -302,6 +302,8 @@ up to a positive factor.
 
 ## 3. Operations with several outcomes
 
+*Built, in version 0.4.0. [Its documentation](docs/noise.md) has every name.*
+
 An **operation** is a list of pairs of a rational *w* > 0 and a matrix K, with
 Σ*w*K\*K ≤ 1. It takes a state to the set of the states K*x*, each with the weight
 *w*‖K*x*‖²/‖*x*‖². The number stands apart from the matrix because a chance such as
@@ -309,7 +311,8 @@ An **operation** is a list of pairs of a rational *w* > 0 and a matrix K, with
 operation after another is the set of all products, so composition is associative.
 
 In the library this list is what `operation-maps` returns, and `operation-outcomes`
-gives the outcomes with their weights. `transform` serves gates and outcomes alike: for
+gives the outcomes with their weights. As an object it is a `quantum-operation`, the class
+above `gate`, made by `make-quantum-operation`. A method on `find-operation` gives one a name. `transform` serves gates and outcomes alike: for
 K = |1⟩⟨1| it gives the `conditional-state`, with the probability as its second value,
 and for a gate that value is *c* (Y).
 
@@ -324,18 +327,31 @@ Gates are the operations with one outcome of weight 1. The mean of several
 outcomes is no single event: for the flip it has purity 337/625 (E). When nobody
 reads the outcome, the mean is a mixed state of the register.
 
+So there are three ways to go on. `operation-outcomes` returns the set, `run-circuit` goes on
+with the mean, and `sample-circuit` with one outcome that is drawn. The mean can double in
+rank with every noisy operation: 8 flips on a GHZ state of 10 qubits take it to 256, and the
+eighth takes 1.2 s, where a whole run that is drawn takes half a millisecond.
+
 - **Measurement** of chosen qubits, `measure-qubits`, along z, or along any axis by a
   gate first. It returns the outcome and leaves the register in the state that belongs
   to it, which is the `conditional-state` of HYPERLATTICES (E). The outcome is drawn
   exactly: a probability is a fraction, and a random integer below its
-  denominator decides. The generator is to be CL-ISAAC, so that one seed gives
-  one run on every Lisp, if it proves to do so on all that CI covers.
+  denominator decides. The generator is ISAAC-32 of CL-ISAAC, 2.0.0 or later, and a test
+  with bits written down shows that one seed gives one run on every Lisp that CI covers.
 - **Noise**, as operations with several outcomes: flips, dephasing, depolarizing
-  and loss, with any rational chance. Amplitude damping with the rate *g* has √(1 − *g*)
+  and loss, with any rational chance. A chance *p* of depolarizing is the chance that an
+  error happens. A run with a lost qubit does not count, as in the photonic back end, and
+  `register-success-probability` is the chance of a run that does. Amplitude damping with the rate *g* has √(1 − *g*)
   among the numbers of the mean itself, so it is exact only when that is rational.
 
 *Not claimed:* different lists of matrices can give the same mean, so two
-operations are compared by what they do to states, not by their lists.
+operations are compared by what they do to states, not by their lists. With a control such
+lists differ, Z and −Z half of the time for one, so noise takes no control.
+
+*Tests:* each noise against what it does to a density matrix, by whole matrices and partial
+traces; the set of outcomes against its maps; the state after a measurement; teleportation;
+which lists of outcomes are possible, by determinants; samples against the mean by binomial
+tails.
 
 ## 4. T, controlled Hadamard and turns by any angle
 

@@ -21,4 +21,4 @@
                 #:schmidt-ranks
                 #:transform
                 #:unitary-factor)
-  (:export #:all #:semver-core-p))
+  (:export #:agrees-p #:all #:semver-core-p))

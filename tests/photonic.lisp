@@ -9,10 +9,10 @@
 ;;;; The reference is an ideal state-vector simulator written here, apart
 ;;;; from the library, with its own gate matrices, so that a wrong matrix in
 ;;;; the library can't agree with itself.  Exact distributions are compared
-;;;; with it to 1e-9; sampled groups are compared with the exact
-;;;; distributions by Wilson intervals at 1 - 1e-6 confidence per
-;;;; prediction, so a correct library fails a prediction about once in a
-;;;; million.  Property tests run at least 150 trials and ask for a failure
+;;;; with it to 1e-9; a count in a sampled group is compared with the exact
+;;;; probability by the binomial tail beyond it, so a correct library fails
+;;;; a prediction at most once in a million, however rare the outcome.
+;;;; Property tests run at least 150 trials and ask for a failure
 ;;;; rate below 1/50.  A pass corroborates; it never proves.
 
 (in-package #:cl-user)
@@ -26,6 +26,8 @@
                 #:run-circuit)
   (:import-from #:hyperlattices
                 #:density-matrix)
+  (:import-from #:open-blackfire-test
+                #:agrees-p)
   (:export #:all))
 
 (in-package #:open-blackfire-photonic-test)
@@ -37,7 +39,6 @@
 (defsuite hardening :parent all :documentation "Malformed runs, strangers and misuse.")
 
 (defparameter +tolerance+ 1d-9)
-(defparameter +confidence+ (- 1 1/1000000))
 
 ;;; ------------------------------------------------------------------
 ;;; The ideal reference: state vectors, qubit 0 the most significant bit.
@@ -249,26 +250,29 @@ many CZ or CNOT gates as one of ENTANGLING, at random places.  Each value is
 (deftest decoding-patterns
     (:suite properties :trials 300 :evidence (:max-failure-rate 1/50)
      :claim "A pattern with one photon in each qubit's pair and nothing elsewhere decodes to its basis state; moving a photon into another qubit's pair, losing it, or putting one in an extra mode gives NIL")
-  (with-factors ((n (integers 1 5)) (extra (integers 0 4)) (spoil (one-of '(:none :bunch :lose :extra))))
-    (let* ((bits (coerce (loop repeat n collect (draw (integers 0 1))) 'bit-vector))
+  (with-factors ((n (integers 1 5)) (extra (integers 0 4)))
+    ;; A photon has another pair to go to with 2 qubits or more, and another mode with extra ones.
+    (let* ((spoil (draw (one-of (append '(:none :lose)
+                                        (when (> n 1) '(:bunch))
+                                        (when (plusp extra) '(:extra))))))
+           (bits (coerce (loop repeat n collect (draw (integers 0 1))) 'bit-vector))
            (pattern (append (loop for b across bits append (if (zerop b) '(1 0) '(0 1)))
                             (make-list extra :initial-element 0))))
+      (observe :spoil spoil)
       (ecase spoil
         (:none (expect (equal bits (decode-pattern pattern n))))
-        (:bunch (when (> n 1)
-                  (let ((from (* 2 (draw (integers 0 (1- n))))))
-                    (setf pattern (copy-list pattern))
-                    (let ((src (if (= 1 (nth from pattern)) from (1+ from)))
-                          (dst (mod (+ from 2) (* 2 n))))
-                      (decf (nth src pattern)) (incf (nth dst pattern))))
+        (:bunch (let ((from (* 2 (draw (integers 0 (1- n))))))
+                  (setf pattern (copy-list pattern))
+                  (let ((src (if (= 1 (nth from pattern)) from (1+ from)))
+                        (dst (mod (+ from 2) (* 2 n))))
+                    (decf (nth src pattern)) (incf (nth dst pattern)))
                   (expect (null (decode-pattern pattern n)))))
         (:lose (let ((q (* 2 (draw (integers 0 (1- n))))))
                  (setf pattern (copy-list pattern) (nth q pattern) 0 (nth (1+ q) pattern) 0)
                  (expect (null (decode-pattern pattern n)))))
-        (:extra (when (plusp extra)
-                  (setf pattern (copy-list pattern))
-                  (incf (nth (+ (* 2 n) (draw (integers 0 (1- extra)))) pattern))
-                  (expect (null (decode-pattern pattern n)))))))))
+        (:extra (setf pattern (copy-list pattern))
+                (incf (nth (+ (* 2 n) (draw (integers 0 (1- extra)))) pattern))
+                (expect (null (decode-pattern pattern n))))))))
 
 (deftest seeded-groups-replay
     (:suite properties :trials 150 :evidence (:max-failure-rate 1/50)
@@ -344,7 +348,7 @@ for the back end, with SWAPs and at most one CZ or CNOT."
 
 (deftest groups-agree-with-exact
     (:suite statistics :trials 40
-     :claim "In a group of 1800 runs of a run with one CZ or CNOT, the accepted fraction's Wilson interval at 1 - 1e-6 holds 1/9, and each basis state's frequency's interval holds its exact probability")
+     :claim "In a group of 1800 runs, the accepted runs agree with 1/9 when there is one CZ or CNOT, and each basis state's count agrees with its exact probability, by binomial tails of 1e-6")
   (with-factors ((run (runs :max-qubits 3 :max-length 4 :entangling '(1))) (seed (integers 0 (1- (expt 2 62)))))
     (destructuring-bind (n ops) run
       (let* ((source (make-photonic-sample-source n))
@@ -353,21 +357,19 @@ for the back end, with SWAPs and at most one CZ or CNOT."
              (accepted (sample-group-accepted group))
              (exact (exact-basis-distribution source ops)))
         (observe :accepted accepted)
-        (multiple-value-bind (lo hi) (wilson-interval accepted 1800 :confidence +confidence+)
-          (expect (if (find-if (lambda (op) (member (first op) '(:cz :cnot))) ops)
-                      (<= lo 1/9 hi)
-                      (= accepted 1800))
-                  "the accepted fraction agrees with the success probability"))
+        (expect (if (find-if (lambda (op) (member (first op) '(:cz :cnot))) ops)
+                    (agrees-p accepted 1800 1/9)
+                    (= accepted 1800))
+                "the accepted fraction agrees with the success probability")
         (when (plusp accepted)
           (dolist (e exact)
             (let ((k (or (cdr (assoc (car e) (sample-group-frequencies group) :test #'equal)) 0)))
-              (multiple-value-bind (lo hi) (wilson-interval k accepted :confidence +confidence+)
-                (expect (<= (- lo +tolerance+) (cdr e) (+ hi +tolerance+))
-                        (format nil "~A: ~D of ~D, exact ~,4F" (car e) k accepted (cdr e)))))))))))
+              (expect (agrees-p k accepted (cdr e))
+                      (format nil "~A: ~D of ~D, exact ~,4F" (car e) k accepted (cdr e))))))))))
 
 (deftest samples-agree-with-the-register
     (:suite statistics :trials 12
-     :claim "In a group of 600 runs of a circuit on 1 or 2 qubits, each basis state's frequency among the accepted samples has a Wilson interval at 1 - 1e-6 that holds the register's exact probability")
+     :claim "In a group of 600 runs of a circuit on 1 or 2 qubits, each basis state's count among the accepted samples agrees with the register's exact probability, by a binomial tail of 1e-6")
   (with-factors ((circuit (shared-circuits :max-qubits 2 :max-length 4)) (seed (integers 0 (1- (expt 2 62)))))
     (destructuring-bind (n exact radians) circuit
       (let* ((p (make-prng seed))
@@ -380,11 +382,9 @@ for the back end, with SWAPs and at most one CZ or CNOT."
           (loop for k below (expt 2 n)
                 for bits = (coerce (loop for q below n collect (bit-of k q n)) 'bit-vector)
                 for count = (or (cdr (assoc bits (sample-group-frequencies group) :test #'equal)) 0)
-                do (multiple-value-bind (low high)
-                       (wilson-interval count accepted :confidence +confidence+)
-                     (expect (<= (- low +tolerance+) (aref expected k) (+ high +tolerance+))
-                             (format nil "~A: ~D of ~D, exact ~A" bits count accepted
-                                     (aref expected k))))))))))
+                do (expect (agrees-p count accepted (aref expected k))
+                           (format nil "~A: ~D of ~D, exact ~A" bits count accepted
+                                   (aref expected k)))))))))
 
 ;;; ------------------------------------------------------------------
 ;;; Devices
