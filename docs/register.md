@@ -205,7 +205,7 @@ Lindemann and Weierstrass:
 ;; signals INEXACT-OPERATION: The register refused (:RX 0 1/2): no turn by 1/2 radians is exact: give (:half-tangent T), for the angle A with tan(A/2) = T, a rational, or :half-turn
 ```
 
-Turns by any angle, to an error that is known, are milestone 3 of the
+Turns by any angle, to an error that is known, are milestone 4 of the
 [roadmap](../ROADMAP.md).
 
 ## Controls
@@ -280,7 +280,7 @@ The [linear maps](https://github.com/thephoeron/hyperlattices/blob/main/docs/lin
 of *operation* on a register of *qubits* qubits, as a fresh list of conses of a weight *w*
 and a map K. The state R goes to the sum of *w* K R K\* over the list. A gate has one map,
 with the weight 1/*c* for its `unitary-factor` *c*. Operations with several outcomes, such
-as measurement, are milestone 2 of the roadmap, and will have more.
+as measurement, are milestone 3 of the roadmap, and will have more.
 
 ```lisp
 (operation-maps '(:h 1) 2)         ; => ((1/2 . #<LINEAR-MAP on 2^2, 1 term>))
@@ -329,7 +329,7 @@ An `operation-error` for a gate that exists and that no complex rational matrix 
 
 [PROTOCOL-PHI](https://github.com/thephoeron/protocol-phi/) names its gates as generic
 functions. Its documentation gives their matrices, and these are the operations with those
-matrices. The methods themselves are milestone 6 of the roadmap.
+matrices. The methods themselves are milestone 7 of the roadmap.
 
 | PROTOCOL-PHI 2.0.0 | Operation |
 | --- | --- |
@@ -345,7 +345,7 @@ matrices. The methods themselves are milestone 6 of the roadmap.
 | `controlled-phase` | `(:controlled (a) (:phase b A))` |
 | `b[3]`, `d-theta` | `:barenco`, `:deutsch` |
 | `toffoli`, `fredkin`, `nand` | `:toffoli`, `:fredkin`, `:nand` |
-| `pi/8`, `t-dagger`, `controlled-hadamard` | refused as inexact until milestone 3 |
+| `pi/8`, `t-dagger`, `controlled-hadamard` | refused as inexact until milestone 4 |
 | `u-theta`, `u2`, `u[0]` | none: PROTOCOL-PHI does not define them |
 
 PROTOCOL-PHI does not say which qubit of `nand` holds the result, and here it is the third.
