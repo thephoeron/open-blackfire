@@ -4,6 +4,39 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-23
+
+### Added
+
+- Gates as objects. The class `gate` holds a linear map on qubits of its own, made from a
+  matrix and checked once, and `monomial-gate`, `diagonal-gate`, `permutation-gate` and
+  `identity-gate` say how a gate acts. `make-gate` reads a matrix and picks the most specific
+  class. `gate-qubits` and `gate-map` read a gate.
+- `find-gate`, a generic function with a method for each name, and `gate-angle-count`. One
+  method on `find-gate` adds a gate that works in circuits, under controls and on any
+  qubits. With angles it needs one on `gate-angle-count` too.
+- `gate-adjoint` and `controlled-gate`, which make gates from gates.
+- An operation can begin with a gate in place of a name.
+- A section on gates as objects in `docs/register.md`, with a Hasse diagram of the classes.
+- Tests of the gates, one of which settles that each has its textbook matrix for every angle,
+  and 16 deliberate breaks. `tests/tools/circuits.lisp` times whole circuits.
+
+### Changed
+
+- `open-blackfire` depends on HYPERLATTICES 2.2.0 or later.
+- A gate without angles is made when the library is loaded, and an operation puts its map on
+  the register. Circuits on 6 to 64 qubits ran about 4 to 35 times faster than with 0.2.0 on
+  HYPERLATTICES 2.1.0, with SBCL. A single turn of one qubit takes about three times as long, 0.02 ms.
+- Methods on `find-gate` replace the internal table of gates. Every name of 0.2.0 stays, and
+  drawn circuits end in the same states. The reason that an `inexact-operation` gives for a
+  controlled gate is worded anew.
+- ROADMAP.md has gates as objects as its second milestone, and the later ones move by one.
+
+### Fixed
+
+- The number of a term went on qubit 0 of the register, so the linear map of a gate could
+  touch a qubit that the operation does not name. The maps were right.
+
 ## [0.2.0] - 2026-12-23
 
 ### Added

@@ -15,8 +15,8 @@ is a promise of a release date.
 8. [The back ends](#8-the-back-ends)
 9. [Full review of the code](#9-full-review-of-the-code)
 
-**Status.** Milestone 1 is built, in version 0.2.0, on the linear maps of
-HYPERLATTICES 2.1.0: see [The register and its gates](docs/register.md). Milestones 2 to
+**Status.** Milestones 1 and 2 are built, in versions 0.2.0 and 0.3.0, on the linear maps of
+HYPERLATTICES: see [The register and its gates](docs/register.md). Milestones 3 to
 5 are planned here and not built. Milestones 6 to 8 need plans of their own.
 
 **Evidence.** Letters such as (A) are sections of
@@ -91,7 +91,7 @@ here. HYPERLATTICES does not depend on OPEN-BLACKFIRE.
 ## What is built first
 
 Each step is one pull request, and starts when the one before it is merged, since the
-tests here load HYPERLATTICES. Steps 1 to 3 are done.
+tests here load HYPERLATTICES. Steps 1 to 4 are done.
 
 1. **HYPERLATTICES, linear maps**: the table above, with tests and documentation. It
    only adds names, so it is a minor release, 2.1.0. It also mends a small fault of
@@ -229,9 +229,12 @@ U\* gives the start back; the photonic back end; circuits of 64 qubits.
 
 ## 2. Gates as objects
 
-*Planned, for version 0.3.0.* In 0.2.0 each operation makes the matrices of its gate, and
-their linear map on the whole register, every time it is applied. Here a gate is an
-object, made from its matrix once, and checked once.
+*Built, in version 0.3.0, on HYPERLATTICES 2.2.0. [Its
+documentation](docs/register.md#gates-as-objects) has every name with examples.*
+
+In 0.2.0 each operation made the matrices of its gate, and their linear map on the whole
+register, every time it was applied. Here a gate is an object, made from its matrix once, and
+checked once.
 
 | Name | What it is |
 | --- | --- |
@@ -258,8 +261,8 @@ half turn is monomial.
 
 - *Each class is closed under products, adjoints and controls.* A product of matrices with
   one entry in each row and column has that form again, and so for diagonal matrices and for
-  permutations. The adjoint has the same places, and a permutation has a permutation for its
-  adjoint. A control puts a 1 on the diagonal for each basis state in which it is 0, and the
+  permutations. The adjoint has the mirrored places, and a permutation has its inverse for
+  its adjoint. A control puts a 1 on the diagonal for each basis state in which it is 0, and the
   gate itself where it is 1. ∎ With a control the size of the matrix shows, which is why the
   multiple has to be positive: −X is monomial and no permutation.
 - *What it says about events.* A `monomial-gate` takes basis states to basis states, up to a
@@ -270,16 +273,32 @@ half turn is monomial.
   gate with angles needs a method on `gate-angle-count` too, since in `(:rx 0 0)` only the
   name says which 0 is a qubit. An operation can also begin with a gate itself.
 
-**Speed is no reason for the classes.** The matrix product was about 1 % of a one-qubit
-gate's time in 0.2.0, on five states with SBCL. What a gate made once saves is making it
-again and checking it, which counts since HYPERLATTICES 2.2.0. A product of diagonal
-matrices is the one form that is applied faster, and `transform` sees it by itself.
+**Speed is no reason for the classes.** No method of `transform` asks for one: it sees by
+itself which factors a map touches, and whether its matrix is diagonal. What a gate made once
+saves is making it again and checking it. Whole circuits in milliseconds, by
+`tests/tools/circuits.lisp` in SBCL 2.6.11 on Linux, where two runs differ by up to half:
+
+| Circuit | Gates | 0.2.0 on HYPERLATTICES 2.1.0 | 0.2.0 on 2.2.0 | 0.3.0 on 2.2.0 |
+| --- | ---: | ---: | ---: | ---: |
+| Bell pair | 2 | 0.02 | 0.07 | 0.01 |
+| One turn of one qubit | 1 | 0.01 | 0.03 | 0.02 |
+| GHZ, 64 qubits | 64 | 23 | 14 | 0.7 |
+| Line cluster, 64 qubits | 127 | 32 | 16 | 1.2 |
+| Hidden bits, 64 qubits | 170 | 30 | 12 | 3.9 |
+| A turn of each of 64 qubits | 64 | 13 | 1.4 | 1.3 |
+| Drawn, 6 qubits | 30 | 3.2 | 2.9 | 0.6 |
+| Drawn, 10 qubits | 30 | 0.9 | 3.8 | 0.2 |
+
+A turn is made anew each time, which takes longer than applying it. A gate that is kept
+saves that.
 
 `operation-maps` keeps its meaning, and so does every name of 0.2.0.
 
-*Tests:* every gate against its textbook matrix, as an exact equality; the classes of
-drawn matrices, and of products, adjoints and controls, against the definitions written
-out; circuits in 0.2.0 and here end in equal states; a gate added by a method.
+*Tests:* every gate against its textbook matrix for every angle, by 167 exact comparisons;
+the classes of drawn matrices, and of products, adjoints and controls, against the
+definitions written out; a gate added by a method. 1,500 drawn circuits, with 7,580
+operations, end in the same states in 0.2.0 and here, and each operation has the same matrix
+up to a positive factor.
 
 ## 3. Operations with several outcomes
 

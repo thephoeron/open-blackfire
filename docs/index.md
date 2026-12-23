@@ -7,11 +7,11 @@
 </blockquote>
 
 Vendor-agnostic Quantum Computing framework for Common Lisp. These pages document
-version 0.2.0.
+version 0.3.0.
 
 | Page | Package | Contents |
 | --- | --- | --- |
-| [The register and its gates](register.md) | `blackfire/register` | A register of qubits on a projection hyperlattice, the exact gates, circuits, and what they cost. |
+| [The register and its gates](register.md) | `blackfire/register` | A register of qubits on a projection hyperlattice, the exact gates as objects with their classes, circuits, and what they cost. |
 
 The [README](https://github.com/thephoeron/open-blackfire#readme) describes the photonic
 back end, the package `blackfire/back-ends/photonic`, and how to install the library and
