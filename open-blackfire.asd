@@ -50,8 +50,10 @@
   :serial t
   :components ((:file "package")
                (:file "suite")
+               (:file "binomial")
                (:file "register")
-               (:file "gates"))
+               (:file "gates")
+               (:file "noise"))
   :perform (asdf:test-op (op c)
              (uiop:symbol-call '#:cl-falsify '#:test-system "OPEN-BLACKFIRE-TEST:ALL")))
 
@@ -79,7 +81,8 @@
   :maintainer "\"the Phoeron\" Colin J.E. Lupton <thephoeron@protonmail.com>"
   :version (:read-file-form "VERSION")
   :license "MIT"
-  :depends-on ("open-blackfire/back-ends/photonic" "cl-photonic" "cl-falsify")
+  :depends-on ("open-blackfire/back-ends/photonic" "open-blackfire/test" "cl-photonic"
+               "cl-falsify")
   :pathname "tests/"
   :components ((:file "photonic"))
   :perform (asdf:test-op (op c)
