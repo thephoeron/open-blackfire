@@ -187,7 +187,8 @@ matrix."
     (let ((entry (row-major-aref matrix k)))
       (unless (numberp entry)
         (%refuse matrix "its entry ~S is no number" entry))
-      (unless (typep entry '(or rational (complex rational)))
+      ;; Clasp takes a complex float for a (COMPLEX RATIONAL), so ask for each part.
+      (unless (and (rationalp (realpart entry)) (rationalp (imagpart entry)))
         (%refuse-inexact matrix "its entry ~S is not exact: give rational numbers, and complex ones with rational parts"
                          entry)))))
 
