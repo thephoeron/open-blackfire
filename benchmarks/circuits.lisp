@@ -36,6 +36,24 @@ benchmark/exp/BV/bvCOUNT.qasm and SliQSim's file examples/bv100.qasm."
             (loop for qubit below target collect (list :cnot qubit target))
             hadamards)))
 
+(defun linear-network-circuit (record)
+  "The circuit of RECORD, one of those in linear-networks.sexp: H on every qubit, then Z, CZ or CCZ
+on the qubits of each term, then H on every qubit again."
+  (let ((hadamards (loop for qubit below (getf record :qubits) collect (list :h qubit))))
+    (append hadamards
+            (loop for (first second third) in (getf record :terms)
+                  collect (cond (third `(:controlled (,first ,second) (:z ,third)))
+                                (second (list :cz first second))
+                                (t (list :z first))))
+            hadamards)))
+
+(defun linear-networks (count)
+  "The published circuits of linear networks on COUNT qubits, ten for 20, 30 and 40 qubits and none
+for any other number."
+  (loop for record in (read-records (benchmarks-file "linear-networks.sexp"))
+        when (eql count (getf record :qubits))
+          collect (linear-network-circuit record)))
+
 (defun with-noise (circuit)
   "CIRCUIT, a list of gates by name, with the noise of the paper that published.sexp calls
 :STOCHASTIC on each qubit of each gate, after it: depolarizing, then amplitude damping, then

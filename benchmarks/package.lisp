@@ -22,7 +22,11 @@
                 #:probability
                 #:product-vector
                 #:projection-onto
-                #:schmidt-ranks)
+                #:schmidt-ranks
+                #:state-support
+                #:write-element
+                #:tensor-train
+                #:flat-basis)
   (:export #:*benchmark-number*
            #:*run-limit*
            #:*memory-limit*
@@ -30,6 +34,7 @@
            #:ghz
            #:ghz-chain
            #:bernstein-vazirani
+           #:linear-networks
            #:clifford-gate
            #:turn-gate
            #:drawn-circuits
@@ -49,7 +54,15 @@
            #:run-benchmark
            #:read-records
            #:comparison
-           #:write-comparison))
+           #:write-comparison
+           #:changes
+           #:band
+           #:slower
+           #:confirmed
+           #:read-pair
+           #:run-pair
+           #:course
+           #:profile-last-run))
 
 (setf (documentation (find-package '#:blackfire/benchmarks) t)
       "The benchmark of OPEN-BLACKFIRE, and the comparison of its results with

@@ -80,6 +80,30 @@ Written by `benchmarks/compare.lisp`, so change the data and not this page.
 
 - SliQSim: Table V of [sliqsim](#sliqsim).
 
+### Linear networks of Z, CZ and CCZ gates, 7-local: the state, then the amplitude or probability of all zeros
+
+| Qubits | DDSIM, floating point | FeynmanDD, exact |
+| ---: | ---: | ---: |
+| 20 | 0.3 | 0.003 |
+| 30 | 1065.42, 4 of 10 over 3600 | 0.003 |
+| 40 | >3600 | 0.005 |
+
+open-blackfire has not been timed on this yet.
+
+- DDSIM, FeynmanDD: Table 6 of [feynmandd](#feynmandd).
+
+### Linear networks of Z, CZ and CCZ gates, 7-local: one sample of every qubit or photon
+
+| Qubits | DDSIM, floating point | WCFLOBDD, arithmetic not checked | FeynmanDD, exact |
+| ---: | ---: | ---: | ---: |
+| 20 | 0.29 | 464.12 | 0.64 |
+| 30 | 1428.32, 3 of 10 over 3600 | >3600 | 1.0 |
+| 40 | >3600 | >3600 | 1.6 |
+
+open-blackfire has not been timed on this yet.
+
+- DDSIM, WCFLOBDD, FeynmanDD: Table 6 of [feynmandd](#feynmandd).
+
 ### GHZ states, the order of the gates not known: 1,000 samples
 
 | Qubits | **open-blackfire 0.6.0**, exact, SBCL, run 4 | Qiskit MPS, floating point | MIMIQ MPS, floating point | Quimb MPS, floating point | QMatchaTea MPS, floating point |

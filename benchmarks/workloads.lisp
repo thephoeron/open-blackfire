@@ -10,9 +10,18 @@
 (in-package #:blackfire/benchmarks)
 
 (defparameter *benchmark-number* 2
-  "The number of this benchmark. It changes whenever a circuit or a way of timing does, or a task
-asks for something else, since results are comparable from version to version only under the same
-number. It stays when a version has a faster way to answer the same question.")
+  "The number of this benchmark. It goes up whenever a circuit or a way of timing changes, or a task
+asks for something else, and *LAST-CHANGES* then says which circuits that touched. It stays when a
+circuit is added, or when a version has a faster way to answer the same question.")
+
+(defparameter *last-changes* '()
+  "An association list from the name of a workload to the benchmark number with which its circuits or
+its timing last changed. Results are comparable from version to version only since then. Those of a
+workload that is not listed are comparable since number 2.")
+
+(defun last-change (name)
+  "The benchmark number since which the results of the workload NAME are comparable."
+  (or (cdr (assoc name *last-changes*)) 2))
 
 (defparameter *run-limit* 1200
   "The time after which no new size is started, in seconds.")
@@ -35,7 +44,9 @@ number. It stays when a version has a faster way to answer the same question.")
 
 (defclass register-workload (workload)
   ((circuits :initarg :circuits :reader workload-circuits
-             :documentation "A function from a number of qubits to a list of circuits."))
+             :documentation "A function from a number of qubits to a list of circuits.")
+   (encoding :initarg :encoding :initform 'tensor-train :reader workload-encoding
+             :documentation "The encoding of the register, TENSOR-TRAIN or FLAT-BASIS."))
   (:documentation "Circuits on the register, gate by gate."))
 
 (defclass runs-workload (register-workload)
@@ -108,18 +119,18 @@ single operations, so that the limits are seen in time."
                (setf length 1))
              (setf circuit rest))))
 
-(defun run-within-limits (count circuit)
-  "The register that CIRCUIT leaves, from a new one of COUNT qubits. It does what RUN-CIRCUIT
-does, except that it gives it the circuit in parts of COUNT gates and looks at the limits
-between them."
-  (let ((register (make-register count)))
+(defun run-within-limits (count circuit &optional (encoding 'tensor-train))
+  "The register that CIRCUIT leaves, from a new one of COUNT qubits in ENCODING. It does what
+RUN-CIRCUIT does, except that it gives it the circuit in parts of COUNT gates and looks at the
+limits between them."
+  (let ((register (make-register count :encoding encoding)))
     (call-in-parts (lambda (part) (run-circuit register part)) circuit count)
     register))
 
-(defun run-and-read (count circuit)
+(defun run-and-read (count circuit &optional (encoding 'tensor-train))
   "What RUN-WITHIN-LIMITS returns, after the probability of finding every qubit in |0> has
 been computed too."
-  (let ((register (run-within-limits count circuit)))
+  (let ((register (run-within-limits count circuit encoding)))
     (product-probability (register-hyperlattice register) count '(1 0))
     register))
 
@@ -128,7 +139,7 @@ been computed too."
   (let ((function (ecase (workload-task workload)
                     (:state #'run-within-limits)
                     (:amplitude #'run-and-read))))
-    (mapcar (lambda (circuit) (lambda () (funcall function size circuit)))
+    (mapcar (lambda (circuit) (lambda () (funcall function size circuit (workload-encoding workload))))
             (funcall (workload-circuits workload) size))))
 
 (defun fingerprint (space size)
@@ -138,10 +149,25 @@ the same circuit gives the same two numbers on every Lisp."
   (let ((chance (product-probability space size '(2 1))))
     (list (mod (numerator chance) 2147483647) (mod (denominator chance) 2147483647))))
 
+(defun state-size (space)
+  "The number of octets of the state of SPACE when it is written out whole, as HYPERLATTICES writes
+it. It grows with the cuts and with the digits of the numbers, and is the same on every machine."
+  (let ((octets 0))
+    (write-element space (state-support space)
+                   (lambda (octet) (declare (ignore octet)) (incf octets)))
+    octets))
+
+(defun largest-cut (space encoding)
+  "The largest cut of the state of SPACE in ENCODING, or NIL when that is not a tensor train. Only
+there is it kept with the state, and says what the state costs."
+  (when (eq 'tensor-train encoding)
+    (reduce #'max (schmidt-ranks space) :initial-value 1)))
+
 (defmethod findings ((workload register-workload) size result)
-  "The largest cut of the state, and its fingerprint."
+  "The largest cut of the state, its size and its fingerprint."
   (let ((space (register-hyperlattice result)))
-    (list :largest-cut (reduce #'max (schmidt-ranks space) :initial-value 1)
+    (list :largest-cut (largest-cut space (workload-encoding workload))
+          :octets (state-size space)
           :fingerprint (fingerprint space size))))
 
 (defun drawn-run (count circuit seed)
@@ -268,8 +294,8 @@ the same SEED on every Lisp."
   (loop for size from from to to by 2 collect size))
 
 (defun register-workloads ()
-  "The kinds of circuit for the register. The first eight have published results at these
-sizes, and the others none."
+  "The kinds of circuit for the register. The first ten have published results at these sizes, and
+the others none."
   (list (make-instance 'register-workload
                        :name :ghz :task :amplitude :sizes '(100 500 1000 5000 10000) :limit 90
                        :circuits (one-circuit #'ghz))
@@ -296,6 +322,11 @@ sizes, and the others none."
                        :name :ghz :task :noisy-runs :sizes '(21 22 23 27 28 29 63 64) :runs 30000
                        :limit 60 :circuits (one-circuit (lambda (count) (with-noise (ghz count)))))
         (make-instance 'register-workload
+                       :name :linear-network :task :amplitude :sizes '(20 30 40)
+                       :circuits #'linear-networks)
+        (make-instance 'runs-workload
+                       :name :linear-network :sizes '(20 30 40) :circuits #'linear-networks)
+        (make-instance 'register-workload
                        :name :ghz-chain :sizes '(100 1000 10000)
                        :circuits (one-circuit #'ghz-chain))
         (make-instance 'register-workload
@@ -304,6 +335,10 @@ sizes, and the others none."
                        :name :turns-shallow :sizes (evens 4 30) :circuits (drawn #'turn-gate 6))
         (make-instance 'register-workload
                        :name :turns-deep :sizes (loop for size from 3 to 20 collect size)
+                       :circuits (drawn #'turn-gate 20))
+        (make-instance 'register-workload
+                       :name :turns-deep-amplitudes :encoding 'flat-basis
+                       :sizes '(3 4 5 6 7 8 10 12 14 16 18 20)
                        :circuits (drawn #'turn-gate 20))))
 
 (defun photonic-workloads ()
@@ -412,7 +447,7 @@ has :STOPPED in place of a time when a limit was passed."
 
 (defun run-benchmark (&key (workloads (workloads)) (folder (results-folder)))
   "Time each of WORKLOADS, print each result as it comes, and write it to a new file in
-FOLDER. Returns the file."
+FOLDER. Last comes what happens along each kind of circuit. Returns the file."
   (let* ((start (get-internal-real-time))
          (heading (heading))
          (file (result-file heading folder)))
@@ -424,6 +459,10 @@ FOLDER. Returns the file."
       (write-record heading)
       (dolist (workload workloads)
         (time-workload workload start)))
+    ;; Not every Lisp reads a file while it is being written, so it was closed.
+    (let ((records (rest (read-records file))))
+      (with-open-file (*results* file :direction :output :if-exists :append)
+        (write-courses workloads records)))
     (format t "~%Took ~D s. The results are in benchmarks/results/~A.~%"
             (round (seconds-since start)) (file-namestring file))
     (finish-output)

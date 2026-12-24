@@ -106,11 +106,14 @@
   :pathname "benchmarks/"
   :serial t
   :components ((:file "package")
+               (:file "files")
                (:file "circuits")
                (:file "machine")
                (:file "timing")
                (:file "workloads")
-               (:file "comparison"))
+               (:file "comparison")
+               (:file "inside")
+               (:file "pairs"))
   :in-order-to ((asdf:test-op (asdf:test-op "open-blackfire/benchmarks/test"))))
 
 (asdf:defsystem "open-blackfire/benchmarks/test"

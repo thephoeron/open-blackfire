@@ -38,6 +38,7 @@ the cosine 2/sqrt(5) and the sine 1/sqrt(5)."
     (:h (values '(1 1 1 -1) 2))
     (:x (values '(0 1 1 0) 1))
     (:s (values '(1 0 0 #C(0 1)) 1))
+    (:z (values '(1 0 0 -1) 1))
     (:rx (values '(2 #C(0 -1) #C(0 -1) 2) 5))
     (:ry (values '(2 -1 1 2) 5))
     (:rz (values '(#C(2 -1) 0 0 #C(2 1)) 5))))
@@ -59,8 +60,14 @@ length."
   (let ((vector (make-array (expt 2 count) :initial-element 0)) (square 1))
     (setf (aref vector 0) 1)
     (loop for (name first second) in circuit
-          for place = (- count 1 first)
+          for place = (and (integerp first) (- count 1 first))
           do (case name
+               ;; (:CONTROLLED (A B) (:Z C)) takes the sign of |...1...1...1...>.
+               (:controlled (let ((mask (loop for qubit in (append first (rest second))
+                                              sum (ash 1 (- count 1 qubit)))))
+                              (dotimes (index (length vector))
+                                (when (= mask (logand mask index))
+                                  (setf (aref vector index) (- (aref vector index)))))))
                (:cz (dotimes (index (length vector))
                       (when (and (logbitp place index) (logbitp (- count 1 second) index))
                         (setf (aref vector index) (- (aref vector index))))))
@@ -130,6 +137,40 @@ length."
   (loop for (count gates) in '((100 299) (500 1499) (1000 2999) (5000 14999))
         do (expect-equal gates (length (bernstein-vazirani count)))
            (expect-equal count (length (ghz count)))))
+
+(defun drawn-terms (count length seed)
+  "LENGTH terms on COUNT qubits, lists of one to three different ones, drawn from SEED."
+  (let ((draw (make-draw seed)))
+    (loop repeat length
+          collect (loop with term = '()
+                        repeat (1+ (funcall draw 3))
+                        do (pushnew (funcall draw count) term)
+                        finally (return term)))))
+
+(deftest linear-networks-leave-the-right-state
+    (:suite circuits :trials 60 :evidence (:max-failure-rate 1/15)
+     :claim "The circuit of any list of terms of Z, CZ and CCZ gives the exact chances of a state vector computed apart from it")
+  (with-factors ((count (integers 3 6)) (length (integers 1 12)) (seed (integers 0 4294967295)))
+    (let* ((circuit (blackfire/benchmarks::linear-network-circuit
+                     (list :qubits count :terms (drawn-terms count length seed))))
+           (space (register-after count circuit)))
+      (expect-equal (chance-along count circuit 1 0)
+                    (blackfire/benchmarks::product-probability space count '(1 0)))
+      (expect-equal (chance-along count circuit 2 1)
+                    (blackfire/benchmarks::product-probability space count '(2 1))))))
+
+(deftest linear-networks-are-the-published-ones
+    (:suite circuits
+     :claim "A linear network is H on every qubit, Z, CZ and CCZ on its terms, and H on every qubit again, and there are ten on 20, 30 and 40 qubits each, with as many gates on average as FeynmanDD's Table 6 gives: 163, 321.1 and 531.7")
+  (expect-equal '((:h 0) (:h 1) (:h 2)
+                  (:z 2) (:cz 0 1) (:controlled (0 1) (:z 2))
+                  (:h 0) (:h 1) (:h 2))
+                (blackfire/benchmarks::linear-network-circuit
+                 '(:qubits 3 :terms ((2) (0 1) (0 1 2)))))
+  (loop for (count tenfold) in '((20 1630) (30 3211) (40 5317))
+        for circuits = (linear-networks count)
+        do (expect-equal 10 (length circuits))
+           (expect-equal tenfold (reduce #'+ (mapcar #'length circuits)))))
 
 ;;; A density matrix of its own, for the noise as the paper defines it
 
@@ -302,11 +343,54 @@ so that tests that run at the same time stay apart."
     (:suite runs
      :claim "Every kind of work in the benchmark, those of the photonic back end included, can be done on 3 qubits or photons and gives findings to write down")
   (let ((workloads (workloads)))
-    (expect-equal 15 (length workloads))
+    (expect-equal 18 (length workloads))
     (dolist (workload workloads)
-      (dolist (trial (trials workload 3))
-        (expect (listp (findings workload 3 (funcall trial)))
-                (format nil "~A, ~A" (workload-name workload) (workload-task workload)))))))
+      ;; There are linear networks for the published sizes alone.
+      (let ((size (if (eq :linear-network (workload-name workload)) 20 3)))
+        (dolist (trial (trials workload size))
+          (expect (listp (findings workload size (funcall trial)))
+                  (format nil "~A, ~A" (workload-name workload) (workload-task workload))))))))
+
+(deftest a-run-says-what-happens-along-a-circuit
+    (:suite runs
+     :claim "After the times, a run records the slowest trial on the most qubits in ten parts, with the cut and the size of the state after each, and the size after the last is that of the whole circuit")
+  (let* ((records (rest (small-run (list (make-instance
+                                          'register-workload
+                                          :name :ghz-chain :sizes '(20 30)
+                                          :circuits (lambda (count) (list (ghz-chain count))))))))
+         (course (first (last records))))
+    (expect-equal 3 (length records))
+    (expect-equal '(:ghz-chain 30 1)
+                  (list (getf course :course) (getf course :qubits) (getf course :trial)))
+    (expect-equal 10 (length (getf course :tenths)))
+    (expect-equal '(2) (remove-duplicates (mapcar #'second (getf course :tenths))))
+    (expect-equal (getf (second records) :octets) (third (first (last (getf course :tenths)))))))
+
+(deftest parts-of-a-circuit-are-even
+    (:suite runs :trials 100
+     :claim "The ten parts of a circuit are the circuit in order, and their lengths differ by at most one")
+  (with-factors ((length (integers 0 200)))
+    (let* ((circuit (loop for k below length collect k))
+           (parts (blackfire/benchmarks::tenths circuit))
+           (lengths (mapcar #'length parts)))
+      (expect-equal 10 (length parts))
+      (expect-equal circuit (reduce #'append parts))
+      (expect (<= (- (reduce #'max lengths) (reduce #'min lengths)) 1)))))
+
+(deftest profiles-are-read
+    (:suite runs
+     :claim "The name and the share of a function are read from a line of SBCL's flat report, and nothing from its headings, rules and total")
+  (flet ((read-line-of (line)
+           (multiple-value-list (blackfire/benchmarks::profile-line line))))
+    (expect-equal '("BLACKFIRE/REGISTER::RUN-GATE" 253/10)
+                  (read-line-of "  1    123  25.3    200  41.1    123  25.3        -  BLACKFIRE/REGISTER::RUN-GATE"))
+    (expect-equal '("(FLET SB-IMPL::MAIN :IN SORT)" 4)
+                  (read-line-of " 12     20   4      20   4      400  90.0        -  (FLET SB-IMPL::MAIN :IN SORT)"))
+    (dolist (line '("" "           Self        Total        Cumul"
+                    "  Nr  Count     %  Count     %  Count     %    Calls  Function"
+                    "------------------------------------------------------------------------"
+                    "         12   0.4                                     elsewhere"))
+      (expect-equal nil (first (read-line-of line)) :description line))))
 
 (deftest runs-are-counted
     (:suite runs
@@ -383,6 +467,47 @@ after 5 for :TIME."
          (if (eq :time median)
              (list :stopped :time :limit 5)
              (list :median median))))
+
+(deftest means-stand-beside-means
+    (:suite pages
+     :claim "The time of a linear network is the mean over its circuits, as the published one is, and that of any other circuit is the median")
+  (flet ((time-of (circuit)
+           (blackfire/benchmarks::run-time
+            (cons '() (loop for median in '(1 2 9)
+                            collect (list :workload circuit :task :sample :qubits 20
+                                          :median median)))
+            circuit :sample 20)))
+    (expect-equal 4 (time-of :linear-network))
+    (expect-equal 2 (time-of :ghz))))
+
+(deftest changed-circuits-are-left-out
+    (:suite pages
+     :claim "A record of a circuit that changed after its run is left out, and one of a circuit that did not stays")
+  (let ((blackfire/benchmarks::*last-changes* '((:clifford . 3))))
+    (expect-equal '((:benchmark 2) (:workload :ghz))
+                  (blackfire/benchmarks::comparable-run
+                   '((:benchmark 2) (:workload :ghz) (:workload :clifford))))
+    (expect-equal '((:benchmark 3) (:workload :clifford))
+                  (blackfire/benchmarks::comparable-run '((:benchmark 3) (:workload :clifford))))))
+
+;;; Two versions in turn
+
+(deftest slowdowns-are-found
+    (:suite pages
+     :claim "The band is the widest factor between two runs of one version, and a time counts as slower only when it is so by more than the band both times")
+  (flet ((run (&rest times)
+           (cons (list :date "2026-01-01T00:00:00Z")
+                 (loop for time in times for qubits from 1
+                       collect (made-up-record qubits time)))))
+    (let* ((old (run 1 1 1 1 :time)) (new (run 5/8 2 2 11/10 1)) (again (run 1/2 2 2 12/10 1))
+           (pair (list :old old :new new :again again
+                       :old-2 (run 1 1 1) :new-2 (run 1 3 1)))
+           (band (band new again)))
+      (expect-equal 5/4 band)
+      (expect-equal '((:ghz :state 1 5/8) (:ghz :state 2 2) (:ghz :state 3 2) (:ghz :state 4 11/10))
+                    (changes old new) :description "a size that was not finished is left out")
+      (expect-equal '((:ghz :state 2 2) (:ghz :state 3 2)) (slower old new band))
+      (expect-equal '((:ghz :state 2 2)) (blackfire/benchmarks::pair-slowdowns pair)))))
 
 (defparameter *made-up-figures*
   '((:source :paper :title "On Beads" :authors "A. Bead" :url "https://example.org/beads"
