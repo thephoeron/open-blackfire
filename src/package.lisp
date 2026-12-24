@@ -26,6 +26,7 @@ system is in BLACKFIRE/REGISTER, and each back end is in a package of its own.")
 (defpackage #:blackfire/register
   (:use #:cl)
   (:import-from #:hyperlattices
+                #:tensor-train
                 #:make-projection-hyperlattice
                 #:make-projection-quantum-hyperlattice
                 #:product-vector

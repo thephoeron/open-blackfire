@@ -69,13 +69,14 @@ The class of registers. It holds a hyperlattice and is none itself: a gate gives
 with the new state, and leaves the old one as it was, while the register stays the same
 object. A register prints its number of qubits.
 
-### `make-register` *qubits* `&key` *seed order*
+### `make-register` *qubits* `&key` *seed order encoding*
 
 A register of *qubits* qubits, all in the state |0⟩. The qubits are numbered from 0, and
 qubit 0 is the leftmost in |01…⟩ and in a vector. The [*seed*](noise.md#seeds) decides what is
 drawn in measurements and in runs with noise. The [*order*](#the-order-of-the-qubits), a list of
 all the qubits, says which of them is in the first factor of the hyperlattice, which in the
-second, and so on. Without it, that is the order of their numbers.
+second, and so on. Without it, that is the order of their numbers. The
+[*encoding*](#a-flat-state-for-deep-circuits) says how the state is kept.
 
 ### `register-qubits` *register*
 
@@ -178,6 +179,50 @@ of eight to a small fraction of a second, and two on 80 qubits stayed too large 
 | 80 | 5 | over 5 | 0.16 | 0.06 |
 
 A circuit whose gates join neighbours in a line keeps the usual order.
+
+## A flat state for deep circuits
+
+A state is kept as a [tensor train](https://github.com/thephoeron/hyperlattices/blob/main/docs/tensor-train.md)
+unless `make-register` is told otherwise. That suits circuits of any depth whose qubits stay nearly
+independent, and shallow ones on many qubits. A deep circuit in which every qubit comes to depend on
+every other makes it as large as the whole space, and much slower than a list of all amplitudes
+is. The encoding `flat-basis` of HYPERLATTICES is such a list, still exact:
+
+```lisp
+(defun layers (count depth)
+  "DEPTH layers of :H on each of COUNT qubits, and :Z on every third with two controls next to it."
+  (loop for layer below depth
+        append (loop for q below count collect (list :h q))
+        append (loop for q from (mod layer 3) below (- count 2) by 3
+                     collect `(:controlled (,q ,(1+ q)) (:z ,(+ q 2))))))
+
+(defparameter *flat*
+  (run-circuit (make-register 9 :encoding 'flat-basis) (layers 9 5)))
+(defparameter *train* (run-circuit (make-register 9) (layers 9 5)))
+(equalp (density-matrix (reduced-state (register-hyperlattice *flat*) '(0 4)))
+        (density-matrix (reduced-state (register-hyperlattice *train*) '(0 4))))  ; => T
+```
+
+Here are the times of `layers`, from a new register to its last state (milliseconds, SBCL 2.6.11 on
+Linux):
+
+| Qubits | Layers | Tensor train | Flat |
+| ---: | ---: | ---: | ---: |
+| 12 | 5 | 3 | 5 |
+| 12 | 10 | 190 | 9 |
+| 12 | 20 | over 10,000 | 10 |
+| 16 | 5 | 2 | 36 |
+| 16 | 10 | 680 | 73 |
+| 16 | 20 | over 10,000 | 130 |
+| 20 | 5 | 4 | 900 |
+| 20 | 10 | 2,000 | 1,700 |
+| 20 | 20 | over 10,000 | 5,800 |
+
+Every function works as before, with the same results, and a seed draws the same outcomes and bits. The
+state takes 16 · 2ⁿ octets for *n* qubits, however deep the circuit is: 16 MB for 20 qubits, and
+0.5 GB for 25, with as much again while gates are applied. Noise that is not drawn takes that many
+for each dimension of the mixture. An [order of the qubits](#the-order-of-the-qubits) makes no
+difference to it.
 
 ## Operations
 

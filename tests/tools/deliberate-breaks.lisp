@@ -546,8 +546,34 @@ is the old one."
          '(suggestions-are-orders known-orders-are-found)))
   "Breaks of registers with an order of their own, and of suggested orders.")
 
+(defparameter *encoding-breaks*
+  (list
+   (list "a register takes no other encoding"
+         '(let ((original #'make-register))
+           (setf (fdefinition 'make-register)
+            (lambda (qubits &key seed order encoding)
+              (declare (ignore encoding))
+              (funcall original qubits :seed seed :order order))))
+         '(encodings-that-are-none))
+   (list "a flat register draws the other way round"
+         '(let ((original (fdefinition 'hyperlattices/internals:%split-number)))
+           (setf (fdefinition 'hyperlattices/internals:%split-number)
+            (lambda (number weights split)
+              (if (= 1 (count-if #'plusp weights))
+                  (funcall original number weights split)
+                  (reverse (funcall original number (reverse weights) split))))))
+         '(one-seed-one-run))
+   (list "a flat register keeps one row for two"
+         '(let ((original (fdefinition 'hyperlattices/flat-basis::%echelon-rows)))
+           (setf (fdefinition 'hyperlattices/flat-basis::%echelon-rows)
+            (lambda (rows)
+              (multiple-value-bind (echelon leads) (funcall original rows)
+                (values (list (first echelon)) (list (first leads)))))))
+         '(flat-registers-agree-with-whole-matrices)))
+  "Breaks of registers that keep their state in another encoding.")
+
 (setf *breaks* (append *breaks* *register-breaks* *noise-breaks* *circuit-breaks*
-                       *order-breaks*))
+                       *order-breaks* *encoding-breaks*))
 
 (in-package #:open-blackfire-photonic-test)
 

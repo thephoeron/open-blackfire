@@ -126,17 +126,20 @@ MAKE-REGISTER."))
   (unless (= count (length order))
     (%refuse order "an order of ~D qubit~:P names each of them" count)))
 
-(defun make-register (qubits &key seed order)
+(defun make-register (qubits &key seed order (encoding 'tensor-train))
   "A register of QUBITS qubits, all in the state |0>. SEED, an integer from 0 and below
 2^8192, decides what SAMPLE-CIRCUIT and MEASURE-QUBITS draw. Without it the register has a
 new one. ORDER, a list of all the qubits, is the order of the factors of the hyperlattice, 0, 1, 2
-and so on without it. It changes how large the state is, and no probability."
+and so on without it. It changes how large the state is, and no probability. ENCODING is the name of
+the encoding that HYPERLATTICES keeps the state in: TENSOR-TRAIN, or FLAT-BASIS for deep circuits on
+up to about 25 qubits. It changes the time that things take, and nothing else."
   (%check-count qubits)
   (when seed
     (%check-seed seed))
   (when order
     (%check-order order qubits))
-  (let ((space (make-projection-hyperlattice (make-list qubits :initial-element 2))))
+  (let ((space (make-projection-hyperlattice (make-list qubits :initial-element 2)
+                                             :encoding encoding)))
     (make-instance 'register
                    :qubits qubits
                    :seed seed

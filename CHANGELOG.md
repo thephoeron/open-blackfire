@@ -15,11 +15,15 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
   small, and the argument `:order` of `make-register`, which takes one. `register-order` reads it.
   The usual order stays the default. A random circuit on 40 qubits that doesn't end in 5 s in
   the usual order takes 0.006 s, and three of five on 80 qubits take 0.02 to 0.2 s.
+- The argument `:encoding` of `make-register`. With `flat-basis`, new in HYPERLATTICES 2.3.0, a
+  register keeps every amplitude, still exact, for deep circuits on up to about 25 qubits. 20 layers of
+  a circuit on 16 qubits take 0.13 s, where a tensor train passes 10 s. `tensor-train` stays the
+  default.
 - Tests of long circuits, against whole matrices, against the amplitudes of circuits on up to 70
   qubits, on 1,000 qubits, and against the same operations one by one. Tests of samples against
   the density matrix, and of draws that agree with a chance in their first 32 or 64 bits. Tests of
-  drawn orders against whole matrices, and of the bounds that the search uses. 20 deliberate
-  breaks.
+  drawn orders against whole matrices, and of the bounds that the search uses. Tests of flat registers against whole matrices, amplitudes and tensor
+  trains. 23 deliberate breaks.
 - The first results of the benchmark from LispWorks, 8.1.2 on Windows, of version 0.5.0.
 
 ### Changed

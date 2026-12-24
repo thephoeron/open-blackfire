@@ -56,7 +56,8 @@
                (:file "gates")
                (:file "noise")
                (:file "whole-circuits")
-               (:file "order"))
+               (:file "order")
+               (:file "encodings"))
   :perform (asdf:test-op (op c)
              (uiop:symbol-call '#:cl-falsify '#:test-system "OPEN-BLACKFIRE-TEST:ALL")))
 
