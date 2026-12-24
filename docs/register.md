@@ -5,13 +5,14 @@ Package: `blackfire/register`, in the system `open-blackfire`.
 A **register** is a number of qubits in a joint state. It holds a
 [projection hyperlattice](https://github.com/thephoeron/hyperlattices/blob/main/docs/projection-hyperlattice.md)
 of [HYPERLATTICES](https://github.com/thephoeron/hyperlattices), and quantum gates move
-its state. Everything is exact: a gate is a matrix of rationals and complex rationals, and
-a gate that has none is refused, never rounded.
+its state. Everything is exact: a gate is a matrix of complex rationals and their multiples of
+√2, and a gate that has none is refused, never rounded.
 
 - [Quick start](#quick-start)
 - [Registers](#registers)
 - [Operations](#operations)
 - [The gates](#the-gates)
+- [The root of 2](#the-root-of-2)
 - [Angles](#angles)
 - [Controls](#controls)
 - [Gates as objects](#gates-as-objects)
@@ -84,8 +85,10 @@ The number of qubits.
 
 ### `register-hyperlattice` *register*
 
-The `projection-quantum-hyperlattice` that holds the events and the present state. No
-later operation changes it, so it can be kept to compare with:
+The quantum hyperlattice that holds the events and the present state: a
+`projection-quantum-hyperlattice`, or [after a gate such as T](#the-root-of-2) a
+`root-two-quantum-hyperlattice`. No later operation changes it, so it can be kept to compare
+with:
 
 ```lisp
 (defparameter *one* (make-register 1))
@@ -241,15 +244,16 @@ do.
 
 ```lisp
 (gate-names)
-;; => (:ID :X :Y :Z :H :S :SDG :SQRT-X :PHASE :RX :RY :RZ :U3 :SWAP :SQRT-SWAP :ISING :CNOT :CZ :BARENCO :TOFFOLI :FREDKIN :NAND :DEUTSCH)
+;; => (:ID :X :Y :Z :H :S :SDG :T :TDG :SQRT-X :PHASE :RX :RY :RZ :U3 :SWAP :SQRT-SWAP :ISING :CNOT :CZ :CH :BARENCO :TOFFOLI :FREDKIN :NAND :DEUTSCH)
 ```
 
 ## The gates
 
 Matrices are written row by row, with the qubits in the order of the operation. An event
 does not show a common factor of a gate's matrix, so a gate is exact as soon as *some
-multiple* of its matrix has complex rational entries. Hadamard is [[1, 1], [1, −1]] with
-no root of 2.
+multiple* of its matrix has entries *p* + *q*√2, for complex rationals *p* and *q*. Most gates here
+have a multiple with *q* = 0 everywhere: Hadamard is [[1, 1], [1, −1]] with no root of 2.
+[T needs it](#the-root-of-2).
 
 On one qubit:
 
@@ -259,6 +263,7 @@ On one qubit:
 | `(:x q)`, `(:y q)`, `(:z q)` | the Pauli matrices [[0, 1], [1, 0]], [[0, −i], [i, 0]] and [[1, 0], [0, −1]] |
 | `(:h q)` | [[1, 1], [1, −1]]/√2 |
 | `(:s q)`, `(:sdg q)` | [[1, 0], [0, i]] and its inverse [[1, 0], [0, −i]] |
+| `(:t q)`, `(:tdg q)` | [[1, 0], [0, e^(iπ/4)]] and its inverse [[1, 0], [0, e^(−iπ/4)]] |
 | `(:sqrt-x q)` | [[1+i, 1−i], [1−i, 1+i]]/2, which twice is X |
 | `(:phase q A)` | [[1, 0], [0, e^(iA)]] |
 | `(:rx q A)` | [[cos(A/2), −i sin(A/2)], [−i sin(A/2), cos(A/2)]] |
@@ -275,6 +280,7 @@ On two:
 | `(:ising a b A)` | cos(A/2) − i sin(A/2) X⊗X |
 | `(:cnot control target)` | X on the target when the control is 1 |
 | `(:cz control target)` | Z on the target when the control is 1 |
+| `(:ch control target)` | H on the target when the control is 1 |
 | `(:barenco control target φ α θ)` | e^(iα) [[cos θ, −i e^(−iφ) sin θ], [−i e^(iφ) sin θ, cos θ]] on the target when the control is 1 |
 
 On three:
@@ -294,12 +300,64 @@ On three:
                                               '((0 1) (1 0) (0 1)))))  ; => 1
 ```
 
-**Is that enough?** Yes, up to any precision. The circuits over X, CNOT, Toffoli, S and
-e^(iπ/4)H, with one spare qubit, are the unitary matrices with entries in ℤ[1/2, i], and
-that set is reported as universal (M. Amy, A. N. Glaudell and N. J. Ross, *Quantum* 4, 252
-(2020), DOI [10.22331/q-2020-04-06-252](https://doi.org/10.22331/q-2020-04-06-252), read
-as [arXiv 1908.06076](https://arxiv.org/abs/1908.06076), not compared with the published
-version). Of those gates only the factor e^(iπ/4) is missing here, and no event shows it.
+**Is that enough?** Yes, up to any precision. Circuits of H, S, T and CNOT, with one spare qubit,
+are exactly the unitary matrices with entries in ℤ[1/√2, i] (B. Giles and P. Selinger, *Phys.
+Rev. A* 87, 032332 (2013), DOI
+[10.1103/PhysRevA.87.032332](https://doi.org/10.1103/PhysRevA.87.032332), from the abstract of
+[arXiv 1212.0506v3](https://arxiv.org/abs/1212.0506v3), not compared with the published version).
+Even without √2 the set is reported as universal: the circuits over X, CNOT, Toffoli, S and
+e^(iπ/4)H, with one spare qubit, are the unitary matrices with entries in ℤ[1/2, i] (M. Amy, A. N.
+Glaudell and N. J. Ross, *Quantum* 4, 252 (2020), DOI
+[10.22331/q-2020-04-06-252](https://doi.org/10.22331/q-2020-04-06-252), read as
+[arXiv 1908.06076](https://arxiv.org/abs/1908.06076), not compared with the published version).
+
+## The root of 2
+
+T puts e^(iπ/4) = (1 + i)/√2 on |1⟩, so no multiple of its matrix has only complex rational
+entries. The state after it holds √2 too, and so do the probabilities. They stay exact, as
+[numbers *p* + *q*√2](https://github.com/thephoeron/hyperlattices/blob/main/docs/root-two.md)
+of HYPERLATTICES:
+
+```lisp
+(defparameter *t* (run-circuit (make-register 1) '((:h 0) (:t 0) (:h 0))))
+(defparameter *zero* (projection-onto (register-hyperlattice *t*) '((1 0))))
+(probability (register-hyperlattice *t*) *zero*)  ; => #<1/2+1/4*sqrt(2)>
+(exact-float (probability (register-hyperlattice *t*) *zero*))  ; => 0.8535533905932737d0
+```
+
+The hyperlattice of such a register is a
+[`root-two-quantum-hyperlattice`](https://github.com/thephoeron/hyperlattices/blob/main/docs/projection-hyperlattice.md#states-with-the-root-of-2).
+Its events are the ones that there were before, and the generic functions of HYPERLATTICES have
+methods for it: `probability`, `decoherence`, `density-matrix`, `purity`, `reduced-state` and the
+others return what is true, with √2 where it is needed. A probability without √2 is a rational,
+as always. Once √2 has been in a state, the hyperlattice keeps that class, also when every number in
+it is a rational again. `equal-states-p` compares the states whatever their classes are:
+
+```lisp
+(class-name (class-of (register-hyperlattice *t*)))  ; => ROOT-TWO-QUANTUM-HYPERLATTICE
+(run-circuit *t* '((:h 0) (:tdg 0) (:h 0)))
+(density-matrix (register-hyperlattice *t*))  ; => #2A((1 0) (0 0))
+(equal-states-p (register-hyperlattice *t*) (register-hyperlattice (make-register 1)))  ; => T
+```
+
+Common Lisp's `+`, `=` and `<` don't take these numbers. `exact-sum`, `exact-equal-p`,
+`exact-less-p` and the other functions `exact-` do, and take rationals as well.
+
+A gate of your own can have them in its matrix. This gate, done twice, is `:sqrt-x`. Its number *w*
+is e^(iπ/4):
+
+```lisp
+(defparameter *w* (make-root-two-number 0 #C(1/2 1/2)))
+(defparameter *root-of-sqrt-x*
+  (let ((a (exact-quotient (exact-sum 1 *w*) 2))
+        (b (exact-quotient (exact-difference 1 *w*) 2)))
+    (make-gate (make-array '(2 2) :initial-contents (list (list a b) (list b a))))))
+(defparameter *four* (run-circuit (make-register 1) (loop repeat 4 collect (list *root-of-sqrt-x* 0))))
+(density-matrix (register-hyperlattice *four*))  ; => #2A((0 0) (0 1))
+```
+
+**What it costs.** Each number in the state becomes two, and a cut at most doubles, however many
+T gates there are. A circuit without √2 costs what it did.
 
 ## Angles
 
@@ -328,7 +386,7 @@ Lindemann and Weierstrass:
 ;; signals INEXACT-OPERATION: The register refused (:RX 0 1/2): no turn by 1/2 radians is exact: give (:half-tangent T), for the angle A with tan(A/2) = T, a rational, or :half-turn
 ```
 
-Turns by any angle, to an error that is known, are milestone 4 of the
+A turn by 45 degrees about Z is `:t`, up to a phase. Turns by any angle, to an error that is known, are the rest of milestone 4 of the
 [roadmap](../ROADMAP.md).
 
 ## Controls
@@ -360,26 +418,27 @@ factor counts, and the first is then an S on the control as well, backwards:
 
 So the matrices above are the gates with their phases, and a control uses them.
 
-**And it needs a root.** Let M be a multiple of the gate U with complex rational entries,
-and M\*M = *c*. Then the controlled gate is exact exactly when the root of *c* is rational:
+**And it needs a root.** Call a number exact if it is *p* + *q*√2, for complex rationals *p* and
+*q*. Sums, products and quotients of exact numbers are exact. Let M be a multiple of the gate U with
+exact entries, and M\*M = *c*. Then the controlled gate is exact exactly when √*c* is:
 
-- If it is, then U = M/√*c*, for the positive multiples kept here, has complex rational
-  entries, and so has the controlled gate.
-- If some multiple λ(1 ⊕ U) has such entries, then λ is one of them, and so U = M/√*c* has
-  such entries, and √*c* as well.
+- If it is, then U = M/√*c*, for the positive multiples kept here, has exact entries, and so has
+  the controlled gate.
+- If some multiple λ(1 ⊕ U) has exact entries, then λ is one of them, and so U = M/√*c* has
+  exact entries, and √*c* is exact as well.
 
-For Hadamard *c* is 2, so a controlled Hadamard is refused. For `:rx`, `:ry` and `:rz` with
-T = p/q the condition is that p² + q² is a square:
+For Hadamard *c* is 2, so `:ch` is exact, with √2 in it. For `:rx`, `:ry` and `:rz` with
+T = p/q the condition is that p² + q² is a square or twice a square:
 
 ```lisp
 (apply-operation *bell* '(:controlled (0) (:rx 1 (:half-tangent 3/4))))
 (probability (register-hyperlattice *bell*) *phi+*)  ; => 81/100
 (apply-operation *bell* '(:controlled (0) (:rx 1 (:half-tangent 1/2))))
-;; signals INEXACT-OPERATION: The register refused (:CONTROLLED (0) (:RX 1 (:HALF-TANGENT 1/2))): with a control the gate needs a root that is not rational
+;; signals INEXACT-OPERATION: The register refused (:CONTROLLED (0) (:RX 1 (:HALF-TANGENT 1/2))): with a control the gate needs a root that is not exact
 ```
 
-`:phase`, `:barenco` and `:deutsch` take a control for any T, since their entries are
-complex rationals as they stand.
+So a quarter turn, with T = 1, takes a control. `:phase`, `:barenco` and `:deutsch` take one for
+any T, since their entries are complex rationals as they stand.
 
 ## Gates as objects
 
@@ -394,7 +453,7 @@ noise. A gate is the quantum operation with one outcome, which is certain.
 ### `gate`
 
 The class of all gates, and of those that have none of the forms below: `:h`, `:sqrt-x`,
-`:rx`, `:ry`, `:u3`, `:sqrt-swap`, `:ising`, `:barenco` and `:deutsch`, for most angles.
+`:rx`, `:ry`, `:u3`, `:sqrt-swap`, `:ising`, `:ch`, `:barenco` and `:deutsch`, for most angles.
 
 ### `monomial-gate`
 
@@ -403,8 +462,8 @@ to basis states, up to a phase.
 
 ### `diagonal-gate`
 
-A `monomial-gate` whose matrix is 0 off the diagonal: `:z`, `:s`, `:sdg`, `:phase`, `:rz` and
-`:cz`. It leaves the probability of every basis state as it was.
+A `monomial-gate` whose matrix is 0 off the diagonal: `:z`, `:s`, `:sdg`, `:t`, `:tdg`, `:phase`, `:rz`
+and `:cz`. It leaves the probability of every basis state as it was.
 
 ### `permutation-gate`
 
@@ -423,8 +482,9 @@ The multiple is positive because a control makes a phase show: −1 is a `diagon
 ### `make-gate` *matrix*
 
 The gate with *matrix* or any positive multiple of it, in the most specific class. A row's
-number has qubit 0 as its leftmost bit. The entries are rationals and complex rationals, and
-a matrix that is no multiple of a unitary matrix is refused.
+number has qubit 0 as its leftmost bit. The entries are rationals, complex rationals and
+[numbers with √2](#the-root-of-2), and a matrix that is no multiple of a unitary matrix is
+refused.
 
 ```lisp
 (defparameter *mixer* (make-gate #2A((3 #C(0 4)) (#C(0 4) 3))))
@@ -553,7 +613,7 @@ The [linear maps](https://github.com/thephoeron/hyperlattices/blob/main/docs/lin
 of *operation* on a register of *qubits* qubits, as a fresh list of conses of a weight *w*
 and a map K. The state R goes to the sum of *w* K R K\* over the list. A gate has one map,
 with the weight 1/*c* for its `unitary-factor` *c*. [Noise](noise.md) has one for each of its
-outcomes.
+outcomes. A map with √2 in it is a `root-two-map`, and a weight can have √2 as well.
 
 ```lisp
 (operation-maps '(:h 1) 2)         ; => ((1/2 . #<LINEAR-MAP on 2^2, 1 term>))
@@ -588,12 +648,12 @@ Why, as a string.
 
 ### `inexact-operation`
 
-An `operation-error` for a gate that exists and that no complex rational matrix gives:
-`:t`, `:tdg`, a controlled Hadamard, a turn by an angle in radians.
+An `operation-error` for a gate that exists and that no exact matrix gives: a turn by an angle in
+radians, a float in a matrix, a control on a gate with another root than √2.
 
 ```lisp
-(handler-case (run-circuit (make-register 2) '((:h 0) (:t 0)))
-  (inexact-operation (condition) (operation-error-operation condition)))  ; => (:T 0)
+(handler-case (run-circuit (make-register 2) '((:h 0) (:rz 0 1/2)))
+  (inexact-operation (condition) (operation-error-operation condition)))  ; => (:RZ 0 1/2)
 (run-circuit (make-register 2) '((:h 0) (:cnot 0 2)))
 ;; signals OPERATION-ERROR: The register refused (:CNOT 0 2): 2 is no qubit: the qubits are the integers from 0 below 2
 ```
@@ -608,17 +668,18 @@ matrices. The methods themselves are milestone 7 of the roadmap.
 | --- | --- |
 | `id`, `pauli-x`, `qnot`, `pauli-y`, `pauli-z`, `hadamard` | `:id`, `:x`, `:x`, `:y`, `:z`, `:h` |
 | `square-root-of-not`, `pi/4`, `sdg` | `:sqrt-x`, `:s`, `:sdg` |
+| `pi/8`, `t-dagger` | `:t`, `:tdg` |
 | `rotation`, `u[1]` | `:phase` |
 | `r[x]`, `r[y]`, `r[z]` | `:rx`, `:ry`, `:rz` |
 | `u`, `u[3]` | `:u3` |
 | `u[2]` with φ and λ | `:u3` with `(:half-tangent 1)`, φ and λ |
 | `swap`, `sqrt-swap`, `ising` | `:swap`, `:sqrt-swap`, `:ising` |
 | `cnot`, `controlled-pauli-x`, `controlled-pauli-z` | `:cnot`, `:cnot`, `:cz` |
+| `controlled-hadamard` | `:ch` |
 | `controlled-pauli-y` | `(:controlled (a) (:y b))` |
 | `controlled-phase` | `(:controlled (a) (:phase b A))` |
 | `b[3]`, `d-theta` | `:barenco`, `:deutsch` |
 | `toffoli`, `fredkin`, `nand` | `:toffoli`, `:fredkin`, `:nand` |
-| `pi/8`, `t-dagger`, `controlled-hadamard` | refused as inexact until milestone 4 |
 | `u-theta`, `u2`, `u[0]` | none: PROTOCOL-PHI does not define them |
 
 PROTOCOL-PHI does not say which qubit of `nand` holds the result, and here it is the third.

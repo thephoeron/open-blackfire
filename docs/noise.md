@@ -147,8 +147,13 @@ qubit and 16p/15 for two. So the chance 3/4 leaves nothing of a qubit:
 ```
 
 **Damping needs a root.** The entries between |0⟩ and |1⟩ shrink by √(1 − p), so the rate is
-exact only when that root is rational. The rates 9/25, 5/9 and 3/4 are, with the roots 4/5,
-2/3 and 1/2. Any other is refused.
+exact only when that root is rational, or √2 times a rational. The rates 9/25, 5/9 and 3/4 are,
+with the roots 4/5, 2/3 and 1/2, and so are 1/2 and 7/9, with √2/2 and √2/3. Any other is refused.
+
+```lisp
+(density-matrix (register-hyperlattice (run-circuit (make-register 1) '((:h 0) (:damp 0 1/2)))))
+;; => #2A((3/4 #<1/4*sqrt(2)>) (#<1/4*sqrt(2)> 1/4))
+```
 
 ### `noise-names`
 
@@ -290,10 +295,10 @@ single outcome that is certain.
 ### `make-quantum-operation` *outcomes*
 
 The operation with *outcomes*, a list of conses of a weight *w* and a matrix K. A weight is a
-rational of 0 or more, and the matrices are as for [`make-gate`](register.md#make-gate-matrix),
+rational of 0 or more, or such a number with [√2](register.md#the-root-of-2), and the matrices are as for [`make-gate`](register.md#make-gate-matrix),
 all of one size. The outcome takes the state R to *w* K R K\*, scaled, with the trace of that
 as its probability. The weight stands apart from the matrix because a chance such as 1/10 has
-no rational root.
+no exact root.
 
 Measuring a qubit has the two projections, and an operation can begin with the object:
 
@@ -314,7 +319,7 @@ The CZ of the photonic back end succeeds one time in nine:
 ```
 
 The probabilities must not add up to more than 1 in any state. That holds exactly when
-1 − Σ *w* K\*K has no negative eigenvalue, and it is checked in rationals:
+1 − Σ *w* K\*K has no negative eigenvalue, and it is checked exactly:
 
 ```lisp
 (make-quantum-operation '((9/10 . #2A((1 0) (0 1))) (1/5 . #2A((0 1) (1 0)))))
@@ -411,7 +416,9 @@ target in |0⟩:
 What `measure-qubits` and `sample-circuit` draw comes from ISAAC-32, by Bob Jenkins, in
 [CL-ISAAC](https://github.com/thephoeron/cl-isaac). Each register has a generator of its own.
 The probabilities of the outcomes are fractions, and a random integer below their common
-denominator decides, so no float and no rounding is involved.
+denominator decides, so no float and no rounding is involved. When one has √2 in it, there is no
+common denominator. Then a number from 0 to 1 is drawn, 32 binary digits at a time, until they show
+which outcome it falls to. That takes 32 digits nearly always, and is as exact.
 
 `make-register` takes the seed as `:seed`, an integer from 0 and below 2⁸¹⁹². The same seed and
 the same operations give the same run, on every Lisp. Without `:seed` a register takes a new
@@ -439,7 +446,7 @@ that kind.
 
 The same as for gates, with an [`operation-error`](register.md#operation-error): an unknown
 name, a wrong number of qubits or parameters, a chance below 0 or above 1. A float, or a rate
-of damping without a rational root, is an [`inexact-operation`](register.md#inexact-operation).
+of damping without an exact root, is an [`inexact-operation`](register.md#inexact-operation).
 A circuit that asks for something that can't happen is refused when it gets there, and leaves
 the register in the state from before the circuit. What `sample-circuit` had drawn by then
 stays drawn, so a later run differs:
@@ -448,7 +455,7 @@ stays drawn, so a later run differs:
 (run-circuit (make-register 1) '((:bit-flip 0 0.1)))
 ;; signals INEXACT-OPERATION: The register refused (:BIT-FLIP 0 0.1): the chance 0.1 is not exact: give a rational, such as 1/10
 (run-circuit (make-register 1) '((:damp 0 1/10)))
-;; signals INEXACT-OPERATION: The register refused (:DAMP 0 1/10): 1 less the rate has to be the square of a rational, as for 9/25 or 3/4
+;; signals INEXACT-OPERATION: The register refused (:DAMP 0 1/10): 1 less the rate has to be the square of a rational or half of one, as for 9/25, 3/4 or 1/2
 (defparameter *is-1* (make-quantum-operation '((1 . #2A((0 0) (0 1))))))
 (operation-outcomes (make-register 1) (list *is-1* 0))  ; => NIL
 ```

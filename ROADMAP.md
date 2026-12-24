@@ -95,7 +95,7 @@ here. HYPERLATTICES does not depend on OPEN-BLACKFIRE.
 ## What is built first
 
 Each step is one pull request, and starts when the one before it is merged, since the
-tests here load HYPERLATTICES. Steps 1 to 4 are done.
+tests here load HYPERLATTICES. Steps 1 to 7 are done.
 
 1. **HYPERLATTICES, linear maps**: the table above, with tests and documentation. It
    only adds names, so it is a minor release, 2.1.0. It also mends a small fault of
@@ -108,8 +108,11 @@ tests here load HYPERLATTICES. Steps 1 to 4 are done.
 3. **HYPERLATTICES 2.2.0**: `transform` looks only at the factors where a map acts, and
    `place-linear-map` puts a map on chosen factors, with its `unitary-factor`.
 4. **OPEN-BLACKFIRE, milestone 2**, on HYPERLATTICES 2.2.0.
-5. The other milestones, in order. None of them needs another change to
-   HYPERLATTICES, as far as is known.
+5. **OPEN-BLACKFIRE, milestone 3**, on HYPERLATTICES 2.2.0, and then the speedup, on 2.3.0.
+6. **HYPERLATTICES 2.4.0**: numbers, maps and states with the root of 2.
+7. **OPEN-BLACKFIRE, T and controlled Hadamard**, the first part of milestone 4, on HYPERLATTICES
+   2.4.0.
+8. The rest, in order.
 
 ## How a gate acts
 
@@ -157,6 +160,10 @@ HYPERLATTICES 1.6.0 excludes them by composites. A gate is therefore built from
 a matrix, never from a table of where events go.
 
 ## Which gates are exact
+
+*This section is about complex rationals alone, as HYPERLATTICES had them up to version 2.3.0.
+With the root of 2, T, its inverse and controlled Hadamard are exact too
+([milestone 4](#4-t-controlled-hadamard-and-turns-by-any-angle)).*
 
 HYPERLATTICES computes with rationals and complex rationals. An event does not
 show a factor, so a gate is exact as soon as *some multiple* of its matrix has
@@ -419,6 +426,12 @@ density matrices that are multiplied out apart from the library, by binomial tai
 of runs that get to the end against their trace.
 
 ## 4. T, controlled Hadamard and turns by any angle
+
+*T, its inverse and controlled Hadamard are built, in version 0.7.0:
+[the root of 2](docs/register.md#the-root-of-2). HYPERLATTICES 2.4.0 has the added qubit inside its
+states with √2, and its functions return the true numbers. The proofs are in
+[its roadmap](https://github.com/thephoeron/hyperlattices/blob/main/ROADMAP.md). Turns by any angle
+are still to come.*
 
 **T exactly, with one more qubit.** Let ω = e^(iπ/4) and L = [[0, 1], [i, 0]], a
 unitary with L² = i. Replace each matrix M₀ + M₁ω by M₀ ⊗ 1 + M₁ ⊗ L. The result

@@ -4,6 +4,30 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.0] - UNRELEASED
+
+### Added
+
+- The gates T, its inverse and controlled Hadamard, exactly: `:t`, `:tdg` and `:ch`. The state after
+  them is a `root-two-quantum-hyperlattice`, new in HYPERLATTICES 2.4.0, whose probabilities are
+  numbers *p* + *q*√2. `register-success-probability`, `measure-qubits` and `operation-outcomes`
+  return such numbers too, and a draw against one is exact.
+- `make-gate` and `make-quantum-operation` take numbers of `make-root-two-number` in matrices and
+  weights.
+- Controls on gates whose unitary matrix has √2, such as Hadamard and quarter turns. They were
+  refused.
+- `:damp` with a rate whose root has √2 in it, such as 1/2.
+- 14 tests with √2, against whole matrices whose entries are polynomials in e^(iπ/4), and
+  BREAKCOUNT deliberate breaks.
+
+### Changed
+
+- `open-blackfire` depends on HYPERLATTICES 2.4.0 or later.
+- `:t`, `:tdg`, `(:controlled (c) (:h q))` and `(:damp q 1/2)` don't signal `inexact-operation`
+  any more. Code that counted on that has to change.
+- A circuit without √2 gives the states, the probabilities and the draws that it gave, in the same
+  time.
+
 ## [0.6.0] - 2026-12-24
 
 ### Added

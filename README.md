@@ -12,7 +12,7 @@ Vendor-agnostic Quantum Computing framework for Common Lisp.
 
 ## Status
 
-Version 0.6.0 has the first parts of a hyperlattice virtual quantum system:
+Version 0.7.0 has the first parts of a hyperlattice virtual quantum system:
 [a register of qubits and its exact gates](#a-register-of-qubits), and [measurement and
 noise](#measurement-and-noise), in the package `blackfire/register`, and
 [a benchmark](#benchmarks) of them. Version 0.1.0 was a clean slate, which removed everything
@@ -21,8 +21,8 @@ itself exports nothing yet.
 
 What comes next, in this order, with the plan in [ROADMAP.md](./ROADMAP.md):
 
-1. The rest of the virtual quantum system: T and turns by any angle, and worked
-   examples of quantum states.
+1. The rest of the virtual quantum system: turns by any angle, and worked examples of
+   quantum states.
 2. A specialization of [PROTOCOL-PHI][] on hyperlattice virtual quantum
    systems.
 3. The `back-ends` module grows: the photonic back end becomes a full
@@ -36,8 +36,8 @@ What comes next, in this order, with the plan in [ROADMAP.md](./ROADMAP.md):
 ## A register of qubits
 
 A register holds its qubits' joint state on a projection hyperlattice of
-[HYPERLATTICES][], and quantum gates move it. Everything is exact, in rationals and
-complex rationals:
+[HYPERLATTICES][], and quantum gates move it. Everything is exact, in complex
+rationals and √2:
 
 ```lisp
 (ql:quickload "open-blackfire")
@@ -53,11 +53,12 @@ complex rationals:
 (probability *space* (projection-onto *space* '((1 0 0 1))))  ; => 1
 ```
 
-There are 23 gates on one to three qubits, and `(:controlled (0 1) (:y 2))` adds any
+There are 26 gates on one to three qubits, and `(:controlled (0 1) (:y 2))` adds any
 number of controls to one. A gate is an object, made from its matrix by `make-gate`, and one
 method on `find-gate` adds a gate of your own. A turn is given by the tangent of half its angle, a rational:
-`(:rx 0 (:half-tangent 1/3))`. A gate that no complex rational matrix gives, such as T,
-is refused and never rounded. States with structure stay small: a GHZ state of 64 qubits
+`(:rx 0 (:half-tangent 1/3))`. After the gate T a probability is a number such as 1/2 + 1/4 √2,
+still exact. A gate that no exact matrix gives, such as a turn by 1/2 radian, is refused and never
+rounded. States with structure stay small: a GHZ state of 64 qubits
 has no cut above 2.
 
 [The register and its gates](./docs/register.md) documents every name, with examples.
@@ -140,7 +141,7 @@ PROTOCOL-PHI comes later.
 ## Installation
 
 Clone this repository, [HYPERLATTICES][] and [CL-ISAAC][] into
-`~/quicklisp/local-projects/`. HYPERLATTICES has to be version 2.3.0 or later and CL-ISAAC
+`~/quicklisp/local-projects/`. HYPERLATTICES has to be version 2.4.0 or later and CL-ISAAC
 2.0.0 or later, and Quicklisp has older ones: its CL-ISAAC 1.0.8 signals an error on SBCL
 after 256 random numbers. The photonic back end also needs [cl-photonic][], which is not in Quicklisp yet: clone it
 there too. Then:
@@ -270,7 +271,7 @@ the tests with it on Windows, by hand.
 
 ## About this release
 
-Version 0.6.0, with the speedup, was prepared by Claude (Anthropic),
+Version 0.7.0, with T, was prepared by Claude (Anthropic),
 orchestrated by "the Phoeron" Colin J.E. Lupton, who wrote OPEN-BLACKFIRE and
 maintains it.
 
