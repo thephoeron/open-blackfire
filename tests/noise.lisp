@@ -457,13 +457,16 @@ a list of an operation and a function that takes a density matrix to the one aft
 
 (deftest many-qubits-are-measured
     (:suite noise-checks
-     :claim "All 64 bits of a GHZ state agree, with probability 1/2; measuring no qubit gives no bits; and the bits are in the order that was asked for")
+     :claim "All 64 bits of a GHZ state agree, with probability 1/2, and are there again with probability 1; measuring no qubit gives no bits; and the bits are in the order that was asked for")
   (let ((register (run-circuit (make-register 64 :seed 1)
                                (cons '(:h 0) (loop for i below 63 collect (list :cnot i (1+ i)))))))
     (multiple-value-bind (bits probability) (measure-qubits register (loop for i below 64 collect i))
       (expect-equal 64 (length bits))
       (expect-equal 1 (length (remove-duplicates bits)))
-      (expect-equal 1/2 probability)))
+      (expect-equal 1/2 probability)
+      (expect-equal (list bits 1)
+                    (multiple-value-list
+                     (measure-qubits register (loop for i below 64 collect i))))))
   (let ((register (run-circuit (make-register 3) '((:x 1)))))
     (expect-equal '(#*100 1) (multiple-value-list (measure-qubits register '(1 0 2))))
     (expect-equal '(#*001 1) (multiple-value-list (measure-qubits register '(2 0 1))))

@@ -266,6 +266,12 @@ probability."
         do (expect (same-matrices-p (root-two-matrix name) (map-matrix (gate-map gate) qubits))
                    (format nil "~S" name))
            (expect-equal class (class-name-of gate))
+           ;; The gate by name was made when the library was loaded, this one now.
+           (let ((matrix (map-matrix (gate-map gate) qubits)))
+             (expect-equal class
+                           (class-name-of
+                            (make-gate (table (expt 2 qubits) (expt 2 qubits)
+                                              (lambda (i j) (library-number (aref matrix i j))))))))
            (expect-equal qubits (gate-qubits gate))
            (expect-equal 0 (gate-angle-count name))
            (expect (eq gate (find-gate name)))
@@ -287,10 +293,11 @@ probability."
 (deftest made-gates-with-the-root-of-2
     (:suite root-two-checks :trials 150 :evidence (:max-failure-rate 1/50)
      :claim "MAKE-GATE of the matrix of a drawn circuit has that matrix, GATE-ADJOINT the adjoint one, both of one class, and CONTROLLED-GATE the unitary matrix with 1 before it, whatever exact multiple was given")
-  (with-factors ((circuit (root-two-circuits :max-qubits 2 :max-length 5 :noise 0)))
+  (with-factors ((circuit (root-two-circuits :max-qubits 2 :max-length 5 :noise 0))
+                 (scale (one-of (list 1 3 *root* (make-root-two-number 1 1)
+                                      (make-root-two-number 3 -2)))))
     (destructuring-bind (count steps) circuit
-      (let* ((scale (draw (one-of (list 1 3 *root* (make-root-two-number 1 1) (make-root-two-number 3 -2)))))
-             (whole (reduce (lambda (product step)
+      (let* ((whole (reduce (lambda (product step)
                               ;; The matrix of a gate, from what it does to the terms |i><0|.
                               (poly-times (gate-step-matrix (first step) count) product))
                             steps :initial-value (unit-matrix (expt 2 count))))
@@ -636,6 +643,10 @@ rational for those."
                             (operation-error (c) c))
           do (expect (and condition (not (typep condition 'inexact-operation)))
                      (format nil "~S ~S" weight matrix)))
+    ;; A negative weight is refused also where another outcome is certain.
+    (expect-signals operation-error
+        (make-quantum-operation (list (cons 1 (unit-matrix 2))
+                                      (cons (exact-product -1 r) (rows '(1 0) '(0 0))))))
     ;; 1 + r^2 = 3 has no exact root.
     (expect-signals inexact-operation
         (controlled-gate (make-gate (rows (list 1 r) (list (exact-product -1 r) 1)))))

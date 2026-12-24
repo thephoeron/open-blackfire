@@ -18,7 +18,7 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
   refused.
 - `:damp` with a rate whose root has √2 in it, such as 1/2.
 - 14 tests with √2, against whole matrices whose entries are polynomials in e^(iπ/4), and
-  BREAKCOUNT deliberate breaks.
+  14 deliberate breaks.
 
 ### Changed
 
