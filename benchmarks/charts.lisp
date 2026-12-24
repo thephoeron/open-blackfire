@@ -104,6 +104,11 @@ the number of circuits that failed. Without a number the value is NIL."
         (estimated :ring)
         (t :dot)))
 
+(defun published-shape (time series)
+  "The mark for TIME of the published SERIES: as TIME-SHAPE has it, with a ring for a simulator that
+isn't known to be exact."
+  (time-shape time (not (eq :exact (getf series :numbers)))))
+
 (defun time-words (time)
   "TIME, a number or a remark, in words."
   (multiple-value-bind (number over) (plain-number time)
@@ -264,8 +269,9 @@ RIVALS as DRAW-RIVALS takes them."
 
 (defun chart-heading (circuit task &optional qubits)
   "What a chart of TASK on CIRCUIT is about, with the number of qubits when it is given."
-  (format nil "~A~@[, ~:D ~A~]: ~A" (title-of circuit *titles*) qubits
-          (if (eq :boson-sampling circuit) "photons" "qubits")
+  (format nil "~A~@[, ~A~]: ~A" (title-of circuit *titles*)
+          (and qubits
+               (format nil "~:D ~:[qubits~;photons~]" qubits (eq :boson-sampling circuit)))
           (title-of task *tasks*)))
 
 (defun progress-chart (circuit task published runs)
@@ -303,7 +309,7 @@ NIL when no run has any."
                                             (our-version run circuit))
                                     (format nil "~A~:[~;, estimated~]" (cell time #'two-digits)
                                             (estimated-p run task qubits))
-                                    (if (eq :boson-sampling circuit) "floating point" "exact")
+                                    (our-numbers circuit)
                                     (subseq (getf (first run) :date) 0 10)))
               (loop for (time . series) in rivals
                     collect (list (getf series :simulator) (cell time #'published-digits)
@@ -347,9 +353,7 @@ series."
                                (lambda (size) (second (assoc size (getf series :times))))
                                (lambda (size time)
                                  (declare (ignore size))
-                                 (if (and (realp time) (not (eq :exact (getf series :numbers))))
-                                     :ring
-                                     (time-shape time nil))))
+                                 (published-shape time series)))
            when curve
              collect (list (getf series :simulator) (getf series :simulator) curve 2)))))
 
@@ -416,7 +420,8 @@ apart on a scale of equal factors."
 (defun growth-chart (circuit task published runs)
   "The chart of the time for TASK on CIRCUIT against the number of qubits, ours in the oldest and the
 newest version of RUNS and the PUBLISHED ones, or NIL when there are not two sizes to chart."
-  (let* ((curves (growth-curves circuit task published runs))
+  (let* ((runs (version-runs runs circuit))
+         (curves (growth-curves circuit task published runs))
          (columns (append (loop for run in runs
                                 when (sizes-of circuit task '() (list run))
                                   collect (cons (format nil "~A ~A" (our-name circuit)
@@ -645,19 +650,25 @@ the size of the state after it."
 
 (defun standings (circuit task published run)
   "What each model takes for TASK on CIRCUIT at the charted size: the number of qubits, and a list of
-lists of a model, its time or remark, and that over the best time, or NIL without a number."
+lists of a model, its time or remark, that over the best time, or NIL without a number, and the shape
+of its mark."
   (let* ((qubits (charted-size circuit task (list run)))
-         (times (cons (list (our-name circuit) (run-time run circuit task qubits))
+         (ours (run-time run circuit task qubits))
+         (times (cons (list (our-name circuit) ours
+                            (time-shape ours (estimated-p run task qubits)))
                       (loop for series in (published-for circuit task published)
                             for time = (second (assoc qubits (getf series :times)))
-                            when time collect (list (getf series :simulator) time))))
+                            when time
+                              collect (list (getf series :simulator) time
+                                            (published-shape time series)))))
          (plain (loop for (nil time) in times
                       for (number over) = (multiple-value-list (plain-number time))
                       when (and number (not over)) collect number)))
     (list qubits
-          (loop for (model time) in times
+          (loop for (model time shape) in times
                 for number = (plain-number time)
-                collect (list model time (and number plain (/ number (reduce #'min plain))))))))
+                collect (list model time (and number plain (/ number (reduce #'min plain)))
+                              shape)))))
 
 (defun draw-standings (rows)
   "Draw ROWS, lists of a name and the lists that STANDINGS gives."
@@ -678,13 +689,13 @@ lists of a model, its time or remark, and that over the best time, or NIL withou
         (loop for (name standings) in rows for y from (+ top 30) by 58
               do (draw-text 8 (- y 15) name :bold t)
                  (draw-names standings along (+ y 21))
-                 (loop for (model time ratio) in standings
+                 (loop for (model time ratio shape) in standings
                        when ratio
-                         do (let ((ratio ratio) (model model) (time time) (y y))
+                         do (let ((ratio ratio) (model model) (time time) (shape shape) (y y))
                               (call-with-model
                                model
                                (lambda ()
-                                 (draw-mark (funcall along ratio) y model (time-shape time nil)
+                                 (draw-mark (funcall along ratio) y model shape
                                             (format nil "~A: ~A, ~:[over ~;~]~A times best" model
                                                     (time-words time) (realp time) (two-digits ratio))
                                             (- y 15)))))))))))

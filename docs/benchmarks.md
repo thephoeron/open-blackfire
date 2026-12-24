@@ -9,7 +9,7 @@ are in the folder `benchmarks/`.
 Every chart has a scale on which equal steps are equal factors. Only runs in SBCL are drawn, so anyone can repeat them with free software. Even on one kind of machine the same code moved by up to a factor of 2 between runs, so read only larger steps between versions as progress. The charts of what changed time two versions in turn, and find smaller ones. The published times are from other machines, and a factor below 4 between one of them and ours says little.
 
 - **A dot** is a time that was measured, or an exact simulator's published time.
-- **A ring** is one of our times that is estimated from fewer runs, or a published time of a simulator that rounds its numbers.
+- **A ring** is one of our times that is estimated from fewer runs, or a published time of a simulator that rounds its numbers, or of one where that was not checked.
 - **A triangle** is a limit that was passed: the time is more than that.
 
 ## Strengths and weaknesses
@@ -81,7 +81,7 @@ What a simulator keeps decides which circuits are easy for it:
 
 For each circuit, our time in every version, and then the time against the number of qubits. The dashed lines are published times.
 
-### GHZ states, every CNOT from the first qubit: qubits
+### GHZ states, every CNOT from the first qubit: the state, then the amplitude or probability of all zeros
 
 ![Progress. GHZ states, every CNOT from the first qubit, 1,000 qubits: the state, then the amplitude or probability of all zeros](assets/images/benchmarks/progress-ghz-amplitude-1000.svg)
 
@@ -100,7 +100,7 @@ For each circuit, our time in every version, and then the time against the numbe
 
 </details>
 
-![Growth. GHZ states, every CNOT from the first qubit: qubits](assets/images/benchmarks/growth-ghz-amplitude.svg)
+![Growth. GHZ states, every CNOT from the first qubit: the state, then the amplitude or probability of all zeros](assets/images/benchmarks/growth-ghz-amplitude.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -114,7 +114,7 @@ For each circuit, our time in every version, and then the time against the numbe
 
 </details>
 
-### Bernstein-Vazirani, a hidden string of 1s: qubits
+### Bernstein-Vazirani, a hidden string of 1s: the state, then the amplitude or probability of all zeros
 
 ![Progress. Bernstein-Vazirani, a hidden string of 1s, 1,000 qubits: the state, then the amplitude or probability of all zeros](assets/images/benchmarks/progress-bernstein-vazirani-amplitude-1000.svg)
 
@@ -133,7 +133,7 @@ For each circuit, our time in every version, and then the time against the numbe
 
 </details>
 
-![Growth. Bernstein-Vazirani, a hidden string of 1s: qubits](assets/images/benchmarks/growth-bernstein-vazirani-amplitude.svg)
+![Growth. Bernstein-Vazirani, a hidden string of 1s: the state, then the amplitude or probability of all zeros](assets/images/benchmarks/growth-bernstein-vazirani-amplitude.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -147,7 +147,7 @@ For each circuit, our time in every version, and then the time against the numbe
 
 </details>
 
-### GHZ states, every CNOT from the first qubit: qubits
+### GHZ states, every CNOT from the first qubit: the final state
 
 The papers don't say in which order the gates of their circuit come. Ours has every CNOT from the first qubit.
 
@@ -163,7 +163,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-![Growth. GHZ states, every CNOT from the first qubit: qubits](assets/images/benchmarks/growth-ghz-state.svg)
+![Growth. GHZ states, every CNOT from the first qubit: the final state](assets/images/benchmarks/growth-ghz-state.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -177,7 +177,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-### Bernstein-Vazirani, a hidden string of 1s: qubits
+### Bernstein-Vazirani, a hidden string of 1s: the final state
 
 ![Progress. Bernstein-Vazirani, a hidden string of 1s, 1,000 qubits: the final state](assets/images/benchmarks/progress-bernstein-vazirani-state-1000.svg)
 
@@ -190,7 +190,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-![Growth. Bernstein-Vazirani, a hidden string of 1s: qubits](assets/images/benchmarks/growth-bernstein-vazirani-state.svg)
+![Growth. Bernstein-Vazirani, a hidden string of 1s: the final state](assets/images/benchmarks/growth-bernstein-vazirani-state.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -206,7 +206,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-### GHZ states, every CNOT from the first qubit: qubits
+### GHZ states, every CNOT from the first qubit: one sample of every qubit or photon
 
 ![Progress. GHZ states, every CNOT from the first qubit, 1,000 qubits: one sample of every qubit or photon](assets/images/benchmarks/progress-ghz-sample-1000.svg)
 
@@ -224,7 +224,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-![Growth. GHZ states, every CNOT from the first qubit: qubits](assets/images/benchmarks/growth-ghz-sample.svg)
+![Growth. GHZ states, every CNOT from the first qubit: one sample of every qubit or photon](assets/images/benchmarks/growth-ghz-sample.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -238,7 +238,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-### Bernstein-Vazirani, a hidden string of 1s: qubits
+### Bernstein-Vazirani, a hidden string of 1s: one sample of every qubit or photon
 
 ![Progress. Bernstein-Vazirani, a hidden string of 1s, 1,000 qubits: one sample of every qubit or photon](assets/images/benchmarks/progress-bernstein-vazirani-sample-1000.svg)
 
@@ -256,7 +256,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-![Growth. Bernstein-Vazirani, a hidden string of 1s: qubits](assets/images/benchmarks/growth-bernstein-vazirani-sample.svg)
+![Growth. Bernstein-Vazirani, a hidden string of 1s: one sample of every qubit or photon](assets/images/benchmarks/growth-bernstein-vazirani-sample.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -270,7 +270,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-### GHZ states, every CNOT from the first qubit: qubits
+### GHZ states, every CNOT from the first qubit: 1,000 samples
 
 The papers don't say in which order the gates of their circuit come. Ours has every CNOT from the first qubit.
 
@@ -290,7 +290,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-### GHZ states, every CNOT from the first qubit: qubits
+### GHZ states, every CNOT from the first qubit: 30,000 noisy runs
 
 The papers don't say in which order the gates of their circuit come. Ours has every CNOT from the first qubit.
 
@@ -309,7 +309,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-![Growth. GHZ states, every CNOT from the first qubit: qubits](assets/images/benchmarks/growth-ghz-noisy-runs.svg)
+![Growth. GHZ states, every CNOT from the first qubit: 30,000 noisy runs](assets/images/benchmarks/growth-ghz-noisy-runs.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -326,7 +326,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-### Linear networks of Z, CZ and CCZ gates, 7-local: qubits
+### Linear networks of Z, CZ and CCZ gates, 7-local: the state, then the amplitude or probability of all zeros
 
 ![Progress. Linear networks of Z, CZ and CCZ gates, 7-local, 40 qubits: the state, then the amplitude or probability of all zeros](assets/images/benchmarks/progress-linear-network-amplitude-40.svg)
 
@@ -340,7 +340,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-![Growth. Linear networks of Z, CZ and CCZ gates, 7-local: qubits](assets/images/benchmarks/growth-linear-network-amplitude.svg)
+![Growth. Linear networks of Z, CZ and CCZ gates, 7-local: the state, then the amplitude or probability of all zeros](assets/images/benchmarks/growth-linear-network-amplitude.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -352,7 +352,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-### Linear networks of Z, CZ and CCZ gates, 7-local: qubits
+### Linear networks of Z, CZ and CCZ gates, 7-local: one sample of every qubit or photon
 
 ![Progress. Linear networks of Z, CZ and CCZ gates, 7-local, 40 qubits: one sample of every qubit or photon](assets/images/benchmarks/progress-linear-network-sample-40.svg)
 
@@ -367,7 +367,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-![Growth. Linear networks of Z, CZ and CCZ gates, 7-local: qubits](assets/images/benchmarks/growth-linear-network-sample.svg)
+![Growth. Linear networks of Z, CZ and CCZ gates, 7-local: one sample of every qubit or photon](assets/images/benchmarks/growth-linear-network-sample.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -379,7 +379,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-### GHZ states, each CNOT from the qubit before: qubits
+### GHZ states, each CNOT from the qubit before: the final state
 
 ![Progress. GHZ states, each CNOT from the qubit before, 1,000 qubits: the final state](assets/images/benchmarks/progress-ghz-chain-state-1000.svg)
 
@@ -395,7 +395,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-![Growth. GHZ states, each CNOT from the qubit before: qubits](assets/images/benchmarks/growth-ghz-chain-state.svg)
+![Growth. GHZ states, each CNOT from the qubit before: the final state](assets/images/benchmarks/growth-ghz-chain-state.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -407,7 +407,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-### Drawn Clifford circuits, 6 gates for each qubit: qubits
+### Drawn Clifford circuits, 6 gates for each qubit: the final state
 
 ![Progress. Drawn Clifford circuits, 6 gates for each qubit, 20 qubits: the final state](assets/images/benchmarks/progress-clifford-state-20.svg)
 
@@ -423,7 +423,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-![Growth. Drawn Clifford circuits, 6 gates for each qubit: qubits](assets/images/benchmarks/growth-clifford-state.svg)
+![Growth. Drawn Clifford circuits, 6 gates for each qubit: the final state](assets/images/benchmarks/growth-clifford-state.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -446,7 +446,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-### Drawn circuits with turns, 6 gates for each qubit: qubits
+### Drawn circuits with turns, 6 gates for each qubit: the final state
 
 ![Progress. Drawn circuits with turns, 6 gates for each qubit, 20 qubits: the final state](assets/images/benchmarks/progress-turns-shallow-state-20.svg)
 
@@ -462,7 +462,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-![Growth. Drawn circuits with turns, 6 gates for each qubit: qubits](assets/images/benchmarks/growth-turns-shallow-state.svg)
+![Growth. Drawn circuits with turns, 6 gates for each qubit: the final state](assets/images/benchmarks/growth-turns-shallow-state.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -485,7 +485,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-### Drawn circuits with turns, 20 gates for each qubit: qubits
+### Drawn circuits with turns, 20 gates for each qubit: the final state
 
 ![Progress. Drawn circuits with turns, 20 gates for each qubit, 7 qubits: the final state](assets/images/benchmarks/progress-turns-deep-state-7.svg)
 
@@ -501,7 +501,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-![Growth. Drawn circuits with turns, 20 gates for each qubit: qubits](assets/images/benchmarks/growth-turns-deep-state.svg)
+![Growth. Drawn circuits with turns, 20 gates for each qubit: the final state](assets/images/benchmarks/growth-turns-deep-state.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -518,7 +518,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-### Drawn circuits with turns, 20 gates for each qubit, every amplitude kept: qubits
+### Drawn circuits with turns, 20 gates for each qubit, every amplitude kept: the final state
 
 ![Progress. Drawn circuits with turns, 20 gates for each qubit, every amplitude kept, 16 qubits: the final state](assets/images/benchmarks/progress-turns-deep-amplitudes-state-16.svg)
 
@@ -530,7 +530,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-![Growth. Drawn circuits with turns, 20 gates for each qubit, every amplitude kept: qubits](assets/images/benchmarks/growth-turns-deep-amplitudes-state.svg)
+![Growth. Drawn circuits with turns, 20 gates for each qubit, every amplitude kept: the final state](assets/images/benchmarks/growth-turns-deep-amplitudes-state.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -550,7 +550,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-### Photonic back end, one sample: qubits
+### Photonic back end, one sample: one sample of every qubit or photon
 
 ![Progress. Photonic back end, one sample, 20 qubits: one sample of every qubit or photon](assets/images/benchmarks/progress-photon-sample-sample-20.svg)
 
@@ -558,14 +558,14 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 | Simulator | Seconds | Numbers | From |
 | --- | ---: | --- | --- |
-| **open-blackfire 0.3.0** | 0.97 | exact | 2026-12-23 |
-| **open-blackfire 0.4.0** | 1.1 | exact | 2026-12-23 |
-| **open-blackfire 0.5.0** | 0.94 | exact | 2026-12-23 |
-| **open-blackfire 0.6.0** | 1.0 | exact | 2026-12-24 |
+| **open-blackfire 0.3.0** | 0.97 | floating point | 2026-12-23 |
+| **open-blackfire 0.4.0** | 1.1 | floating point | 2026-12-23 |
+| **open-blackfire 0.5.0** | 0.94 | floating point | 2026-12-23 |
+| **open-blackfire 0.6.0** | 1.0 | floating point | 2026-12-24 |
 
 </details>
 
-![Growth. Photonic back end, one sample: qubits](assets/images/benchmarks/growth-photon-sample-sample.svg)
+![Growth. Photonic back end, one sample: one sample of every qubit or photon](assets/images/benchmarks/growth-photon-sample-sample.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -579,7 +579,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-### Photonic back end, exact distribution: qubits
+### Photonic back end, exact distribution: the probability of every outcome
 
 ![Progress. Photonic back end, exact distribution, 5 qubits: the probability of every outcome](assets/images/benchmarks/progress-photon-exact-distribution-5.svg)
 
@@ -587,14 +587,14 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 | Simulator | Seconds | Numbers | From |
 | --- | ---: | --- | --- |
-| **open-blackfire 0.3.0** | 0.99 | exact | 2026-12-23 |
-| **open-blackfire 0.4.0** | 1.1 | exact | 2026-12-23 |
-| **open-blackfire 0.5.0** | 0.96 | exact | 2026-12-23 |
-| **open-blackfire 0.6.0** | 1.4 | exact | 2026-12-24 |
+| **open-blackfire 0.3.0** | 0.99 | floating point | 2026-12-23 |
+| **open-blackfire 0.4.0** | 1.1 | floating point | 2026-12-23 |
+| **open-blackfire 0.5.0** | 0.96 | floating point | 2026-12-23 |
+| **open-blackfire 0.6.0** | 1.4 | floating point | 2026-12-24 |
 
 </details>
 
-![Growth. Photonic back end, exact distribution: qubits](assets/images/benchmarks/growth-photon-exact-distribution.svg)
+![Growth. Photonic back end, exact distribution: the probability of every outcome](assets/images/benchmarks/growth-photon-exact-distribution.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -607,7 +607,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-### Boson sampling, one photon in each mode: photons
+### Boson sampling, one photon in each mode: one sample of every qubit or photon
 
 ![Progress. Boson sampling, one photon in each mode, 20 photons: one sample of every qubit or photon](assets/images/benchmarks/progress-boson-sampling-sample-20.svg)
 
@@ -622,17 +622,17 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-![Growth. Boson sampling, one photon in each mode: photons](assets/images/benchmarks/growth-boson-sampling-sample.svg)
+![Growth. Boson sampling, one photon in each mode: one sample of every qubit or photon](assets/images/benchmarks/growth-boson-sampling-sample.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
-| Photons | cl-photonic 0.5.0 | cl-photonic 0.5.0 | cl-photonic 0.6.0 | cl-photonic 0.6.0 | BosonSampling.jl | Perceval |
-| ---: | --- | --- | --- | --- | --- | --- |
-| 5 | 0.000041 | 0.000039 | 0.000038 | 0.000041 |  |  |
-| 10 | 0.00045 | 0.00047 | 0.00043 | 0.00054 | 0.00017 | 0.00028 |
-| 15 | 0.011 | 0.012 | 0.010 | 0.017 | 0.004 | 0.0029 |
-| 20 | 0.39 | 0.42 | 0.37 | 0.62 | 0.22 | 0.13 |
-| 25 | 15 | 19 | 14 | 21 | 11 | 5.5 |
+| Photons | cl-photonic 0.5.0 | cl-photonic 0.6.0 | BosonSampling.jl | Perceval |
+| ---: | --- | --- | --- | --- |
+| 5 | 0.000039 | 0.000041 |  |  |
+| 10 | 0.00047 | 0.00054 | 0.00017 | 0.00028 |
+| 15 | 0.012 | 0.017 | 0.004 | 0.0029 |
+| 20 | 0.42 | 0.62 | 0.22 | 0.13 |
+| 25 | 19 | 21 | 11 | 5.5 |
 
 </details>
 

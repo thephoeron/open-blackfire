@@ -206,15 +206,17 @@ increasing order."
                                       collect (getf record :qubits)))))
         #'<))
 
+(defun our-numbers (circuit)
+  "How our times on CIRCUIT are computed, in words. The register is exact, and cl-photonic, which is
+under the photonic back end too, works in double-floats."
+  (if (member circuit '(:boson-sampling :photon-sample :photon-exact)) "floating point" "exact"))
+
 (defun run-heading (run circuit number)
   "The heading of the column of RUN, which has NUMBER on the page, for CIRCUIT. Boson sampling
-is timed in cl-photonic alone, which works in double-floats."
-  (destructuring-bind (library numbers)
-      (if (eq :boson-sampling circuit)
-          '("cl-photonic" "floating point")
-          '("open-blackfire" "exact"))
-    (format nil "**~A ~A**, ~A, ~A, run ~D" library (library-version run library) numbers
-            (run-lisp run) number)))
+is timed in cl-photonic alone."
+  (let ((library (if (eq :boson-sampling circuit) "cl-photonic" "open-blackfire")))
+    (format nil "**~A ~A**, ~A, ~A, run ~D" library (library-version run library)
+            (our-numbers circuit) (run-lisp run) number)))
 
 (defun published-heading (series)
   "The heading of the column of SERIES."

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="256" viewBox="0 0 500 256" role="img" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Growth. Boson sampling, one photon in each mode: photons</title>
+<title>Growth. Boson sampling, one photon in each mode: one sample of every qubit or photon</title>
 <polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">10 us</text>
 <polyline points="68,155 330,155" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -22,12 +22,12 @@
 <circle cx="316" cy="31" r="5" fill="#0578e7"/>
 </g>
 <g class="m-openblackfire">
-<polyline points="82,194 183,165 242,125 284,81 316,35" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round"/>
-<circle cx="82" cy="194" r="5" fill="#0578e7"/>
-<circle cx="183" cy="165" r="5" fill="#0578e7"/>
-<circle cx="242" cy="125" r="5" fill="#0578e7"/>
-<circle cx="284" cy="81" r="5" fill="#0578e7"/>
-<circle cx="316" cy="35" r="5" fill="#0578e7"/>
+<polyline points="82,195 183,164 242,124 284,80 316,33" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round"/>
+<circle cx="82" cy="195" r="5" fill="#0578e7"/>
+<circle cx="183" cy="164" r="5" fill="#0578e7"/>
+<circle cx="242" cy="124" r="5" fill="#0578e7"/>
+<circle cx="284" cy="80" r="5" fill="#0578e7"/>
+<circle cx="316" cy="33" r="5" fill="#0578e7"/>
 </g>
 <g class="m-bosonsamplingjl">
 <polyline points="183,177 242,138 284,88 316,39" fill="none" stroke="#795ffe" stroke-width="2" stroke-linejoin="round" stroke-dasharray="14 4"/>
@@ -48,7 +48,7 @@
 <text x="344" y="35" font-size="12" text-anchor="start" fill="#797979">cl-photonic 0.6.0</text>
 </g>
 <g class="m-openblackfire">
-<polyline points="324,35 334,46 340,46" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="324,33 334,46 340,46" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="344" y="50" font-size="12" text-anchor="start" fill="#797979">ours, 0.5.0</text>
 </g>
 <g class="m-bosonsamplingjl">

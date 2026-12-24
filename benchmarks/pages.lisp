@@ -41,7 +41,7 @@
   "The parts that say how the charts are read."
   '((:text "Every chart has a scale on which equal steps are equal factors. Only runs in SBCL are drawn, so anyone can repeat them with free software. Even on one kind of machine the same code moved by up to a factor of 2 between runs, so read only larger steps between versions as progress. The charts of what changed time two versions in turn, and find smaller ones. The published times are from other machines, and a factor below 4 between one of them and ours says little.")
     (:items "**A dot** is a time that was measured, or an exact simulator's published time."
-     "**A ring** is one of our times that is estimated from fewer runs, or a published time of a simulator that rounds its numbers."
+     "**A ring** is one of our times that is estimated from fewer runs, or a published time of a simulator that rounds its numbers, or of one where that was not checked."
      "**A triangle** is a limit that was passed: the time is more than that.")))
 
 (defun circuit-parts (circuit task published runs)

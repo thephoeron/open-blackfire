@@ -561,7 +561,13 @@ after 5 for :TIME."
 
 (deftest arithmetic-is-named
     (:suite pages
-     :claim "The heading of our column says exact for the register, and floating point for boson sampling, which cl-photonic does alone in double-floats")
+     :claim "The heading of our column says exact for the register, and floating point for what cl-photonic does in double-floats, alone or in the photonic back end")
+  (loop for (circuit numbers) in '((:ghz "exact") (:turns-deep-amplitudes "exact")
+                                   (:boson-sampling "floating point")
+                                   (:photon-sample "floating point")
+                                   (:photon-exact "floating point"))
+        do (expect-equal numbers (blackfire/benchmarks::our-numbers circuit)
+                         :description (string circuit)))
   (let ((run '((:lisp ("SBCL" "1.0")
                 :libraries (("open-blackfire" "0.2.0" nil) ("cl-photonic" "0.5.0" nil))))))
     (expect-equal "**open-blackfire 0.2.0**, exact, SBCL, run 1"
@@ -724,6 +730,92 @@ the middle of each in x and y."
                ("**bold** `a<b` & [" "<strong>bold</strong> <code>a&lt;b</code> &amp; [")
                ("2 * 3" "2 * 3"))
         do (expect-equal html (blackfire/benchmarks::html-text text))))
+
+(deftest headings-name-the-task
+    (:suite pages
+     :claim "The heading of a chart names its circuit and its task, and the number of qubits or photons when it is given")
+  (let ((ghz "GHZ states, every CNOT from the first qubit")
+        (bosons "Boson sampling, one photon in each mode")
+        (sample "one sample of every qubit or photon"))
+    (loop for (circuit task qubits heading)
+            in `((:ghz :state nil ,(format nil "~A: the final state" ghz))
+                 (:ghz :sample nil ,(format nil "~A: ~A" ghz sample))
+                 (:ghz :sample 1000 ,(format nil "~A, 1,000 qubits: ~A" ghz sample))
+                 (:boson-sampling :sample nil ,(format nil "~A: ~A" bosons sample))
+                 (:boson-sampling :sample 20 ,(format nil "~A, 20 photons: ~A" bosons sample)))
+          do (expect-equal heading (blackfire/benchmarks::chart-heading circuit task qubits)))))
+
+(defun mark-shapes (svg model)
+  "The shapes of the marks of MODEL, the name of a CSS class, in the string SVG: a list of :DOT,
+:RING and :TRIANGLE. The small dot before a name is none of them."
+  (let ((start (format nil "<g class=\"~A\">" model)) (inside nil))
+    (with-input-from-string (stream svg)
+      (loop for line = (read-line stream nil)
+            while line
+            do (cond ((string= start line) (setf inside t))
+                     ((string= "</g>" line) (setf inside nil)))
+            when (and inside (uiop:string-prefix-p "<polygon" line))
+              collect :triangle
+            when (and inside (search " r=\"5\"" line))
+              collect :dot
+            when (and inside (search " r=\"4\" fill=\"none\"" line))
+              collect :ring))))
+
+(deftest marks-follow-the-legend
+    (:suite pages
+     :claim "On the chart of strengths and on that of growth a measured time and one of an exact simulator is a dot, an estimated one of ours and one of a simulator that rounds or may round is a ring, and a passed limit is a triangle")
+  (let* ((published (loop for (name numbers time) in '(("Exact" :exact 1) ("Rounded" :floating-point 2)
+                                                       ("Unsure" :unknown 3)
+                                                       ("Slow" :floating-point ">3600"))
+                          collect (list :circuit :ghz :task :noisy-runs :simulator name
+                                        :numbers numbers :threads 1 :from :paper :place "Table 9"
+                                        :times `((21 ,time) (64 ,time)))))
+         (runs (loop for (version count) in '(("0.1.0" 100) ("0.2.0" 30000))
+                     collect (apply #'made-up-run "2026-01-01T00:00:00Z" version "SBCL"
+                                    (loop for qubits in '(21 64)
+                                          collect (list :workload :ghz :task :noisy-runs
+                                                        :qubits qubits :median 1/2 :runs count)))))
+         (expected '(("m-exact" :dot) ("m-rounded" :ring) ("m-unsure" :ring)
+                     ("m-slow" :triangle))))
+    (loop for run in runs for ours in '(:ring :dot)
+          for svg = (chart-svg (strengths-chart published run))
+          do (loop for (model shape) in (list* (list "m-openblackfire" ours) expected)
+                   do (expect-equal (list shape) (mark-shapes svg model) :description model)))
+    (let ((svg (chart-svg (growth-chart :ghz :noisy-runs published runs))))
+      (loop for (model shape) in expected
+            do (expect-equal (list shape shape) (mark-shapes svg model) :description model))
+      (expect-equal '(:dot :dot :ring :ring) (mark-shapes svg "m-openblackfire")))))
+
+(defun column-headings (lines)
+  "The cells of the first row of each table in LINES of Markdown, a list of lists of strings."
+  (loop for (line next) on lines
+        when (and next (uiop:string-prefix-p "| ---" next))
+          collect (mapcar (lambda (cell) (string-trim " " cell))
+                          (rest (butlast (uiop:split-string line :separator "|"))))))
+
+(deftest nothing-is-named-twice
+    (:suite pages
+     :claim "No two headings of a page and no two titles of images are the same, and no table repeats the heading of a column")
+  (let ((files (blackfire/benchmarks::checkout-pages)))
+    (flet ((lines (name) (cdr (assoc name files :test #'string=)))
+           (repeated (texts)
+             (remove-duplicates (loop for (text . others) on texts
+                                      when (member text others :test #'string=) collect text)
+                                :test #'string=)))
+      (loop for name in '("benchmarks/comparison.md" "docs/benchmarks.md")
+            for headings = (remove-if-not (lambda (line) (uiop:string-prefix-p "#" line))
+                                          (lines name))
+            for tables = (column-headings (lines name))
+            do (expect (rest headings) name)
+               (expect (rest tables) name)
+               (expect-equal '() (repeated headings) :description name)
+               (dolist (columns tables)
+                 (expect-equal '() (repeated columns) :description name)))
+      (loop for start in '("<title>" "<details class=\"circuit\"")
+            for found = (remove-if-not (lambda (line) (uiop:string-prefix-p start line))
+                                       (lines "docs/benchmarks-interactive.html"))
+            do (expect (rest found) start)
+               (expect-equal '() (repeated found) :description start)))))
 
 (defun counted (text lines)
   "How often TEXT occurs in LINES."

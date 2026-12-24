@@ -50,7 +50,7 @@ title: Benchmarks
 <p>Every chart has a scale on which equal steps are equal factors. Only runs in SBCL are drawn, so anyone can repeat them with free software. Even on one kind of machine the same code moved by up to a factor of 2 between runs, so read only larger steps between versions as progress. The charts of what changed time two versions in turn, and find smaller ones. The published times are from other machines, and a factor below 4 between one of them and ours says little.</p>
 <ul>
 <li><strong>A dot</strong> is a time that was measured, or an exact simulator's published time.</li>
-<li><strong>A ring</strong> is one of our times that is estimated from fewer runs, or a published time of a simulator that rounds its numbers.</li>
+<li><strong>A ring</strong> is one of our times that is estimated from fewer runs, or a published time of a simulator that rounds its numbers, or of one where that was not checked.</li>
 <li><strong>A triangle</strong> is a limit that was passed: the time is more than that.</li>
 </ul>
 <h2>Strengths and weaknesses</h2>
@@ -143,7 +143,7 @@ title: Benchmarks
 </g>
 <g class="m-ddsim">
 <g class="mark" tabindex="0"><circle cx="171" cy="38" r="11" fill="transparent"/>
-<circle cx="171" cy="38" r="5" fill="#038d25"/>
+<circle cx="171" cy="38" r="4" fill="none" stroke="#038d25" stroke-width="2"/>
 <text class="detail" x="492" y="23" font-size="12" text-anchor="end" fill="#797979">DDSIM: 0.30 s, 91 times best</text>
 </g>
 </g>
@@ -184,7 +184,7 @@ title: Benchmarks
 </g>
 <g class="m-ddsim">
 <g class="mark" tabindex="0"><circle cx="163" cy="96" r="11" fill="transparent"/>
-<circle cx="163" cy="96" r="5" fill="#038d25"/>
+<circle cx="163" cy="96" r="4" fill="none" stroke="#038d25" stroke-width="2"/>
 <text class="detail" x="492" y="81" font-size="12" text-anchor="end" fill="#797979">DDSIM: 0.30 s, 70 times best</text>
 </g>
 </g>
@@ -215,7 +215,7 @@ title: Benchmarks
 </g>
 <g class="m-ddsim">
 <g class="mark" tabindex="0"><circle cx="217" cy="154" r="11" fill="transparent"/>
-<circle cx="217" cy="154" r="5" fill="#038d25"/>
+<circle cx="217" cy="154" r="4" fill="none" stroke="#038d25" stroke-width="2"/>
 <text class="detail" x="492" y="139" font-size="12" text-anchor="end" fill="#797979">DDSIM: 0.87 s, 370 times best</text>
 </g>
 </g>
@@ -281,13 +281,13 @@ title: Benchmarks
 </g>
 <g class="m-ddsim">
 <g class="mark" tabindex="0"><circle cx="157" cy="270" r="11" fill="transparent"/>
-<circle cx="157" cy="270" r="5" fill="#038d25"/>
+<circle cx="157" cy="270" r="4" fill="none" stroke="#038d25" stroke-width="2"/>
 <text class="detail" x="492" y="255" font-size="12" text-anchor="end" fill="#797979">DDSIM: 0.26 s, 58 times best</text>
 </g>
 </g>
 <g class="m-wcflobdd">
 <g class="mark" tabindex="0"><circle cx="109" cy="270" r="11" fill="transparent"/>
-<circle cx="109" cy="270" r="5" fill="#795ffe"/>
+<circle cx="109" cy="270" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
 <text class="detail" x="492" y="255" font-size="12" text-anchor="end" fill="#797979">WCFLOBDD: 60 ms, 13 times best</text>
 </g>
 </g>
@@ -328,7 +328,7 @@ title: Benchmarks
 </g>
 <g class="m-wcflobdd">
 <g class="mark" tabindex="0"><circle cx="132" cy="328" r="11" fill="transparent"/>
-<circle cx="132" cy="328" r="5" fill="#795ffe"/>
+<circle cx="132" cy="328" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
 <text class="detail" x="492" y="313" font-size="12" text-anchor="end" fill="#797979">WCFLOBDD: 0.23 s, 27 times best</text>
 </g>
 </g>
@@ -361,25 +361,25 @@ title: Benchmarks
 </g>
 <g class="m-qiskitmps">
 <g class="mark" tabindex="0"><circle cx="144" cy="386" r="11" fill="transparent"/>
-<circle cx="144" cy="386" r="5" fill="#795ffe"/>
+<circle cx="144" cy="386" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
 <text class="detail" x="492" y="371" font-size="12" text-anchor="end" fill="#797979">Qiskit MPS: 20 ms, 39 times best</text>
 </g>
 </g>
 <g class="m-mimiqmps">
 <g class="mark" tabindex="0"><circle cx="82" cy="386" r="11" fill="transparent"/>
-<circle cx="82" cy="386" r="5" fill="#795ffe"/>
+<circle cx="82" cy="386" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
 <text class="detail" x="492" y="371" font-size="12" text-anchor="end" fill="#797979">MIMIQ MPS: 3.0 ms, 5.9 times best</text>
 </g>
 </g>
 <g class="m-quimbmps">
 <g class="mark" tabindex="0"><circle cx="359" cy="386" r="11" fill="transparent"/>
-<circle cx="359" cy="386" r="5" fill="#795ffe"/>
+<circle cx="359" cy="386" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
 <text class="detail" x="492" y="371" font-size="12" text-anchor="end" fill="#797979">Quimb MPS: 14 s, 28000 times best</text>
 </g>
 </g>
 <g class="m-qmatchateamps">
 <g class="mark" tabindex="0"><circle cx="306" cy="386" r="11" fill="transparent"/>
-<circle cx="306" cy="386" r="5" fill="#795ffe"/>
+<circle cx="306" cy="386" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
 <text class="detail" x="492" y="371" font-size="12" text-anchor="end" fill="#797979">QMatchaTea MPS: 2.8 s, 5600 times best</text>
 </g>
 </g>
@@ -420,7 +420,7 @@ title: Benchmarks
 </g>
 <g class="m-ddsimstochastic">
 <g class="mark" tabindex="0"><circle cx="24" cy="444" r="11" fill="transparent"/>
-<circle cx="24" cy="444" r="5" fill="#038d25"/>
+<circle cx="24" cy="444" r="4" fill="none" stroke="#038d25" stroke-width="2"/>
 <text class="detail" x="492" y="429" font-size="12" text-anchor="end" fill="#797979">DDSIM, stochastic: 2.7 s, 1.0 times best</text>
 </g>
 </g>
@@ -517,13 +517,13 @@ title: Benchmarks
 </g>
 <g class="m-bosonsamplingjl">
 <g class="mark" tabindex="0"><circle cx="41" cy="618" r="11" fill="transparent"/>
-<circle cx="41" cy="618" r="5" fill="#795ffe"/>
+<circle cx="41" cy="618" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
 <text class="detail" x="492" y="603" font-size="12" text-anchor="end" fill="#797979">BosonSampling.jl: 0.22 s, 1.7 times best</text>
 </g>
 </g>
 <g class="m-perceval">
 <g class="mark" tabindex="0"><circle cx="24" cy="618" r="11" fill="transparent"/>
-<circle cx="24" cy="618" r="5" fill="#795ffe"/>
+<circle cx="24" cy="618" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
 <text class="detail" x="492" y="603" font-size="12" text-anchor="end" fill="#797979">Perceval: 0.13 s, 1.0 times best</text>
 </g>
 </g>
@@ -587,7 +587,7 @@ title: Benchmarks
 </table></div>
 <h2>Progress and growth</h2>
 <p>For each circuit, our time in every version, and then the time against the number of qubits. The dashed lines are published times.</p>
-<details class="circuit" open><summary>GHZ states, every CNOT from the first qubit: qubits</summary>
+<details class="circuit" open><summary>GHZ states, every CNOT from the first qubit: the state, then the amplitude or probability of all zeros</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
 <title>Progress. GHZ states, every CNOT from the first qubit, 1,000 qubits: the state, then the amplitude or probability of all zeros</title>
@@ -663,7 +663,7 @@ title: Benchmarks
 </details>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="278" viewBox="0 0 500 278" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Growth. GHZ states, every CNOT from the first qubit: qubits</title>
+<title>Growth. GHZ states, every CNOT from the first qubit: the state, then the amplitude or probability of all zeros</title>
 <polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">0.1 ms</text>
 <polyline points="68,155 330,155" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -820,7 +820,7 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Bernstein-Vazirani, a hidden string of 1s: qubits</summary>
+<details class="circuit"><summary>Bernstein-Vazirani, a hidden string of 1s: the state, then the amplitude or probability of all zeros</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
 <title>Progress. Bernstein-Vazirani, a hidden string of 1s, 1,000 qubits: the state, then the amplitude or probability of all zeros</title>
@@ -894,7 +894,7 @@ title: Benchmarks
 </details>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="278" viewBox="0 0 500 278" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Growth. Bernstein-Vazirani, a hidden string of 1s: qubits</title>
+<title>Growth. Bernstein-Vazirani, a hidden string of 1s: the state, then the amplitude or probability of all zeros</title>
 <polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">0.1 ms</text>
 <polyline points="68,155 330,155" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -1051,7 +1051,7 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>GHZ states, every CNOT from the first qubit: qubits</summary>
+<details class="circuit"><summary>GHZ states, every CNOT from the first qubit: the final state</summary>
 <p>The papers don't say in which order the gates of their circuit come. Ours has every CNOT from the first qubit.</p>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
@@ -1098,7 +1098,7 @@ title: Benchmarks
 </details>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="278" viewBox="0 0 500 278" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Growth. GHZ states, every CNOT from the first qubit: qubits</title>
+<title>Growth. GHZ states, every CNOT from the first qubit: the final state</title>
 <polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">0.1 ms</text>
 <polyline points="68,145 330,145" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -1201,7 +1201,7 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Bernstein-Vazirani, a hidden string of 1s: qubits</summary>
+<details class="circuit"><summary>Bernstein-Vazirani, a hidden string of 1s: the final state</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
 <title>Progress. Bernstein-Vazirani, a hidden string of 1s, 1,000 qubits: the final state</title>
@@ -1241,7 +1241,7 @@ title: Benchmarks
 </details>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="278" viewBox="0 0 500 278" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Growth. Bernstein-Vazirani, a hidden string of 1s: qubits</title>
+<title>Growth. Bernstein-Vazirani, a hidden string of 1s: the final state</title>
 <polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">0.1 ms</text>
 <polyline points="68,155 330,155" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -1339,7 +1339,7 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>GHZ states, every CNOT from the first qubit: qubits</summary>
+<details class="circuit"><summary>GHZ states, every CNOT from the first qubit: one sample of every qubit or photon</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
 <title>Progress. GHZ states, every CNOT from the first qubit, 1,000 qubits: one sample of every qubit or photon</title>
@@ -1411,7 +1411,7 @@ title: Benchmarks
 </details>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="278" viewBox="0 0 500 278" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Growth. GHZ states, every CNOT from the first qubit: qubits</title>
+<title>Growth. GHZ states, every CNOT from the first qubit: one sample of every qubit or photon</title>
 <polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">0.1 ms</text>
 <polyline points="68,155 330,155" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -1595,7 +1595,7 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Bernstein-Vazirani, a hidden string of 1s: qubits</summary>
+<details class="circuit"><summary>Bernstein-Vazirani, a hidden string of 1s: one sample of every qubit or photon</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
 <title>Progress. Bernstein-Vazirani, a hidden string of 1s, 1,000 qubits: one sample of every qubit or photon</title>
@@ -1660,7 +1660,7 @@ title: Benchmarks
 </details>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="278" viewBox="0 0 500 278" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Growth. Bernstein-Vazirani, a hidden string of 1s: qubits</title>
+<title>Growth. Bernstein-Vazirani, a hidden string of 1s: one sample of every qubit or photon</title>
 <polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">0.1 ms</text>
 <polyline points="68,155 330,155" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -1817,7 +1817,7 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>GHZ states, every CNOT from the first qubit: qubits</summary>
+<details class="circuit"><summary>GHZ states, every CNOT from the first qubit: 1,000 samples</summary>
 <p>The papers don't say in which order the gates of their circuit come. Ours has every CNOT from the first qubit.</p>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
@@ -1887,7 +1887,7 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>GHZ states, every CNOT from the first qubit: qubits</summary>
+<details class="circuit"><summary>GHZ states, every CNOT from the first qubit: 30,000 noisy runs</summary>
 <p>The papers don't say in which order the gates of their circuit come. Ours has every CNOT from the first qubit.</p>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
@@ -1954,7 +1954,7 @@ title: Benchmarks
 </details>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="278" viewBox="0 0 500 278" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Growth. GHZ states, every CNOT from the first qubit: qubits</title>
+<title>Growth. GHZ states, every CNOT from the first qubit: 30,000 noisy runs</title>
 <polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">0.1 s</text>
 <polyline points="68,172 330,172" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -2162,7 +2162,7 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Linear networks of Z, CZ and CCZ gates, 7-local: qubits</summary>
+<details class="circuit"><summary>Linear networks of Z, CZ and CCZ gates, 7-local: the state, then the amplitude or probability of all zeros</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
 <title>Progress. Linear networks of Z, CZ and CCZ gates, 7-local, 40 qubits: the state, then the amplitude or probability of all zeros</title>
@@ -2208,7 +2208,7 @@ title: Benchmarks
 </details>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="278" viewBox="0 0 500 278" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Growth. Linear networks of Z, CZ and CCZ gates, 7-local: qubits</title>
+<title>Growth. Linear networks of Z, CZ and CCZ gates, 7-local: the state, then the amplitude or probability of all zeros</title>
 <polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">1 ms</text>
 <polyline points="68,155 330,155" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -2289,7 +2289,7 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Linear networks of Z, CZ and CCZ gates, 7-local: qubits</summary>
+<details class="circuit"><summary>Linear networks of Z, CZ and CCZ gates, 7-local: one sample of every qubit or photon</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
 <title>Progress. Linear networks of Z, CZ and CCZ gates, 7-local, 40 qubits: one sample of every qubit or photon</title>
@@ -2341,7 +2341,7 @@ title: Benchmarks
 </details>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="278" viewBox="0 0 500 278" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Growth. Linear networks of Z, CZ and CCZ gates, 7-local: qubits</title>
+<title>Growth. Linear networks of Z, CZ and CCZ gates, 7-local: one sample of every qubit or photon</title>
 <polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">10 ms</text>
 <polyline points="68,145 330,145" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -2441,7 +2441,7 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>GHZ states, each CNOT from the qubit before: qubits</summary>
+<details class="circuit"><summary>GHZ states, each CNOT from the qubit before: the final state</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
 <title>Progress. GHZ states, each CNOT from the qubit before, 1,000 qubits: the final state</title>
@@ -2499,7 +2499,7 @@ title: Benchmarks
 </details>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="278" viewBox="0 0 500 278" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Growth. GHZ states, each CNOT from the qubit before: qubits</title>
+<title>Growth. GHZ states, each CNOT from the qubit before: the final state</title>
 <polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">0.1 ms</text>
 <polyline points="68,145 330,145" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -2561,7 +2561,7 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Drawn Clifford circuits, 6 gates for each qubit: qubits</summary>
+<details class="circuit"><summary>Drawn Clifford circuits, 6 gates for each qubit: the final state</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
 <title>Progress. Drawn Clifford circuits, 6 gates for each qubit, 20 qubits: the final state</title>
@@ -2615,7 +2615,7 @@ title: Benchmarks
 </details>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="278" viewBox="0 0 500 278" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Growth. Drawn Clifford circuits, 6 gates for each qubit: qubits</title>
+<title>Growth. Drawn Clifford circuits, 6 gates for each qubit: the final state</title>
 <polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">10 us</text>
 <polyline points="68,155 330,155" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -2763,7 +2763,7 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Drawn circuits with turns, 6 gates for each qubit: qubits</summary>
+<details class="circuit"><summary>Drawn circuits with turns, 6 gates for each qubit: the final state</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
 <title>Progress. Drawn circuits with turns, 6 gates for each qubit, 20 qubits: the final state</title>
@@ -2815,7 +2815,7 @@ title: Benchmarks
 </details>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="278" viewBox="0 0 500 278" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Growth. Drawn circuits with turns, 6 gates for each qubit: qubits</title>
+<title>Growth. Drawn circuits with turns, 6 gates for each qubit: the final state</title>
 <polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">0.1 ms</text>
 <polyline points="68,145 330,145" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -2963,7 +2963,7 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Drawn circuits with turns, 20 gates for each qubit: qubits</summary>
+<details class="circuit"><summary>Drawn circuits with turns, 20 gates for each qubit: the final state</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
 <title>Progress. Drawn circuits with turns, 20 gates for each qubit, 7 qubits: the final state</title>
@@ -3019,7 +3019,7 @@ title: Benchmarks
 </details>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="278" viewBox="0 0 500 278" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Growth. Drawn circuits with turns, 20 gates for each qubit: qubits</title>
+<title>Growth. Drawn circuits with turns, 20 gates for each qubit: the final state</title>
 <polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">0.1 ms</text>
 <polyline points="68,145 330,145" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -3116,7 +3116,7 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Drawn circuits with turns, 20 gates for each qubit, every amplitude kept: qubits</summary>
+<details class="circuit"><summary>Drawn circuits with turns, 20 gates for each qubit, every amplitude kept: the final state</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
 <title>Progress. Drawn circuits with turns, 20 gates for each qubit, every amplitude kept, 16 qubits: the final state</title>
@@ -3146,7 +3146,7 @@ title: Benchmarks
 </details>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="278" viewBox="0 0 500 278" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Growth. Drawn circuits with turns, 20 gates for each qubit, every amplitude kept: qubits</title>
+<title>Growth. Drawn circuits with turns, 20 gates for each qubit, every amplitude kept: the final state</title>
 <polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">0.1 ms</text>
 <polyline points="68,145 330,145" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -3231,7 +3231,7 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Photonic back end, one sample: qubits</summary>
+<details class="circuit"><summary>Photonic back end, one sample: one sample of every qubit or photon</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
 <title>Progress. Photonic back end, one sample, 20 qubits: one sample of every qubit or photon</title>
@@ -3272,15 +3272,15 @@ title: Benchmarks
 <details><summary>The numbers</summary>
 <div class="wide"><table>
 <tr><th>Simulator</th><th>Seconds</th><th>Numbers</th><th>From</th></tr>
-<tr><td><strong>open-blackfire 0.3.0</strong></td><td>0.97</td><td>exact</td><td>2026-12-23</td></tr>
-<tr><td><strong>open-blackfire 0.4.0</strong></td><td>1.1</td><td>exact</td><td>2026-12-23</td></tr>
-<tr><td><strong>open-blackfire 0.5.0</strong></td><td>0.94</td><td>exact</td><td>2026-12-23</td></tr>
-<tr><td><strong>open-blackfire 0.6.0</strong></td><td>1.0</td><td>exact</td><td>2026-12-24</td></tr>
+<tr><td><strong>open-blackfire 0.3.0</strong></td><td>0.97</td><td>floating point</td><td>2026-12-23</td></tr>
+<tr><td><strong>open-blackfire 0.4.0</strong></td><td>1.1</td><td>floating point</td><td>2026-12-23</td></tr>
+<tr><td><strong>open-blackfire 0.5.0</strong></td><td>0.94</td><td>floating point</td><td>2026-12-23</td></tr>
+<tr><td><strong>open-blackfire 0.6.0</strong></td><td>1.0</td><td>floating point</td><td>2026-12-24</td></tr>
 </table></div>
 </details>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="278" viewBox="0 0 500 278" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Growth. Photonic back end, one sample: qubits</title>
+<title>Growth. Photonic back end, one sample: one sample of every qubit or photon</title>
 <polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">1 ms</text>
 <polyline points="68,162 330,162" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -3363,7 +3363,7 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Photonic back end, exact distribution: qubits</summary>
+<details class="circuit"><summary>Photonic back end, exact distribution: the probability of every outcome</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
 <title>Progress. Photonic back end, exact distribution, 5 qubits: the probability of every outcome</title>
@@ -3404,15 +3404,15 @@ title: Benchmarks
 <details><summary>The numbers</summary>
 <div class="wide"><table>
 <tr><th>Simulator</th><th>Seconds</th><th>Numbers</th><th>From</th></tr>
-<tr><td><strong>open-blackfire 0.3.0</strong></td><td>0.99</td><td>exact</td><td>2026-12-23</td></tr>
-<tr><td><strong>open-blackfire 0.4.0</strong></td><td>1.1</td><td>exact</td><td>2026-12-23</td></tr>
-<tr><td><strong>open-blackfire 0.5.0</strong></td><td>0.96</td><td>exact</td><td>2026-12-23</td></tr>
-<tr><td><strong>open-blackfire 0.6.0</strong></td><td>1.4</td><td>exact</td><td>2026-12-24</td></tr>
+<tr><td><strong>open-blackfire 0.3.0</strong></td><td>0.99</td><td>floating point</td><td>2026-12-23</td></tr>
+<tr><td><strong>open-blackfire 0.4.0</strong></td><td>1.1</td><td>floating point</td><td>2026-12-23</td></tr>
+<tr><td><strong>open-blackfire 0.5.0</strong></td><td>0.96</td><td>floating point</td><td>2026-12-23</td></tr>
+<tr><td><strong>open-blackfire 0.6.0</strong></td><td>1.4</td><td>floating point</td><td>2026-12-24</td></tr>
 </table></div>
 </details>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="278" viewBox="0 0 500 278" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Growth. Photonic back end, exact distribution: qubits</title>
+<title>Growth. Photonic back end, exact distribution: the probability of every outcome</title>
 <polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">1 ms</text>
 <polyline points="68,162 330,162" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -3486,7 +3486,7 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Boson sampling, one photon in each mode: photons</summary>
+<details class="circuit"><summary>Boson sampling, one photon in each mode: one sample of every qubit or photon</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
 <title>Progress. Boson sampling, one photon in each mode, 20 photons: one sample of every qubit or photon</title>
@@ -3532,7 +3532,7 @@ title: Benchmarks
 </details>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="278" viewBox="0 0 500 278" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Growth. Boson sampling, one photon in each mode: photons</title>
+<title>Growth. Boson sampling, one photon in each mode: one sample of every qubit or photon</title>
 <polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">10 us</text>
 <polyline points="68,155 330,155" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -3570,26 +3570,26 @@ title: Benchmarks
 </g>
 </g>
 <g class="m-openblackfire">
-<polyline points="82,194 183,165 242,125 284,81 316,35" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round"/>
-<g class="mark" tabindex="0"><circle cx="82" cy="194" r="11" fill="transparent"/>
-<circle cx="82" cy="194" r="5" fill="#0578e7"/>
-<text class="detail" x="8" y="270" font-size="12" text-anchor="start" font-weight="700" fill="#797979">ours, 0.5.0, 5 photons: 41 us</text>
+<polyline points="82,195 183,164 242,124 284,80 316,33" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round"/>
+<g class="mark" tabindex="0"><circle cx="82" cy="195" r="11" fill="transparent"/>
+<circle cx="82" cy="195" r="5" fill="#0578e7"/>
+<text class="detail" x="8" y="270" font-size="12" text-anchor="start" font-weight="700" fill="#797979">ours, 0.5.0, 5 photons: 39 us</text>
 </g>
-<g class="mark" tabindex="0"><circle cx="183" cy="165" r="11" fill="transparent"/>
-<circle cx="183" cy="165" r="5" fill="#0578e7"/>
-<text class="detail" x="8" y="270" font-size="12" text-anchor="start" font-weight="700" fill="#797979">ours, 0.5.0, 10 photons: 0.45 ms</text>
+<g class="mark" tabindex="0"><circle cx="183" cy="164" r="11" fill="transparent"/>
+<circle cx="183" cy="164" r="5" fill="#0578e7"/>
+<text class="detail" x="8" y="270" font-size="12" text-anchor="start" font-weight="700" fill="#797979">ours, 0.5.0, 10 photons: 0.47 ms</text>
 </g>
-<g class="mark" tabindex="0"><circle cx="242" cy="125" r="11" fill="transparent"/>
-<circle cx="242" cy="125" r="5" fill="#0578e7"/>
-<text class="detail" x="8" y="270" font-size="12" text-anchor="start" font-weight="700" fill="#797979">ours, 0.5.0, 15 photons: 11 ms</text>
+<g class="mark" tabindex="0"><circle cx="242" cy="124" r="11" fill="transparent"/>
+<circle cx="242" cy="124" r="5" fill="#0578e7"/>
+<text class="detail" x="8" y="270" font-size="12" text-anchor="start" font-weight="700" fill="#797979">ours, 0.5.0, 15 photons: 12 ms</text>
 </g>
-<g class="mark" tabindex="0"><circle cx="284" cy="81" r="11" fill="transparent"/>
-<circle cx="284" cy="81" r="5" fill="#0578e7"/>
-<text class="detail" x="8" y="270" font-size="12" text-anchor="start" font-weight="700" fill="#797979">ours, 0.5.0, 20 photons: 0.39 s</text>
+<g class="mark" tabindex="0"><circle cx="284" cy="80" r="11" fill="transparent"/>
+<circle cx="284" cy="80" r="5" fill="#0578e7"/>
+<text class="detail" x="8" y="270" font-size="12" text-anchor="start" font-weight="700" fill="#797979">ours, 0.5.0, 20 photons: 0.42 s</text>
 </g>
-<g class="mark" tabindex="0"><circle cx="316" cy="35" r="11" fill="transparent"/>
-<circle cx="316" cy="35" r="5" fill="#0578e7"/>
-<text class="detail" x="8" y="270" font-size="12" text-anchor="start" font-weight="700" fill="#797979">ours, 0.5.0, 25 photons: 15 s</text>
+<g class="mark" tabindex="0"><circle cx="316" cy="33" r="11" fill="transparent"/>
+<circle cx="316" cy="33" r="5" fill="#0578e7"/>
+<text class="detail" x="8" y="270" font-size="12" text-anchor="start" font-weight="700" fill="#797979">ours, 0.5.0, 25 photons: 19 s</text>
 </g>
 </g>
 <g class="m-bosonsamplingjl">
@@ -3635,7 +3635,7 @@ title: Benchmarks
 <text x="344" y="35" font-size="12" text-anchor="start" fill="#797979">cl-photonic 0.6.0</text>
 </g>
 <g class="m-openblackfire">
-<polyline points="324,35 334,46 340,46" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="324,33 334,46 340,46" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="344" y="50" font-size="12" text-anchor="start" fill="#797979">ours, 0.5.0</text>
 </g>
 <g class="m-bosonsamplingjl">
@@ -3650,12 +3650,12 @@ title: Benchmarks
 </div>
 <details><summary>The numbers</summary>
 <div class="wide"><table>
-<tr><th>Photons</th><th>cl-photonic 0.5.0</th><th>cl-photonic 0.5.0</th><th>cl-photonic 0.6.0</th><th>cl-photonic 0.6.0</th><th>BosonSampling.jl</th><th>Perceval</th></tr>
-<tr><td>5</td><td>0.000041</td><td>0.000039</td><td>0.000038</td><td>0.000041</td><td></td><td></td></tr>
-<tr><td>10</td><td>0.00045</td><td>0.00047</td><td>0.00043</td><td>0.00054</td><td>0.00017</td><td>0.00028</td></tr>
-<tr><td>15</td><td>0.011</td><td>0.012</td><td>0.010</td><td>0.017</td><td>0.004</td><td>0.0029</td></tr>
-<tr><td>20</td><td>0.39</td><td>0.42</td><td>0.37</td><td>0.62</td><td>0.22</td><td>0.13</td></tr>
-<tr><td>25</td><td>15</td><td>19</td><td>14</td><td>21</td><td>11</td><td>5.5</td></tr>
+<tr><th>Photons</th><th>cl-photonic 0.5.0</th><th>cl-photonic 0.6.0</th><th>BosonSampling.jl</th><th>Perceval</th></tr>
+<tr><td>5</td><td>0.000039</td><td>0.000041</td><td></td><td></td></tr>
+<tr><td>10</td><td>0.00047</td><td>0.00054</td><td>0.00017</td><td>0.00028</td></tr>
+<tr><td>15</td><td>0.012</td><td>0.017</td><td>0.004</td><td>0.0029</td></tr>
+<tr><td>20</td><td>0.42</td><td>0.62</td><td>0.22</td><td>0.13</td></tr>
+<tr><td>25</td><td>19</td><td>21</td><td>11</td><td>5.5</td></tr>
 </table></div>
 </details>
 </details>

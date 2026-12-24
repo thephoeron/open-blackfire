@@ -75,7 +75,7 @@
 <circle cx="106" cy="38" r="5" fill="#e11f97"/>
 </g>
 <g class="m-ddsim">
-<circle cx="171" cy="38" r="5" fill="#038d25"/>
+<circle cx="171" cy="38" r="4" fill="none" stroke="#038d25" stroke-width="2"/>
 </g>
 <text x="8" y="81" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Bernstein-Vazirani, 1,000 qubits, one amplitude</text>
 <g class="m-openblackfire">
@@ -104,7 +104,7 @@
 <circle cx="150" cy="96" r="5" fill="#e11f97"/>
 </g>
 <g class="m-ddsim">
-<circle cx="163" cy="96" r="5" fill="#038d25"/>
+<circle cx="163" cy="96" r="4" fill="none" stroke="#038d25" stroke-width="2"/>
 </g>
 <text x="8" y="139" font-size="12" text-anchor="start" font-weight="700" fill="#797979">GHZ, 1,000 qubits, the state</text>
 <g class="m-openblackfire">
@@ -126,7 +126,7 @@
 <circle cx="221" cy="154" r="5" fill="#cd5400"/>
 </g>
 <g class="m-ddsim">
-<circle cx="217" cy="154" r="5" fill="#038d25"/>
+<circle cx="217" cy="154" r="4" fill="none" stroke="#038d25" stroke-width="2"/>
 </g>
 <text x="8" y="197" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Bernstein-Vazirani, 1,000 qubits, the state</text>
 <g class="m-openblackfire">
@@ -174,10 +174,10 @@
 <circle cx="145" cy="270" r="5" fill="#e11f97"/>
 </g>
 <g class="m-ddsim">
-<circle cx="157" cy="270" r="5" fill="#038d25"/>
+<circle cx="157" cy="270" r="4" fill="none" stroke="#038d25" stroke-width="2"/>
 </g>
 <g class="m-wcflobdd">
-<circle cx="109" cy="270" r="5" fill="#795ffe"/>
+<circle cx="109" cy="270" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
 </g>
 <text x="8" y="313" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Bernstein-Vazirani, 1,000 qubits, one sample</text>
 <g class="m-openblackfire">
@@ -206,7 +206,7 @@
 <circle cx="156" cy="328" r="5" fill="#e11f97"/>
 </g>
 <g class="m-wcflobdd">
-<circle cx="132" cy="328" r="5" fill="#795ffe"/>
+<circle cx="132" cy="328" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
 </g>
 <text x="8" y="371" font-size="12" text-anchor="start" font-weight="700" fill="#797979">GHZ, 100 qubits, 1,000 samples</text>
 <g class="m-openblackfire">
@@ -233,16 +233,16 @@
 <circle cx="24" cy="386" r="5" fill="#0578e7"/>
 </g>
 <g class="m-qiskitmps">
-<circle cx="144" cy="386" r="5" fill="#795ffe"/>
+<circle cx="144" cy="386" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
 </g>
 <g class="m-mimiqmps">
-<circle cx="82" cy="386" r="5" fill="#795ffe"/>
+<circle cx="82" cy="386" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
 </g>
 <g class="m-quimbmps">
-<circle cx="359" cy="386" r="5" fill="#795ffe"/>
+<circle cx="359" cy="386" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
 </g>
 <g class="m-qmatchateamps">
-<circle cx="306" cy="386" r="5" fill="#795ffe"/>
+<circle cx="306" cy="386" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
 </g>
 <text x="8" y="429" font-size="12" text-anchor="start" font-weight="700" fill="#797979">GHZ, 64 qubits, 30,000 noisy runs</text>
 <g class="m-ddsimstochastic">
@@ -271,7 +271,7 @@
 <polygon points="259,438 265,449 253,449" fill="#795ffe"/>
 </g>
 <g class="m-ddsimstochastic">
-<circle cx="24" cy="444" r="5" fill="#038d25"/>
+<circle cx="24" cy="444" r="4" fill="none" stroke="#038d25" stroke-width="2"/>
 </g>
 <text x="8" y="487" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Linear networks, 40 qubits, one amplitude</text>
 <g class="m-feynmandd">
@@ -341,9 +341,9 @@
 <circle cx="75" cy="618" r="5" fill="#0578e7"/>
 </g>
 <g class="m-bosonsamplingjl">
-<circle cx="41" cy="618" r="5" fill="#795ffe"/>
+<circle cx="41" cy="618" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
 </g>
 <g class="m-perceval">
-<circle cx="24" cy="618" r="5" fill="#795ffe"/>
+<circle cx="24" cy="618" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
 </g>
 </svg>
