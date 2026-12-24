@@ -12,7 +12,7 @@
   (:documentation "The gate NAME, for ANGLES if it takes any. A gate is a name of itself. A
 method with an EQL specializer on NAME adds a gate, and one that takes angles also needs a
 method on GATE-ANGLE-COUNT. Signals an OPERATION-ERROR for an unknown name or a wrong angle,
-and INEXACT-OPERATION for a gate that no complex rational matrix gives."))
+and INEXACT-OPERATION for a gate that no exact matrix gives."))
 
 (defgeneric gate-angle-count (name)
   (:documentation "The number of angles that the gate NAME takes, 0 unless a method says more. An
@@ -23,7 +23,7 @@ operation needs it to tell its angles from its qubits.")
     0))
 
 (defparameter *gate-names*
-  '(:id :x :y :z :h :s :sdg :sqrt-x :phase :rx :ry :rz :u3 :swap :sqrt-swap :ising :cnot :cz
+  '(:id :x :y :z :h :s :sdg :t :tdg :sqrt-x :phase :rx :ry :rz :u3 :swap :sqrt-swap :ising :cnot :cz :ch
     :barenco :toffoli :fredkin :nand :deutsch)
   "The names of the gates in this file.")
 
@@ -106,14 +106,6 @@ NAME takes."
   "NAME itself."
   (%without-angles name angles name))
 
-(defmethod find-gate ((name (eql :t)) &rest angles)
-  "Refuse T."
-  (%refuse-inexact (cons name angles) "T needs the root of 2, which no multiple of its matrix avoids"))
-
-(defmethod find-gate ((name (eql :tdg)) &rest angles)
-  "Refuse the inverse of T."
-  (%refuse-inexact (cons name angles) "the inverse of T needs the root of 2, which no multiple of its matrix avoids"))
-
 ;;; One qubit
 
 (defmethod find-gate ((name (eql :id)) &rest angles)
@@ -143,6 +135,18 @@ NAME takes."
 (defmethod find-gate ((name (eql :sdg)) &rest angles)
   "The inverse of S."
   (%without-angles name angles (load-time-value (make-gate #2A((1 0) (0 #C(0 -1)))))))
+
+(defmethod find-gate ((name (eql :t)) &rest angles)
+  "T, the root of S, with exp(i pi/4) = (1 + i)/2 times the root of 2 on |1>."
+  (%without-angles name angles
+                   (load-time-value
+                    (make-gate (%matrix '(1 0) (list 0 (make-root-two-number 0 #C(1/2 1/2))))))))
+
+(defmethod find-gate ((name (eql :tdg)) &rest angles)
+  "The inverse of T."
+  (%without-angles name angles
+                   (load-time-value
+                    (make-gate (%matrix '(1 0) (list 0 (make-root-two-number 0 #C(1/2 -1/2))))))))
 
 (defmethod find-gate ((name (eql :sqrt-x)) &rest angles)
   "The root of X, times 2."
@@ -235,6 +239,11 @@ first entry real."
   "Z with a control."
   (%without-angles name angles
                    (load-time-value (controlled-gate (make-gate #2A((1 0) (0 -1)))))))
+
+(defmethod find-gate ((name (eql :ch)) &rest angles)
+  "Hadamard with a control."
+  (%without-angles name angles
+                   (load-time-value (controlled-gate (make-gate #2A((1 1) (1 -1)))))))
 
 (defmethod gate-angle-count ((name (eql :barenco)))
   "Three angles."

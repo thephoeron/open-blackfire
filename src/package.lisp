@@ -37,6 +37,19 @@ system is in BLACKFIRE/REGISTER, and each back end is in a package of its own.")
                 #:transform #:transform-in-turn
                 #:draw-values
                 #:mix-states
+                #:root-two-number
+                #:make-root-two-number
+                #:exact-rational-part
+                #:exact-root-part
+                #:exact-sum
+                #:exact-difference
+                #:exact-product
+                #:exact-quotient
+                #:exact-conjugate
+                #:exact-equal-p
+                #:exact-less-p
+                #:exact-sign
+                #:exact-floor
                 #:hyperlattice-error)
   (:import-from #:cl-isaac
                 #:make-isaac-ctx
@@ -86,5 +99,5 @@ system is in BLACKFIRE/REGISTER, and each back end is in a package of its own.")
 
 (setf (documentation (find-package '#:blackfire/register) t)
       "A register of qubits on a projection hyperlattice of HYPERLATTICES, with
-the quantum gates that are exact over the complex rationals, measurement, and noise with
-exact chances.")
+the quantum gates that are exact over the complex rationals and the root of 2, measurement, and
+noise with exact chances.")

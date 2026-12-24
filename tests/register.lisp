@@ -165,7 +165,8 @@ half of each. For :H it is the root of 2 times the unitary matrix."
     (:phase 1 1) (:rx 1 1) (:ry 1 1) (:rz 1 1) (:u3 1 3)
     (:swap 2 0) (:sqrt-swap 2 0) (:ising 2 1) (:cnot 2 0) (:cz 2 0) (:barenco 2 3)
     (:toffoli 3 0) (:fredkin 3 0) (:nand 3 0) (:deutsch 3 1))
-  "Each gate with its number of qubits and of angles, as the documentation says.")
+  "Each gate with complex rational entries, with its number of qubits and of angles, as the
+documentation says. Those with the root of 2 are in root-two.lisp.")
 
 ;;; ------------------------------------------------------------------
 ;;; Drawn operations
@@ -313,7 +314,10 @@ rational."
 (deftest gates-have-textbook-matrices
     (:suite register-checks
      :claim "Every gate, for angles 0, a quarter turn, a half turn and two others, has a positive multiple of its textbook matrix, phase included, and the names are those documented")
-  (expect-equal (mapcar #'first *signatures*) (gate-names))
+  (expect-equal '(:id :x :y :z :h :s :sdg :t :tdg :sqrt-x :phase :rx :ry :rz :u3 :swap :sqrt-swap
+                  :ising :cnot :cz :ch :barenco :toffoli :fredkin :nand :deutsch)
+                (gate-names))
+  (expect-equal '(:t :tdg :ch) (remove-if (lambda (name) (assoc name *signatures*)) (gate-names)))
   (loop for (name arity number) in *signatures*
         do (dolist (angles (if (zerop number)
                                '(())
@@ -449,10 +453,10 @@ rational."
   "Malformed operations on 3 qubits, with what is wrong.")
 
 (defparameter *inexact*
-  '((:t 0) (:tdg 1) (:rx 0 1) (:ry 0 0.5) (:rz 0 1/3) (:phase 0 -2d0)
-    (:controlled (0) (:h 1)) (:controlled (0 2) (:rx 1 (:half-tangent 1)))
-    (:controlled (0) (:t 1)))
-  "Operations on 3 qubits that no complex rational matrix gives.")
+  '((:rx 0 1) (:ry 0 0.5) (:rz 0 1/3) (:phase 0 -2d0)
+    (:controlled (0) (:ry 1 (:half-tangent 2))) (:controlled (0 2) (:rx 1 (:half-tangent 1/2)))
+    (:controlled (0) (:rx 1 1)))
+  "Operations on 3 qubits that no exact matrix gives.")
 
 (deftest malformed-operations-are-refused
     (:suite register-checks
@@ -466,8 +470,8 @@ rational."
   (dolist (operation *inexact*)
     (expect-signals inexact-operation (operation-maps operation 3)
                     :description (format nil "~S is refused" operation)))
-  (let ((condition (handler-case (operation-maps '(:t 0) 1) (operation-error (c) c))))
-    (expect-equal '(:t 0) (operation-error-operation condition))
+  (let ((condition (handler-case (operation-maps '(:rx 0 1) 1) (operation-error (c) c))))
+    (expect-equal '(:rx 0 1) (operation-error-operation condition))
     (expect (search (operation-error-reason condition) (princ-to-string condition))))
   (dolist (count '(0 -1 1/2 "2" nil))
     (expect-signals operation-error (make-register count))
@@ -478,7 +482,7 @@ rational."
      :claim "A circuit with a malformed or inexact operation anywhere, or that is no list, leaves the register as it was")
   (let* ((register (run-circuit (make-register 2) '((:h 0))))
          (before (register-hyperlattice register)))
-    (dolist (circuit '(((:x 0) (:t 0)) ((:x 0) (:x 1) (:x 2)) ((:x 0) . (:x 1)) :x))
+    (dolist (circuit '(((:x 0) (:rx 0 1)) ((:x 0) (:x 1) (:x 2)) ((:x 0) . (:x 1)) :x))
       (expect-signals operation-error (run-circuit register circuit))
       (expect (eq before (register-hyperlattice register)) (format nil "~S" circuit)))
     (expect-signals operation-error (apply-operation register '(:x 2)))
@@ -509,14 +513,16 @@ rational."
         (expect (equalp (whole-matrix map 4) (embedded matrix qubits 4))
                 (format nil "~S" operation))))))
 
-(deftest controls-need-a-rational-root
+(deftest controls-need-an-exact-root
     (:suite register-checks :trials 200 :evidence (:max-failure-rate 1/50)
-     :claim "A turn with tan(A/2) = p/q takes a control exactly when p^2 + q^2 is a square, and is refused as inexact otherwise")
+     :claim "A turn with tan(A/2) = p/q takes a control exactly when p^2 + q^2 is a square or twice a square, and is refused as inexact otherwise")
   (with-factors ((p (integers -24 24)) (q (integers 1 24)) (name (one-of '(:rx :ry :rz))))
-    (let ((operation `(:controlled (0) (,name 1 (:half-tangent ,(/ p q)))))
-          (sum (+ (* p p) (* q q))))
-      (observe :square (= sum (expt (isqrt sum) 2)))
-      (if (= sum (expt (isqrt sum) 2))
+    (let* ((operation `(:controlled (0) (,name 1 (:half-tangent ,(/ p q)))))
+           (sum (+ (* p p) (* q q)))
+           (exact (or (= sum (expt (isqrt sum) 2))
+                      (= sum (* 2 (expt (isqrt (floor sum 2)) 2))))))
+      (observe :exact exact)
+      (if exact
           (expect-equal 1 (car (first (operation-maps operation 2))))
           (expect-signals inexact-operation (operation-maps operation 2))))))
 

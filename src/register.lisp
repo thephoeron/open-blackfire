@@ -19,8 +19,9 @@
   (:documentation "The number of qubits of REGISTER."))
 
 (defgeneric register-hyperlattice (register)
-  (:documentation "The PROJECTION-QUANTUM-HYPERLATTICE of HYPERLATTICES that holds the events and the
-present state of REGISTER. No later operation changes it."))
+  (:documentation "The structure of HYPERLATTICES that holds the events and the present state of
+REGISTER: a PROJECTION-QUANTUM-HYPERLATTICE, or a ROOT-TWO-QUANTUM-HYPERLATTICE after a gate such as T.
+Both are quantum hyperlattices with the same events. No later operation changes it."))
 
 (defgeneric register-order (register)
   (:documentation "A fresh list of the qubits of REGISTER, in the order of the factors of its
@@ -162,7 +163,7 @@ state is NIL when the probability is 0."
       (handler-case (transform map hyperlattice)
         ;; MAP is on the factors of HYPERLATTICE, so only a state that goes to 0 is refused.
         (hyperlattice-error () (values nil 0)))
-    (values new (* weight trace))))
+    (values new (exact-product weight trace))))
 
 (defun %outcomes (hyperlattice maps)
   "The outcomes that can happen, for MAPS, a list of conses (WEIGHT . MAP)."
@@ -176,14 +177,17 @@ that is 0."
   (let ((mean nil)
         (total 0))
     (loop for (probability . new) in (%outcomes hyperlattice maps)
-          do (incf total probability)
-             (setf mean (if mean (mix-states new mean (/ probability total)) new)))
+          do (setf total (exact-sum total probability)
+                   mean (if mean
+                            (mix-states new mean (exact-quotient probability total))
+                            new)))
     (values mean total)))
 
 (defun %one-drawn (probabilities register)
   "The position of one of PROBABILITIES, drawn, and their sum, which is not 0."
-  (let ((total (reduce #'+ probabilities)))
-    (values (%draw (loop for probability in probabilities collect (/ probability total))
+  (let ((total (%sum probabilities)))
+    (values (%draw (loop for probability in probabilities
+                         collect (exact-quotient probability total))
                    (%generator register))
             total)))
 
@@ -210,9 +214,9 @@ have. Otherwise NIL. The weight makes the probability that of all MAPS."
       (multiple-value-bind (position total)
           (%one-drawn (loop for (weight) in maps
                             for factor in factors
-                            collect (* weight factor))
+                            collect (exact-product weight factor))
                       register)
-        (cons (/ total (nth position factors)) (cdr (nth position maps)))))))
+        (cons (exact-quotient total (nth position factors)) (cdr (nth position maps)))))))
 
 ;;; Circuits
 
@@ -261,7 +265,8 @@ all of them. The state is NIL when that is 0."
                                        hyperlattice)
         ;; The maps are on the factors of HYPERLATTICE, so only a state that goes to 0 is refused.
         (hyperlattice-error () (values nil 0)))
-    (values new (* trace (reduce #'* steps :key (lambda (step) (car (first (step-maps step)))))))))
+    (values new (reduce #'exact-product steps :key (lambda (step) (car (first (step-maps step))))
+                                             :initial-value trace))))
 
 (defun %impossible-step (hyperlattice steps)
   "The first of STEPS, which have one outcome left each, that takes the state of HYPERLATTICE to 0."
@@ -286,7 +291,7 @@ between two others are done in one call. Check every operation first, and set th
                  (%refuse (step-operation (funcall impossible))
                           "no outcome of it can happen in the state before it"))
                (setf hyperlattice new
-                     success (* success probability)))
+                     success (exact-product success probability)))
              (catch-up ()
                (when settled
                  (let ((run (reverse settled)))
@@ -363,7 +368,8 @@ probability and the state that belongs to them."
                              (lambda (number probabilities)
                                (declare (ignore number))
                                (let ((bit (%draw probabilities (%generator register))))
-                                 (setf probability (* probability (nth bit probabilities)))
+                                 (setf probability (exact-product probability
+                                                                (nth bit probabilities)))
                                  (list (- 1 bit) bit)))))
          (bits (car (first found))))
     (values bits
@@ -393,7 +399,7 @@ probability and the state that belongs to them."
     (dolist (run runs)
       (multiple-value-bind (bits probability new) (%measured register hyperlattice run)
         (push bits found)
-        (setf product (* product probability)
+        (setf product (exact-product product probability)
               hyperlattice new)))
     (setf (slot-value register 'hyperlattice) hyperlattice)
     (values (funcall (%in-order-of factors (reduce #'append runs :from-end t))

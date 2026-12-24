@@ -215,7 +215,7 @@
 (deftest wrong-circuits-get-no-order
     (:suite order-checks
      :claim "SUGGEST-ORDER refuses what RUN-CIRCUIT refuses, and a number of qubits that is none")
-  (dolist (circuit '(((:cnot 0 3)) ((:warp 0)) ((:t 0)) :all ((:cnot 0 1) (:h))))
+  (dolist (circuit '(((:cnot 0 3)) ((:warp 0)) ((:rx 0 1)) :all ((:cnot 0 1) (:h))))
     (expect-signals operation-error (suggest-order circuit 3)))
   (dolist (count '(0 -1 1/2 nil))
     (expect-signals operation-error (suggest-order '() count))))

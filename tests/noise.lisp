@@ -366,14 +366,14 @@ a list of an operation and a function that takes a density matrix to the one aft
 
 (deftest wrong-noise-is-refused
     (:suite noise-checks
-     :claim "Malformed noise signals an OPERATION-ERROR about the operation, a float or a rate without a rational root signals INEXACT-OPERATION, and MAKE-QUANTUM-OPERATION refuses what is no list of outcomes")
+     :claim "Malformed noise signals an OPERATION-ERROR about the operation, a float or a rate without an exact root signals INEXACT-OPERATION, and MAKE-QUANTUM-OPERATION refuses what is no list of outcomes")
   (dolist (operation *malformed-noise*)
     (let ((condition (handler-case (progn (operation-maps operation 3) nil)
                        (operation-error (c) c))))
       (expect condition (format nil "~S is refused" operation))
       (expect (not (typep condition 'inexact-operation)) (format nil "~S is not inexact" operation))
       (expect-equal operation (operation-error-operation condition))))
-  (dolist (operation '((:bit-flip 0 0.5) (:depolarize 0 1 1d-3) (:damp 0 1/2) (:lose 0 0.0)))
+  (dolist (operation '((:bit-flip 0 0.5) (:depolarize 0 1 1d-3) (:damp 0 1/3) (:lose 0 0.0)))
     (expect-signals inexact-operation (operation-maps operation 3)
                     :description (format nil "~S is inexact" operation)))
   (dolist (outcomes (list '() 1 '(1) '((1 . 1)) '((1 . #2A((1 0) (0 1))) . 2)
