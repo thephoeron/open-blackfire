@@ -25,16 +25,17 @@
 <polyline points="330,162 340,162" fill="none" stroke="#038d25" stroke-width="2" stroke-linejoin="round"/>
 <text x="344" y="166" font-size="12" text-anchor="start" fill="#797979">DDSIM, stochastic 2.7 s</text>
 </g>
-<text x="92" y="200" font-size="12" text-anchor="middle" fill="#797979">0.3.0</text>
-<text x="163" y="200" font-size="12" text-anchor="middle" fill="#797979">0.4.0</text>
-<text x="235" y="200" font-size="12" text-anchor="middle" fill="#797979">0.5.0</text>
+<text x="92" y="200" font-size="12" text-anchor="middle" fill="#797979">0.2.0</text>
+<text x="146" y="200" font-size="12" text-anchor="middle" fill="#797979">0.3.0</text>
+<text x="199" y="200" font-size="12" text-anchor="middle" fill="#797979">0.4.0</text>
+<text x="252" y="200" font-size="12" text-anchor="middle" fill="#797979">0.5.0</text>
 <text x="306" y="200" font-size="12" text-anchor="middle" fill="#797979">0.6.0</text>
 <g class="m-openblackfire">
-<polyline points="163,47 235,51 306,159" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="163" cy="47" r="4" fill="none" stroke="#0578e7" stroke-width="2"/>
-<circle cx="235" cy="51" r="4" fill="none" stroke="#0578e7" stroke-width="2"/>
-<circle cx="306" cy="159" r="5" fill="#0578e7"/>
-<text x="163" y="67" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">1,500 s</text>
-<text x="335" y="152" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">3.2 s</text>
+<polyline points="199,47 252,51 306,161" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="199" cy="47" r="4" fill="none" stroke="#0578e7" stroke-width="2"/>
+<circle cx="252" cy="51" r="4" fill="none" stroke="#0578e7" stroke-width="2"/>
+<circle cx="306" cy="161" r="5" fill="#0578e7"/>
+<text x="199" y="67" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">1,500 s</text>
+<text x="277" y="154" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">2.9 s</text>
 </g>
 </svg>

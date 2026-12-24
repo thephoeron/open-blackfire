@@ -552,7 +552,7 @@ WORDS is the function that says one of them, and LABEL what they are."
   (multiple-value-bind (low high) (decades values)
     (let ((up (log-scale low high bottom top)) (left 78) (right 488))
       (flet ((along (tenth) (round (+ left 20 (* (- tenth 1/2) (/ (- right left 40) 10))))))
-        (draw-text 8 (- top 10) label :bold t)
+        (draw-text 8 (- top 14) label :bold t)
         (loop for power from low to high by (max 1 (ceiling (- high low) 3))
               for y = (funcall up (expt 10 power))
               do (draw-line `((,left ,y) (,right ,y)) :faint t)
@@ -612,7 +612,7 @@ the size of the state after it."
   (let ((plain (loop with result = name
                      for colon = (position #\: result)
                      while colon
-                     do (let ((start (or (position-if (lambda (character) (find character " ("))
+                     do (let ((start (or (position-if (lambda (character) (find character " (\""))
                                                       result :end colon :from-end t)
                                          -1)))
                           (setf result (concatenate 'string (subseq result 0 (1+ start))

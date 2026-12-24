@@ -15,31 +15,30 @@
 <text x="316" y="232" font-size="12" text-anchor="middle" fill="#797979">10</text>
 <text x="199" y="250" font-size="12" text-anchor="middle" fill="#797979">qubits</text>
 <g class="m-openblackfire">
-<polyline points="82,180 138,148 181,134 217,110 247,92 273,71 296,52 316,35" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="82" cy="180" r="5" fill="#0578e7"/>
-<circle cx="138" cy="148" r="5" fill="#0578e7"/>
+<polyline points="82,183 138,151 181,134 217,114 247,95 273,73 296,54 316,35" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="82" cy="183" r="5" fill="#0578e7"/>
+<circle cx="138" cy="151" r="5" fill="#0578e7"/>
 <circle cx="181" cy="134" r="5" fill="#0578e7"/>
-<circle cx="217" cy="110" r="5" fill="#0578e7"/>
-<circle cx="247" cy="92" r="5" fill="#0578e7"/>
-<circle cx="273" cy="71" r="5" fill="#0578e7"/>
-<circle cx="296" cy="52" r="5" fill="#0578e7"/>
+<circle cx="217" cy="114" r="5" fill="#0578e7"/>
+<circle cx="247" cy="95" r="5" fill="#0578e7"/>
+<circle cx="273" cy="73" r="5" fill="#0578e7"/>
+<circle cx="296" cy="54" r="5" fill="#0578e7"/>
 <polygon points="316,29 322,40 310,40" fill="#0578e7"/>
 </g>
 <g class="m-openblackfire">
-<polyline points="82,174 138,125 181,101 217,75 247,48 273,35" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round"/>
-<circle cx="82" cy="174" r="5" fill="#0578e7"/>
-<circle cx="138" cy="125" r="5" fill="#0578e7"/>
-<circle cx="181" cy="101" r="5" fill="#0578e7"/>
-<circle cx="217" cy="75" r="5" fill="#0578e7"/>
-<circle cx="247" cy="48" r="5" fill="#0578e7"/>
-<polygon points="273,29 279,40 267,40" fill="#0578e7"/>
+<polyline points="82,161 138,123 181,99 217,72 247,35" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round"/>
+<circle cx="82" cy="161" r="5" fill="#0578e7"/>
+<circle cx="138" cy="123" r="5" fill="#0578e7"/>
+<circle cx="181" cy="99" r="5" fill="#0578e7"/>
+<circle cx="217" cy="72" r="5" fill="#0578e7"/>
+<polygon points="247,29 253,40 241,40" fill="#0578e7"/>
 </g>
 <g class="m-openblackfire">
 <polyline points="324,35 334,35 340,35" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="344" y="39" font-size="12" text-anchor="start" fill="#797979">open-blackfire 0.6.0</text>
 </g>
 <g class="m-openblackfire">
-<polyline points="281,35 334,50 340,50" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="344" y="54" font-size="12" text-anchor="start" fill="#797979">ours, 0.3.0</text>
+<polyline points="255,35 334,50 340,50" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="54" font-size="12" text-anchor="start" fill="#797979">ours, 0.2.0</text>
 </g>
 </svg>

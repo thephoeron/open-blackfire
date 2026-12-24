@@ -14,12 +14,12 @@
 <text x="316" y="232" font-size="12" text-anchor="middle" fill="#797979">25</text>
 <text x="199" y="250" font-size="12" text-anchor="middle" fill="#797979">photons</text>
 <g class="m-openblackfire">
-<polyline points="82,193 183,163 242,127 284,78 316,34" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="82" cy="193" r="5" fill="#0578e7"/>
+<polyline points="82,194 183,163 242,120 284,75 316,31" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="82" cy="194" r="5" fill="#0578e7"/>
 <circle cx="183" cy="163" r="5" fill="#0578e7"/>
-<circle cx="242" cy="127" r="5" fill="#0578e7"/>
-<circle cx="284" cy="78" r="5" fill="#0578e7"/>
-<circle cx="316" cy="34" r="5" fill="#0578e7"/>
+<circle cx="242" cy="120" r="5" fill="#0578e7"/>
+<circle cx="284" cy="75" r="5" fill="#0578e7"/>
+<circle cx="316" cy="31" r="5" fill="#0578e7"/>
 </g>
 <g class="m-openblackfire">
 <polyline points="82,194 183,165 242,125 284,81 316,35" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round"/>
@@ -44,19 +44,19 @@
 <circle cx="316" cy="48" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
 </g>
 <g class="m-openblackfire">
-<polyline points="324,34 334,34 340,34" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="344" y="38" font-size="12" text-anchor="start" fill="#797979">cl-photonic 0.6.0</text>
+<polyline points="324,31 334,31 340,31" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="35" font-size="12" text-anchor="start" fill="#797979">cl-photonic 0.6.0</text>
 </g>
 <g class="m-openblackfire">
-<polyline points="324,35 334,49 340,49" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="344" y="53" font-size="12" text-anchor="start" fill="#797979">ours, 0.5.0</text>
+<polyline points="324,35 334,46 340,46" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="50" font-size="12" text-anchor="start" fill="#797979">ours, 0.5.0</text>
 </g>
 <g class="m-bosonsamplingjl">
-<polyline points="324,39 334,64 340,64" fill="none" stroke="#795ffe" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="344" y="68" font-size="12" text-anchor="start" fill="#797979">BosonSampling.jl</text>
+<polyline points="324,39 334,61 340,61" fill="none" stroke="#795ffe" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="65" font-size="12" text-anchor="start" fill="#797979">BosonSampling.jl</text>
 </g>
 <g class="m-perceval">
-<polyline points="324,48 334,79 340,79" fill="none" stroke="#795ffe" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="344" y="83" font-size="12" text-anchor="start" fill="#797979">Perceval</text>
+<polyline points="324,48 334,76 340,76" fill="none" stroke="#795ffe" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="80" font-size="12" text-anchor="start" fill="#797979">Perceval</text>
 </g>
 </svg>

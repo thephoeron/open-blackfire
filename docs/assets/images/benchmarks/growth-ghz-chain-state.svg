@@ -2,38 +2,34 @@
 <title>Growth. GHZ states, each CNOT from the qubit before: qubits</title>
 <polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">0.1 ms</text>
-<polyline points="68,172 330,172" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="60" y="176" font-size="12" text-anchor="end" fill="#797979">1 ms</text>
-<polyline points="68,132 330,132" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="60" y="136" font-size="12" text-anchor="end" fill="#797979">10 ms</text>
-<polyline points="68,92 330,92" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="60" y="96" font-size="12" text-anchor="end" fill="#797979">0.1 s</text>
-<polyline points="68,52 330,52" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="60" y="56" font-size="12" text-anchor="end" fill="#797979">1 s</text>
+<polyline points="68,145 330,145" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="149" font-size="12" text-anchor="end" fill="#797979">10 ms</text>
+<polyline points="68,79 330,79" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="83" font-size="12" text-anchor="end" fill="#797979">1 s</text>
 <polyline points="68,12 330,12" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="60" y="16" font-size="12" text-anchor="end" fill="#797979">10 s</text>
+<text x="60" y="16" font-size="12" text-anchor="end" fill="#797979">100 s</text>
 <text x="82" y="232" font-size="12" text-anchor="middle" fill="#797979">100</text>
 <text x="199" y="232" font-size="12" text-anchor="middle" fill="#797979">1,000</text>
 <text x="316" y="232" font-size="12" text-anchor="middle" fill="#797979">10,000</text>
 <text x="199" y="250" font-size="12" text-anchor="middle" fill="#797979">qubits</text>
 <g class="m-openblackfire">
-<polyline points="82,191 199,149 316,106" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="82" cy="191" r="5" fill="#0578e7"/>
-<circle cx="199" cy="149" r="5" fill="#0578e7"/>
-<circle cx="316" cy="106" r="5" fill="#0578e7"/>
+<polyline points="82,194 199,161 316,127" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="82" cy="194" r="5" fill="#0578e7"/>
+<circle cx="199" cy="161" r="5" fill="#0578e7"/>
+<circle cx="316" cy="127" r="5" fill="#0578e7"/>
 </g>
 <g class="m-openblackfire">
-<polyline points="82,171 199,106 316,29" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round"/>
-<circle cx="82" cy="171" r="5" fill="#0578e7"/>
-<circle cx="199" cy="106" r="5" fill="#0578e7"/>
-<circle cx="316" cy="29" r="5" fill="#0578e7"/>
+<polyline points="82,133 199,67 316,35" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round"/>
+<circle cx="82" cy="133" r="5" fill="#0578e7"/>
+<circle cx="199" cy="67" r="5" fill="#0578e7"/>
+<polygon points="316,29 322,40 310,40" fill="#0578e7"/>
 </g>
 <g class="m-openblackfire">
-<polyline points="324,29 334,29 340,29" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="344" y="33" font-size="12" text-anchor="start" fill="#797979">ours, 0.3.0</text>
+<polyline points="324,35 334,35 340,35" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="39" font-size="12" text-anchor="start" fill="#797979">ours, 0.2.0</text>
 </g>
 <g class="m-openblackfire">
-<polyline points="324,106 334,106 340,106" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="344" y="110" font-size="12" text-anchor="start" fill="#797979">open-blackfire 0.6.0</text>
+<polyline points="324,127 334,127 340,127" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="131" font-size="12" text-anchor="start" fill="#797979">open-blackfire 0.6.0</text>
 </g>
 </svg>

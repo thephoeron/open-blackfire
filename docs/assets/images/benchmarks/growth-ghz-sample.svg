@@ -13,12 +13,12 @@
 <text x="316" y="232" font-size="12" text-anchor="middle" fill="#797979">10,000</text>
 <text x="199" y="250" font-size="12" text-anchor="middle" fill="#797979">qubits</text>
 <g class="m-openblackfire">
-<polyline points="82,189 164,169 199,161 281,143 316,134" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="82" cy="189" r="5" fill="#0578e7"/>
-<circle cx="164" cy="169" r="5" fill="#0578e7"/>
-<circle cx="199" cy="161" r="5" fill="#0578e7"/>
-<circle cx="281" cy="143" r="5" fill="#0578e7"/>
-<circle cx="316" cy="134" r="5" fill="#0578e7"/>
+<polyline points="82,191 164,173 199,165 281,144 316,136" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="82" cy="191" r="5" fill="#0578e7"/>
+<circle cx="164" cy="173" r="5" fill="#0578e7"/>
+<circle cx="199" cy="165" r="5" fill="#0578e7"/>
+<circle cx="281" cy="144" r="5" fill="#0578e7"/>
+<circle cx="316" cy="136" r="5" fill="#0578e7"/>
 </g>
 <g class="m-openblackfire">
 <polyline points="82,146 164,107 199,90 281,49" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round"/>
@@ -80,7 +80,7 @@
 <text x="344" y="112" font-size="12" text-anchor="start" fill="#797979">WCFLOBDD</text>
 </g>
 <g class="m-openblackfire">
-<polyline points="324,134 334,134 340,134" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="344" y="138" font-size="12" text-anchor="start" fill="#797979">open-blackfire 0.6.0</text>
+<polyline points="324,136 334,136 340,136" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="140" font-size="12" text-anchor="start" fill="#797979">open-blackfire 0.6.0</text>
 </g>
 </svg>

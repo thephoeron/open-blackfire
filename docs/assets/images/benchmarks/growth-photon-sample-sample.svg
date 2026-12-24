@@ -16,12 +16,12 @@
 <text x="316" y="232" font-size="12" text-anchor="middle" fill="#797979">20</text>
 <text x="199" y="250" font-size="12" text-anchor="middle" fill="#797979">qubits</text>
 <g class="m-openblackfire">
-<polyline points="82,163 183,127 242,105 284,85 316,62" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="82" cy="163" r="5" fill="#0578e7"/>
-<circle cx="183" cy="127" r="5" fill="#0578e7"/>
-<circle cx="242" cy="105" r="5" fill="#0578e7"/>
-<circle cx="284" cy="85" r="5" fill="#0578e7"/>
-<circle cx="316" cy="62" r="5" fill="#0578e7"/>
+<polyline points="82,168 183,130 242,100 284,86 316,61" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="82" cy="168" r="5" fill="#0578e7"/>
+<circle cx="183" cy="130" r="5" fill="#0578e7"/>
+<circle cx="242" cy="100" r="5" fill="#0578e7"/>
+<circle cx="284" cy="86" r="5" fill="#0578e7"/>
+<circle cx="316" cy="61" r="5" fill="#0578e7"/>
 </g>
 <g class="m-openblackfire">
 <polyline points="82,169 183,132 242,107 284,87 316,63" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round"/>
@@ -32,11 +32,11 @@
 <circle cx="316" cy="63" r="5" fill="#0578e7"/>
 </g>
 <g class="m-openblackfire">
-<polyline points="324,62 334,62 340,62" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="344" y="66" font-size="12" text-anchor="start" fill="#797979">open-blackfire 0.6.0</text>
+<polyline points="324,61 334,61 340,61" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="65" font-size="12" text-anchor="start" fill="#797979">open-blackfire 0.6.0</text>
 </g>
 <g class="m-openblackfire">
-<polyline points="324,63 334,77 340,77" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="344" y="81" font-size="12" text-anchor="start" fill="#797979">ours, 0.3.0</text>
+<polyline points="324,63 334,76 340,76" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="80" font-size="12" text-anchor="start" fill="#797979">ours, 0.3.0</text>
 </g>
 </svg>

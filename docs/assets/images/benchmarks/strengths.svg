@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="500" height="556" viewBox="0 0 500 556" role="img" font-family="Noto Sans, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="672" viewBox="0 0 500 672" role="img" font-family="Noto Sans, Helvetica, Arial, sans-serif">
 <title>Strengths and weaknesses: how many times the best time each simulator takes</title>
-<text x="24" y="546" font-size="12" text-anchor="start" fill="#797979">best</text>
+<text x="24" y="662" font-size="12" text-anchor="start" fill="#797979">best</text>
 <polyline points="24,31 24,45" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <polyline points="24,89 24,103" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <polyline points="24,147 24,161" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -10,47 +10,33 @@
 <polyline points="24,379 24,393" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <polyline points="24,437 24,451" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <polyline points="24,495 24,509" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="114" y="546" font-size="12" text-anchor="middle" fill="#797979">10</text>
-<polyline points="114,31 114,45" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<polyline points="114,89 114,103" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<polyline points="114,147 114,161" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<polyline points="114,205 114,219" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<polyline points="114,263 114,277" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<polyline points="114,321 114,335" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<polyline points="114,379 114,393" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<polyline points="114,437 114,451" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<polyline points="114,495 114,509" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="205" y="546" font-size="12" text-anchor="middle" fill="#797979">100</text>
-<polyline points="205,31 205,45" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<polyline points="205,89 205,103" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<polyline points="205,147 205,161" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<polyline points="205,205 205,219" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<polyline points="205,263 205,277" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<polyline points="205,321 205,335" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<polyline points="205,379 205,393" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<polyline points="205,437 205,451" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<polyline points="205,495 205,509" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="295" y="546" font-size="12" text-anchor="middle" fill="#797979">1,000</text>
-<polyline points="295,31 295,45" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<polyline points="295,89 295,103" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<polyline points="295,147 295,161" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<polyline points="295,205 295,219" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<polyline points="295,263 295,277" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<polyline points="295,321 295,335" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<polyline points="295,379 295,393" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<polyline points="295,437 295,451" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<polyline points="295,495 295,509" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="386" y="546" font-size="12" text-anchor="middle" fill="#797979">10,000</text>
-<polyline points="386,31 386,45" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<polyline points="386,89 386,103" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<polyline points="386,147 386,161" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<polyline points="386,205 386,219" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<polyline points="386,263 386,277" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<polyline points="386,321 386,335" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<polyline points="386,379 386,393" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<polyline points="386,437 386,451" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<polyline points="386,495 386,509" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="476" y="546" font-size="12" text-anchor="middle" fill="#797979">100,000</text>
+<polyline points="24,553 24,567" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="24,611 24,625" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="175" y="662" font-size="12" text-anchor="middle" fill="#797979">100</text>
+<polyline points="175,31 175,45" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="175,89 175,103" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="175,147 175,161" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="175,205 175,219" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="175,263 175,277" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="175,321 175,335" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="175,379 175,393" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="175,437 175,451" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="175,495 175,509" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="175,553 175,567" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="175,611 175,625" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="325" y="662" font-size="12" text-anchor="middle" fill="#797979">10,000</text>
+<polyline points="325,31 325,45" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="325,89 325,103" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="325,147 325,161" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="325,205 325,219" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="325,263 325,277" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="325,321 325,335" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="325,379 325,393" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="325,437 325,451" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="325,495 325,509" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="325,553 325,567" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="325,611 325,625" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="500" y="662" font-size="12" text-anchor="end" fill="#797979">1,000,000</text>
 <polyline points="476,31 476,45" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <polyline points="476,89 476,103" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <polyline points="476,147 476,161" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -60,6 +46,8 @@
 <polyline points="476,379 476,393" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <polyline points="476,437 476,451" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <polyline points="476,495 476,509" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="476,553 476,567" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="476,611 476,625" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="8" y="23" font-size="12" text-anchor="start" font-weight="700" fill="#797979">GHZ, 1,000 qubits, one amplitude</text>
 <g class="m-openblackfire">
 <circle cx="11" cy="55" r="3" fill="#0578e7"/>
@@ -81,13 +69,13 @@
 <circle cx="24" cy="38" r="5" fill="#0578e7"/>
 </g>
 <g class="m-sliqsim">
-<circle cx="233" cy="38" r="5" fill="#cd5400"/>
+<circle cx="207" cy="38" r="5" fill="#cd5400"/>
 </g>
 <g class="m-feynmandd">
-<circle cx="111" cy="38" r="5" fill="#e11f97"/>
+<circle cx="106" cy="38" r="5" fill="#e11f97"/>
 </g>
 <g class="m-ddsim">
-<circle cx="190" cy="38" r="5" fill="#038d25"/>
+<circle cx="171" cy="38" r="5" fill="#038d25"/>
 </g>
 <text x="8" y="81" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Bernstein-Vazirani, 1,000 qubits, one amplitude</text>
 <g class="m-openblackfire">
@@ -95,28 +83,28 @@
 <text x="18" y="117" font-size="12" text-anchor="start" fill="#797979">open-blackfire</text>
 </g>
 <g class="m-feynmandd">
-<circle cx="126" cy="113" r="3" fill="#e11f97"/>
-<text x="133" y="117" font-size="12" text-anchor="start" fill="#797979">FeynmanDD</text>
+<circle cx="117" cy="113" r="3" fill="#e11f97"/>
+<text x="124" y="117" font-size="12" text-anchor="start" fill="#797979">FeynmanDD</text>
 </g>
 <g class="m-ddsim">
-<circle cx="211" cy="113" r="3" fill="#038d25"/>
-<text x="218" y="117" font-size="12" text-anchor="start" fill="#797979">DDSIM</text>
+<circle cx="202" cy="113" r="3" fill="#038d25"/>
+<text x="209" y="117" font-size="12" text-anchor="start" fill="#797979">DDSIM</text>
 </g>
 <g class="m-sliqsim">
-<circle cx="382" cy="113" r="3" fill="#cd5400"/>
-<text x="389" y="117" font-size="12" text-anchor="start" fill="#797979">SliQSim</text>
+<circle cx="328" cy="113" r="3" fill="#cd5400"/>
+<text x="335" y="117" font-size="12" text-anchor="start" fill="#797979">SliQSim</text>
 </g>
 <g class="m-openblackfire">
 <circle cx="24" cy="96" r="5" fill="#0578e7"/>
 </g>
 <g class="m-sliqsim">
-<circle cx="408" cy="96" r="5" fill="#cd5400"/>
+<circle cx="354" cy="96" r="5" fill="#cd5400"/>
 </g>
 <g class="m-feynmandd">
-<circle cx="162" cy="96" r="5" fill="#e11f97"/>
+<circle cx="150" cy="96" r="5" fill="#e11f97"/>
 </g>
 <g class="m-ddsim">
-<circle cx="178" cy="96" r="5" fill="#038d25"/>
+<circle cx="163" cy="96" r="5" fill="#038d25"/>
 </g>
 <text x="8" y="139" font-size="12" text-anchor="start" font-weight="700" fill="#797979">GHZ, 1,000 qubits, the state</text>
 <g class="m-openblackfire">
@@ -124,21 +112,21 @@
 <text x="18" y="175" font-size="12" text-anchor="start" fill="#797979">open-blackfire</text>
 </g>
 <g class="m-ddsim">
-<circle cx="221" cy="171" r="3" fill="#038d25"/>
-<text x="228" y="175" font-size="12" text-anchor="start" fill="#797979">DDSIM</text>
+<circle cx="193" cy="171" r="3" fill="#038d25"/>
+<text x="200" y="175" font-size="12" text-anchor="start" fill="#797979">DDSIM</text>
 </g>
 <g class="m-sliqsim">
-<circle cx="282" cy="171" r="3" fill="#cd5400"/>
-<text x="289" y="175" font-size="12" text-anchor="start" fill="#797979">SliQSim</text>
+<circle cx="254" cy="171" r="3" fill="#cd5400"/>
+<text x="261" y="175" font-size="12" text-anchor="start" fill="#797979">SliQSim</text>
 </g>
 <g class="m-openblackfire">
 <circle cx="24" cy="154" r="5" fill="#0578e7"/>
 </g>
 <g class="m-sliqsim">
-<circle cx="250" cy="154" r="5" fill="#cd5400"/>
+<circle cx="221" cy="154" r="5" fill="#cd5400"/>
 </g>
 <g class="m-ddsim">
-<circle cx="245" cy="154" r="5" fill="#038d25"/>
+<circle cx="217" cy="154" r="5" fill="#038d25"/>
 </g>
 <text x="8" y="197" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Bernstein-Vazirani, 1,000 qubits, the state</text>
 <g class="m-openblackfire">
@@ -146,14 +134,14 @@
 <text x="18" y="233" font-size="12" text-anchor="start" fill="#797979">open-blackfire</text>
 </g>
 <g class="m-sliqsim">
-<circle cx="398" cy="229" r="3" fill="#cd5400"/>
-<text x="405" y="233" font-size="12" text-anchor="start" fill="#797979">SliQSim</text>
+<circle cx="334" cy="229" r="3" fill="#cd5400"/>
+<text x="341" y="233" font-size="12" text-anchor="start" fill="#797979">SliQSim</text>
 </g>
 <g class="m-openblackfire">
 <circle cx="24" cy="212" r="5" fill="#0578e7"/>
 </g>
 <g class="m-sliqsim">
-<circle cx="424" cy="212" r="5" fill="#cd5400"/>
+<circle cx="360" cy="212" r="5" fill="#cd5400"/>
 </g>
 <text x="8" y="255" font-size="12" text-anchor="start" font-weight="700" fill="#797979">GHZ, 1,000 qubits, one sample</text>
 <g class="m-openblackfire">
@@ -180,16 +168,16 @@
 <circle cx="24" cy="270" r="5" fill="#0578e7"/>
 </g>
 <g class="m-sliqsim">
-<circle cx="221" cy="270" r="5" fill="#cd5400"/>
+<circle cx="198" cy="270" r="5" fill="#cd5400"/>
 </g>
 <g class="m-feynmandd">
-<circle cx="158" cy="270" r="5" fill="#e11f97"/>
+<circle cx="145" cy="270" r="5" fill="#e11f97"/>
 </g>
 <g class="m-ddsim">
-<circle cx="172" cy="270" r="5" fill="#038d25"/>
+<circle cx="157" cy="270" r="5" fill="#038d25"/>
 </g>
 <g class="m-wcflobdd">
-<circle cx="114" cy="270" r="5" fill="#795ffe"/>
+<circle cx="109" cy="270" r="5" fill="#795ffe"/>
 </g>
 <text x="8" y="313" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Bernstein-Vazirani, 1,000 qubits, one sample</text>
 <g class="m-openblackfire">
@@ -197,28 +185,28 @@
 <text x="18" y="349" font-size="12" text-anchor="start" fill="#797979">open-blackfire</text>
 </g>
 <g class="m-wcflobdd">
-<circle cx="130" cy="345" r="3" fill="#795ffe"/>
-<text x="137" y="349" font-size="12" text-anchor="start" fill="#797979">WCFLOBDD</text>
+<circle cx="117" cy="345" r="3" fill="#795ffe"/>
+<text x="124" y="349" font-size="12" text-anchor="start" fill="#797979">WCFLOBDD</text>
 </g>
 <g class="m-feynmandd">
-<circle cx="218" cy="345" r="3" fill="#e11f97"/>
-<text x="225" y="349" font-size="12" text-anchor="start" fill="#797979">FeynmanDD</text>
+<circle cx="205" cy="345" r="3" fill="#e11f97"/>
+<text x="212" y="349" font-size="12" text-anchor="start" fill="#797979">FeynmanDD</text>
 </g>
 <g class="m-sliqsim">
-<circle cx="387" cy="345" r="3" fill="#cd5400"/>
-<text x="394" y="349" font-size="12" text-anchor="start" fill="#797979">SliQSim</text>
+<circle cx="311" cy="345" r="3" fill="#cd5400"/>
+<text x="318" y="349" font-size="12" text-anchor="start" fill="#797979">SliQSim</text>
 </g>
 <g class="m-openblackfire">
 <circle cx="24" cy="328" r="5" fill="#0578e7"/>
 </g>
 <g class="m-sliqsim">
-<circle cx="413" cy="328" r="5" fill="#cd5400"/>
+<circle cx="337" cy="328" r="5" fill="#cd5400"/>
 </g>
 <g class="m-feynmandd">
-<circle cx="196" cy="328" r="5" fill="#e11f97"/>
+<circle cx="156" cy="328" r="5" fill="#e11f97"/>
 </g>
 <g class="m-wcflobdd">
-<circle cx="168" cy="328" r="5" fill="#795ffe"/>
+<circle cx="132" cy="328" r="5" fill="#795ffe"/>
 </g>
 <text x="8" y="371" font-size="12" text-anchor="start" font-weight="700" fill="#797979">GHZ, 100 qubits, 1,000 samples</text>
 <g class="m-openblackfire">
@@ -234,27 +222,27 @@
 <text x="217" y="407" font-size="12" text-anchor="start" fill="#797979">Qiskit MPS</text>
 </g>
 <g class="m-qmatchateamps">
-<circle cx="304" cy="403" r="3" fill="#795ffe"/>
-<text x="311" y="407" font-size="12" text-anchor="start" fill="#797979">QMatchaTea MPS</text>
+<circle cx="296" cy="403" r="3" fill="#795ffe"/>
+<text x="303" y="407" font-size="12" text-anchor="start" fill="#797979">QMatchaTea MPS</text>
 </g>
 <g class="m-quimbmps">
-<circle cx="426" cy="403" r="3" fill="#795ffe"/>
-<text x="433" y="407" font-size="12" text-anchor="start" fill="#797979">Quimb MPS</text>
+<circle cx="418" cy="403" r="3" fill="#795ffe"/>
+<text x="425" y="407" font-size="12" text-anchor="start" fill="#797979">Quimb MPS</text>
 </g>
 <g class="m-openblackfire">
 <circle cx="24" cy="386" r="5" fill="#0578e7"/>
 </g>
 <g class="m-qiskitmps">
-<circle cx="168" cy="386" r="5" fill="#795ffe"/>
+<circle cx="144" cy="386" r="5" fill="#795ffe"/>
 </g>
 <g class="m-mimiqmps">
-<circle cx="94" cy="386" r="5" fill="#795ffe"/>
+<circle cx="82" cy="386" r="5" fill="#795ffe"/>
 </g>
 <g class="m-quimbmps">
-<circle cx="426" cy="386" r="5" fill="#795ffe"/>
+<circle cx="359" cy="386" r="5" fill="#795ffe"/>
 </g>
 <g class="m-qmatchateamps">
-<circle cx="363" cy="386" r="5" fill="#795ffe"/>
+<circle cx="306" cy="386" r="5" fill="#795ffe"/>
 </g>
 <text x="8" y="429" font-size="12" text-anchor="start" font-weight="700" fill="#797979">GHZ, 64 qubits, 30,000 noisy runs</text>
 <g class="m-ddsimstochastic">
@@ -266,45 +254,96 @@
 <text x="153" y="465" font-size="12" text-anchor="start" fill="#797979">open-blackfire</text>
 </g>
 <g class="m-qiskit">
-<circle cx="285" cy="461" r="3" fill="#795ffe"/>
-<text x="292" y="465" font-size="12" text-anchor="start" fill="#797979">Qiskit</text>
+<circle cx="252" cy="461" r="3" fill="#795ffe"/>
+<text x="259" y="465" font-size="12" text-anchor="start" fill="#797979">Qiskit</text>
 </g>
 <g class="m-atosqlm">
-<circle cx="339" cy="461" r="3" fill="#795ffe"/>
-<text x="346" y="465" font-size="12" text-anchor="start" fill="#797979">Atos QLM</text>
+<circle cx="306" cy="461" r="3" fill="#795ffe"/>
+<text x="313" y="465" font-size="12" text-anchor="start" fill="#797979">Atos QLM</text>
 </g>
 <g class="m-openblackfire">
-<circle cx="30" cy="444" r="5" fill="#0578e7"/>
+<circle cx="26" cy="444" r="5" fill="#0578e7"/>
 </g>
 <g class="m-qiskit">
-<polygon points="306,438 312,449 300,449" fill="#795ffe"/>
+<polygon points="259,438 265,449 253,449" fill="#795ffe"/>
 </g>
 <g class="m-atosqlm">
-<polygon points="306,438 312,449 300,449" fill="#795ffe"/>
+<polygon points="259,438 265,449 253,449" fill="#795ffe"/>
 </g>
 <g class="m-ddsimstochastic">
 <circle cx="24" cy="444" r="5" fill="#038d25"/>
 </g>
-<text x="8" y="487" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Boson sampling, 20 photons, one sample</text>
-<g class="m-perceval">
-<circle cx="11" cy="519" r="3" fill="#795ffe"/>
-<text x="18" y="523" font-size="12" text-anchor="start" fill="#797979">Perceval</text>
-</g>
-<g class="m-bosonsamplingjl">
-<circle cx="83" cy="519" r="3" fill="#795ffe"/>
-<text x="90" y="523" font-size="12" text-anchor="start" fill="#797979">BosonSampling.jl</text>
+<text x="8" y="487" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Linear networks, 40 qubits, one amplitude</text>
+<g class="m-feynmandd">
+<circle cx="11" cy="519" r="3" fill="#e11f97"/>
+<text x="18" y="523" font-size="12" text-anchor="start" fill="#797979">FeynmanDD</text>
 </g>
 <g class="m-openblackfire">
-<circle cx="205" cy="519" r="3" fill="#0578e7"/>
-<text x="212" y="523" font-size="12" text-anchor="start" fill="#797979">cl-photonic</text>
+<circle cx="96" cy="519" r="3" fill="#0578e7"/>
+<text x="103" y="523" font-size="12" text-anchor="start" fill="#797979">open-blackfire</text>
+</g>
+<g class="m-ddsim">
+<circle cx="441" cy="519" r="3" fill="#038d25"/>
+<text x="448" y="523" font-size="12" text-anchor="start" fill="#797979">DDSIM</text>
 </g>
 <g class="m-openblackfire">
-<circle cx="76" cy="502" r="5" fill="#0578e7"/>
+<circle cx="60" cy="502" r="5" fill="#0578e7"/>
+</g>
+<g class="m-ddsim">
+<polygon points="465,496 471,507 459,507" fill="#038d25"/>
+</g>
+<g class="m-feynmandd">
+<circle cx="24" cy="502" r="5" fill="#e11f97"/>
+</g>
+<text x="8" y="545" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Linear networks, 40 qubits, one sample</text>
+<g class="m-openblackfire">
+<circle cx="11" cy="577" r="3" fill="#0578e7"/>
+<text x="18" y="581" font-size="12" text-anchor="start" fill="#797979">open-blackfire</text>
+</g>
+<g class="m-feynmandd">
+<circle cx="123" cy="577" r="3" fill="#e11f97"/>
+<text x="130" y="581" font-size="12" text-anchor="start" fill="#797979">FeynmanDD</text>
+</g>
+<g class="m-ddsim">
+<circle cx="360" cy="577" r="3" fill="#038d25"/>
+<text x="367" y="581" font-size="12" text-anchor="start" fill="#797979">DDSIM</text>
+</g>
+<g class="m-wcflobdd">
+<circle cx="421" cy="577" r="3" fill="#795ffe"/>
+<text x="428" y="581" font-size="12" text-anchor="start" fill="#797979">WCFLOBDD</text>
+</g>
+<g class="m-openblackfire">
+<circle cx="24" cy="560" r="5" fill="#0578e7"/>
+</g>
+<g class="m-ddsim">
+<polygon points="412,554 418,565 406,565" fill="#038d25"/>
+</g>
+<g class="m-wcflobdd">
+<polygon points="412,554 418,565 406,565" fill="#795ffe"/>
+</g>
+<g class="m-feynmandd">
+<circle cx="159" cy="560" r="5" fill="#e11f97"/>
+</g>
+<text x="8" y="603" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Boson sampling, 20 photons, one sample</text>
+<g class="m-perceval">
+<circle cx="11" cy="635" r="3" fill="#795ffe"/>
+<text x="18" y="639" font-size="12" text-anchor="start" fill="#797979">Perceval</text>
 </g>
 <g class="m-bosonsamplingjl">
-<circle cx="45" cy="502" r="5" fill="#795ffe"/>
+<circle cx="83" cy="635" r="3" fill="#795ffe"/>
+<text x="90" y="639" font-size="12" text-anchor="start" fill="#797979">BosonSampling.jl</text>
+</g>
+<g class="m-openblackfire">
+<circle cx="205" cy="635" r="3" fill="#0578e7"/>
+<text x="212" y="639" font-size="12" text-anchor="start" fill="#797979">cl-photonic</text>
+</g>
+<g class="m-openblackfire">
+<circle cx="75" cy="618" r="5" fill="#0578e7"/>
+</g>
+<g class="m-bosonsamplingjl">
+<circle cx="41" cy="618" r="5" fill="#795ffe"/>
 </g>
 <g class="m-perceval">
-<circle cx="24" cy="502" r="5" fill="#795ffe"/>
+<circle cx="24" cy="618" r="5" fill="#795ffe"/>
 </g>
 </svg>

@@ -23,16 +23,17 @@
 <polyline points="330,114 340,121" fill="none" stroke="#795ffe" stroke-width="2" stroke-linejoin="round"/>
 <text x="344" y="125" font-size="12" text-anchor="start" fill="#797979">WCFLOBDD 0.23 s</text>
 </g>
-<text x="92" y="200" font-size="12" text-anchor="middle" fill="#797979">0.3.0</text>
-<text x="163" y="200" font-size="12" text-anchor="middle" fill="#797979">0.4.0</text>
-<text x="235" y="200" font-size="12" text-anchor="middle" fill="#797979">0.5.0</text>
+<text x="92" y="200" font-size="12" text-anchor="middle" fill="#797979">0.2.0</text>
+<text x="146" y="200" font-size="12" text-anchor="middle" fill="#797979">0.3.0</text>
+<text x="199" y="200" font-size="12" text-anchor="middle" fill="#797979">0.4.0</text>
+<text x="252" y="200" font-size="12" text-anchor="middle" fill="#797979">0.5.0</text>
 <text x="306" y="200" font-size="12" text-anchor="middle" fill="#797979">0.6.0</text>
 <g class="m-openblackfire">
-<polyline points="163,93 235,93 306,158" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="163" cy="93" r="5" fill="#0578e7"/>
-<circle cx="235" cy="93" r="5" fill="#0578e7"/>
-<circle cx="306" cy="158" r="5" fill="#0578e7"/>
-<text x="163" y="82" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">1.3 s</text>
-<text x="339" y="163" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">5.9 ms</text>
+<polyline points="199,93 252,93 306,154" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="199" cy="93" r="5" fill="#0578e7"/>
+<circle cx="252" cy="93" r="5" fill="#0578e7"/>
+<circle cx="306" cy="154" r="5" fill="#0578e7"/>
+<text x="199" y="82" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">1.3 s</text>
+<text x="306" y="174" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">8.4 ms</text>
 </g>
 </svg>

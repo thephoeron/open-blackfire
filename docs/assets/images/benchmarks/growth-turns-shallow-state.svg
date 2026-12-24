@@ -16,41 +16,41 @@
 <text x="316" y="232" font-size="12" text-anchor="middle" fill="#797979">30</text>
 <text x="199" y="250" font-size="12" text-anchor="middle" fill="#797979">qubits</text>
 <g class="m-openblackfire">
-<polyline points="82,198 129,188 162,178 188,166 210,150 227,162 243,124 257,138 269,148 280,111 290,93 299,88 308,114 316,58" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="82" cy="198" r="5" fill="#0578e7"/>
-<circle cx="129" cy="188" r="5" fill="#0578e7"/>
-<circle cx="162" cy="178" r="5" fill="#0578e7"/>
-<circle cx="188" cy="166" r="5" fill="#0578e7"/>
-<circle cx="210" cy="150" r="5" fill="#0578e7"/>
-<circle cx="227" cy="162" r="5" fill="#0578e7"/>
-<circle cx="243" cy="124" r="5" fill="#0578e7"/>
-<circle cx="257" cy="138" r="5" fill="#0578e7"/>
-<circle cx="269" cy="148" r="5" fill="#0578e7"/>
-<circle cx="280" cy="111" r="5" fill="#0578e7"/>
-<circle cx="290" cy="93" r="5" fill="#0578e7"/>
-<circle cx="299" cy="88" r="5" fill="#0578e7"/>
-<circle cx="308" cy="114" r="5" fill="#0578e7"/>
-<circle cx="316" cy="58" r="5" fill="#0578e7"/>
+<polyline points="82,194 129,187 162,173 188,168 210,151 227,160 243,128 257,136 269,142 280,113 290,97 299,90 308,117 316,61" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="82" cy="194" r="5" fill="#0578e7"/>
+<circle cx="129" cy="187" r="5" fill="#0578e7"/>
+<circle cx="162" cy="173" r="5" fill="#0578e7"/>
+<circle cx="188" cy="168" r="5" fill="#0578e7"/>
+<circle cx="210" cy="151" r="5" fill="#0578e7"/>
+<circle cx="227" cy="160" r="5" fill="#0578e7"/>
+<circle cx="243" cy="128" r="5" fill="#0578e7"/>
+<circle cx="257" cy="136" r="5" fill="#0578e7"/>
+<circle cx="269" cy="142" r="5" fill="#0578e7"/>
+<circle cx="280" cy="113" r="5" fill="#0578e7"/>
+<circle cx="290" cy="97" r="5" fill="#0578e7"/>
+<circle cx="299" cy="90" r="5" fill="#0578e7"/>
+<circle cx="308" cy="117" r="5" fill="#0578e7"/>
+<circle cx="316" cy="61" r="5" fill="#0578e7"/>
 </g>
 <g class="m-openblackfire">
-<polyline points="82,199 129,189 162,175 188,161 210,136 227,154 243,99 257,110 269,130 280,35" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round"/>
-<circle cx="82" cy="199" r="5" fill="#0578e7"/>
-<circle cx="129" cy="189" r="5" fill="#0578e7"/>
-<circle cx="162" cy="175" r="5" fill="#0578e7"/>
-<circle cx="188" cy="161" r="5" fill="#0578e7"/>
-<circle cx="210" cy="136" r="5" fill="#0578e7"/>
-<circle cx="227" cy="154" r="5" fill="#0578e7"/>
-<circle cx="243" cy="99" r="5" fill="#0578e7"/>
-<circle cx="257" cy="110" r="5" fill="#0578e7"/>
-<circle cx="269" cy="130" r="5" fill="#0578e7"/>
+<polyline points="82,177 129,171 162,161 188,146 210,124 227,138 243,96 257,103 269,122 280,35" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round"/>
+<circle cx="82" cy="177" r="5" fill="#0578e7"/>
+<circle cx="129" cy="171" r="5" fill="#0578e7"/>
+<circle cx="162" cy="161" r="5" fill="#0578e7"/>
+<circle cx="188" cy="146" r="5" fill="#0578e7"/>
+<circle cx="210" cy="124" r="5" fill="#0578e7"/>
+<circle cx="227" cy="138" r="5" fill="#0578e7"/>
+<circle cx="243" cy="96" r="5" fill="#0578e7"/>
+<circle cx="257" cy="103" r="5" fill="#0578e7"/>
+<circle cx="269" cy="122" r="5" fill="#0578e7"/>
 <polygon points="280,29 286,40 274,40" fill="#0578e7"/>
 </g>
 <g class="m-openblackfire">
 <polyline points="288,35 334,35 340,35" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="344" y="39" font-size="12" text-anchor="start" fill="#797979">ours, 0.3.0</text>
+<text x="344" y="39" font-size="12" text-anchor="start" fill="#797979">ours, 0.2.0</text>
 </g>
 <g class="m-openblackfire">
-<polyline points="324,58 334,58 340,58" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="344" y="62" font-size="12" text-anchor="start" fill="#797979">open-blackfire 0.6.0</text>
+<polyline points="324,61 334,61 340,61" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="65" font-size="12" text-anchor="start" fill="#797979">open-blackfire 0.6.0</text>
 </g>
 </svg>
