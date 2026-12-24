@@ -21,7 +21,7 @@ and noise](docs/noise.md). Milestones 4 and 5 are planned here and not built. Mi
 
 **Speed.** Since 0.5.0 [benchmarks/comparison.md](benchmarks/comparison.md) has the times of
 the register beside published times of other simulators, and those of each later version are
-added to it.
+added to it. Since 0.7.0 [docs/benchmarks.md](docs/benchmarks.md) has charts of them.
 
 **Evidence.** Letters such as (A) are sections of
 [tests/tools/gates/output.txt](tests/tools/gates/output.txt), which the five scripts in

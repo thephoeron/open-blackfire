@@ -251,7 +251,7 @@ RIVALS as DRAW-RIVALS takes them."
     (when (plain-number time)
       (let ((estimated (estimated-p run task qubits)))
         (list column time (time-shape time estimated)
-              (format nil "~A ~A: ~A~:[~;, estimated from fewer runs~], ~A~@[, commit ~A~]"
+              (format nil "~A ~A: ~A~:[~;, estimated~], ~A~@[, commit ~A~]"
                       (our-name circuit) (our-version run circuit) (time-words time) estimated
                       (subseq (getf (first run) :date) 0 10)
                       (our-commit run circuit)))))))

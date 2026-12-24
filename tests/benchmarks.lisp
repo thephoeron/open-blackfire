@@ -725,7 +725,7 @@ the middle of each in x and y."
 
 (deftest pages-hold-together
     (:suite pages
-     :claim "Every image on the page of images is written, both pages have the same charts, every mark of the interactive page has its text and can be reached with the Tab key, every element that opens is closed, and nothing in it means something to Jekyll")
+     :claim "Every image on the page of images is written, both pages have the same charts, every mark of the interactive page has a text of at most 75 letters, which fit the chart, and can be reached with the Tab key, every element that opens is closed, and nothing in it means something to Jekyll")
   (let* ((files (blackfire/benchmarks::checkout-pages))
          (images (cdr (assoc "docs/benchmarks.md" files :test #'string=)))
          (page (cdr (assoc "docs/benchmarks-interactive.html" files :test #'string=)))
@@ -738,6 +738,10 @@ the middle of each in x and y."
     (expect-equal (length drawings) (counted "<svg " page))
     (expect-equal (counted "<g class=\"mark\" tabindex=\"0\">" page)
                   (counted "<text class=\"detail\"" page))
+    (dolist (line page)
+      (when (search "<text class=\"detail\"" line)
+        (let ((start (1+ (position #\> line))))
+          (expect (<= (- (position #\< line :start start) start) 75) line))))
     (dolist (element '("g" "svg" "details" "summary" "div" "table" "ul" "p" "style" "label"))
       (expect-equal (counted (format nil "</~A>" element) page)
                     (+ (counted (format nil "<~A>" element) page)
