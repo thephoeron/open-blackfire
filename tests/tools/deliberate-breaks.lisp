@@ -419,6 +419,29 @@ is the old one."
 
 (defparameter *circuit-breaks*
   (list
+   (list "samples come in the order of the qubits' numbers"
+         (wrapped '%in-order-of '(qubits) '(funcall original (sort (copy-list qubits) #'<)))
+         '(samples-of-one-state samples-of-many-qubits))
+   (list "a sample leaves the register in the state that belongs to it"
+         '(defmethod sample-qubits :after ((register register) qubits number)
+           (declare (ignore number))
+           (measure-qubits register qubits))
+         '(samples-of-one-state))
+   (list "only the first 32 bits of a chance count"
+         (wrapped '%draws-below '(number chance generator)
+                  '(funcall original number (/ (floor (* chance (expt 2 32))) (expt 2 32)) generator))
+         '(a-draw-stops-where-it-differs))
+   (list "the shares of a draw forget what was drawn before"
+         (wrapped '%shares '(number probabilities generator)
+                  '(progn original
+                    (loop with left = number
+                          for (probability . more) on probabilities
+                          for count = (if more
+                                          (blackfire/register::%draws-below left (/ probability 2) generator)
+                                          left)
+                          do (decf left count)
+                          collect count)))
+         '(samples-of-one-state samples-of-many-qubits))
    (list "a run of operations is done from the last to the first"
          (wrapped '%after-all '(hyperlattice steps) '(funcall original hyperlattice (reverse steps)))
          '(circuits-agree-with-whole-matrices long-circuits-agree-with-whole-matrices

@@ -57,6 +57,13 @@ after it. The probabilities add up to 1, or to less for an operation such as :LO
 vector in the order of QUBITS, and the probability that these had. The state of REGISTER
 becomes the one that belongs to them."))
 
+(defgeneric sample-qubits (register qubits number)
+  (:documentation "What NUMBER measurements of the qubits in the list QUBITS find, along z, each of
+them in the present state of REGISTER: a fresh list of conses (BITS . COUNT), with the bits that
+came out, as a bit vector in the order of QUBITS, and how many times they did. The state of
+REGISTER stays as it is, so this is what as many runs of one circuit without drawn noise find,
+for the work of one."))
+
 (defclass register ()
   ((qubits :initarg :qubits :reader register-qubits
            :documentation "The number of qubits.")
@@ -273,33 +280,85 @@ between two others are done in one call. Check every operation first, and set th
 (defparameter *is-0* (%tabulated 2 2 (lambda (i j) (if (= 0 i j) 1 0)))
   "The projection onto |0>.")
 
-(defun %measured (register hyperlattice qubit)
-  "The bit of QUBIT, drawn, with its probability and the state that belongs to it, in the state
-of HYPERLATTICE."
-  (flet ((branch (matrix)
-           (%outcome hyperlattice 1
-                     (place-linear-map (make-linear-map 2 (list (list (cons 0 matrix))))
-                                       (list qubit)
-                                       (make-list (register-qubits register)
-                                                  :initial-element 2)))))
-    (multiple-value-bind (state probability) (branch *is-1*)
-      (if (= 1 (%draw (list (- 1 probability) probability) (%generator register)))
-          (values 1 probability state)
-          (values 0 (- 1 probability) (branch *is-0*))))))
+(defparameter *found*
+  (loop for matrix in (list *is-0* *is-1*)
+        collect (make-linear-map 2 (list (list (cons 0 matrix)))))
+  "What finding the bit 0, and the bit 1, does to a qubit.")
 
-(defmethod measure-qubits ((register register) qubits)
-  "Measure one qubit after another, and set the state once."
+(defun %ascending-runs (qubits)
+  "The list QUBITS as lists that follow one another, each in increasing order."
+  (let ((runs '()))
+    (dolist (qubit qubits (reverse (mapcar #'reverse runs)))
+      (if (and runs (< (first (first runs)) qubit))
+          (push qubit (first runs))
+          (push (list qubit) runs)))))
+
+(defun %measured (register hyperlattice qubits)
+  "The bits of QUBITS, a list in increasing order, drawn in the state of HYPERLATTICE, with their
+probability and the state that belongs to them."
+  (let* ((probability 1)
+         (found (draw-values hyperlattice qubits 1
+                             (lambda (number probabilities)
+                               (declare (ignore number))
+                               (let ((bit (%draw probabilities (%generator register))))
+                                 (setf probability (* probability (nth bit probabilities)))
+                                 (list (- 1 bit) bit)))))
+         (bits (car (first found))))
+    (values bits
+            probability
+            (values (transform-in-turn (loop for qubit in qubits
+                                             for bit in bits
+                                             collect (list (nth bit *found*) qubit))
+                                       hyperlattice)))))
+
+(defun %check-measured (register qubits)
+  "Signal an error unless QUBITS is a list of different qubits of REGISTER."
   (unless (%proper-list-p qubits)
     (%refuse qubits "the qubits to measure are a list"))
-  (%check-qubits qubits qubits (register-qubits register))
+  (%check-qubits qubits qubits (register-qubits register)))
+
+(defmethod measure-qubits ((register register) qubits)
+  "Draw the bits of qubits in increasing order together, and set the state once."
+  (%check-measured register qubits)
   (let ((hyperlattice (register-hyperlattice register))
-        (bits (make-array (length qubits) :element-type 'bit))
+        (found '())
         (product 1))
-    (loop for qubit in qubits
-          for k from 0
-          do (multiple-value-bind (bit probability new) (%measured register hyperlattice qubit)
-               (setf (sbit bits k) bit
-                     product (* product probability)
-                     hyperlattice new)))
+    (dolist (run (%ascending-runs qubits))
+      (multiple-value-bind (bits probability new) (%measured register hyperlattice run)
+        (push bits found)
+        (setf product (* product probability)
+              hyperlattice new)))
     (setf (slot-value register 'hyperlattice) hyperlattice)
-    (values bits product)))
+    (values (%bit-vector (reduce #'append (reverse found) :from-end t)) product)))
+
+(defun %bit-vector (bits)
+  "The list BITS as a simple bit vector."
+  (make-array (length bits) :element-type 'bit :initial-contents bits))
+
+(defun %in-order-of (qubits)
+  "A function that takes a list of bits, one for each of QUBITS in increasing order, to the bit
+vector in the order of the list QUBITS."
+  (let* ((sorted (sort (copy-list qubits) #'<))
+         (places (make-hash-table)))
+    (loop for qubit in sorted
+          for place from 0
+          do (setf (gethash qubit places) place))
+    (lambda (bits)
+      (let ((all (%bit-vector bits)))
+        (%bit-vector (loop for qubit in qubits collect (sbit all (gethash qubit places))))))))
+
+(defmethod sample-qubits ((register register) qubits number)
+  "Measurements that find the same share the work."
+  (%check-measured register qubits)
+  (unless (typep number '(integer 0))
+    (%refuse number "a number of measurements is an integer from 0"))
+  (cond ((zerop number) '())
+        ((null qubits) (list (cons (%bit-vector '()) number)))
+        (t (let ((in-order (%in-order-of qubits)))
+             (loop for (bits . count) in (draw-values (register-hyperlattice register)
+                                                      (sort (copy-list qubits) #'<)
+                                                      number
+                                                      (lambda (number probabilities)
+                                                        (%shares number probabilities
+                                                                 (%generator register))))
+                   collect (cons (funcall in-order bits) count))))))

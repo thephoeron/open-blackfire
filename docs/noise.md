@@ -84,6 +84,26 @@ bits:
 ;; => #2A((4/5 #C(0 -2/5)) (#C(0 2/5) 1/5))
 ```
 
+### `sample-qubits` *register qubits number*
+
+What *number* measurements of the list *qubits* find, each of them in the present state. It
+returns a list of conses of the bits that came out, as a bit vector in the order of *qubits*,
+and how many times they did. The register keeps its state, so the circuit runs once, however
+many samples there are:
+
+```lisp
+(defparameter *cat* (run-circuit (make-register 100 :seed 1)
+                                 (cons '(:h 0) (loop for q from 1 below 100 collect (list :cnot 0 q)))))
+
+(sample-qubits *cat* '(0 50 99) 1000)     ; => ((#*000 . 498) (#*111 . 502))
+```
+
+The same again gives other samples, since the register goes on drawing.
+
+Measurements that find the same bits so far share the work on the next one, so 1,000 samples of
+all 10,000 qubits of such a state take 0.06 s. When the state is a mean, the samples are
+those of runs with the noise in them.
+
 A circuit holds no measurements. When nobody reads the bit, measuring a qubit is
 `(:phase-flip q 1/2)`.
 
@@ -413,22 +433,22 @@ with chance 1/100 on one qubit after another, with SBCL 2.6.11 on one machine
 
 | Flips so far | Rank of the mean | Time of the last flip |
 | ---: | ---: | ---: |
-| 5 | 32 | 4 ms |
-| 6 | 64 | 20 ms |
-| 7 | 128 | 160 ms |
-| 8 | 256 | 1,208 ms |
+| 5 | 32 | under 4 ms |
+| 6 | 64 | 4 ms |
+| 7 | 128 | 16 ms |
+| 8 | 256 | 72 ms |
 
 **One run stays small**, since its state stays pure. These are the times of one run from a new
 register to the last bit, for the GHZ circuit with all qubits measured at the end:
 
 | Qubits | No noise | A possible flip on each | Damping on each |
 | ---: | ---: | ---: | ---: |
-| 10 | 0.3 ms | 0.5 ms | 0.6 ms |
-| 32 | 1.1 ms | 1.7 ms | 3.0 ms |
-| 64 | 3.1 ms | 4.3 ms | 8.9 ms |
+| 10 | 0.1 ms | 0.3 ms | 0.6 ms |
+| 32 | 0.3 ms | 1.0 ms | 2.6 ms |
+| 64 | 0.5 ms | 1.6 ms | 5.7 ms |
 
 The probabilities of a flip do not depend on the state, so the outcome is drawn first, and the
-state is moved once. Damping has to try both outcomes.
+flip goes to the state together with the gates around it. Damping has to try both outcomes.
 
 ## Experiments
 

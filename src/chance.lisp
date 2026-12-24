@@ -52,3 +52,37 @@ it says. Nothing is drawn from GENERATOR when one of them is 1."
             for position from 0
             do (decf number (* denominator probability))
             when (minusp number) return position)))
+
+(defun %draws-below (number chance generator)
+  "How many of NUMBER draws, each as likely everywhere from 0 to 1, are below CHANCE, a rational
+from 0 to 1. A draw takes 32 bits at a time, and only until they differ from those of CHANCE."
+  (cond ((zerop chance) 0)
+        ((= 1 chance) number)
+        (t (let ((digits (make-array 1 :adjustable t :fill-pointer 0))
+                 (rest chance))
+             (flet ((digit (k)
+                      ;; The digit K of CHANCE in base 2^32. They are worked out once.
+                      (loop until (< k (fill-pointer digits))
+                            do (multiple-value-bind (digit left) (floor (* rest (expt 2 32)))
+                                 (vector-push-extend digit digits)
+                                 (setf rest left)))
+                      (aref digits k)))
+               (loop repeat number
+                     count (loop for k from 0
+                                 for drawn = (rand-bits generator 32)
+                                 for digit = (digit k)
+                                 unless (= drawn digit) return (< drawn digit))))))))
+
+(defun %shares (number probabilities generator)
+  "How many of NUMBER draws find each position of PROBABILITIES, a list of rationals that add up
+to 1."
+  (loop with left = 1
+        for (probability . more) on probabilities
+        for count = (cond ((zerop number) 0)
+                          (more (%draws-below number (/ probability left) generator))
+                          (t number))
+        do (decf number count)
+           (decf left probability)
+           (when (zerop left)
+             (setf left 1))
+        collect count))

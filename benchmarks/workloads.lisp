@@ -140,13 +140,11 @@ the same circuit gives the same two numbers on every Lisp."
 
 (defun drawn-run (count circuit seed)
   "The bits of COUNT qubits after a run of CIRCUIT, drawn from SEED. It does what SAMPLE-CIRCUIT
-and MEASURE-QUBITS do, except that it looks at the limits after each COUNT operations and after
-each qubit."
-  (let ((register (make-register count :seed seed))
-        (bits (make-array count :element-type 'bit)))
+and MEASURE-QUBITS do, except that it looks at the limits after each COUNT operations and at the
+end."
+  (let ((register (make-register count :seed seed)))
     (call-in-parts (lambda (part) (sample-circuit register part)) circuit count)
-    (dotimes (qubit count bits)
-      (setf (sbit bits qubit) (sbit (measure-qubits register (list qubit)) 0))
+    (prog1 (values (measure-qubits register (loop for qubit below count collect qubit)))
       (check-limits))))
 
 (defmethod trials ((workload runs-workload) size)

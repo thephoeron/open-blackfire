@@ -334,7 +334,7 @@ reads the outcome, the mean is a mixed state of the register.
 So there are three ways to go on. `operation-outcomes` returns the set, `run-circuit` goes on
 with the mean, and `sample-circuit` with one outcome that is drawn. The mean can double in
 rank with every noisy operation: 8 flips on a GHZ state of 10 qubits take it to 256, and the
-eighth takes 1.2 s, where a whole run that is drawn takes half a millisecond.
+eighth takes 0.07 s, where a whole run that is drawn takes a third of a millisecond.
 
 - **Measurement** of chosen qubits, `measure-qubits`, along z, or along any axis by a
   gate first. It returns the outcome and leaves the register in the state that belongs

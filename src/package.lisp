@@ -34,6 +34,7 @@ system is in BLACKFIRE/REGISTER, and each back end is in a package of its own.")
                 #:place-linear-map
                 #:unitary-factor
                 #:transform #:transform-in-turn
+                #:draw-values
                 #:mix-states
                 #:hyperlattice-error)
   (:import-from #:cl-isaac
@@ -51,6 +52,7 @@ system is in BLACKFIRE/REGISTER, and each back end is in a package of its own.")
            #:run-circuit
            #:sample-circuit
            #:measure-qubits
+           #:sample-qubits
            #:operation-outcomes
            #:operation-maps
            #:quantum-operation

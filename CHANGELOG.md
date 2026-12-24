@@ -6,6 +6,17 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 
 ## [0.6.0] - UNRELEASED
 
+### Added
+
+- `sample-qubits`, what many measurements of one state find, as the lists of bits that come out
+  and how many times each does. The register keeps its state. 1,000 samples of a GHZ state of
+  100 qubits take 8 ms with the circuit, in place of 23 s.
+- Tests of long circuits, against whole matrices, against the amplitudes of circuits on up to 70
+  qubits, on 1,000 qubits, and against the same operations one by one. Tests of samples against
+  the density matrix, and of draws that agree with a chance in their first 32 or 64 bits. Twelve
+  deliberate breaks.
+- The first results of the benchmark from LispWorks, 8.1.2 on Windows, of version 0.5.0.
+
 ### Changed
 
 - `run-circuit` and `sample-circuit` do all the gates between two operations that need the
@@ -15,17 +26,14 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 - `sample-circuit` draws an outcome that doesn't depend on the state, such as a flip, before it
   moves the state, so that it goes into the same call as the gates around it. The draws keep
   their order, so a seed gives the bits that it gave.
-- `open-blackfire` depends on HYPERLATTICES 2.3.0 or later.
+- `measure-qubits` draws the bits of all qubits before it moves the state, once. The bits and
+  the probability are those of 0.5.0. Measuring 1,000 qubits takes 8 ms with the circuit, in
+  place of 2.7 s.
+- `open-blackfire` depends on HYPERLATTICES 2.3.0 or later. Its faster inner products take the
+  mean after an eighth flip on 10 qubits from 1.2 s to 0.07 s.
 - The benchmark gives a circuit to the register in parts of as many operations as there are
   qubits. It gave one gate at a time, which nobody does who has the whole circuit. Its circuits
   are the same, and so is its number.
-
-### Added
-
-- Tests of long circuits, against whole matrices, against the amplitudes of circuits on up to 70
-  qubits, on 1,000 qubits, and against the same operations one by one, with eight deliberate
-  breaks.
-- The first results of the benchmark from LispWorks, 8.1.2 on Windows, of version 0.5.0.
 
 ## [0.5.0] - 2026-12-23
 
