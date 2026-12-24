@@ -23,7 +23,7 @@ slow.")
 (define-condition out-of-bounds (error)
   ((reason :initarg :reason :reader out-of-bounds-reason
            :documentation "What ran out: :TIME or :MEMORY."))
-  (:documentation "Signaled between two gates when a call is over a limit.")
+  (:documentation "Signaled between two parts of a circuit when a call is over a limit.")
   (:report (lambda (condition stream)
              (format stream "out of ~(~A~)" (out-of-bounds-reason condition)))))
 

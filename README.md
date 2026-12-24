@@ -12,7 +12,7 @@ Vendor-agnostic Quantum Computing framework for Common Lisp.
 
 ## Status
 
-Version 0.5.0 has the first parts of a hyperlattice virtual quantum system:
+Version 0.6.0 has the first parts of a hyperlattice virtual quantum system:
 [a register of qubits and its exact gates](#a-register-of-qubits), and [measurement and
 noise](#measurement-and-noise), in the package `blackfire/register`, and
 [a benchmark](#benchmarks) of them. Version 0.1.0 was a clean slate, which removed everything
@@ -80,6 +80,13 @@ gives the mean of what can happen, `sample-circuit` makes one run, and
 ;; => #*00, 1/2
 ```
 
+`sample-runs` counts what many noisy runs find, and runs in the same state share the work:
+
+```lisp
+(sample-runs (make-register 2 :seed 1) '((:h 0) (:cnot 0 1) (:bit-flip 1 1/10)) '(0 1) 1000)
+;; => ((#*00 . 438) (#*01 . 56) (#*10 . 51) (#*11 . 455))
+```
+
 There are bit and phase flips, depolarizing on one and two qubits, resets, amplitude damping
 and loss, and `make-quantum-operation` takes a list of weights and matrices for any other. A
 seed gives one run on every Lisp, by ISAAC-32 of [CL-ISAAC][].
@@ -133,7 +140,7 @@ PROTOCOL-PHI comes later.
 ## Installation
 
 Clone this repository, [HYPERLATTICES][] and [CL-ISAAC][] into
-`~/quicklisp/local-projects/`. HYPERLATTICES has to be version 2.2.0 or later and CL-ISAAC
+`~/quicklisp/local-projects/`. HYPERLATTICES has to be version 2.3.0 or later and CL-ISAAC
 2.0.0 or later, and Quicklisp has older ones: its CL-ISAAC 1.0.8 signals an error on SBCL
 after 256 random numbers. The photonic back end also needs [cl-photonic][], which is not in Quicklisp yet: clone it
 there too. Then:
@@ -149,27 +156,28 @@ provides the module `BLACKFIRE` and adds `:blackfire` to `*features*`.
 
 `benchmarks/` times the register and puts the times beside those that others have published
 for the same circuits: [the comparison](./benchmarks/comparison.md), and [how to run it and
-read it](./benchmarks/README.md). From the top of the checkout, in LispWorks and in SBCL:
+read it](./benchmarks/README.md). From the top of the checkout, in SBCL:
 
 ```
-lw81.exe -init - -siteinit - -build benchmarks/run.lisp
 sbcl --dynamic-space-size 4GB --non-interactive --no-userinit --load benchmarks/run.lisp
 ```
 
-The first results are from SBCL, on one thread of a 2.1 GHz Xeon. The published ones are from
-other machines, so a factor below 4 says little.
+These are from SBCL, on one thread of a 2.1 GHz Xeon. The published ones are from other machines,
+so a factor below 4 says little.
 
-| Circuit | OPEN-BLACKFIRE | Published |
-| --- | ---: | --- |
-| Bernstein-Vazirani, 1,000 qubits, and one probability | 1.0 s | FeynmanDD 0.2 s, DDSIM 0.3 s, SliQSim 104.6 s |
-| GHZ, 1,000 qubits, and one probability | 1.6 s | FeynmanDD 0.04 s, DDSIM 0.3 s, SliQSim 0.9 s |
-| GHZ, 100 qubits, 1,000 samples | 22 s | tensor trains, on 12 threads: MIMIQ 0.003 s, Qiskit 0.02 s, QMatchaTea 2.82 s, Quimb 14.34 s |
-| GHZ, 64 qubits, 30,000 noisy runs | 1200 s | stochastic DDSIM 2.72 s, on several cores; Qiskit and Atos QLM more than 3600 s |
+| Circuit | Version 0.6.0 | 0.5.0 | Published |
+| --- | ---: | ---: | --- |
+| Bernstein-Vazirani, 1,000 qubits, and one probability | 0.006 s | 1.0 s | FeynmanDD 0.2 s, DDSIM 0.3 s, SliQSim 104.6 s |
+| GHZ, 1,000 qubits, and one probability | 0.004 s | 1.6 s | FeynmanDD 0.04 s, DDSIM 0.3 s, SliQSim 0.9 s |
+| GHZ, 10,000 qubits, and one probability | 0.05 s | not run | FeynmanDD 6.2 s, SliQSim 74.9 s, DDSIM 142.1 s |
+| GHZ, 100 qubits, 1,000 samples | 0.0005 s | 22 s | tensor trains, on 12 threads: MIMIQ 0.003 s, Qiskit 0.02 s, QMatchaTea 2.82 s, Quimb 14.34 s |
+| GHZ, 21 qubits, 30,000 noisy runs | 0.2 s | 150 s | stochastic DDSIM 0.58 s, on several cores; Atos QLM 22 s; Qiskit 1,076 s |
+| GHZ, 64 qubits, 30,000 noisy runs | 3.2 s | 1,200 s | stochastic DDSIM 2.72 s, on several cores; Qiskit and Atos QLM more than 3600 s |
 
-So the register is slower than decision diagrams on most of these, and far slower at many
-samples or noisy runs: a measurement uses up the state, so every sample runs the circuit
-again. The last two times are scaled up from 100 runs, and the papers of those two circuits
-don't give the order of their gates. All of the register's results are exact.
+All of the register's results are exact. The papers of the circuits with samples and with noise
+don't give the order of their gates, so theirs may differ from ours. These circuits have a lot of
+structure. Circuits without it stay hard: 20 gates for each qubit, with turns among them, take
+seconds on 9 qubits.
 
 ## Running the Tests
 
@@ -237,20 +245,20 @@ on Windows. The tests run only when Lisp source (`*.lisp`, `*.asd`) or the CI it
 commit on the branch whose run passed with the tests of SBCL on Linux run;
 otherwise every job finishes as skipped, which GitHub counts as passed. A
 newer commit on a pull request cancels the run still going for an older
-one. Results:
+one. Results of version 0.6.0 (2026-12-24), where no other is named:
 
 | Implementation | Version | Result |
 |----------------|---------|--------|
-| SBCL | 2.6.11 (sbcl.org binary release) | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials; benchmark 17 tests, 763 trials |
-| Clozure CL | 1.14 (binary release) | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials; benchmark 17 tests, 763 trials |
-| ECL | 21.2.1 (Ubuntu's package; ECL publishes no Linux binaries) | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials; benchmark 17 tests, 763 trials |
-| ABCL | 1.9.2 (abcl.org binary release) | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials; benchmark 17 tests, 763 trials |
-| Clasp | 3.0.1-432-g90f0ff882 (the developers' nightly Ubuntu 24.04 package) | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials; benchmark 17 tests, 763 trials |
-| CLISP | 2.49.93+ (Ubuntu's package 1:2.49.20210628.gitde01f0f-3.1build3) | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials; benchmark 17 tests, 763 trials |
-| CMUCL | 21f (common-lisp.net binary release) | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials; benchmark 17 tests, 763 trials |
-| SBCL on macOS | 2.6.11 (Homebrew), macOS 26.7.3 arm64 | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials of version 0.4.0 (2026-12-23) |
-| SBCL on Windows | 2.6.11 (sbcl.org installer), Windows Server 2025 x86-64, files with CR LF | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials; benchmark 17 tests, 763 trials (2026-12-23) |
-| LispWorks on Windows | 8.1.2 | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials of version 0.4.0 (2026-12-23); the benchmark and its suite have not been run with LispWorks yet; not in CI, run by the maintainer with `tests/tools/run-tests-lispworks.ps1` |
+| SBCL | 2.6.11 (sbcl.org binary release) | passes: core 82 tests, 7049 trials; photonic 17 tests, 1411 trials; benchmark 19 tests, 824 trials |
+| Clozure CL | 1.14 (binary release) | passes: core 82 tests, 7049 trials; photonic 17 tests, 1411 trials; benchmark 19 tests, 824 trials |
+| ECL | 21.2.1 (Ubuntu's package; ECL publishes no Linux binaries) | passes: core 82 tests, 7049 trials; photonic 17 tests, 1411 trials; benchmark 19 tests, 824 trials |
+| ABCL | 1.9.2 (abcl.org binary release) | passes: core 82 tests, 7049 trials; photonic 17 tests, 1411 trials; benchmark 19 tests, 824 trials |
+| Clasp | 3.0.1-432-g90f0ff882 (the developers' nightly Ubuntu 24.04 package) | passes: core 82 tests, 7049 trials; photonic 17 tests, 1411 trials; benchmark 19 tests, 824 trials |
+| CLISP | 2.49.93+ (Ubuntu's package 1:2.49.20210628.gitde01f0f-3.1build3) | passes: core 82 tests, 7049 trials; photonic 17 tests, 1411 trials; benchmark 19 tests, 824 trials |
+| CMUCL | 21f (common-lisp.net binary release) | passes: core 82 tests, 7049 trials; photonic 17 tests, 1411 trials; benchmark 19 tests, 824 trials |
+| SBCL on macOS | 2.6.11 (Homebrew), macOS 26.7.3 arm64 | passes: core 82 tests, 7049 trials; photonic 17 tests, 1411 trials; benchmark 19 tests, 824 trials |
+| SBCL on Windows | 2.6.11 (sbcl.org installer), Windows Server 2025 x86-64, files with CR LF | passes: core 82 tests, 7049 trials; photonic 17 tests, 1411 trials; benchmark 19 tests, 824 trials |
+| LispWorks on Windows | 8.1.2 | version 0.4.0 passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials (2026-12-23); later versions have not been run with it; not in CI, run by the maintainer with `tests/tools/run-tests-lispworks.ps1` |
 
 SBCL on Linux decides whether a CI run passes; each of the other Lisps shows
 its own result. macOS and Windows are optional: CI doesn't wait for them, and
@@ -262,7 +270,7 @@ the tests with it on Windows, by hand.
 
 ## About this release
 
-Version 0.5.0, with the benchmark, was prepared by Claude (Anthropic),
+Version 0.6.0, with the speedup, was prepared by Claude (Anthropic),
 orchestrated by "the Phoeron" Colin J.E. Lupton, who wrote OPEN-BLACKFIRE and
 maintains it.
 

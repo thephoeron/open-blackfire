@@ -26,6 +26,7 @@ system is in BLACKFIRE/REGISTER, and each back end is in a package of its own.")
 (defpackage #:blackfire/register
   (:use #:cl)
   (:import-from #:hyperlattices
+                #:tensor-train
                 #:make-projection-hyperlattice
                 #:make-projection-quantum-hyperlattice
                 #:product-vector
@@ -33,7 +34,8 @@ system is in BLACKFIRE/REGISTER, and each back end is in a package of its own.")
                 #:linear-map-terms
                 #:place-linear-map
                 #:unitary-factor
-                #:transform
+                #:transform #:transform-in-turn
+                #:draw-values
                 #:mix-states
                 #:hyperlattice-error)
   (:import-from #:cl-isaac
@@ -45,12 +47,16 @@ system is in BLACKFIRE/REGISTER, and each back end is in a package of its own.")
            #:make-register
            #:register-qubits
            #:register-hyperlattice
+           #:register-order
+           #:suggest-order
            #:register-seed
            #:register-success-probability
            #:apply-operation
            #:run-circuit
            #:sample-circuit
            #:measure-qubits
+           #:sample-qubits
+           #:sample-runs
            #:operation-outcomes
            #:operation-maps
            #:quantum-operation

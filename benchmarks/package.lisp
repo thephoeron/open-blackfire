@@ -13,8 +13,9 @@
   (:import-from #:blackfire/register
                 #:make-register
                 #:register-hyperlattice
-                #:apply-operation
+                #:run-circuit
                 #:sample-circuit
+                #:sample-runs
                 #:measure-qubits
                 #:find-operation)
   (:import-from #:hyperlattices
@@ -36,6 +37,7 @@
            #:workload
            #:register-workload
            #:runs-workload
+           #:runs-together-workload
            #:workload-name
            #:workload-task
            #:workload-sizes

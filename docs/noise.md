@@ -84,6 +84,26 @@ bits:
 ;; => #2A((4/5 #C(0 -2/5)) (#C(0 2/5) 1/5))
 ```
 
+### `sample-qubits` *register qubits number*
+
+What *number* measurements of the list *qubits* find, each of them in the present state. It
+returns a list of conses of the bits that came out, as a bit vector in the order of *qubits*,
+and how many times they did. The register keeps its state, so the circuit runs once, however
+many samples there are:
+
+```lisp
+(defparameter *cat* (run-circuit (make-register 100 :seed 1)
+                                 (cons '(:h 0) (loop for q from 1 below 100 collect (list :cnot 0 q)))))
+
+(sample-qubits *cat* '(0 50 99) 1000)     ; => ((#*000 . 498) (#*111 . 502))
+```
+
+The same again gives other samples, since the register goes on drawing.
+
+Measurements that find the same bits so far share the work on the next one, so 1,000 samples of
+all 10,000 qubits of such a state take 0.06 s. When the state is a mean, the samples are
+those of runs with the noise in them.
+
 A circuit holds no measurements. When nobody reads the bit, measuring a qubit is
 `(:phase-flip q 1/2)`.
 
@@ -203,6 +223,34 @@ as the mean says:
 **Which one to use.** The mean gives every probability exactly, and [its size can double with
 each noisy operation](#what-it-costs). One run stays small, and many runs give the
 probabilities to within what chance allows.
+
+### `sample-runs` *register circuit qubits number*
+
+What *number* runs find, when each of them starts from the present state of *register*, goes
+through the list *circuit* with outcomes of its own, and measures the list *qubits* at the end. It
+returns a list of conses of the bits that came out, as a bit vector in the order of *qubits*, and
+how many runs found them. *register* keeps its state:
+
+```lisp
+(sample-runs (make-register 2 :seed 1) '((:h 0) (:cnot 0 1) (:bit-flip 1 1/10)) '(0 1) 1000)
+;; => ((#*00 . 438) (#*01 . 56) (#*10 . 51) (#*11 . 455))
+```
+
+Runs in the same state go on together, and part when they have different outcomes. Most often the
+state isn't needed to find out how many part, so 30,000 runs of a GHZ circuit on 64 qubits with
+three kinds of noise on each qubit of each gate [take 3.5 s](#what-it-costs).
+
+A run that ends early, as with `:lose`, finds nothing, so the counts can add up to less than
+*number*:
+
+```lisp
+(sample-runs (make-register 2 :seed 1)
+             '((:h 0) (:lose 0 1/10) (:cnot 0 1) (:lose 1 1/10)) '(0 1) 1000)
+;; => ((#*00 . 417) (#*11 . 391))
+```
+
+Of these 1,000 runs 808 got to the end, and [`register-success-probability`](#register-success-probability-register)
+gives 81/100. In this it differs from `sample-circuit`, whose one run always gets there.
 
 ## Runs that do not count
 
@@ -413,22 +461,37 @@ with chance 1/100 on one qubit after another, with SBCL 2.6.11 on one machine
 
 | Flips so far | Rank of the mean | Time of the last flip |
 | ---: | ---: | ---: |
-| 5 | 32 | 4 ms |
-| 6 | 64 | 20 ms |
-| 7 | 128 | 160 ms |
-| 8 | 256 | 1,208 ms |
+| 5 | 32 | under 4 ms |
+| 6 | 64 | 4 ms |
+| 7 | 128 | 16 ms |
+| 8 | 256 | 72 ms |
 
 **One run stays small**, since its state stays pure. These are the times of one run from a new
 register to the last bit, for the GHZ circuit with all qubits measured at the end:
 
 | Qubits | No noise | A possible flip on each | Damping on each |
 | ---: | ---: | ---: | ---: |
-| 10 | 0.3 ms | 0.5 ms | 0.6 ms |
-| 32 | 1.1 ms | 1.7 ms | 3.0 ms |
-| 64 | 3.1 ms | 4.3 ms | 8.9 ms |
+| 10 | 0.1 ms | 0.3 ms | 0.6 ms |
+| 32 | 0.3 ms | 1.0 ms | 2.6 ms |
+| 64 | 0.5 ms | 1.6 ms | 5.7 ms |
 
 The probabilities of a flip do not depend on the state, so the outcome is drawn first, and the
-state is moved once. Damping has to try both outcomes.
+flip goes to the state together with the gates around it. Damping has to try both outcomes.
+
+**Many runs share their work** in `sample-runs`. This is the GHZ circuit with depolarizing by
+3/4000, damping by 1999/1000000 and a phase flip by 1/1000 on each qubit of each gate, all qubits
+measured, and the last column is the time for 30,000 runs by `sample-circuit` and
+`measure-qubits`, from that of 100:
+
+| Qubits | 100 runs | 1,000 runs | 30,000 runs | 30,000 runs, one by one |
+| ---: | ---: | ---: | ---: | ---: |
+| 21 | 8 ms | 40 ms | 0.3 s | 146 s |
+| 64 | 44 ms | 0.4 s | 3.5 s | 1,100 s |
+| 100 | 0.13 s | 1.2 s | 11 s | 2,600 s |
+
+Each run that has an error of its own needs a state of its own from there on. So the gain goes away
+as errors become frequent. [Why this gives the right
+counts](../ROADMAP.md#many-noisy-runs) is in the roadmap.
 
 ## Experiments
 
@@ -456,6 +519,25 @@ state came back."
 
 One qubit alone comes through 900 times in 1000, on average. Two flips or three fool the
 answers, which happens with the probability 7/250. At what chance does it stop helping?
+
+**Ask the majority.** A bit is kept as many copies, and each flips with the chance 1/10. How
+often do more than half of them flip, in 100,000 runs?
+
+```lisp
+(defun wrong-majorities (copies)
+  "How many of 100000 runs find more than half of COPIES qubits flipped."
+  (let ((qubits (loop for q below copies collect q)))
+    (loop for (bits . count)
+            in (sample-runs (make-register copies :seed 1)
+                            (loop for q in qubits collect (list :bit-flip q 1/10))
+                            qubits
+                            100000)
+          when (> (count 1 bits) (floor copies 2)) sum count)))
+
+(mapcar #'wrong-majorities '(1 3 5 7 9 11))  ; => (9992 2745 802 274 101 20)
+```
+
+Every two copies more take it down to about a third. What does it do at the chance 2/5?
 
 **Watch a qubit, and hold it.** A qubit turns a little at a time. When nobody looks, 32 such
 turns take it to |1⟩ with a probability of about 0.7. With a look after each turn it hardly

@@ -5,7 +5,7 @@
 ;;; package named BLACKFIRE/ASDF (here as a nickname), so loading both
 ;;; files clashed.  Plain ASDF:DEFSYSTEM forms need no package of their own.
 
-;;; hyperlattices 2.2.0 is not in Quicklisp, which has an older version: clone
+;;; hyperlattices 2.3.0 is not in Quicklisp, which has an older version: clone
 ;;; https://github.com/thephoeron/hyperlattices into ~/quicklisp/local-projects/.
 ;;; The same goes for cl-isaac 2.0.0, from https://github.com/thephoeron/cl-isaac:
 ;;; version 1.0.8 of Quicklisp signals an error on SBCL after 256 numbers.
@@ -19,7 +19,7 @@
   :mailto "thephoeron@protonmail.com"
   :version (:read-file-form "VERSION")
   :license "MIT"
-  :depends-on ((:version "hyperlattices" "2.2.0")
+  :depends-on ((:version "hyperlattices" "2.3.0")
                (:version "cl-isaac" "2.0.0"))
   :components ((:module "src"
                 :serial t
@@ -30,7 +30,9 @@
                              (:file "noise")
                              (:file "operations")
                              (:file "chance")
-                             (:file "register"))))
+                             (:file "register")
+                             (:file "runs")
+                             (:file "order"))))
   :perform (asdf:load-op :after (op c)
              (provide :blackfire)
              (pushnew :blackfire *features*))
@@ -53,7 +55,11 @@
                (:file "binomial")
                (:file "register")
                (:file "gates")
-               (:file "noise"))
+               (:file "noise")
+               (:file "whole-circuits")
+               (:file "order")
+               (:file "encodings")
+               (:file "runs"))
   :perform (asdf:test-op (op c)
              (uiop:symbol-call '#:cl-falsify '#:test-system "OPEN-BLACKFIRE-TEST:ALL")))
 

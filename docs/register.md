@@ -69,11 +69,14 @@ The class of registers. It holds a hyperlattice and is none itself: a gate gives
 with the new state, and leaves the old one as it was, while the register stays the same
 object. A register prints its number of qubits.
 
-### `make-register` *qubits* `&key` *seed*
+### `make-register` *qubits* `&key` *seed order encoding*
 
 A register of *qubits* qubits, all in the state |0⟩. The qubits are numbered from 0, and
 qubit 0 is the leftmost in |01…⟩ and in a vector. The [*seed*](noise.md#seeds) decides what is
-drawn in measurements and in runs with noise.
+drawn in measurements and in runs with noise. The [*order*](#the-order-of-the-qubits), a list of
+all the qubits, says which of them is in the first factor of the hyperlattice, which in the
+second, and so on. Without it, that is the order of their numbers. The
+[*encoding*](#a-flat-state-for-deep-circuits) says how the state is kept.
 
 ### `register-qubits` *register*
 
@@ -103,7 +106,123 @@ Changes the state of *register* by each operation of the list *circuit*, from th
 the last, and returns *register*. All the operations are checked before the first is
 applied, so an error leaves the register as it was.
 
-These two and the two readers are generic functions, with methods on `register`.
+One call with a whole circuit gives the same state as one call for each operation, in less
+time. The gates go to HYPERLATTICES together, which joins those that share a qubit into one
+map where that map is no larger. Only an operation with several outcomes stands between them,
+and in `sample-circuit` not even that, when its probabilities are the same in every state.
+
+These two and the readers are generic functions, with methods on `register`.
+
+## The order of the qubits
+
+The state of a register is small when qubits that share gates are near each other in it.
+[What it costs](#what-it-costs) says why. Six Bell pairs have the largest cut
+that 12 qubits can have when their partners are six apart, and one of the smallest when the
+partners are neighbours:
+
+```lisp
+(defparameter *pairs*
+  (loop for k below 6 collect (list :h k) collect (list :cnot k (+ k 6))))
+
+(defun largest-cut (register)
+  "The largest cut of the state of REGISTER."
+  (reduce #'max (schmidt-ranks (register-hyperlattice register))))
+
+(largest-cut (run-circuit (make-register 12) *pairs*))  ; => 64
+(suggest-order *pairs* 12)  ; => (0 6 1 7 2 8 3 9 4 10 5 11)
+(defparameter *ordered*
+  (run-circuit (make-register 12 :order (suggest-order *pairs* 12)) *pairs*))
+(largest-cut *ordered*)  ; => 2
+```
+
+Everything that takes or returns the number of a qubit goes on as before: operations, measured
+bits, samples. Only the hyperlattice has its factors in the new order, so events and
+`reduced-state` need the place of a qubit there:
+
+```lisp
+(density-matrix (reduced-state (register-hyperlattice *ordered*)
+                               (list (position 0 (register-order *ordered*))
+                                     (position 6 (register-order *ordered*)))))
+;; => #2A((1/2 0 0 1/2) (0 0 0 0) (0 0 0 0) (1/2 0 0 1/2))
+```
+
+The order changes no probability. A seed draws the same outcomes in `sample-circuit`, but
+`measure-qubits` and `sample-qubits` draw the bits in the order of the factors, so there it can
+find others.
+
+### `register-order` *register*
+
+The list of the qubits in the order of the factors.
+
+### `suggest-order` *circuit qubits*
+
+An order for a circuit on that many qubits. It does none of the operations. From their linear maps
+it works out a bound for each cut in a given order, and looks for an order in which the sum of the
+bounds is small. The usual order comes back unless another has a bound at least four times
+smaller.
+
+A smaller bound is no promise of a smaller state. Often the state stays far below its bound,
+which knows nothing of gates that undo each other. In random circuits of H, S, Pauli gates, CNOT,
+CZ, Toffoli and Fredkin, with two gates for each qubit after a first row of Hadamards, it took six
+of eight to a small fraction of a second, and two on 80 qubits stayed too large (seconds in SBCL
+2.6.11 on Linux, one run each):
+
+| Qubits | Circuit | Usual order | Suggested order | Finding it |
+| --- | --- | --- | --- | --- |
+| 40 | 1 | 3.9 | 0.04 | 0.01 |
+| 40 | 2 | 0.04 | 0.001 | 0.01 |
+| 40 | 3 | over 5 | 0.006 | 0.05 |
+| 80 | 1 | over 5 | over 5 | 0.07 |
+| 80 | 2 | over 5 | 0.18 | 0.05 |
+| 80 | 3 | over 5 | 0.02 | 0.08 |
+| 80 | 4 | over 5 | over 5 | 0.06 |
+| 80 | 5 | over 5 | 0.16 | 0.06 |
+
+A circuit whose gates join neighbours in a line keeps the usual order.
+
+## A flat state for deep circuits
+
+A state is kept as a [tensor train](https://github.com/thephoeron/hyperlattices/blob/main/docs/tensor-train.md)
+unless `make-register` is told otherwise. That suits circuits of any depth whose qubits stay nearly
+independent, and shallow ones on many qubits. A deep circuit in which every qubit comes to depend on
+every other makes it as large as the whole space, and much slower than a list of all amplitudes
+is. The encoding `flat-basis` of HYPERLATTICES is such a list, still exact:
+
+```lisp
+(defun layers (count depth)
+  "DEPTH layers of :H on each of COUNT qubits, and :Z on every third with two controls next to it."
+  (loop for layer below depth
+        append (loop for q below count collect (list :h q))
+        append (loop for q from (mod layer 3) below (- count 2) by 3
+                     collect `(:controlled (,q ,(1+ q)) (:z ,(+ q 2))))))
+
+(defparameter *flat*
+  (run-circuit (make-register 9 :encoding 'flat-basis) (layers 9 5)))
+(defparameter *train* (run-circuit (make-register 9) (layers 9 5)))
+(equalp (density-matrix (reduced-state (register-hyperlattice *flat*) '(0 4)))
+        (density-matrix (reduced-state (register-hyperlattice *train*) '(0 4))))  ; => T
+```
+
+Here are the times of `layers`, from a new register to its last state (milliseconds, SBCL 2.6.11 on
+Linux):
+
+| Qubits | Layers | Tensor train | Flat |
+| ---: | ---: | ---: | ---: |
+| 12 | 5 | 3 | 5 |
+| 12 | 10 | 190 | 9 |
+| 12 | 20 | over 10,000 | 10 |
+| 16 | 5 | 2 | 36 |
+| 16 | 10 | 680 | 73 |
+| 16 | 20 | over 10,000 | 130 |
+| 20 | 5 | 4 | 900 |
+| 20 | 10 | 2,000 | 1,700 |
+| 20 | 20 | over 10,000 | 5,800 |
+
+Every function works as before, with the same results, and a seed draws the same outcomes and bits. The
+state takes 16 · 2ⁿ octets for *n* qubits, however deep the circuit is: 16 MB for 20 qubits, and
+0.5 GB for 25, with as much again while gates are applied. Noise that is not drawn takes that many
+for each dimension of the mixture. An [order of the qubits](#the-order-of-the-qubits) makes no
+difference to it.
 
 ## Operations
 
@@ -594,7 +713,7 @@ partners side by side. Put the partners half the register apart and look again:
 (list (largest-cut-of-pairs 1) (largest-cut-of-pairs 6))  ; => (2 64)
 ```
 
-Which `:swap` gates bring it down again?
+Which `:swap` gates bring it down again? [`suggest-order`](#the-order-of-the-qubits) needs none.
 
 ---
 

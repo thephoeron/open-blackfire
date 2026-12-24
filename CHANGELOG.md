@@ -4,6 +4,50 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-12-24
+
+### Added
+
+- `sample-qubits`, what many measurements of one state find, as the lists of bits that come out
+  and how many times each does. The register keeps its state. 1,000 samples of a GHZ state of
+  100 qubits take 8 ms with the circuit, in place of 23 s.
+- `sample-runs`, what many noisy runs of a circuit find, as `sample-qubits` returns it. Runs in the
+  same state share the work. 30,000 runs of a GHZ circuit on 64 qubits with three kinds of noise
+  after each gate take 3.2 s, in place of 1,200 s.
+- `suggest-order`, which looks for an order of the qubits in which the state of a circuit stays
+  small, and the argument `:order` of `make-register`, which takes one. `register-order` reads it.
+  The usual order stays the default. A random circuit on 40 qubits that doesn't end in 5 s in
+  the usual order takes 0.006 s, and three of five on 80 qubits take 0.02 to 0.2 s.
+- The argument `:encoding` of `make-register`. With `flat-basis`, new in HYPERLATTICES 2.3.0, a
+  register keeps every amplitude, still exact, for deep circuits on up to about 25 qubits. 20 layers of
+  a circuit on 16 qubits take 0.13 s, where a tensor train passes 10 s. `tensor-train` stays the
+  default.
+- Tests of long circuits, against whole matrices, against the amplitudes of circuits on up to 70
+  qubits, on 1,000 qubits, and against the same operations one by one. Tests of samples against
+  the density matrix, and of draws that agree with a chance in their first 32 or 64 bits. Tests of
+  drawn orders against whole matrices, and of the bounds that the search uses. Tests of
+  flat registers against whole matrices, amplitudes and tensor trains, and of many noisy runs
+  against density matrices. 30 deliberate breaks.
+
+### Changed
+
+- `run-circuit` and `sample-circuit` do all the gates between two operations that need the
+  state in one call of `transform-in-turn`, new in HYPERLATTICES 2.3.0, which joins gates that
+  share a qubit. States, probabilities, draws and refusals are those of 0.5.0, in less time:
+  a GHZ state of 1,000 qubits and one probability take 4.7 ms in place of 1.6 s.
+- `sample-circuit` draws an outcome that doesn't depend on the state, such as a flip, before it
+  moves the state, so that it goes into the same call as the gates around it. The draws keep
+  their order, so a seed gives the bits that it gave.
+- `measure-qubits` draws the bits of all qubits before it moves the state, once. The bits and
+  the probability are those of 0.5.0. Measuring 1,000 qubits takes 6 ms with the circuit, in
+  place of 1.8 s.
+- `open-blackfire` depends on HYPERLATTICES 2.3.0 or later. Its faster inner products take the
+  mean after an eighth flip on 10 qubits from 1.2 s to 0.07 s.
+- The benchmark gives a circuit to the register in parts of as many operations as there are
+  qubits. It gave one gate at a time, which nobody does who has the whole circuit. Its circuits
+  are the same, and so is its number. It draws 1,000 samples and 30,000 noisy runs by
+  `sample-runs`, and also times GHZ and Bernstein-Vazirani states alone, and on 10,000 qubits.
+
 ## [0.5.0] - 2026-12-23
 
 ### Added

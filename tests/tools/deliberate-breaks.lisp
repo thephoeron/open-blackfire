@@ -417,7 +417,199 @@ is the old one."
          '(every-noise-for-every-chance)))
   "Breaks of noise, measurement and draws.")
 
-(setf *breaks* (append *breaks* *register-breaks* *noise-breaks*))
+(defparameter *circuit-breaks*
+  (list
+   (list "samples come in the order of the qubits' numbers"
+         (wrapped '%in-order-of '(qubits) '(funcall original (sort (copy-list qubits) #'<)))
+         '(samples-of-one-state samples-of-many-qubits))
+   (list "a sample leaves the register in the state that belongs to it"
+         '(defmethod sample-qubits :after ((register register) qubits number)
+           (declare (ignore number))
+           (measure-qubits register qubits))
+         '(samples-of-one-state))
+   (list "only the first 32 bits of a chance count"
+         (wrapped '%draws-below '(number chance generator)
+                  '(funcall original number (/ (floor (* chance (expt 2 32))) (expt 2 32)) generator))
+         '(a-draw-stops-where-it-differs))
+   (list "the shares of a draw forget what was drawn before"
+         (wrapped '%shares '(number probabilities generator)
+                  '(progn original
+                    (loop with left = number
+                          for (probability . more) on probabilities
+                          for count = (if more
+                                          (blackfire/register::%draws-below left (/ probability 2) generator)
+                                          left)
+                          do (decf left count)
+                          collect count)))
+         '(samples-of-one-state samples-of-many-qubits))
+   (list "a run of operations is done from the last to the first"
+         (wrapped '%after-all '(hyperlattice steps) '(funcall original hyperlattice (reverse steps)))
+         '(circuits-agree-with-whole-matrices long-circuits-agree-with-whole-matrices
+           long-circuits-agree-with-amplitudes a-thousand-qubits whole-circuits-are-their-operations))
+   (list "the last operation before the end is forgotten"
+         (wrapped '%after-all '(hyperlattice steps)
+                  '(funcall original hyperlattice (if (rest steps) (butlast steps) steps)))
+         '(circuits-agree-with-whole-matrices long-circuits-agree-with-whole-matrices
+           whole-circuits-are-their-operations))
+   (list "operations before a mean are done after it"
+         '(let ((original #'blackfire/register::%advance))
+           (setf (fdefinition 'blackfire/register::%advance)
+            (lambda (register circuit settle choose)
+              (funcall original register
+                       (if (listp (rest circuit))
+                           (stable-sort (copy-list circuit) #'<
+                                        :key (lambda (operation)
+                                               (if (and (consp operation)
+                                                        (member (first operation) (noise-names)))
+                                                   0
+                                                   1)))
+                           circuit)
+                       settle choose))))
+         '(noise-agrees-with-whole-matrices whole-circuits-are-their-operations))
+   (list "an outcome drawn ahead counts with its own probability"
+         (wrapped '%drawn-ahead '(maps register)
+                  '(let ((drawn (funcall original maps register)))
+                    (when drawn (rassoc (cdr drawn) maps))))
+         '(samples-are-outcomes))
+   (list "outcomes are drawn ahead whatever the state"
+         '(let ((original (fdefinition 'blackfire/register::%drawn-ahead)))
+           (setf (fdefinition 'blackfire/register::%drawn-ahead)
+            (lambda (maps register)
+              (or (funcall original maps register)
+                  (nth (blackfire/register::%draw (loop with n = (length maps) repeat n collect (/ n))
+                                                  (blackfire/register::%generator register))
+                       maps)))))
+         '(samples-are-outcomes))
+   (list "outcomes are drawn past an operation that may be impossible"
+         '(setf (fdefinition 'blackfire/register::%never-fails-p) (constantly t))
+         '(whole-circuits-are-their-operations))
+   (list "a refusal names the last operation of a run"
+         (wrapped '%impossible-step '(hyperlattice steps)
+                  '(progn original hyperlattice (first (last steps))))
+         '(whole-circuits-are-their-operations))
+   (list "a run forgets the weights"
+         (wrapped '%after-all '(hyperlattice steps)
+                  '(let ((new (funcall original hyperlattice steps))) (values new 1)))
+         '(noise-agrees-with-whole-matrices)))
+  "Breaks of circuits that are done in one call.")
+
+(defparameter *order-breaks*
+  (list
+   (list "an order is read as the list of the factors of the qubits"
+         (wrapped '%places '(order) '(progn original (coerce order 'simple-vector)))
+         '(an-order-renames-the-factors orders-are-lists-of-all-qubits))
+   (list "outcomes are worked out as if there were no order"
+         '(defmethod operation-outcomes ((register register) operation)
+           (blackfire/register::%outcomes
+            (register-hyperlattice register)
+            (blackfire/register::%operation-maps operation (register-qubits register))))
+         '(an-order-keeps-draws-and-outcomes))
+   (list "bits come in the order of the factors"
+         (wrapped '%in-order-of '(factors drawn)
+                  '(progn factors (funcall original drawn drawn)))
+         '(bits-belong-to-their-qubits-in-any-order measuring-in-any-order))
+   (list "an order may miss a qubit"
+         (wrapped '%check-order '(order count)
+                  '(funcall original (if (and (listp order) (= 2 (length order))) '(0 1 2) order) count))
+         '(orders-are-lists-of-all-qubits))
+   (list "operations on the same qubits count as the largest of them"
+         '(let ((original (fdefinition 'blackfire/register::%links)))
+           (setf (fdefinition 'blackfire/register::%links)
+            (lambda (steps count)
+              (let ((links (funcall original steps count)))
+                (dolist (link links links)
+                  (setf (blackfire/register::link-weight link)
+                        (loop for step in steps
+                              when (equal (blackfire/register::link-qubits link)
+                                          (blackfire/register::step-qubits step))
+                                maximize (blackfire/register::%step-weight step))))))))
+         '(two-operations-reach-the-bound))
+   (list "an operation with four terms counts as one with two"
+         (wrapped '%step-weight '(step) '(min 1 (funcall original step)))
+         '(two-operations-reach-the-bound))
+   (list "a cut is as if its left side were the smaller"
+         (wrapped '%cut-bounds '(order links)
+                  '(loop for bound in (funcall original order links)
+                         for place from 1
+                         collect (min bound (expt 2 (floor place 2)))))
+         '(cuts-are-within-their-bounds))
+   (list "the search never puts a qubit last"
+         (wrapped '%best-place '(qubit others links)
+                  '(multiple-value-bind (place cost) (funcall original qubit others links)
+                    (values (min place (1- (length others))) cost)))
+         '(the-best-place-is-the-best))
+   (list "any order that is smaller is suggested"
+         '(defun suggest-order (circuit qubits)
+           (let ((links (blackfire/register::%links
+                         (blackfire/register::%circuit-steps circuit qubits) qubits)))
+             (values (blackfire/register::%found-order links qubits 0))))
+         '(suggestions-are-orders known-orders-are-found)))
+  "Breaks of registers with an order of their own, and of suggested orders.")
+
+(defparameter *encoding-breaks*
+  (list
+   (list "a register takes no other encoding"
+         '(let ((original #'make-register))
+           (setf (fdefinition 'make-register)
+            (lambda (qubits &key seed order encoding)
+              (declare (ignore encoding))
+              (funcall original qubits :seed seed :order order))))
+         '(encodings-that-are-none))
+   (list "a flat register draws the other way round"
+         '(let ((original (fdefinition 'hyperlattices/internals:%split-number)))
+           (setf (fdefinition 'hyperlattices/internals:%split-number)
+            (lambda (number weights split)
+              (if (= 1 (count-if #'plusp weights))
+                  (funcall original number weights split)
+                  (reverse (funcall original number (reverse weights) split))))))
+         '(one-seed-one-run))
+   (list "a flat register keeps one row for two"
+         '(let ((original (fdefinition 'hyperlattices/flat-basis::%echelon-rows)))
+           (setf (fdefinition 'hyperlattices/flat-basis::%echelon-rows)
+            (lambda (rows)
+              (multiple-value-bind (echelon leads) (funcall original rows)
+                (values (list (first echelon)) (list (first leads)))))))
+         '(flat-registers-agree-with-whole-matrices)))
+  "Breaks of registers that keep their state in another encoding.")
+
+(defparameter *run-breaks*
+  (list
+   (list "the runs that come up for an outcome all have it"
+         (wrapped '%choice-of '(step)
+                  '(let ((choice (funcall original step)))
+                    (setf (slot-value choice 'blackfire/register::known-p) t)
+                    choice))
+         '(runs-agree-with-the-density-matrix errors-on-a-long-way))
+   (list "the likely outcome is taken for no change"
+         (wrapped '%choice-of '(step)
+                  '(let ((choice (funcall original step)))
+                    (when (and (blackfire/register::choice-usual choice)
+                               (blackfire/register::choice-others choice))
+                      (setf (slot-value choice 'blackfire/register::usual)
+                            (cons 1 (gate-map (find-gate :id)))))
+                    choice))
+         '(runs-agree-with-the-density-matrix))
+   (list "no run ends early"
+         (wrapped '%choice-of '(step)
+                  '(let ((choice (funcall original step)))
+                    (setf (slot-value choice 'blackfire/register::lost) 0)
+                    choice))
+         '(runs-agree-with-the-density-matrix))
+   (list "outcomes that add up to less than 1 are taken for all there are"
+         '(setf (fdefinition 'blackfire/register::%certain-sum-p) (constantly t))
+         '(runs-agree-with-the-density-matrix))
+   (list "a bound is half of what it should be"
+         (wrapped '%probability-bound '(weight matrix) '(/ (funcall original weight matrix) 2))
+         '(runs-agree-with-the-density-matrix))
+   (list "runs that found the same count once"
+         (wrapped '%samples '(register hyperlattice qubits number)
+                  '(loop for (bits) in (funcall original register hyperlattice qubits number)
+                         collect (cons bits 1)))
+         '(runs-agree-with-the-density-matrix errors-on-a-long-way)))
+  "Breaks of many runs at once.")
+
+(setf *breaks* (append *breaks* *register-breaks* *noise-breaks* *circuit-breaks*
+                       *order-breaks* *encoding-breaks* *run-breaks*))
 
 (in-package #:open-blackfire-photonic-test)
 

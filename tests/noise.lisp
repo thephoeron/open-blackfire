@@ -523,6 +523,67 @@ a list of an operation and a function that takes a density matrix to the one aft
             when (= position (position hyperlattice outcomes :key #'cdr :test #'equal-states-p))
               do (expect (agrees-p (aref counts position) 100 (/ probability total)))))))
 
+(deftest samples-of-one-state
+    (:suite noise-checks :trials 100
+     :claim "In 400 samples of drawn qubits in a drawn mean state, each list of bits comes as often as the density matrix says, by a binomial tail of 1e-6, those of probability 0 never do, no list is there twice, and the state stays")
+  (with-factors ((circuit (noisy-circuits :max-length 6)) (seed (integers 0 (1- (expt 2 62)))))
+    (destructuring-bind (count steps) circuit
+      (let* ((register (drawn-register count steps :seed seed))
+             (before (register-hyperlattice register))
+             (state (state-of register))
+             (success (register-success-probability register))
+             (qubits (draw-qubits (draw (integers 1 count)) count (make-prng seed)))
+             (found (sample-qubits register qubits 400)))
+        (observe :lists (length found))
+        (expect-equal 400 (reduce #'+ found :key #'cdr))
+        (dolist (bits (all-bits (length qubits)))
+          (let ((all (remove bits found :key (lambda (part) (coerce (car part) 'list))
+                                        :test-not #'equal)))
+            (expect (<= (length all) 1))
+            (expect (agrees-p (reduce #'+ all :key #'cdr) 400 (marginal state qubits bits count)))))
+        (expect (eq before (register-hyperlattice register)))
+        (expect-equal success (register-success-probability register))))))
+
+(deftest samples-of-many-qubits
+    (:suite noise-checks
+     :claim "Samples of a GHZ state of 2000 qubits have equal bits, those of qubits that are all 1 or 0 say so in the order that was asked for, no qubits give an empty list and no samples none, one seed gives the samples that are written down here, and what is no number is refused")
+  (let ((register (run-circuit (make-register 2000 :seed 3)
+                               (cons '(:h 0) (loop for q from 1 below 2000 collect (list :cnot 0 q))))))
+    (dolist (qubits (list (loop for q below 2000 collect q) '(1999 0 7)))
+      (let ((found (sample-qubits register qubits 1000)))
+        (expect-equal 2 (length found))
+        (loop for (bits . count) in found
+              do (expect-equal (length qubits) (length bits))
+                 (expect-equal 1 (length (remove-duplicates bits)))
+                 (expect (agrees-p count 1000 1/2))))))
+  (let ((register (run-circuit (make-register 3 :seed 1) '((:x 1)))))
+    (expect-equal '((#*100 . 7)) (sample-qubits register '(1 0 2) 7))
+    (expect-equal '((#*001 . 1)) (sample-qubits register '(2 0 1) 1))
+    (expect-equal '((#* . 5)) (sample-qubits register '() 5))
+    (expect-equal '() (sample-qubits register '(0) 0))
+    (expect (typep (car (first (sample-qubits register '(0) 1))) 'simple-bit-vector))
+    (dolist (qubits '((3) (0 0) 0 (0 . 1)))
+      (expect-signals operation-error (sample-qubits register qubits 1)))
+    (dolist (number '(-1 1/2 1.0 nil))
+      (expect-signals operation-error (sample-qubits register '(0) number)))))
+
+(deftest a-draw-stops-where-it-differs
+    (:suite noise-checks :trials 60
+     :claim "A draw against a chance that agrees with it in its first 32 or 64 bits is decided by the bits after them, and a chance of 0 or 1 draws nothing")
+  (with-factors ((seed (integers 0 (1- (expt 2 62)))) (words (integers 1 2)))
+    (flet ((generator () (blackfire/register::%seeded-generator seed)))
+      (let* ((ahead (generator))
+             (drawn (loop repeat (1+ words) collect (cl-isaac:rand-bits ahead 32)))
+             (number (reduce (lambda (sum word) (+ (* sum (expt 2 32)) word)) drawn))
+             (whole (expt 2 (* 32 (1+ words)))))
+        (expect-equal 1 (blackfire/register::%draws-below 1 (/ (1+ number) whole) (generator)))
+        (when (plusp number)
+          (expect-equal 0 (blackfire/register::%draws-below 1 (/ (- number 1/2) whole) (generator))))
+        (let ((generator (generator)))
+          (expect-equal 0 (blackfire/register::%draws-below 9 0 generator))
+          (expect-equal 9 (blackfire/register::%draws-below 9 1 generator))
+          (expect-equal (first drawn) (cl-isaac:rand-bits generator 32)))))))
+
 (deftest one-seed-one-run
     (:suite noise-checks
      :claim "A seed gives the same bits on every Lisp, which are written down here; a register without one says which it has; and another seed gives other bits")

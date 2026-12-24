@@ -202,6 +202,32 @@ A state is kept as a tensor train, whose size is set by its largest *cut*. For
 So the virtual quantum system agrees with quantum mechanics and does not make it
 fast. No exact encoding is small for every state.
 
+### Choosing the order
+
+*Built, in version 0.6.0: [`suggest-order`](docs/register.md#the-order-of-the-qubits) looks for an
+order before any gate is done.*
+
+It compares orders by a bound on their cuts. Let a linear map be a sum of *t* products of
+matrices, one on each qubit.
+
+- *Such a map takes a vector whose cut is r to one whose cut is at most t r.* The vector is a sum
+  of *r* products, of a part to the left of the cut and a part to the right. A product of matrices
+  takes each of these to a product again, so *t* of them give at most *t r*. ∎ A map with all its
+  qubits on one side leaves the cut as it is, or makes it smaller, since it works on one of the
+  parts.
+- *One after another on the same k qubits, however many, multiply a cut by at most 4^⌊k/2⌋.*
+  Their product is one matrix on those qubits. With *j* of them left of the cut, it is a sum of at
+  most 4^*j* products, one for each matrix with a single 1 on those, and also of 4^(*k*−*j*). The
+  smaller of *j* and *k*−*j* is at most ⌊*k*/2⌋. ∎ What acts on one qubit in between belongs to the
+  product and changes nothing here.
+- So the product of these numbers over all the gates across a cut bounds it, as do 2^*m* and
+  2^(*n*−*m*), for *m* of the *n* qubits to its left.
+
+The bound is for a pure state. A test takes 200 drawn circuits in drawn orders, and no cut is above
+it. The search starts from each qubit in turn, goes on with the one that leaves the least across
+the cut, and then moves qubits in the ten best orders while that makes the sum of the bounds
+smaller. It finds good orders, not always the best.
+
 ## 1. A register and its exact gates
 
 *Built, in version 0.2.0. The system `open-blackfire` depends on `hyperlattices`, and the
@@ -334,7 +360,9 @@ reads the outcome, the mean is a mixed state of the register.
 So there are three ways to go on. `operation-outcomes` returns the set, `run-circuit` goes on
 with the mean, and `sample-circuit` with one outcome that is drawn. The mean can double in
 rank with every noisy operation: 8 flips on a GHZ state of 10 qubits take it to 256, and the
-eighth takes 1.2 s, where a whole run that is drawn takes half a millisecond.
+eighth takes 0.07 s, where a whole run that is drawn takes a third of a millisecond.
+
+[`sample-runs`](#many-noisy-runs) draws many runs at once.
 
 - **Measurement** of chosen qubits, `measure-qubits`, along z, or along any axis by a
   gate first. It returns the outcome and leaves the register in the state that belongs
@@ -356,6 +384,39 @@ lists differ, Z and −Z half of the time for one, so noise takes no control.
 traces; the set of outcomes against its maps; the state after a measurement; teleportation;
 which lists of outcomes are possible, by determinants; samples against the mean by binomial
 tails.
+
+### Many noisy runs
+
+*Built, in version 0.6.0:
+[`sample-runs`](docs/noise.md#sample-runs-register-circuit-qubits-number) counts what many runs find.*
+
+Runs in one state are a group, and one run stands for all of them until they part. A group at an
+operation with the outcomes *K*₁, *K*₂ … of weights *w*₁, *w*₂ … has to be split with the
+probabilities *p*ᵢ = *w*ᵢ |*K*ᵢ*v*|² in its state *v*. Numbers of runs drawn one outcome after
+another, each binomial with what is left, are those of independent runs, by the definition of the
+multinomial distribution. To find the *p*ᵢ takes the state *v*, and so all gates before the
+operation. That is avoided in two ways.
+
+- *When each K is a multiple of a unitary matrix, its p is the same in every state.* For *K* K* = *c*,
+  *p* = *w c*. Flips and depolarizing are of this kind.
+- *Otherwise a bound comes first.* The largest sum of absolute values in a row of *K*, times the
+  largest in a column, is at least |*K*|² (Schur's test, for numbers with the absolute value of a
+  complex number replaced by the sum of those of its parts, which is not smaller). So *b*ᵢ, *w*ᵢ
+  times that, is at least *p*ᵢ. One outcome is called the usual one. When the *b*ᵢ of the others
+  add up to 1 at most, and all *p*ᵢ to exactly 1, each run draws one of the others with the
+  probabilities *b*ᵢ, or none. If it drew *i*, it has that outcome with the probability
+  *p*ᵢ/*b*ᵢ. In every other case it has the usual one. *Then each outcome has its probability:* the
+  others have *b*ᵢ · *p*ᵢ/*b*ᵢ = *p*ᵢ, and the usual one has what is left, 1 − Σ*p*ᵢ. ∎
+
+Only the runs that drew an *i* need the state. With damping of 0.2 % these are 1 in 500. The usual
+outcome of a group waits, and goes into one call with the gates around it. It can't take the state
+to 0: that would need its *p* to be 0, so the others to have *p*ᵢ = *b*ᵢ with Σ*b*ᵢ = 1, and then
+every run would have left. ∎ Any other operation is done as it stands: the state goes through each
+outcome.
+
+*Tests:* the counts of 1,000 runs of drawn circuits, with operations of all these kinds, against
+density matrices that are multiplied out apart from the library, by binomial tails, and the number
+of runs that get to the end against their trace.
 
 ## 4. T, controlled Hadamard and turns by any angle
 

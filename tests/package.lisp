@@ -11,6 +11,7 @@
                 #:decoherence
                 #:density-matrix
                 #:equal-states-p
+                #:flat-basis
                 #:in-join-p
                 #:linear-map-terms
                 #:probability
@@ -19,6 +20,7 @@
                 #:purity
                 #:reduced-state
                 #:schmidt-ranks
+                #:tensor-train
                 #:transform
                 #:unitary-factor)
   (:export #:agrees-p #:all #:semver-core-p))

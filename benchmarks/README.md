@@ -8,22 +8,20 @@ the benchmark, how to read the page, and how to add to it.
 
 It needs Quicklisp in the home folder and, in `quicklisp/local-projects/`, what OPEN-BLACKFIRE
 itself needs there:
-[HYPERLATTICES](https://github.com/thephoeron/hyperlattices) 2.2.0 or later and
+[HYPERLATTICES](https://github.com/thephoeron/hyperlattices) 2.3.0 or later and
 [CL-ISAAC](https://github.com/thephoeron/cl-isaac) 2.0.0 or later, since Quicklisp's versions
 are older. With [cl-photonic](https://github.com/thephoeron/cl-photonic) there too, it times
 the photonic back end as well.
 
-From the top of the checkout, in LispWorks:
-
-```
-lw81.exe -init - -siteinit - -build benchmarks/run.lisp
-```
-
-and in SBCL:
+From the top of the checkout, in SBCL:
 
 ```
 sbcl --dynamic-space-size 4GB --non-interactive --no-userinit --load benchmarks/run.lisp
 ```
+
+If Quicklisp stops because it can't rename `system-index.txt` in `quicklisp/local-projects/`,
+which can happen on Windows when another program has the file open, close other Lisps, delete
+that file and start again. Quicklisp writes a new one.
 
 It takes about ten minutes, and starts nothing new after 20. A size that goes past its time
 limit is stopped, and larger ones are not tried. The results are written to
@@ -32,12 +30,6 @@ writes `comparison.md` anew with the new results. Close other programs first.
 
 After a run that was broken off, or a change to `published.sexp` or to the files in `results/`,
 write the page alone:
-
-```
-lw81.exe -init - -siteinit - -build benchmarks/compare.lisp
-```
-
-or in SBCL:
 
 ```
 sbcl --non-interactive --no-userinit --load benchmarks/compare.lisp
@@ -67,8 +59,11 @@ The tests are `(asdf:test-system "open-blackfire/benchmarks")`.
    simulator does, or rounds.
 4. **Threads are given** where a source gives them. OPEN-BLACKFIRE uses one, also for the noisy
    runs, which others spread over many.
-5. **Many runs are timed as 100.** Where a published time is that of 1,000 samples or 30,000
-   noisy runs, ours is that of 100 runs, each from a new register, and the page multiplies it.
+5. **Many runs are one call.** Where a published time is that of 1,000 samples or 30,000 noisy
+   runs, ours is that of as many runs by
+   [`sample-runs`](../docs/noise.md#sample-runs-register-circuit-qubits-number), in which runs in
+   the same state share the work. Before version 0.6.0 there was no such call, so older results
+   are for 100 runs, each from a new register, and the page multiplies them.
 6. **The noise is as close as exact numbers allow.** Depolarizing and phase flips have the
    published chances. Amplitude damping has the rate 0.1999 % in place of 0.2 %, since the
    register needs a rational root of 1 less the rate.

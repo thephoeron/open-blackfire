@@ -5,7 +5,6 @@
 
 ;;;; Runs the benchmark, about ten minutes, and then writes benchmarks/comparison.md anew with
 ;;;; the results. From the top of the checkout:
-;;;;   lw81.exe -init - -siteinit - -build benchmarks/run.lisp
 ;;;;   sbcl --dynamic-space-size 4GB --non-interactive --no-userinit --load benchmarks/run.lisp
 
 (load (merge-pathnames "quicklisp/setup.lisp" (user-homedir-pathname)))
