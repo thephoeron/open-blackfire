@@ -163,20 +163,22 @@ lw81.exe -init - -siteinit - -build benchmarks/run.lisp
 sbcl --dynamic-space-size 4GB --non-interactive --no-userinit --load benchmarks/run.lisp
 ```
 
-The first results are from SBCL, on one thread of a 2.1 GHz Xeon. The published ones are from
-other machines, so a factor below 4 says little.
+These are from SBCL, on one thread of a 2.1 GHz Xeon. The published ones are from other machines,
+so a factor below 4 says little.
 
-| Circuit | OPEN-BLACKFIRE | Published |
-| --- | ---: | --- |
-| Bernstein-Vazirani, 1,000 qubits, and one probability | 1.0 s | FeynmanDD 0.2 s, DDSIM 0.3 s, SliQSim 104.6 s |
-| GHZ, 1,000 qubits, and one probability | 1.6 s | FeynmanDD 0.04 s, DDSIM 0.3 s, SliQSim 0.9 s |
-| GHZ, 100 qubits, 1,000 samples | 22 s | tensor trains, on 12 threads: MIMIQ 0.003 s, Qiskit 0.02 s, QMatchaTea 2.82 s, Quimb 14.34 s |
-| GHZ, 64 qubits, 30,000 noisy runs | 1200 s | stochastic DDSIM 2.72 s, on several cores; Qiskit and Atos QLM more than 3600 s |
+| Circuit | Version 0.6.0 | 0.5.0 | Published |
+| --- | ---: | ---: | --- |
+| Bernstein-Vazirani, 1,000 qubits, and one probability | 0.006 s | 1.0 s | FeynmanDD 0.2 s, DDSIM 0.3 s, SliQSim 104.6 s |
+| GHZ, 1,000 qubits, and one probability | 0.004 s | 1.6 s | FeynmanDD 0.04 s, DDSIM 0.3 s, SliQSim 0.9 s |
+| GHZ, 10,000 qubits, and one probability | 0.05 s | not run | FeynmanDD 6.2 s, SliQSim 74.9 s, DDSIM 142.1 s |
+| GHZ, 100 qubits, 1,000 samples | 0.0007 s | 22 s | tensor trains, on 12 threads: MIMIQ 0.003 s, Qiskit 0.02 s, QMatchaTea 2.82 s, Quimb 14.34 s |
+| GHZ, 21 qubits, 30,000 noisy runs | 0.3 s | 150 s | stochastic DDSIM 0.58 s, on several cores; Atos QLM 22 s; Qiskit 1,076 s |
+| GHZ, 64 qubits, 30,000 noisy runs | 3.5 s | 1,200 s | stochastic DDSIM 2.72 s, on several cores; Qiskit and Atos QLM more than 3600 s |
 
-So the register is slower than decision diagrams on most of these, and far slower at many
-samples or noisy runs: a measurement uses up the state, so every sample runs the circuit
-again. The last two times are scaled up from 100 runs, and the papers of those two circuits
-don't give the order of their gates. All of the register's results are exact.
+All of the register's results are exact. The papers of the circuits with samples and with noise
+don't give the order of their gates, so theirs may differ from ours. These circuits have a lot of
+structure. Circuits without it stay hard: 20 gates for each qubit, with turns among them, take
+seconds on 9 qubits.
 
 ## Running the Tests
 
@@ -244,7 +246,7 @@ on Windows. The tests run only when Lisp source (`*.lisp`, `*.asd`) or the CI it
 commit on the branch whose run passed with the tests of SBCL on Linux run;
 otherwise every job finishes as skipped, which GitHub counts as passed. A
 newer commit on a pull request cancels the run still going for an older
-one. Results:
+one. Results of version 0.5.0, where no other is named:
 
 | Implementation | Version | Result |
 |----------------|---------|--------|
@@ -257,7 +259,7 @@ one. Results:
 | CMUCL | 21f (common-lisp.net binary release) | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials; benchmark 17 tests, 763 trials |
 | SBCL on macOS | 2.6.11 (Homebrew), macOS 26.7.3 arm64 | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials of version 0.4.0 (2026-12-23) |
 | SBCL on Windows | 2.6.11 (sbcl.org installer), Windows Server 2025 x86-64, files with CR LF | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials; benchmark 17 tests, 763 trials (2026-12-23) |
-| LispWorks on Windows | 8.1.2 | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials of version 0.4.0 (2026-12-23); the benchmark and its suite have not been run with LispWorks yet; not in CI, run by the maintainer with `tests/tools/run-tests-lispworks.ps1` |
+| LispWorks on Windows | 8.1.2 | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials of version 0.4.0 (2026-12-23); the benchmark of version 0.5.0 gives the states that it gives in SBCL (2026-12-23), and its suite has not been run with LispWorks yet; not in CI, run by the maintainer with `tests/tools/run-tests-lispworks.ps1` |
 
 SBCL on Linux decides whether a CI run passes; each of the other Lisps shows
 its own result. macOS and Windows are optional: CI doesn't wait for them, and

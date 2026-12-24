@@ -534,7 +534,7 @@ often do more than half of them flip, in 100,000 runs?
                             100000)
           when (> (count 1 bits) (floor copies 2)) sum count)))
 
-(mapcar #'wrong-majorities '(1 3 5 7 9 11))  ; => (9992 2846 882 277 94 33)
+(mapcar #'wrong-majorities '(1 3 5 7 9 11))  ; => (9992 2745 802 274 101 20)
 ```
 
 Every two copies more take it down to about a third. What does it do at the chance 2/5?

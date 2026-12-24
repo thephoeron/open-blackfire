@@ -96,63 +96,71 @@ end."
 (defun %group-runs (hyperlattice steps number generator function)
   "Take NUMBER runs through STEPS, conses (CHOICE . FACTORS), from the state of HYPERLATTICE. Call
 FUNCTION with each last state and the number of runs that end in it."
-  (let ((groups (list (list hyperlattice steps number))))
+  ;; A group is a state, the maps that it has not been through yet, the last one first, the steps
+  ;; after those, and a number of runs. Runs that leave a group go to their end before it goes on,
+  ;; so there are only as many states at a time as one run has errors, but for a few.
+  (let ((groups (list (list hyperlattice '() steps number))))
     (loop
       while groups
-      do (destructuring-bind (state steps number) (pop groups)
-           (let ((waiting '()))         ; Maps that STATE has not been through, the last one first.
-             (labels ((present ()
-                        (when waiting
-                          (setf state (values (transform-in-turn (reverse waiting) state))
-                                waiting '()))
-                        state)
-                      (after (map factors)
-                        "The present state after MAP on FACTORS, and the trace. The state is NIL
-when that is 0."
-                        (handler-case (transform-in-turn (list (cons map factors)) (present))
-                          ;; FACTORS are those of the state, so only one that goes to 0 is refused.
-                          (hyperlattice-error () (values nil 0))))
-                      (leave (state steps leaving)
-                        (push (list state steps leaving) groups)
-                        (decf number leaving))
-                      (usual-case (choice factors later)
-                        (multiple-value-bind (numbers lost)
-                            (%numbers-that-leave number choice generator)
-                          (decf number lost)
-                          (loop for (weight . map) in (choice-others choice)
-                                for bound in (choice-bounds choice)
-                                for up in numbers
-                                unless (zerop up)
-                                  do (multiple-value-bind (new trace) (after map factors)
-                                       (let ((leaving
-                                               (if (choice-known-p choice)
-                                                   up
-                                                   (%draws-below up (/ (* weight trace) bound)
-                                                                 generator))))
-                                         (unless (zerop leaving)
-                                           (leave new later leaving)))))
-                          (push (cons (cdr (choice-usual choice)) factors) waiting)))
-                      (open-case (choice factors later)
-                        (let* ((outcomes (loop for (weight . map) in (choice-others choice)
-                                               collect (multiple-value-bind (new trace)
-                                                           (after map factors)
-                                                         (cons (* weight trace) new))))
-                               (chances (mapcar #'car outcomes))
-                               (numbers (%shares number
-                                                 (append chances
-                                                         (list (- 1 (reduce #'+ chances))))
-                                                 generator)))
-                          (loop for (nil . new) in outcomes
-                                for leaving in numbers
-                                unless (zerop leaving) do (leave new later leaving))
-                          (setf number 0))))
-               (loop for ((choice . factors) . later) on steps
-                     until (zerop number)
-                     do (if (choice-usual choice)
-                            (usual-case choice factors later)
-                            (open-case choice factors later)))
-               (unless (zerop number)
-                 (funcall function (present) number))))))))
+      do (destructuring-bind (state waiting steps number) (pop groups)
+           (labels ((present ()
+                      (when waiting
+                        (setf state (values (transform-in-turn (reverse waiting) state))
+                              waiting '()))
+                      state)
+                    (after (map factors)
+                      "The present state after MAP on FACTORS, and the trace. The state is NIL when
+that is 0."
+                      (handler-case (transform-in-turn (list (cons map factors)) (present))
+                        ;; FACTORS are those of the state, so only one that goes to 0 is refused.
+                        (hyperlattice-error () (values nil 0))))
+                    (usual-case (choice factors)
+                      "The groups that leave."
+                      (multiple-value-bind (numbers lost)
+                          (%numbers-that-leave number choice generator)
+                        (decf number lost)
+                        (prog1 (loop for (weight . map) in (choice-others choice)
+                                     for bound in (choice-bounds choice)
+                                     for up in numbers
+                                     unless (zerop up)
+                                       append (multiple-value-bind (new trace) (after map factors)
+                                                (let ((leaving
+                                                        (if (choice-known-p choice)
+                                                            up
+                                                            (%draws-below up
+                                                                          (/ (* weight trace) bound)
+                                                                          generator))))
+                                                  (decf number leaving)
+                                                  (unless (zerop leaving)
+                                                    (list (cons new leaving))))))
+                          (push (cons (cdr (choice-usual choice)) factors) waiting))))
+                    (open-case (choice factors)
+                      "All groups that go on."
+                      (let* ((outcomes (loop for (weight . map) in (choice-others choice)
+                                             collect (multiple-value-bind (new trace)
+                                                         (after map factors)
+                                                       (cons new (* weight trace)))))
+                             (chances (mapcar #'cdr outcomes))
+                             (numbers (%shares number
+                                               (append chances (list (- 1 (reduce #'+ chances))))
+                                               generator)))
+                        (setf number 0)
+                        (loop for (new) in outcomes
+                              for leaving in numbers
+                              unless (zerop leaving) collect (cons new leaving)))))
+             (loop for ((choice . factors) . later) on steps
+                   until (zerop number)
+                   do (let ((leaving (if (choice-usual choice)
+                                         (usual-case choice factors)
+                                         (open-case choice factors))))
+                        (when leaving
+                          (unless (zerop number)
+                            (push (list state waiting later number) groups)
+                            (setf number 0))
+                          (loop for (new . number) in leaving
+                                do (push (list new '() later number) groups)))))
+             (unless (zerop number)
+               (funcall function (present) number)))))))
 
 (defgeneric sample-runs (register circuit qubits number)
   (:documentation "What NUMBER runs of the list CIRCUIT find, each from the present state of
