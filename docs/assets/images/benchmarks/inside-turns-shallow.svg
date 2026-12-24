@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="268" viewBox="0 0 500 268" role="img" font-family="Noto Sans, Helvetica, Arial, sans-serif">
+<title>Along the circuit. Drawn circuits with turns, 6 gates for each qubit, 30 qubits, circuit 1</title>
+<text x="8" y="16" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Time of each tenth of the circuit</text>
+<polyline points="78,116 488,116" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="70" y="120" font-size="12" text-anchor="end" fill="#797979">1 ms</text>
+<polyline points="78,73 488,73" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="70" y="77" font-size="12" text-anchor="end" fill="#797979">0.1 s</text>
+<polyline points="78,30 488,30" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="70" y="34" font-size="12" text-anchor="end" fill="#797979">10 s</text>
+<polyline points="116,103 154,103 190,103 228,103 264,103 302,93 338,85 376,62 412,45 450,43" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="116" cy="103" r="5" fill="#0578e7"/>
+<circle cx="154" cy="103" r="5" fill="#0578e7"/>
+<circle cx="190" cy="103" r="5" fill="#0578e7"/>
+<circle cx="228" cy="103" r="5" fill="#0578e7"/>
+<circle cx="264" cy="103" r="5" fill="#0578e7"/>
+<circle cx="302" cy="93" r="5" fill="#0578e7"/>
+<circle cx="338" cy="85" r="5" fill="#0578e7"/>
+<circle cx="376" cy="62" r="5" fill="#0578e7"/>
+<circle cx="412" cy="45" r="5" fill="#0578e7"/>
+<circle cx="450" cy="43" r="5" fill="#0578e7"/>
+<text x="8" y="142" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Size of the state after it</text>
+<polyline points="78,242 488,242" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="70" y="246" font-size="12" text-anchor="end" fill="#797979">100 bytes</text>
+<polyline points="78,208 488,208" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="70" y="212" font-size="12" text-anchor="end" fill="#797979">10 kB</text>
+<polyline points="78,173 488,173" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="70" y="177" font-size="12" text-anchor="end" fill="#797979">1.0 MB</text>
+<polyline points="116,234 154,234 190,218 228,203 264,203 302,192 338,184 376,160 412,157 450,156" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="116" cy="234" r="5" fill="#0578e7"/>
+<circle cx="154" cy="234" r="5" fill="#0578e7"/>
+<circle cx="190" cy="218" r="5" fill="#0578e7"/>
+<circle cx="228" cy="203" r="5" fill="#0578e7"/>
+<circle cx="264" cy="203" r="5" fill="#0578e7"/>
+<circle cx="302" cy="192" r="5" fill="#0578e7"/>
+<circle cx="338" cy="184" r="5" fill="#0578e7"/>
+<circle cx="376" cy="160" r="5" fill="#0578e7"/>
+<circle cx="412" cy="157" r="5" fill="#0578e7"/>
+<circle cx="450" cy="156" r="5" fill="#0578e7"/>
+</svg>

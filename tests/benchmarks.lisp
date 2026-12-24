@@ -38,6 +38,7 @@ the cosine 2/sqrt(5) and the sine 1/sqrt(5)."
     (:h (values '(1 1 1 -1) 2))
     (:x (values '(0 1 1 0) 1))
     (:s (values '(1 0 0 #C(0 1)) 1))
+    (:z (values '(1 0 0 -1) 1))
     (:rx (values '(2 #C(0 -1) #C(0 -1) 2) 5))
     (:ry (values '(2 -1 1 2) 5))
     (:rz (values '(#C(2 -1) 0 0 #C(2 1)) 5))))
@@ -59,8 +60,14 @@ length."
   (let ((vector (make-array (expt 2 count) :initial-element 0)) (square 1))
     (setf (aref vector 0) 1)
     (loop for (name first second) in circuit
-          for place = (- count 1 first)
+          for place = (and (integerp first) (- count 1 first))
           do (case name
+               ;; (:CONTROLLED (A B) (:Z C)) takes the sign of |...1...1...1...>.
+               (:controlled (let ((mask (loop for qubit in (append first (rest second))
+                                              sum (ash 1 (- count 1 qubit)))))
+                              (dotimes (index (length vector))
+                                (when (= mask (logand mask index))
+                                  (setf (aref vector index) (- (aref vector index)))))))
                (:cz (dotimes (index (length vector))
                       (when (and (logbitp place index) (logbitp (- count 1 second) index))
                         (setf (aref vector index) (- (aref vector index))))))
@@ -130,6 +137,40 @@ length."
   (loop for (count gates) in '((100 299) (500 1499) (1000 2999) (5000 14999))
         do (expect-equal gates (length (bernstein-vazirani count)))
            (expect-equal count (length (ghz count)))))
+
+(defun drawn-terms (count length seed)
+  "LENGTH terms on COUNT qubits, lists of one to three different ones, drawn from SEED."
+  (let ((draw (make-draw seed)))
+    (loop repeat length
+          collect (loop with term = '()
+                        repeat (1+ (funcall draw 3))
+                        do (pushnew (funcall draw count) term)
+                        finally (return term)))))
+
+(deftest linear-networks-leave-the-right-state
+    (:suite circuits :trials 60 :evidence (:max-failure-rate 1/15)
+     :claim "The circuit of any list of terms of Z, CZ and CCZ gives the exact chances of a state vector computed apart from it")
+  (with-factors ((count (integers 3 6)) (length (integers 1 12)) (seed (integers 0 4294967295)))
+    (let* ((circuit (blackfire/benchmarks::linear-network-circuit
+                     (list :qubits count :terms (drawn-terms count length seed))))
+           (space (register-after count circuit)))
+      (expect-equal (chance-along count circuit 1 0)
+                    (blackfire/benchmarks::product-probability space count '(1 0)))
+      (expect-equal (chance-along count circuit 2 1)
+                    (blackfire/benchmarks::product-probability space count '(2 1))))))
+
+(deftest linear-networks-are-the-published-ones
+    (:suite circuits
+     :claim "A linear network is H on every qubit, Z, CZ and CCZ on its terms, and H on every qubit again, and there are ten on 20, 30 and 40 qubits each, with as many gates on average as FeynmanDD's Table 6 gives: 163, 321.1 and 531.7")
+  (expect-equal '((:h 0) (:h 1) (:h 2)
+                  (:z 2) (:cz 0 1) (:controlled (0 1) (:z 2))
+                  (:h 0) (:h 1) (:h 2))
+                (blackfire/benchmarks::linear-network-circuit
+                 '(:qubits 3 :terms ((2) (0 1) (0 1 2)))))
+  (loop for (count tenfold) in '((20 1630) (30 3211) (40 5317))
+        for circuits = (linear-networks count)
+        do (expect-equal 10 (length circuits))
+           (expect-equal tenfold (reduce #'+ (mapcar #'length circuits)))))
 
 ;;; A density matrix of its own, for the noise as the paper defines it
 
@@ -302,11 +343,54 @@ so that tests that run at the same time stay apart."
     (:suite runs
      :claim "Every kind of work in the benchmark, those of the photonic back end included, can be done on 3 qubits or photons and gives findings to write down")
   (let ((workloads (workloads)))
-    (expect-equal 15 (length workloads))
+    (expect-equal 18 (length workloads))
     (dolist (workload workloads)
-      (dolist (trial (trials workload 3))
-        (expect (listp (findings workload 3 (funcall trial)))
-                (format nil "~A, ~A" (workload-name workload) (workload-task workload)))))))
+      ;; There are linear networks for the published sizes alone.
+      (let ((size (if (eq :linear-network (workload-name workload)) 20 3)))
+        (dolist (trial (trials workload size))
+          (expect (listp (findings workload size (funcall trial)))
+                  (format nil "~A, ~A" (workload-name workload) (workload-task workload))))))))
+
+(deftest a-run-says-what-happens-along-a-circuit
+    (:suite runs
+     :claim "After the times, a run records the slowest trial on the most qubits in ten parts, with the cut and the size of the state after each, and the size after the last is that of the whole circuit")
+  (let* ((records (rest (small-run (list (make-instance
+                                          'register-workload
+                                          :name :ghz-chain :sizes '(20 30)
+                                          :circuits (lambda (count) (list (ghz-chain count))))))))
+         (course (first (last records))))
+    (expect-equal 3 (length records))
+    (expect-equal '(:ghz-chain 30 1)
+                  (list (getf course :course) (getf course :qubits) (getf course :trial)))
+    (expect-equal 10 (length (getf course :tenths)))
+    (expect-equal '(2) (remove-duplicates (mapcar #'second (getf course :tenths))))
+    (expect-equal (getf (second records) :octets) (third (first (last (getf course :tenths)))))))
+
+(deftest parts-of-a-circuit-are-even
+    (:suite runs :trials 100
+     :claim "The ten parts of a circuit are the circuit in order, and their lengths differ by at most one")
+  (with-factors ((length (integers 0 200)))
+    (let* ((circuit (loop for k below length collect k))
+           (parts (blackfire/benchmarks::tenths circuit))
+           (lengths (mapcar #'length parts)))
+      (expect-equal 10 (length parts))
+      (expect-equal circuit (reduce #'append parts))
+      (expect (<= (- (reduce #'max lengths) (reduce #'min lengths)) 1)))))
+
+(deftest profiles-are-read
+    (:suite runs
+     :claim "The name and the share of a function are read from a line of SBCL's flat report, and nothing from its headings, rules and total")
+  (flet ((read-line-of (line)
+           (multiple-value-list (blackfire/benchmarks::profile-line line))))
+    (expect-equal '("BLACKFIRE/REGISTER::RUN-GATE" 253/10)
+                  (read-line-of "  1    123  25.3    200  41.1    123  25.3        -  BLACKFIRE/REGISTER::RUN-GATE"))
+    (expect-equal '("(FLET SB-IMPL::MAIN :IN SORT)" 4)
+                  (read-line-of " 12     20   4      20   4      400  90.0        -  (FLET SB-IMPL::MAIN :IN SORT)"))
+    (dolist (line '("" "           Self        Total        Cumul"
+                    "  Nr  Count     %  Count     %  Count     %    Calls  Function"
+                    "------------------------------------------------------------------------"
+                    "         12   0.4                                     elsewhere"))
+      (expect-equal nil (first (read-line-of line)) :description line))))
 
 (deftest runs-are-counted
     (:suite runs
@@ -384,6 +468,47 @@ after 5 for :TIME."
              (list :stopped :time :limit 5)
              (list :median median))))
 
+(deftest means-stand-beside-means
+    (:suite pages
+     :claim "The time of a linear network is the mean over its circuits, as the published one is, and that of any other circuit is the median")
+  (flet ((time-of (circuit)
+           (blackfire/benchmarks::run-time
+            (cons '() (loop for median in '(1 2 9)
+                            collect (list :workload circuit :task :sample :qubits 20
+                                          :median median)))
+            circuit :sample 20)))
+    (expect-equal 4 (time-of :linear-network))
+    (expect-equal 2 (time-of :ghz))))
+
+(deftest changed-circuits-are-left-out
+    (:suite pages
+     :claim "A record of a circuit that changed after its run is left out, and one of a circuit that did not stays")
+  (let ((blackfire/benchmarks::*last-changes* '((:clifford . 3))))
+    (expect-equal '((:benchmark 2) (:workload :ghz))
+                  (blackfire/benchmarks::comparable-run
+                   '((:benchmark 2) (:workload :ghz) (:workload :clifford))))
+    (expect-equal '((:benchmark 3) (:workload :clifford))
+                  (blackfire/benchmarks::comparable-run '((:benchmark 3) (:workload :clifford))))))
+
+;;; Two versions in turn
+
+(deftest slowdowns-are-found
+    (:suite pages
+     :claim "The band is the widest factor between two runs of one version, and a time counts as slower only when it is so by more than the band both times")
+  (flet ((run (&rest times)
+           (cons (list :date "2026-01-01T00:00:00Z")
+                 (loop for time in times for qubits from 1
+                       collect (made-up-record qubits time)))))
+    (let* ((old (run 1 1 1 1 :time)) (new (run 5/8 2 2 11/10 1)) (again (run 1/2 2 2 12/10 1))
+           (pair (list :old old :new new :again again
+                       :old-2 (run 1 1 1) :new-2 (run 1 3 1)))
+           (band (band new again)))
+      (expect-equal 5/4 band)
+      (expect-equal '((:ghz :state 1 5/8) (:ghz :state 2 2) (:ghz :state 3 2) (:ghz :state 4 11/10))
+                    (changes old new) :description "a size that was not finished is left out")
+      (expect-equal '((:ghz :state 2 2) (:ghz :state 3 2)) (slower old new band))
+      (expect-equal '((:ghz :state 2 2)) (blackfire/benchmarks::pair-slowdowns pair)))))
+
 (defparameter *made-up-figures*
   '((:source :paper :title "On Beads" :authors "A. Bead" :url "https://example.org/beads"
      :read "today" :published "never" :processor nil :threads nil :note "Made up.")
@@ -436,7 +561,13 @@ after 5 for :TIME."
 
 (deftest arithmetic-is-named
     (:suite pages
-     :claim "The heading of our column says exact for the register, and floating point for boson sampling, which cl-photonic does alone in double-floats")
+     :claim "The heading of our column says exact for the register, and floating point for what cl-photonic does in double-floats, alone or in the photonic back end")
+  (loop for (circuit numbers) in '((:ghz "exact") (:turns-deep-amplitudes "exact")
+                                   (:boson-sampling "floating point")
+                                   (:photon-sample "floating point")
+                                   (:photon-exact "floating point"))
+        do (expect-equal numbers (blackfire/benchmarks::our-numbers circuit)
+                         :description (string circuit)))
   (let ((run '((:lisp ("SBCL" "1.0")
                 :libraries (("open-blackfire" "0.2.0" nil) ("cl-photonic" "0.5.0" nil))))))
     (expect-equal "**open-blackfire 0.2.0**, exact, SBCL, run 1"
@@ -473,9 +604,255 @@ after 5 for :TIME."
           while line
           collect (string-right-trim '(#\Return) line))))
 
-(deftest the-page-is-up-to-date
+(defun made-up-runs ()
+  "Runs of two versions on 1,000 and 5,000 qubits."
+  (list (made-up-run "2026-01-01T00:00:00Z" "0.9.0" "SBCL"
+                     (made-up-record 1000 10d0) (made-up-record 5000 :time))
+        (made-up-run "2026-01-02T00:00:00Z" "0.9.0" "LispWorks" (made-up-record 1000 77d0))
+        (made-up-run "2026-02-01T00:00:00Z" "0.10.0" "SBCL"
+                     (made-up-record 1000 0.1d0) (made-up-record 5000 1d0))
+        (made-up-run "2026-02-02T00:00:00Z" "0.10.0" "LispWorks" (made-up-record 1000 77d0))))
+
+(defparameter *beads*
+  '((:circuit :ghz :task :state :simulator "Beads" :numbers :exact :threads 1 :from :paper
+     :place "Table 9" :times ((1000 1) (5000 ">3600"))))
+  "The times of one made-up simulator for the sizes of MADE-UP-RUNS.")
+
+(defun marks-in (svg shape)
+  "The coordinates of the marks of SHAPE, such as <circle, in the lines of SVG, a string: lists of
+the middle of each in x and y."
+  (with-input-from-string (stream svg)
+    (loop for line = (read-line stream nil)
+          while line
+          when (and (uiop:string-prefix-p shape line) (search "cx=" line))
+            collect (flet ((number-after (mark)
+                             (parse-integer line :start (+ (length mark) (search mark line))
+                                                 :junk-allowed t)))
+                      (list (number-after "cx=\"") (number-after "cy=\""))))))
+
+(deftest runs-on-the-newest-machine-come-first
     (:suite pages
-     :claim "benchmarks/comparison.md is what compare.lisp would write now")
-  (expect-equal (comparison (read-records (checkout-file "published.sexp"))
-                            (blackfire/benchmarks::read-runs (checkout-file "results/")))
-                (text-lines (checkout-file "comparison.md"))))
+     :claim "A chart has the last run of each version on the machine of the newest run, or else its last run anywhere, the oldest version first, and the list of runs stays as it was")
+  (flet ((run (date version processor)
+           (list (list :date date :lisp '("SBCL" "1.0") :processor processor
+                       :libraries (list (list "open-blackfire" version nil))))))
+    (let ((runs (list (run "1" "0.1.0" "Abacus") (run "2" "0.2.0" "Beads")
+                      (run "3" "0.2.0" "Abacus") (run "4" "0.3.0" "Beads"))))
+      (expect-equal '("1" "2" "4")
+                    (mapcar (lambda (run) (getf (first run) :date))
+                            (blackfire/benchmarks::charted-runs runs))))
+    ;; Here the oldest version was timed last, and nothing is left out.
+    (let* ((runs (list (run "1" "0.3.0" "Beads") (run "2" "0.2.0" "Beads")
+                       (run "3" "0.1.0" "Beads")))
+           (before (copy-list runs)))
+      (expect-equal '("3" "2" "1")
+                    (mapcar (lambda (run) (getf (first run) :date))
+                            (blackfire/benchmarks::charted-runs runs)))
+      (expect-equal before runs))))
+
+(deftest charts-put-times-where-they-belong
+    (:suite pages
+     :claim "On a chart of progress from 0.1 to 10 seconds the oldest version comes first, 0.9.0 before 0.10.0, its 10 seconds stand at the top line and the newer 0.1 seconds at the bottom line, and no run but those in SBCL is there")
+  (let* ((runs (blackfire/benchmarks::charted-runs (made-up-runs)))
+         (svg (chart-svg (progress-chart :ghz :state *beads* runs)))
+         (marks (marks-in svg "<circle")))
+    (expect-equal '("0.9.0" "0.10.0") (mapcar #'blackfire/benchmarks::run-version runs))
+    (expect-equal "SBCL" (blackfire/benchmarks::run-lisp (first runs)))
+    (expect-equal 2 (length marks))
+    (expect (< (first (first marks)) (first (second marks))) "the older version is on the left")
+    (expect-equal '(12 180) (mapcar #'second marks))
+    (expect (search "points=\"68,96 330,96\" fill=\"none\" stroke=\"#795ffe\"" svg)
+            "the published 1 second is a line halfway")
+    (expect (search ">10 s</text>" svg) "the first time is written beside its mark")))
+
+(deftest scales-are-of-factors
+    (:suite pages :trials 100
+     :claim "On a scale equal factors are equal steps, and the ends of a chart are powers of ten that hold every time between them")
+  (with-factors ((digits (integers 1 9999)) (power (integers -6 3)))
+    (let ((time (* digits (expt 10 power)))
+          (scale (blackfire/benchmarks::log-scale -7 8 0 15000)))
+      (multiple-value-bind (low high) (blackfire/benchmarks::decades (list time))
+        (expect (<= (expt 10 low) time (expt 10 high)))
+        (expect-equal 1 (- high low)))
+      (expect (<= (abs (- (funcall scale (* 10 time)) (funcall scale time) 1000)) 1)))))
+
+(deftest labels-stay-off-lines
+    (:suite pages :trials 200 :evidence (:max-failure-rate 1/60)
+     :claim "A line crosses a box exactly when one of 200 points along it is inside, or it only grazes the box")
+  (with-factors ((x1 (integers 0 40)) (y1 (integers 0 40)) (x2 (integers 0 40)) (y2 (integers 0 40)))
+    (flet ((inside-p (margin)
+             ;; Whether a point of the line is in the box from 10 to 30 each way, MARGIN wider.
+             (loop for k to 200
+                   for x = (+ x1 (* (- x2 x1) (/ k 200))) for y = (+ y1 (* (- y2 y1) (/ k 200)))
+                     thereis (and (<= (- 10 margin) x (+ 30 margin))
+                                  (<= (- 10 margin) y (+ 30 margin))))))
+      (let ((crossed (blackfire/benchmarks::crossed-p `((,x1 ,y1) (,x2 ,y2)) 10 10 30 30)))
+        (expect (or crossed (not (inside-p 0))) "a line with a point inside crosses")
+        (expect (or (not crossed) (inside-p 1/2)) "a line that crosses has a point inside")))))
+
+(deftest names-stand-side-by-side
+    (:suite pages :trials 100
+     :claim "Names in a row don't touch each other and end inside the chart whenever they fit")
+  (with-factors ((seed (integers 0 4294967295)) (count (integers 1 5)))
+    (let* ((draw (make-draw seed))
+           (widths (loop repeat count collect (+ 30 (funcall draw 60))))
+           (middles (sort (loop repeat count collect (funcall draw 500)) #'<))
+           (starts (blackfire/benchmarks::side-by-side middles widths 8 500)))
+      (loop for (start next) on starts for width in widths
+            do (expect (<= 8 start (- 500 width)))
+               (when next (expect (< (+ start width) next)))))))
+
+(deftest strengths-keep-every-simulator
+    (:suite pages
+     :claim "The chart of strengths names every simulator with a number once and draws a mark for each, the best at 1")
+  ;; The one that failed stands before others, which must not lose their marks when it is left out.
+  (let* ((published (append '((:circuit :ghz :task :state :simulator "Lost" :numbers :exact
+                               :threads 1 :from :paper :place "Table 9" :times ((1000 "lost"))))
+                            *beads*
+                            '((:circuit :ghz :task :state :simulator "Abacus" :numbers :exact
+                               :threads 1 :from :paper :place "Table 9" :times ((1000 1/100))))))
+         (svg (chart-svg (strengths-chart published (third (made-up-runs))))))
+    (loop for (name count) in '(("Beads" 1) ("Abacus" 1) ("open-blackfire" 1) ("Lost" 0))
+          do (expect-equal count (loop with mark = (format nil ">~A</text>" name)
+                                       for start = (search mark svg)
+                                         then (search mark svg :start2 (1+ start))
+                                       while start count t)
+                           :description name))
+    ;; Each has a mark, and a small dot before its name, all in different places.
+    (expect-equal 6 (length (remove-duplicates (marks-in svg "<circle") :test #'equal)))))
+
+(deftest texts-become-html
+    (:suite pages
+     :claim "Links, bold words and code become HTML, a page in docs/ gets its address on the site, and characters that mean something in HTML are escaped")
+  (loop for (text html)
+          in '(("[The register](register.md)" "<a href=\"register.html\">The register</a>")
+               ("[one](https://example.org/a.md)" "<a href=\"https://example.org/a.md\">one</a>")
+               ("**bold** `a<b` & [" "<strong>bold</strong> <code>a&lt;b</code> &amp; [")
+               ("2 * 3" "2 * 3"))
+        do (expect-equal html (blackfire/benchmarks::html-text text))))
+
+(deftest headings-name-the-task
+    (:suite pages
+     :claim "The heading of a chart names its circuit and its task, and the number of qubits or photons when it is given")
+  (let ((ghz "GHZ states, every CNOT from the first qubit")
+        (bosons "Boson sampling, one photon in each mode")
+        (sample "one sample of every qubit or photon"))
+    (loop for (circuit task qubits heading)
+            in `((:ghz :state nil ,(format nil "~A: the final state" ghz))
+                 (:ghz :sample nil ,(format nil "~A: ~A" ghz sample))
+                 (:ghz :sample 1000 ,(format nil "~A, 1,000 qubits: ~A" ghz sample))
+                 (:boson-sampling :sample nil ,(format nil "~A: ~A" bosons sample))
+                 (:boson-sampling :sample 20 ,(format nil "~A, 20 photons: ~A" bosons sample)))
+          do (expect-equal heading (blackfire/benchmarks::chart-heading circuit task qubits)))))
+
+(defun mark-shapes (svg model)
+  "The shapes of the marks of MODEL, the name of a CSS class, in the string SVG: a list of :DOT,
+:RING and :TRIANGLE. The small dot before a name is none of them."
+  (let ((start (format nil "<g class=\"~A\">" model)) (inside nil))
+    (with-input-from-string (stream svg)
+      (loop for line = (read-line stream nil)
+            while line
+            do (cond ((string= start line) (setf inside t))
+                     ((string= "</g>" line) (setf inside nil)))
+            when (and inside (uiop:string-prefix-p "<polygon" line))
+              collect :triangle
+            when (and inside (search " r=\"5\"" line))
+              collect :dot
+            when (and inside (search " r=\"4\" fill=\"none\"" line))
+              collect :ring))))
+
+(deftest marks-follow-the-legend
+    (:suite pages
+     :claim "On the chart of strengths and on that of growth a measured time and one of an exact simulator is a dot, an estimated one of ours and one of a simulator that rounds or may round is a ring, and a passed limit is a triangle")
+  (let* ((published (loop for (name numbers time) in '(("Exact" :exact 1) ("Rounded" :floating-point 2)
+                                                       ("Unsure" :unknown 3)
+                                                       ("Slow" :floating-point ">3600"))
+                          collect (list :circuit :ghz :task :noisy-runs :simulator name
+                                        :numbers numbers :threads 1 :from :paper :place "Table 9"
+                                        :times `((21 ,time) (64 ,time)))))
+         (runs (loop for (version count) in '(("0.1.0" 100) ("0.2.0" 30000))
+                     collect (apply #'made-up-run "2026-01-01T00:00:00Z" version "SBCL"
+                                    (loop for qubits in '(21 64)
+                                          collect (list :workload :ghz :task :noisy-runs
+                                                        :qubits qubits :median 1/2 :runs count)))))
+         (expected '(("m-exact" :dot) ("m-rounded" :ring) ("m-unsure" :ring)
+                     ("m-slow" :triangle))))
+    (loop for run in runs for ours in '(:ring :dot)
+          for svg = (chart-svg (strengths-chart published run))
+          do (loop for (model shape) in (list* (list "m-openblackfire" ours) expected)
+                   do (expect-equal (list shape) (mark-shapes svg model) :description model)))
+    (let ((svg (chart-svg (growth-chart :ghz :noisy-runs published runs))))
+      (loop for (model shape) in expected
+            do (expect-equal (list shape shape) (mark-shapes svg model) :description model))
+      (expect-equal '(:dot :dot :ring :ring) (mark-shapes svg "m-openblackfire")))))
+
+(defun column-headings (lines)
+  "The cells of the first row of each table in LINES of Markdown, a list of lists of strings."
+  (loop for (line next) on lines
+        when (and next (uiop:string-prefix-p "| ---" next))
+          collect (mapcar (lambda (cell) (string-trim " " cell))
+                          (rest (butlast (uiop:split-string line :separator "|"))))))
+
+(deftest nothing-is-named-twice
+    (:suite pages
+     :claim "No two headings of a page and no two titles of images are the same, and no table repeats the heading of a column")
+  (let ((files (blackfire/benchmarks::checkout-pages)))
+    (flet ((lines (name) (cdr (assoc name files :test #'string=)))
+           (repeated (texts)
+             (remove-duplicates (loop for (text . others) on texts
+                                      when (member text others :test #'string=) collect text)
+                                :test #'string=)))
+      (loop for name in '("benchmarks/comparison.md" "docs/benchmarks.md")
+            for headings = (remove-if-not (lambda (line) (uiop:string-prefix-p "#" line))
+                                          (lines name))
+            for tables = (column-headings (lines name))
+            do (expect (rest headings) name)
+               (expect (rest tables) name)
+               (expect-equal '() (repeated headings) :description name)
+               (dolist (columns tables)
+                 (expect-equal '() (repeated columns) :description name)))
+      (loop for start in '("<title>" "<details class=\"circuit\"")
+            for found = (remove-if-not (lambda (line) (uiop:string-prefix-p start line))
+                                       (lines "docs/benchmarks-interactive.html"))
+            do (expect (rest found) start)
+               (expect-equal '() (repeated found) :description start)))))
+
+(defun counted (text lines)
+  "How often TEXT occurs in LINES."
+  (loop for line in lines
+        sum (loop for start = (search text line) then (search text line :start2 (1+ start))
+                  while start count t)))
+
+(deftest pages-hold-together
+    (:suite pages
+     :claim "Every image on the page of images is written, both pages have the same charts, every mark of the interactive page has a text of at most 75 letters, which fit the chart, and can be reached with the Tab key, every element that opens is closed, and nothing in it means something to Jekyll")
+  (let* ((files (blackfire/benchmarks::checkout-pages))
+         (images (cdr (assoc "docs/benchmarks.md" files :test #'string=)))
+         (page (cdr (assoc "docs/benchmarks-interactive.html" files :test #'string=)))
+         (drawings (remove-if-not (lambda (name) (search ".svg" name)) (mapcar #'first files))))
+    (expect (plusp (length drawings)))
+    (expect-equal (length drawings) (length (remove-duplicates drawings :test #'string=)))
+    (dolist (name drawings)
+      (expect-equal 1 (counted (format nil "](~A)" (subseq name (length "docs/"))) images)
+                    :description name))
+    (expect-equal (length drawings) (counted "<svg " page))
+    (expect-equal (counted "<g class=\"mark\" tabindex=\"0\">" page)
+                  (counted "<text class=\"detail\"" page))
+    (dolist (line page)
+      (when (search "<text class=\"detail\"" line)
+        (let ((start (1+ (position #\> line))))
+          (expect (<= (- (position #\< line :start start) start) 75) line))))
+    (dolist (element '("g" "svg" "details" "summary" "div" "table" "ul" "p" "style" "label"))
+      (expect-equal (counted (format nil "</~A>" element) page)
+                    (+ (counted (format nil "<~A>" element) page)
+                       (counted (format nil "<~A " element) page))
+                    :description element))
+    (dolist (mark '("{{" "{%"))
+      (expect-equal 0 (counted mark page) :description mark))))
+
+(deftest the-pages-are-up-to-date
+    (:suite pages
+     :claim "comparison.md, both pages in docs/ and every image are what compare.lisp would write now")
+  (loop for (name . lines) in (blackfire/benchmarks::checkout-pages)
+        for file = (asdf:system-relative-pathname "open-blackfire" name)
+        do (expect-equal lines (and (probe-file file) (text-lines file)) :description name)))

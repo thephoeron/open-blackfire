@@ -19,6 +19,8 @@
     (:clifford . "Drawn Clifford circuits, 6 gates for each qubit")
     (:turns-shallow . "Drawn circuits with turns, 6 gates for each qubit")
     (:turns-deep . "Drawn circuits with turns, 20 gates for each qubit")
+    (:turns-deep-amplitudes . "Drawn circuits with turns, 20 gates for each qubit, every amplitude kept")
+    (:linear-network . "Linear networks of Z, CZ and CCZ gates, 7-local")
     (:photon-sample . "Photonic back end, one sample")
     (:photon-exact . "Photonic back end, exact distribution")
     (:boson-sampling . "Boson sampling, one photon in each mode"))
@@ -38,6 +40,11 @@
     (:noisy-runs . 30000))
   "The number of runs in a published time of each task that has many.")
 
+(defparameter *means*
+  '(:linear-network)
+  "The circuits whose published time is the mean over several, so that ours has to be one too. The
+time on any other circuit is the median.")
+
 (defparameter *stand-ins*
   '((:ghz-unknown-order . :ghz))
   "The circuits that the page compares with a published one whose gates are not all known.")
@@ -49,20 +56,21 @@
 
 ;;; Reading
 
-(defun read-records (file)
-  "The records of FILE, a list of property lists. It evaluates nothing it reads."
-  (with-open-file (stream file)
-    (with-standard-io-syntax
-      (let ((*read-eval* nil))
-        (loop for record = (read stream nil nil)
-              while record
-              collect record)))))
+(defun comparable-run (run)
+  "RUN without the records of circuits that have changed since, as *LAST-CHANGES* says."
+  (let ((number (getf (first run) :benchmark)))
+    (cons (first run)
+          (remove-if (lambda (record) (< number (last-change (getf record :workload))))
+                     (rest run)))))
 
 (defun read-runs (folder)
-  "The runs of the present benchmark in the files of FOLDER, the oldest first."
-  (sort (loop for file in (directory (merge-pathnames "*.sexp" folder))
-              for run = (read-records file)
-              when (eql *benchmark-number* (getf (first run) :benchmark)) collect run)
+  "The runs in the files of FOLDER, the oldest first, and of each pair of runs in its folder pairs/
+the one of the newer version. Records that can't be compared with today's are left out, and so are
+runs with none left."
+  (sort (loop for file in (append (directory (merge-pathnames "*.sexp" folder))
+                                  (directory (merge-pathnames "pairs/*/new.sexp" folder)))
+              for run = (comparable-run (read-records file))
+              when (rest run) collect run)
         #'string< :key (lambda (run) (getf (first run) :date))))
 
 ;;; Runs
@@ -100,6 +108,10 @@ only where it is the same."
   "The middle one of NUMBERS, the greater of two."
   (elt (sort (copy-list numbers) #'<) (floor (length numbers) 2)))
 
+(defun mean (numbers)
+  "The mean of NUMBERS."
+  (/ (reduce #'+ numbers) (length numbers)))
+
 (defun scaled-time (record)
   "The median seconds of RECORD. When its task has many runs and only some were timed, it is
 multiplied to give the time of all."
@@ -109,7 +121,8 @@ multiplied to give the time of all."
 
 (defun run-time (run circuit task qubits)
   "The seconds that RUN gives to TASK on CIRCUIT with QUBITS qubits: the median over its
-trials, a string when one of them was stopped, or NIL when there is none."
+trials, or the mean when CIRCUIT is one of *MEANS*, a string when one of them was stopped, or NIL
+when there is none."
   (let* ((records (remove-if-not (lambda (record)
                                    (and (eq circuit (getf record :workload))
                                         (eq task (getf record :task))
@@ -117,7 +130,9 @@ trials, a string when one of them was stopped, or NIL when there is none."
                                  (rest run)))
          (stopped (find-if (lambda (record) (getf record :stopped)) records)))
     (cond ((null records) nil)
-          ((null stopped) (median (mapcar #'scaled-time records)))
+          ((null stopped)
+           (let ((times (mapcar #'scaled-time records)))
+             (if (member circuit *means*) (mean times) (median times))))
           ((eq :time (getf stopped :stopped)) (format nil ">~D" (getf stopped :limit)))
           (t "stopped"))))
 
@@ -191,15 +206,17 @@ increasing order."
                                       collect (getf record :qubits)))))
         #'<))
 
+(defun our-numbers (circuit)
+  "How our times on CIRCUIT are computed, in words. The register is exact, and cl-photonic, which is
+under the photonic back end too, works in double-floats."
+  (if (member circuit '(:boson-sampling :photon-sample :photon-exact)) "floating point" "exact"))
+
 (defun run-heading (run circuit number)
   "The heading of the column of RUN, which has NUMBER on the page, for CIRCUIT. Boson sampling
-is timed in cl-photonic alone, which works in double-floats."
-  (destructuring-bind (library numbers)
-      (if (eq :boson-sampling circuit)
-          '("cl-photonic" "floating point")
-          '("open-blackfire" "exact"))
-    (format nil "**~A ~A**, ~A, ~A, run ~D" library (library-version run library) numbers
-            (run-lisp run) number)))
+is timed in cl-photonic alone."
+  (let ((library (if (eq :boson-sampling circuit) "cl-photonic" "open-blackfire")))
+    (format nil "**~A ~A**, ~A, ~A, run ~D" library (library-version run library)
+            (our-numbers circuit) (run-lisp run) number)))
 
 (defun published-heading (series)
   "The heading of the column of SERIES."
@@ -220,6 +237,8 @@ is timed in cl-photonic alone, which works in double-floats."
   (append
    (when (assoc circuit *stand-ins*)
      (list "- open-blackfire ran the circuit with every CNOT from the first qubit."))
+   (when (member circuit *means*)
+     (list "- Every time is the mean over the same ten circuits."))
    (loop for (version timed together)
            in (remove-duplicates
                (loop for run in runs
@@ -282,10 +301,8 @@ the last of RUNS at each place, and for each series of PUBLISHED on it."
             (loop for (circuit task size)
                     in (remove-duplicates
                         (loop for run in runs
-                              append (loop for record in (rest run)
-                                           collect (list (getf record :workload)
-                                                         (getf record :task)
-                                                         (getf record :qubits))))
+                              append (loop for (circuit task size) in (run-keys run)
+                                           collect (list circuit task size)))
                         :test #'equal :from-end t)
                   collect (list* (format nil "~:D" size)
                                  (title-of circuit *titles*)
@@ -301,9 +318,9 @@ the last of RUNS at each place, and for each series of PUBLISHED on it."
       (first run)
     (format nil "~D. ~A: ~{~A ~A~}, ~{~A~^, ~}~{; ~A~}." number date lisp
             (remove nil (list processor memory system))
-            (loop for (name version commit) in libraries
-                  collect (format nil "~A ~A~@[ (~A)~]" name version
-                                  (and commit (subseq commit 0 7)))))))
+            (loop for (name version commit changed) in libraries
+                  collect (format nil "~A ~A~@[ (~A~@[, changed~])~]" name version
+                                  (and commit (subseq commit 0 7)) changed)))))
 
 (defun source-lines (source)
   "The lines on SOURCE, a record of the published figures."
@@ -340,10 +357,6 @@ the last of RUNS at each place, and for each series of PUBLISHED on it."
      (loop for run in runs for number from 1 collect (run-line number run))
      (list "" "## The sources" "")
      (loop for record in published when (getf record :source) append (source-lines record)))))
-
-(defun benchmarks-file (name)
-  "The file NAME in the folder benchmarks/ of this checkout."
-  (asdf:system-relative-pathname "open-blackfire" (concatenate 'string "benchmarks/" name)))
 
 (defun write-comparison (&key (published (benchmarks-file "published.sexp"))
                            (folder (results-folder))

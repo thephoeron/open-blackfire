@@ -114,6 +114,25 @@
  :from :sliqsim :place "Table V"
  :times ((80 0.06) (90 0.07) (100 0.07) (500 4.48) (1000 116.80) (5000 186.93) (10000 595.74)))
 
+;;; Linear networks, k = 7: means over ten circuits for each size. A string with "of 10 over 3600" is
+;;; a mean over those that finished, so the time of all ten is more. SliQSim has no CCZ gate.
+
+(:circuit :linear-network :task :amplitude :simulator "DDSIM" :numbers :floating-point :threads 1
+ :from :feynmandd :place "Table 6"
+ :times ((20 0.30) (30 "1065.42, 4 of 10 over 3600") (40 ">3600")))
+(:circuit :linear-network :task :amplitude :simulator "FeynmanDD" :numbers :exact :threads 1
+ :from :feynmandd :place "Table 6"
+ :times ((20 0.003) (30 0.003) (40 0.005)))
+(:circuit :linear-network :task :sample :simulator "DDSIM" :numbers :floating-point :threads 1
+ :from :feynmandd :place "Table 6"
+ :times ((20 0.29) (30 "1428.32, 3 of 10 over 3600") (40 ">3600")))
+(:circuit :linear-network :task :sample :simulator "WCFLOBDD" :numbers :unknown :threads 1
+ :from :feynmandd :place "Table 6"
+ :times ((20 464.12) (30 ">3600") (40 ">3600")))
+(:circuit :linear-network :task :sample :simulator "FeynmanDD" :numbers :exact :threads 1
+ :from :feynmandd :place "Table 6"
+ :times ((20 0.64) (30 1.00) (40 1.60)))
+
 ;;; Tensor trains, with 1,000 samples
 
 (:circuit :ghz-unknown-order :task :thousand-samples :simulator "Qiskit MPS"

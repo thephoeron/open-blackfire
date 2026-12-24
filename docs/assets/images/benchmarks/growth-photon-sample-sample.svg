@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="256" viewBox="0 0 500 256" role="img" font-family="Noto Sans, Helvetica, Arial, sans-serif">
+<title>Growth. Photonic back end, one sample: one sample of every qubit or photon</title>
+<polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">1 ms</text>
+<polyline points="68,162 330,162" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="166" font-size="12" text-anchor="end" fill="#797979">10 ms</text>
+<polyline points="68,112 330,112" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="116" font-size="12" text-anchor="end" fill="#797979">0.1 s</text>
+<polyline points="68,62 330,62" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="66" font-size="12" text-anchor="end" fill="#797979">1 s</text>
+<polyline points="68,12 330,12" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="16" font-size="12" text-anchor="end" fill="#797979">10 s</text>
+<text x="82" y="232" font-size="12" text-anchor="middle" fill="#797979">4</text>
+<text x="183" y="232" font-size="12" text-anchor="middle" fill="#797979">8</text>
+<text x="242" y="232" font-size="12" text-anchor="middle" fill="#797979">12</text>
+<text x="316" y="232" font-size="12" text-anchor="middle" fill="#797979">20</text>
+<text x="199" y="250" font-size="12" text-anchor="middle" fill="#797979">qubits</text>
+<g class="m-openblackfire">
+<polyline points="82,168 183,130 242,100 284,86 316,61" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="82" cy="168" r="5" fill="#0578e7"/>
+<circle cx="183" cy="130" r="5" fill="#0578e7"/>
+<circle cx="242" cy="100" r="5" fill="#0578e7"/>
+<circle cx="284" cy="86" r="5" fill="#0578e7"/>
+<circle cx="316" cy="61" r="5" fill="#0578e7"/>
+</g>
+<g class="m-openblackfire">
+<polyline points="82,169 183,132 242,107 284,87 316,63" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round"/>
+<circle cx="82" cy="169" r="5" fill="#0578e7"/>
+<circle cx="183" cy="132" r="5" fill="#0578e7"/>
+<circle cx="242" cy="107" r="5" fill="#0578e7"/>
+<circle cx="284" cy="87" r="5" fill="#0578e7"/>
+<circle cx="316" cy="63" r="5" fill="#0578e7"/>
+</g>
+<g class="m-openblackfire">
+<polyline points="324,61 334,61 340,61" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="65" font-size="12" text-anchor="start" fill="#797979">open-blackfire 0.6.0</text>
+</g>
+<g class="m-openblackfire">
+<polyline points="324,63 334,76 340,76" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="80" font-size="12" text-anchor="start" fill="#797979">ours, 0.3.0</text>
+</g>
+</svg>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="256" viewBox="0 0 500 256" role="img" font-family="Noto Sans, Helvetica, Arial, sans-serif">
+<title>Growth. Linear networks of Z, CZ and CCZ gates, 7-local: the state, then the amplitude or probability of all zeros</title>
+<polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">1 ms</text>
+<polyline points="68,155 330,155" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="159" font-size="12" text-anchor="end" fill="#797979">0.1 s</text>
+<polyline points="68,98 330,98" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="102" font-size="12" text-anchor="end" fill="#797979">10 s</text>
+<polyline points="68,41 330,41" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="45" font-size="12" text-anchor="end" fill="#797979">1,000 s</text>
+<text x="82" y="232" font-size="12" text-anchor="middle" fill="#797979">20</text>
+<text x="219" y="232" font-size="12" text-anchor="middle" fill="#797979">30</text>
+<text x="316" y="232" font-size="12" text-anchor="middle" fill="#797979">40</text>
+<text x="199" y="250" font-size="12" text-anchor="middle" fill="#797979">qubits</text>
+<g class="m-openblackfire">
+<polyline points="82,188 219,182 316,179" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="82" cy="188" r="5" fill="#0578e7"/>
+<circle cx="219" cy="182" r="5" fill="#0578e7"/>
+<circle cx="316" cy="179" r="5" fill="#0578e7"/>
+</g>
+<g class="m-ddsim">
+<polyline points="82,141 219,40 316,25" fill="none" stroke="#038d25" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 3 2 3"/>
+<circle cx="82" cy="141" r="4" fill="none" stroke="#038d25" stroke-width="2"/>
+<polygon points="219,34 225,45 213,45" fill="#038d25"/>
+<polygon points="316,19 322,30 310,30" fill="#038d25"/>
+</g>
+<g class="m-feynmandd">
+<polyline points="82,198 219,198 316,192" fill="none" stroke="#e11f97" stroke-width="2" stroke-linejoin="round" stroke-dasharray="2 4"/>
+<circle cx="82" cy="198" r="5" fill="#e11f97"/>
+<circle cx="219" cy="198" r="5" fill="#e11f97"/>
+<circle cx="316" cy="192" r="5" fill="#e11f97"/>
+</g>
+<g class="m-ddsim">
+<polyline points="324,25 334,25 340,25" fill="none" stroke="#038d25" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="29" font-size="12" text-anchor="start" fill="#797979">DDSIM</text>
+</g>
+<g class="m-openblackfire">
+<polyline points="324,179 334,179 340,179" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="183" font-size="12" text-anchor="start" fill="#797979">open-blackfire 0.6.0</text>
+</g>
+<g class="m-feynmandd">
+<polyline points="324,192 334,194 340,194" fill="none" stroke="#e11f97" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="198" font-size="12" text-anchor="start" fill="#797979">FeynmanDD</text>
+</g>
+</svg>

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="256" viewBox="0 0 500 256" role="img" font-family="Noto Sans, Helvetica, Arial, sans-serif">
+<title>Growth. GHZ states, every CNOT from the first qubit: the final state</title>
+<polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">0.1 ms</text>
+<polyline points="68,145 330,145" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="149" font-size="12" text-anchor="end" fill="#797979">10 ms</text>
+<polyline points="68,79 330,79" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="83" font-size="12" text-anchor="end" fill="#797979">1 s</text>
+<polyline points="68,12 330,12" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="16" font-size="12" text-anchor="end" fill="#797979">100 s</text>
+<text x="82" y="232" font-size="12" text-anchor="middle" fill="#797979">100</text>
+<text x="164" y="232" font-size="12" text-anchor="middle" fill="#797979">500</text>
+<text x="316" y="232" font-size="12" text-anchor="middle" fill="#797979">10,000</text>
+<text x="199" y="250" font-size="12" text-anchor="middle" fill="#797979">qubits</text>
+<g class="m-openblackfire">
+<polyline points="82,199 164,173 199,166 281,143 316,133" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="82" cy="199" r="5" fill="#0578e7"/>
+<circle cx="164" cy="173" r="5" fill="#0578e7"/>
+<circle cx="199" cy="166" r="5" fill="#0578e7"/>
+<circle cx="281" cy="143" r="5" fill="#0578e7"/>
+<circle cx="316" cy="133" r="5" fill="#0578e7"/>
+</g>
+<g class="m-sliqsim">
+<polyline points="82,145 164,103 199,79 281,39 316,18" fill="none" stroke="#cd5400" stroke-width="2" stroke-linejoin="round" stroke-dasharray="9 4"/>
+<circle cx="82" cy="145" r="5" fill="#cd5400"/>
+<circle cx="164" cy="103" r="5" fill="#cd5400"/>
+<circle cx="199" cy="79" r="5" fill="#cd5400"/>
+<circle cx="281" cy="39" r="5" fill="#cd5400"/>
+<circle cx="316" cy="18" r="5" fill="#cd5400"/>
+</g>
+<g class="m-ddsim">
+<polyline points="82,145 164,103 199,81 281,23" fill="none" stroke="#038d25" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 3 2 3"/>
+<circle cx="82" cy="145" r="4" fill="none" stroke="#038d25" stroke-width="2"/>
+<circle cx="164" cy="103" r="4" fill="none" stroke="#038d25" stroke-width="2"/>
+<circle cx="199" cy="81" r="4" fill="none" stroke="#038d25" stroke-width="2"/>
+<circle cx="281" cy="23" r="4" fill="none" stroke="#038d25" stroke-width="2"/>
+</g>
+<g class="m-sliqsim">
+<polyline points="324,18 334,18 340,18" fill="none" stroke="#cd5400" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="22" font-size="12" text-anchor="start" fill="#797979">SliQSim</text>
+</g>
+<g class="m-ddsim">
+<polyline points="289,23 334,33 340,33" fill="none" stroke="#038d25" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="37" font-size="12" text-anchor="start" fill="#797979">DDSIM</text>
+</g>
+<g class="m-openblackfire">
+<polyline points="324,133 334,133 340,133" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="137" font-size="12" text-anchor="start" fill="#797979">open-blackfire 0.6.0</text>
+</g>
+</svg>
