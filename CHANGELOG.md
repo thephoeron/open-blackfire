@@ -11,10 +11,15 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 - `sample-qubits`, what many measurements of one state find, as the lists of bits that come out
   and how many times each does. The register keeps its state. 1,000 samples of a GHZ state of
   100 qubits take 8 ms with the circuit, in place of 23 s.
+- `suggest-order`, which looks for an order of the qubits in which the state of a circuit stays
+  small, and the argument `:order` of `make-register`, which takes one. `register-order` reads it.
+  The usual order stays the default. A random circuit on 40 qubits that doesn't end in 5 s in
+  the usual order takes 0.006 s, and three of five on 80 qubits take 0.02 to 0.2 s.
 - Tests of long circuits, against whole matrices, against the amplitudes of circuits on up to 70
   qubits, on 1,000 qubits, and against the same operations one by one. Tests of samples against
-  the density matrix, and of draws that agree with a chance in their first 32 or 64 bits. Twelve
-  deliberate breaks.
+  the density matrix, and of draws that agree with a chance in their first 32 or 64 bits. Tests of
+  drawn orders against whole matrices, and of the bounds that the search uses. 20 deliberate
+  breaks.
 - The first results of the benchmark from LispWorks, 8.1.2 on Windows, of version 0.5.0.
 
 ### Changed

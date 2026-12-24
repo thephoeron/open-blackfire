@@ -493,7 +493,61 @@ is the old one."
          '(noise-agrees-with-whole-matrices)))
   "Breaks of circuits that are done in one call.")
 
-(setf *breaks* (append *breaks* *register-breaks* *noise-breaks* *circuit-breaks*))
+(defparameter *order-breaks*
+  (list
+   (list "an order is read as the list of the factors of the qubits"
+         (wrapped '%places '(order) '(progn original (coerce order 'simple-vector)))
+         '(an-order-renames-the-factors orders-are-lists-of-all-qubits))
+   (list "outcomes are worked out as if there were no order"
+         '(defmethod operation-outcomes ((register register) operation)
+           (blackfire/register::%outcomes
+            (register-hyperlattice register)
+            (blackfire/register::%operation-maps operation (register-qubits register))))
+         '(an-order-keeps-draws-and-outcomes))
+   (list "bits come in the order of the factors"
+         (wrapped '%in-order-of '(factors drawn)
+                  '(progn factors (funcall original drawn drawn)))
+         '(bits-belong-to-their-qubits-in-any-order measuring-in-any-order))
+   (list "an order may miss a qubit"
+         (wrapped '%check-order '(order count)
+                  '(funcall original (if (and (listp order) (= 2 (length order))) '(0 1 2) order) count))
+         '(orders-are-lists-of-all-qubits))
+   (list "operations on the same qubits count as the largest of them"
+         '(let ((original (fdefinition 'blackfire/register::%links)))
+           (setf (fdefinition 'blackfire/register::%links)
+            (lambda (steps count)
+              (let ((links (funcall original steps count)))
+                (dolist (link links links)
+                  (setf (blackfire/register::link-weight link)
+                        (loop for step in steps
+                              when (equal (blackfire/register::link-qubits link)
+                                          (blackfire/register::step-qubits step))
+                                maximize (blackfire/register::%step-weight step))))))))
+         '(two-operations-reach-the-bound))
+   (list "an operation with four terms counts as one with two"
+         (wrapped '%step-weight '(step) '(min 1 (funcall original step)))
+         '(two-operations-reach-the-bound))
+   (list "a cut is as if its left side were the smaller"
+         (wrapped '%cut-bounds '(order links)
+                  '(loop for bound in (funcall original order links)
+                         for place from 1
+                         collect (min bound (expt 2 (floor place 2)))))
+         '(cuts-are-within-their-bounds))
+   (list "the search never puts a qubit last"
+         (wrapped '%best-place '(qubit others links)
+                  '(multiple-value-bind (place cost) (funcall original qubit others links)
+                    (values (min place (1- (length others))) cost)))
+         '(the-best-place-is-the-best))
+   (list "any order that is smaller is suggested"
+         '(defun suggest-order (circuit qubits)
+           (let ((links (blackfire/register::%links
+                         (blackfire/register::%circuit-steps circuit qubits) qubits)))
+             (values (blackfire/register::%found-order links qubits 0))))
+         '(suggestions-are-orders known-orders-are-found)))
+  "Breaks of registers with an order of their own, and of suggested orders.")
+
+(setf *breaks* (append *breaks* *register-breaks* *noise-breaks* *circuit-breaks*
+                       *order-breaks*))
 
 (in-package #:open-blackfire-photonic-test)
 

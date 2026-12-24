@@ -202,6 +202,32 @@ A state is kept as a tensor train, whose size is set by its largest *cut*. For
 So the virtual quantum system agrees with quantum mechanics and does not make it
 fast. No exact encoding is small for every state.
 
+### Choosing the order
+
+*Built, in version 0.6.0: [`suggest-order`](docs/register.md#the-order-of-the-qubits) looks for an
+order before any gate is done.*
+
+It compares orders by a bound on their cuts. Let a linear map be a sum of *t* products of
+matrices, one on each qubit.
+
+- *Such a map takes a vector whose cut is r to one whose cut is at most t r.* The vector is a sum
+  of *r* products, of a part to the left of the cut and a part to the right. A product of matrices
+  takes each of these to a product again, so *t* of them give at most *t r*. ∎ A map with all its
+  qubits on one side leaves the cut as it is, or makes it smaller, since it works on one of the
+  parts.
+- *One after another on the same k qubits, however many, multiply a cut by at most 4^⌊k/2⌋.*
+  Their product is one matrix on those qubits. With *j* of them left of the cut, it is a sum of at
+  most 4^*j* products, one for each matrix with a single 1 on those, and also of 4^(*k*−*j*). The
+  smaller of *j* and *k*−*j* is at most ⌊*k*/2⌋. ∎ What acts on one qubit in between belongs to the
+  product and changes nothing here.
+- So the product of these numbers over all the gates across a cut bounds it, as do 2^*m* and
+  2^(*n*−*m*), for *m* of the *n* qubits to its left.
+
+The bound is for a pure state. A test takes 200 drawn circuits in drawn orders, and no cut is above
+it. The search starts from each qubit in turn, goes on with the one that leaves the least across
+the cut, and then moves qubits in the ten best orders while that makes the sum of the bounds
+smaller. It finds good orders, not always the best.
+
 ## 1. A register and its exact gates
 
 *Built, in version 0.2.0. The system `open-blackfire` depends on `hyperlattices`, and the

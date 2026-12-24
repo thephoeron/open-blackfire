@@ -22,6 +22,10 @@
   (:documentation "The PROJECTION-QUANTUM-HYPERLATTICE of HYPERLATTICES that holds the events and the
 present state of REGISTER. No later operation changes it."))
 
+(defgeneric register-order (register)
+  (:documentation "A fresh list of the qubits of REGISTER, in the order of the factors of its
+hyperlattice. It is 0, 1, 2 and so on unless MAKE-REGISTER was given another."))
+
 (defgeneric register-seed (register)
   (:documentation "The integer that the chances of REGISTER come from. A register that is made
 with it, and does the same, has the same outcomes."))
@@ -69,6 +73,9 @@ for the work of one."))
            :documentation "The number of qubits.")
    (hyperlattice :initarg :hyperlattice :reader register-hyperlattice
                  :documentation "The projection hyperlattice with the present state.")
+   (places :initarg :places :reader %register-places
+           :documentation "The vector of the number of the factor that holds each qubit, or NIL when that
+is the number of the qubit.")
    (success-probability :initform 1 :reader register-success-probability
                         :documentation "The probability that a run gets this far.")
    (seed :initarg :seed
@@ -88,17 +95,56 @@ MAKE-REGISTER."))
   (with-slots (seed) register
     (or seed (setf seed (%fresh-seed)))))
 
-(defun make-register (qubits &key seed)
+(defmethod register-order ((register register))
+  "Sort the qubits by their factors."
+  (let ((places (%register-places register))
+        (order (loop for qubit below (register-qubits register) collect qubit)))
+    (if places
+        (sort order #'< :key (lambda (qubit) (svref places qubit)))
+        order)))
+
+(defun %places (order)
+  "The vector of the place of each qubit in the list ORDER."
+  (let ((places (make-array (length order))))
+    (loop for qubit in order
+          for place from 0
+          do (setf (svref places qubit) place))
+    places))
+
+(defun %factors-of (register qubits)
+  "The list of the factors that hold the list QUBITS."
+  (let ((places (%register-places register)))
+    (if places
+        (loop for qubit in qubits collect (svref places qubit))
+        qubits)))
+
+(defun %check-order (order count)
+  "Signal an error unless ORDER is a list of all COUNT qubits."
+  (unless (%proper-list-p order)
+    (%refuse order "an order of the qubits is a list"))
+  (%check-qubits order order count)
+  (unless (= count (length order))
+    (%refuse order "an order of ~D qubit~:P names each of them" count)))
+
+(defun make-register (qubits &key seed order)
   "A register of QUBITS qubits, all in the state |0>. SEED, an integer from 0 and below
 2^8192, decides what SAMPLE-CIRCUIT and MEASURE-QUBITS draw. Without it the register has a
-new one."
+new one. ORDER, a list of all the qubits, is the order of the factors of the hyperlattice, 0, 1, 2
+and so on without it. It changes how large the state is, and no probability."
   (%check-count qubits)
   (when seed
     (%check-seed seed))
+  (when order
+    (%check-order order qubits))
   (let ((space (make-projection-hyperlattice (make-list qubits :initial-element 2))))
     (make-instance 'register
                    :qubits qubits
                    :seed seed
+                   :places (if (loop for qubit in order
+                                      for place from 0
+                                      always (= qubit place))
+                                nil
+                                (%places order))
                    :hyperlattice (make-projection-quantum-hyperlattice
                                   space
                                   (product-vector space (make-list qubits
@@ -170,8 +216,9 @@ have. Otherwise NIL. The weight makes the probability that of all MAPS."
 (defclass circuit-step ()
   ((operation :initarg :operation :reader step-operation
               :documentation "The operation, as the circuit has it.")
-   (qubits :initarg :qubits :reader step-qubits
-           :documentation "The list of the qubits that it names.")
+   (qubits :initarg :qubits :accessor step-qubits
+           :documentation "The list of the qubits that it names, or that of the factors of a register
+that hold them.")
    (maps :initarg :maps :accessor step-maps
          :documentation "The outcomes that are left, as a list of conses (WEIGHT . MAP), each on those
 qubits only."))
@@ -188,6 +235,14 @@ malformed or not exact."
                                  :operation operation
                                  :qubits qubits
                                  :maps (quantum-operation-maps found)))))
+
+(defun %register-steps (circuit register)
+  "The CIRCUIT-STEPs of CIRCUIT on REGISTER, with factors in place of qubits."
+  (let ((steps (%circuit-steps circuit (register-qubits register))))
+    (when (%register-places register)
+      (dolist (step steps)
+        (setf (step-qubits step) (%factors-of register (step-qubits step)))))
+    steps))
 
 (defun %never-fails-p (step)
   "True when the only outcome left of STEP can happen in every state."
@@ -218,7 +273,7 @@ Otherwise CHOOSE takes the present hyperlattice and the outcomes, and returns th
 with, or NIL when nothing can happen, and the sum of the probabilities. All settled operations
 between two others are done in one call. Check every operation first, and set the state once."
   (let* ((count (register-qubits register))
-         (steps (%circuit-steps circuit count))
+         (steps (%register-steps circuit register))
          (hyperlattice (register-hyperlattice register))
          (success (register-success-probability register))
          (settled '())
@@ -268,8 +323,12 @@ between two others are done in one call. Check every operation first, and set th
 
 (defmethod operation-outcomes ((register register) operation)
   "One state for each linear map."
-  (%outcomes (register-hyperlattice register)
-             (%operation-maps operation (register-qubits register))))
+  (let ((count (register-qubits register)))
+    (multiple-value-bind (found qubits) (%quantum-operation operation count)
+      (%outcomes (register-hyperlattice register)
+                 (%placed-maps (quantum-operation-maps found)
+                               (%factors-of register qubits)
+                               count)))))
 
 (defmethod apply-operation ((register register) operation)
   "A circuit of one operation."
@@ -293,11 +352,11 @@ between two others are done in one call. Check every operation first, and set th
           (push qubit (first runs))
           (push (list qubit) runs)))))
 
-(defun %measured (register hyperlattice qubits)
-  "The bits of QUBITS, a list in increasing order, drawn in the state of HYPERLATTICE, with their
+(defun %measured (register hyperlattice factors)
+  "The bits of the qubits in FACTORS, a list in increasing order, drawn in the state of HYPERLATTICE, with their
 probability and the state that belongs to them."
   (let* ((probability 1)
-         (found (draw-values hyperlattice qubits 1
+         (found (draw-values hyperlattice factors 1
                              (lambda (number probabilities)
                                (declare (ignore number))
                                (let ((bit (%draw probabilities (%generator register))))
@@ -306,9 +365,9 @@ probability and the state that belongs to them."
          (bits (car (first found))))
     (values bits
             probability
-            (values (transform-in-turn (loop for qubit in qubits
+            (values (transform-in-turn (loop for factor in factors
                                              for bit in bits
-                                             collect (list (nth bit *found*) qubit))
+                                             collect (list (nth bit *found*) factor))
                                        hyperlattice)))))
 
 (defun %check-measured (register qubits)
@@ -320,32 +379,38 @@ probability and the state that belongs to them."
 (defmethod measure-qubits ((register register) qubits)
   "Draw the bits of qubits in increasing order together, and set the state once."
   (%check-measured register qubits)
-  (let ((hyperlattice (register-hyperlattice register))
-        (found '())
-        (product 1))
-    (dolist (run (%ascending-runs qubits))
+  (let* ((hyperlattice (register-hyperlattice register))
+         (factors (%factors-of register qubits))
+         ;; Without an order of its own, a register draws the bits in the order of QUBITS.
+         (runs (cond ((null qubits) '())
+                     ((%register-places register) (list (sort (copy-list factors) #'<)))
+                     (t (%ascending-runs qubits))))
+         (found '())
+         (product 1))
+    (dolist (run runs)
       (multiple-value-bind (bits probability new) (%measured register hyperlattice run)
         (push bits found)
         (setf product (* product probability)
               hyperlattice new)))
     (setf (slot-value register 'hyperlattice) hyperlattice)
-    (values (%bit-vector (reduce #'append (reverse found) :from-end t)) product)))
+    (values (funcall (%in-order-of factors (reduce #'append runs :from-end t))
+                     (reduce #'append (reverse found) :from-end t))
+            product)))
 
 (defun %bit-vector (bits)
   "The list BITS as a simple bit vector."
   (make-array (length bits) :element-type 'bit :initial-contents bits))
 
-(defun %in-order-of (qubits)
-  "A function that takes a list of bits, one for each of QUBITS in increasing order, to the bit
-vector in the order of the list QUBITS."
-  (let* ((sorted (sort (copy-list qubits) #'<))
-         (places (make-hash-table)))
-    (loop for qubit in sorted
+(defun %in-order-of (factors drawn)
+  "A function that takes a list of bits, one for each of the list DRAWN, to the bit vector in the
+order of the list FACTORS, which holds the same numbers."
+  (let ((places (make-hash-table)))
+    (loop for factor in drawn
           for place from 0
-          do (setf (gethash qubit places) place))
+          do (setf (gethash factor places) place))
     (lambda (bits)
       (let ((all (%bit-vector bits)))
-        (%bit-vector (loop for qubit in qubits collect (sbit all (gethash qubit places))))))))
+        (%bit-vector (loop for factor in factors collect (sbit all (gethash factor places))))))))
 
 (defmethod sample-qubits ((register register) qubits number)
   "Measurements that find the same share the work."
@@ -354,9 +419,11 @@ vector in the order of the list QUBITS."
     (%refuse number "a number of measurements is an integer from 0"))
   (cond ((zerop number) '())
         ((null qubits) (list (cons (%bit-vector '()) number)))
-        (t (let ((in-order (%in-order-of qubits)))
+        (t (let* ((factors (%factors-of register qubits))
+                  (sorted (sort (copy-list factors) #'<))
+                  (in-order (%in-order-of factors sorted)))
              (loop for (bits . count) in (draw-values (register-hyperlattice register)
-                                                      (sort (copy-list qubits) #'<)
+                                                      sorted
                                                       number
                                                       (lambda (number probabilities)
                                                         (%shares number probabilities

@@ -46,6 +46,8 @@ system is in BLACKFIRE/REGISTER, and each back end is in a package of its own.")
            #:make-register
            #:register-qubits
            #:register-hyperlattice
+           #:register-order
+           #:suggest-order
            #:register-seed
            #:register-success-probability
            #:apply-operation

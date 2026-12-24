@@ -11,7 +11,7 @@ version 0.6.0.
 
 | Page | Package | Contents |
 | --- | --- | --- |
-| [The register and its gates](register.md) | `blackfire/register` | A register of qubits on a projection hyperlattice, the exact gates as objects with their classes, circuits, and what they cost. |
+| [The register and its gates](register.md) | `blackfire/register` | A register of qubits on a projection hyperlattice, the exact gates as objects with their classes, circuits, the order of the qubits, and what they cost. |
 | [Measurement and noise](noise.md) | `blackfire/register` | Operations with several outcomes: measuring qubits, flips, dephasing, depolarizing, damping, resets and loss with exact chances, the set of outcomes, their mean, and runs from a seed. |
 
 The [README](https://github.com/thephoeron/open-blackfire#readme) describes the photonic
