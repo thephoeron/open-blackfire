@@ -42,9 +42,11 @@ repeat them."
   (let* ((ours (remove "SBCL" runs :key #'run-lisp :test-not #'string=))
          (place (and ours (run-place (first (last ours)))))
          (here (runs-at place ours)))
-    ;; The last of equal versions stays, so the runs here come after the others.
-    (sort (remove-duplicates (append (remove-if (lambda (run) (member run here)) ours) here)
-                             :key #'run-version :test #'string=)
+    ;; The last of equal versions stays, so the runs here come after the others. The result of
+    ;; REMOVE-DUPLICATES can share its end with RUNS, which SORT must not change.
+    (sort (copy-list (remove-duplicates
+                      (append (remove-if (lambda (run) (member run here)) ours) here)
+                      :key #'run-version :test #'string=))
           #'uiop:version< :key #'run-version)))
 
 (defun published-for (circuit task published)

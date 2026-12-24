@@ -626,7 +626,7 @@ the middle of each in x and y."
 
 (deftest runs-on-the-newest-machine-come-first
     (:suite pages
-     :claim "A chart has the last run of each version on the machine of the newest run, or else its last run anywhere")
+     :claim "A chart has the last run of each version on the machine of the newest run, or else its last run anywhere, the oldest version first, and the list of runs stays as it was")
   (flet ((run (date version processor)
            (list (list :date date :lisp '("SBCL" "1.0") :processor processor
                        :libraries (list (list "open-blackfire" version nil))))))
@@ -634,7 +634,15 @@ the middle of each in x and y."
                       (run "3" "0.2.0" "Abacus") (run "4" "0.3.0" "Beads"))))
       (expect-equal '("1" "2" "4")
                     (mapcar (lambda (run) (getf (first run) :date))
-                            (blackfire/benchmarks::charted-runs runs))))))
+                            (blackfire/benchmarks::charted-runs runs))))
+    ;; Here the oldest version was timed last, and nothing is left out.
+    (let* ((runs (list (run "1" "0.3.0" "Beads") (run "2" "0.2.0" "Beads")
+                       (run "3" "0.1.0" "Beads")))
+           (before (copy-list runs)))
+      (expect-equal '("3" "2" "1")
+                    (mapcar (lambda (run) (getf (first run) :date))
+                            (blackfire/benchmarks::charted-runs runs)))
+      (expect-equal before runs))))
 
 (deftest charts-put-times-where-they-belong
     (:suite pages
