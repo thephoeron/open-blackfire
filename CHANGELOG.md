@@ -4,7 +4,7 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.6.0] - UNRELEASED
+## [0.6.0] - 2026-12-24
 
 ### Added
 
@@ -39,8 +39,8 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
   moves the state, so that it goes into the same call as the gates around it. The draws keep
   their order, so a seed gives the bits that it gave.
 - `measure-qubits` draws the bits of all qubits before it moves the state, once. The bits and
-  the probability are those of 0.5.0. Measuring 1,000 qubits takes 8 ms with the circuit, in
-  place of 2.7 s.
+  the probability are those of 0.5.0. Measuring 1,000 qubits takes 6 ms with the circuit, in
+  place of 1.8 s.
 - `open-blackfire` depends on HYPERLATTICES 2.3.0 or later. Its faster inner products take the
   mean after an eighth flip on 10 qubits from 1.2 s to 0.07 s.
 - The benchmark gives a circuit to the register in parts of as many operations as there are
