@@ -13,7 +13,7 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
   100 qubits take 8 ms with the circuit, in place of 23 s.
 - `sample-runs`, what many noisy runs of a circuit find, as `sample-qubits` returns it. Runs in the
   same state share the work. 30,000 runs of a GHZ circuit on 64 qubits with three kinds of noise
-  after each gate take 3.5 s, in place of 1,200 s.
+  after each gate take 3.2 s, in place of 1,200 s.
 - `suggest-order`, which looks for an order of the qubits in which the state of a circuit stays
   small, and the argument `:order` of `make-register`, which takes one. `register-order` reads it.
   The usual order stays the default. A random circuit on 40 qubits that doesn't end in 5 s in

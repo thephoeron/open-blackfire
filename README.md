@@ -172,8 +172,8 @@ so a factor below 4 says little.
 | GHZ, 1,000 qubits, and one probability | 0.004 s | 1.6 s | FeynmanDD 0.04 s, DDSIM 0.3 s, SliQSim 0.9 s |
 | GHZ, 10,000 qubits, and one probability | 0.05 s | not run | FeynmanDD 6.2 s, SliQSim 74.9 s, DDSIM 142.1 s |
 | GHZ, 100 qubits, 1,000 samples | 0.0007 s | 22 s | tensor trains, on 12 threads: MIMIQ 0.003 s, Qiskit 0.02 s, QMatchaTea 2.82 s, Quimb 14.34 s |
-| GHZ, 21 qubits, 30,000 noisy runs | 0.3 s | 150 s | stochastic DDSIM 0.58 s, on several cores; Atos QLM 22 s; Qiskit 1,076 s |
-| GHZ, 64 qubits, 30,000 noisy runs | 3.5 s | 1,200 s | stochastic DDSIM 2.72 s, on several cores; Qiskit and Atos QLM more than 3600 s |
+| GHZ, 21 qubits, 30,000 noisy runs | 0.2 s | 150 s | stochastic DDSIM 0.58 s, on several cores; Atos QLM 22 s; Qiskit 1,076 s |
+| GHZ, 64 qubits, 30,000 noisy runs | 3.2 s | 1,200 s | stochastic DDSIM 2.72 s, on several cores; Qiskit and Atos QLM more than 3600 s |
 
 All of the register's results are exact. The papers of the circuits with samples and with noise
 don't give the order of their gates, so theirs may differ from ours. These circuits have a lot of
