@@ -28,7 +28,6 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
   drawn orders against whole matrices, and of the bounds that the search uses. Tests of
   flat registers against whole matrices, amplitudes and tensor trains, and of many noisy runs
   against density matrices. 30 deliberate breaks.
-- The first results of the benchmark from LispWorks, 8.1.2 on Windows, of version 0.5.0.
 
 ### Changed
 

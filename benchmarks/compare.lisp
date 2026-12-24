@@ -6,7 +6,6 @@
 ;;;; Writes benchmarks/comparison.md anew from the results and the published figures, without
 ;;;; running the benchmark. run.lisp does the same at the end of a run. From the top of the
 ;;;; checkout:
-;;;;   lw81.exe -init - -siteinit - -build benchmarks/compare.lisp
 ;;;;   sbcl --non-interactive --no-userinit --load benchmarks/compare.lisp
 
 (load (merge-pathnames "quicklisp/setup.lisp" (user-homedir-pathname)))

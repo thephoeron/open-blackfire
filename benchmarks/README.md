@@ -13,13 +13,7 @@ itself needs there:
 are older. With [cl-photonic](https://github.com/thephoeron/cl-photonic) there too, it times
 the photonic back end as well.
 
-From the top of the checkout, in LispWorks:
-
-```
-lw81.exe -init - -siteinit - -build benchmarks/run.lisp
-```
-
-and in SBCL:
+From the top of the checkout, in SBCL:
 
 ```
 sbcl --dynamic-space-size 4GB --non-interactive --no-userinit --load benchmarks/run.lisp
@@ -36,12 +30,6 @@ writes `comparison.md` anew with the new results. Close other programs first.
 
 After a run that was broken off, or a change to `published.sexp` or to the files in `results/`,
 write the page alone:
-
-```
-lw81.exe -init - -siteinit - -build benchmarks/compare.lisp
-```
-
-or in SBCL:
 
 ```
 sbcl --non-interactive --no-userinit --load benchmarks/compare.lisp
