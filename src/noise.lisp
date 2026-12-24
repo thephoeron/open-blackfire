@@ -49,10 +49,6 @@ QUBITS qubits.")
                                                        (exact-conjugate (aref matrix k i))
                                                        (aref matrix k j)))))))))))
 
-(defun %unit-matrix (size)
-  "The matrix 1 of SIZE rows."
-  (%tabulated size size (lambda (i j) (if (= i j) 1 0))))
-
 (defun %no-negative-eigenvalue-p (matrix)
   "True if MATRIX, which is its own adjoint, has no negative eigenvalue. Eliminate one row after
 another: each has to begin with a positive number, or to be 0."
@@ -232,7 +228,8 @@ each as likely, with CHANCE in all, and else changes nothing."
          (root (%exact-root (- 1 rate))))
     (unless root
       (%refuse-inexact (cons name parameters)
-                       "1 less the rate has to be the square of a rational or half of one, as for 9/25, 3/4 or 1/2"))
+                       "1 less the rate has to be ~A"
+                       "the square of a rational or half of one, as for 9/25, 3/4 or 1/2"))
     (%operation-of 1 (list (cons 1 (%matrix '(1 0) (list 0 root)))
                            (cons rate #2A((0 1) (0 0)))))))
 

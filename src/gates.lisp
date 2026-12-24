@@ -23,8 +23,8 @@ operation needs it to tell its angles from its qubits.")
     0))
 
 (defparameter *gate-names*
-  '(:id :x :y :z :h :s :sdg :t :tdg :sqrt-x :phase :rx :ry :rz :u3 :swap :sqrt-swap :ising :cnot :cz :ch
-    :barenco :toffoli :fredkin :nand :deutsch)
+  '(:id :x :y :z :h :s :sdg :t :tdg :sqrt-x :phase :rx :ry :rz :u3 :swap :sqrt-swap :ising
+    :cnot :cz :ch :barenco :toffoli :fredkin :nand :deutsch)
   "The names of the gates in this file.")
 
 (defparameter *noise-names*

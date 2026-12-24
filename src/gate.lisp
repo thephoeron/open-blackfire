@@ -38,8 +38,9 @@ FIND-OPERATION."))
    (map :initarg :map :reader gate-map
         :documentation "The linear map, on that many factors of dimension 2."))
   (:documentation "A quantum gate: a positive multiple of a unitary matrix, with exact entries:
-complex rationals, or such numbers and their multiples of the root of 2. It is the operation with one outcome, which is certain. Make instances with
-MAKE-GATE, or get one by its name with FIND-GATE."))
+sums of complex rationals and complex rational multiples of the root of 2. It is the operation
+with one outcome, which is certain. Make instances with MAKE-GATE, or get one by its name with
+FIND-GATE."))
 
 (defclass monomial-gate (gate)
   ()
@@ -77,8 +78,8 @@ takes basis states to basis states without a phase."))
 (defgeneric controlled-gate (gate &optional controls)
   (:documentation "GATE with CONTROLS controls, 1 by default, on the qubits before its own. It
 acts when all of them are 1, and has the class of GATE. Signals INEXACT-OPERATION when the
-unitary matrix of GATE is not exact, as for a gate with the unitary matrix #2A((1 2) (-2 1)) over the
-root of 5."))
+unitary matrix of GATE is not exact, as for a gate with the unitary matrix #2A((1 2) (-2 1))
+over the root of 5."))
 
 ;;; Matrices
 
@@ -99,6 +100,10 @@ root of 5."))
   "NUMBER times MATRIX."
   (%tabulated (array-dimension matrix 0) (array-dimension matrix 1)
               (lambda (i j) (exact-product number (aref matrix i j)))))
+
+(defun %unit-matrix (size)
+  "The matrix 1 of SIZE rows."
+  (%tabulated size size (lambda (i j) (if (= i j) 1 0))))
 
 (defun %same-matrix-p (a b)
   "True if the matrices A and B of one size have equal entries."
@@ -231,8 +236,8 @@ number of qubits."
           (%refuse matrix "its entry ~S is no number" entry))
         ;; Clasp takes a complex float for a (COMPLEX RATIONAL), so ask for each part.
         (unless (and (rationalp (realpart entry)) (rationalp (imagpart entry)))
-          (%refuse-inexact matrix "its entry ~S is not exact: give rational numbers, complex ones with rational parts, or those of MAKE-ROOT-TWO-NUMBER"
-                           entry)))))
+          (%refuse-inexact matrix "its entry ~S is not exact: give ~A" entry
+                           "rational numbers, complex ones with rational parts, or those of MAKE-ROOT-TWO-NUMBER")))))
   (1- (integer-length (array-dimension matrix 0))))
 
 (defun make-gate (matrix)
@@ -283,9 +288,9 @@ Signals an OPERATION-ERROR when it is no multiple of a unitary matrix."
 is written out, and is no larger than one that was given to MAKE-GATE."
   (if (member '() terms)
       (remove '() terms :count 1)
-      (%product-terms (let ((matrix (%terms-matrix terms qubits)))
-                        (%tabulated (expt 2 qubits) (expt 2 qubits)
-                                    (lambda (i j) (exact-difference (aref matrix i j) (if (= i j) 1 0))))) 0)))
+      (%product-terms (%combined 1 (%terms-matrix terms qubits)
+                                 -1 (%unit-matrix (expt 2 qubits)))
+                      0)))
 
 (defmethod controlled-gate ((gate gate) &optional (controls 1))
   "1 + P (x) (U - 1), for the unitary matrix U and the event P that all controls are 1."
@@ -293,13 +298,15 @@ is written out, and is no larger than one that was given to MAKE-GATE."
     (%refuse controls "a number of controls is a positive integer"))
   ;; With a control the size of the matrix shows, and has to be 1.
   (let ((root (%exact-root (unitary-factor (gate-map gate))))
-        (all-1 (loop for qubit below controls collect (cons qubit *is-1*))))
+        (all-1 (loop for qubit below controls collect (cons qubit *is-1*)))
+        (terms (linear-map-terms (gate-map gate))))
     (unless root
       (%refuse-inexact gate "with a control the gate needs a root that is not exact"))
     (%gate (class-of gate) (+ controls (gate-qubits gate))
            (cons '()
-                 (loop for term in (%minus-one (loop for term in (linear-map-terms (gate-map gate))
-                                                     collect (%scaled-term (exact-quotient 1 root) term))
+                 (loop with scale = (exact-quotient 1 root)
+                       for term in (%minus-one (loop for term in terms
+                                                     collect (%scaled-term scale term))
                                                (gate-qubits gate))
                        collect (append all-1
                                        (loop for (qubit . matrix) in term

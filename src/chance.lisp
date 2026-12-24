@@ -5,8 +5,8 @@
 
 ;;;; Drawing an outcome. When the probabilities are rationals, a random integer below their common
 ;;;; denominator decides exactly. When the root of 2 is in one, a random number from 0 to 1 does, of
-;;;; which as many digits are drawn as it takes to tell. The integers come from ISAAC-32 of CL-ISAAC,
-;;;; which gives one sequence for one seed on every Lisp.
+;;;; which as many digits are drawn as it takes to tell. The integers come from ISAAC-32 of
+;;;; CL-ISAAC, which gives one sequence for one seed on every Lisp.
 
 (in-package #:blackfire/register)
 
@@ -77,7 +77,8 @@ it says. Nothing is drawn from GENERATOR when one of them is 1."
 
 (defun %draws-below (number chance generator)
   "How many of NUMBER draws, each as likely everywhere from 0 to 1, are below CHANCE, an exact
-number from 0 to 1. A draw takes 32 bits at a time, and only until they differ from those of CHANCE."
+number from 0 to 1. A draw takes 32 bits at a time, and only until they differ from those of
+CHANCE."
   (cond ((%zero-p chance) 0)
         ((%one-p chance) number)
         (t (let ((digits (make-array 1 :adjustable t :fill-pointer 0))
@@ -85,7 +86,8 @@ number from 0 to 1. A draw takes 32 bits at a time, and only until they differ f
              (flet ((digit (k)
                       ;; The digit K of CHANCE in base 2^32. They are worked out once.
                       (loop until (< k (fill-pointer digits))
-                            do (multiple-value-bind (digit left) (exact-floor (exact-product rest (expt 2 32)))
+                            do (multiple-value-bind (digit left)
+                                   (exact-floor (exact-product rest (expt 2 32)))
                                  (vector-push-extend digit digits)
                                  (setf rest left)))
                       (aref digits k)))

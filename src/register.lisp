@@ -20,8 +20,8 @@
 
 (defgeneric register-hyperlattice (register)
   (:documentation "The structure of HYPERLATTICES that holds the events and the present state of
-REGISTER: a PROJECTION-QUANTUM-HYPERLATTICE, or a ROOT-TWO-QUANTUM-HYPERLATTICE after a gate such as T.
-Both are quantum hyperlattices with the same events. No later operation changes it."))
+REGISTER: a PROJECTION-QUANTUM-HYPERLATTICE, or a ROOT-TWO-QUANTUM-HYPERLATTICE after a gate such
+as T. Both are quantum hyperlattices with the same events. No later operation changes it."))
 
 (defgeneric register-order (register)
   (:documentation "A fresh list of the qubits of REGISTER, in the order of the factors of its
