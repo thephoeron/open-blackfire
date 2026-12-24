@@ -12,7 +12,7 @@ Vendor-agnostic Quantum Computing framework for Common Lisp.
 
 ## Status
 
-Version 0.5.0 has the first parts of a hyperlattice virtual quantum system:
+Version 0.6.0 has the first parts of a hyperlattice virtual quantum system:
 [a register of qubits and its exact gates](#a-register-of-qubits), and [measurement and
 noise](#measurement-and-noise), in the package `blackfire/register`, and
 [a benchmark](#benchmarks) of them. Version 0.1.0 was a clean slate, which removed everything
@@ -245,19 +245,19 @@ on Windows. The tests run only when Lisp source (`*.lisp`, `*.asd`) or the CI it
 commit on the branch whose run passed with the tests of SBCL on Linux run;
 otherwise every job finishes as skipped, which GitHub counts as passed. A
 newer commit on a pull request cancels the run still going for an older
-one. Results of version 0.5.0, where no other is named:
+one. Results of version 0.6.0 (2026-12-24), where no other is named:
 
 | Implementation | Version | Result |
 |----------------|---------|--------|
-| SBCL | 2.6.11 (sbcl.org binary release) | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials; benchmark 17 tests, 763 trials |
-| Clozure CL | 1.14 (binary release) | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials; benchmark 17 tests, 763 trials |
-| ECL | 21.2.1 (Ubuntu's package; ECL publishes no Linux binaries) | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials; benchmark 17 tests, 763 trials |
-| ABCL | 1.9.2 (abcl.org binary release) | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials; benchmark 17 tests, 763 trials |
-| Clasp | 3.0.1-432-g90f0ff882 (the developers' nightly Ubuntu 24.04 package) | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials; benchmark 17 tests, 763 trials |
-| CLISP | 2.49.93+ (Ubuntu's package 1:2.49.20210628.gitde01f0f-3.1build3) | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials; benchmark 17 tests, 763 trials |
-| CMUCL | 21f (common-lisp.net binary release) | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials; benchmark 17 tests, 763 trials |
-| SBCL on macOS | 2.6.11 (Homebrew), macOS 26.7.3 arm64 | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials of version 0.4.0 (2026-12-23) |
-| SBCL on Windows | 2.6.11 (sbcl.org installer), Windows Server 2025 x86-64, files with CR LF | passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials; benchmark 17 tests, 763 trials (2026-12-23) |
+| SBCL | 2.6.11 (sbcl.org binary release) | passes: core 82 tests, 7049 trials; photonic 17 tests, 1411 trials; benchmark 19 tests, 824 trials |
+| Clozure CL | 1.14 (binary release) | passes: core 82 tests, 7049 trials; photonic 17 tests, 1411 trials; benchmark 19 tests, 824 trials |
+| ECL | 21.2.1 (Ubuntu's package; ECL publishes no Linux binaries) | passes: core 82 tests, 7049 trials; photonic 17 tests, 1411 trials; benchmark 19 tests, 824 trials |
+| ABCL | 1.9.2 (abcl.org binary release) | passes: core 82 tests, 7049 trials; photonic 17 tests, 1411 trials; benchmark 19 tests, 824 trials |
+| Clasp | 3.0.1-432-g90f0ff882 (the developers' nightly Ubuntu 24.04 package) | passes: core 82 tests, 7049 trials; photonic 17 tests, 1411 trials; benchmark 19 tests, 824 trials |
+| CLISP | 2.49.93+ (Ubuntu's package 1:2.49.20210628.gitde01f0f-3.1build3) | passes: core 82 tests, 7049 trials; photonic 17 tests, 1411 trials; benchmark 19 tests, 824 trials |
+| CMUCL | 21f (common-lisp.net binary release) | passes: core 82 tests, 7049 trials; photonic 17 tests, 1411 trials; benchmark 19 tests, 824 trials |
+| SBCL on macOS | 2.6.11 (Homebrew), macOS 26.7.3 arm64 | passes: core 82 tests, 7049 trials; photonic 17 tests, 1411 trials; benchmark 19 tests, 824 trials |
+| SBCL on Windows | 2.6.11 (sbcl.org installer), Windows Server 2025 x86-64, files with CR LF | passes: core 82 tests, 7049 trials; photonic 17 tests, 1411 trials; benchmark 19 tests, 824 trials |
 | LispWorks on Windows | 8.1.2 | version 0.4.0 passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials (2026-12-23); later versions have not been run with it; not in CI, run by the maintainer with `tests/tools/run-tests-lispworks.ps1` |
 
 SBCL on Linux decides whether a CI run passes; each of the other Lisps shows
@@ -270,7 +270,7 @@ the tests with it on Windows, by hand.
 
 ## About this release
 
-Version 0.5.0, with the benchmark, was prepared by Claude (Anthropic),
+Version 0.6.0, with the speedup, was prepared by Claude (Anthropic),
 orchestrated by "the Phoeron" Colin J.E. Lupton, who wrote OPEN-BLACKFIRE and
 maintains it.
 
