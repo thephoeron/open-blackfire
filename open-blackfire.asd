@@ -113,7 +113,10 @@
                (:file "workloads")
                (:file "comparison")
                (:file "inside")
-               (:file "pairs"))
+               (:file "pairs")
+               (:file "drawing")
+               (:file "charts")
+               (:file "pages"))
   :in-order-to ((asdf:test-op (asdf:test-op "open-blackfire/benchmarks/test"))))
 
 (asdf:defsystem "open-blackfire/benchmarks/test"

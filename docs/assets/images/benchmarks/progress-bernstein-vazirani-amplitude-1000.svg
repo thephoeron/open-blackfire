@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="206" viewBox="0 0 500 206" role="img" font-family="Noto Sans, Helvetica, Arial, sans-serif">
+<title>Progress. Bernstein-Vazirani, a hidden string of 1s, 1,000 qubits: the state, then the amplitude or probability of all zeros</title>
+<polyline points="68,180 330,180" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="184" font-size="12" text-anchor="end" fill="#797979">1 ms</text>
+<polyline points="68,124 330,124" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="128" font-size="12" text-anchor="end" fill="#797979">0.1 s</text>
+<polyline points="68,68 330,68" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="72" font-size="12" text-anchor="end" fill="#797979">10 s</text>
+<polyline points="68,12 330,12" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="16" font-size="12" text-anchor="end" fill="#797979">1,000 s</text>
+<g class="m-sliqsim">
+<polyline points="68,39 330,39" fill="none" stroke="#cd5400" stroke-width="2" stroke-linejoin="round" stroke-dasharray="9 4"/>
+<polyline points="330,39 340,39" fill="none" stroke="#cd5400" stroke-width="2" stroke-linejoin="round"/>
+<text x="344" y="43" font-size="12" text-anchor="start" fill="#797979">SliQSim 100 s</text>
+</g>
+<g class="m-ddsim">
+<polyline points="68,111 330,111" fill="none" stroke="#038d25" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 3 2 3"/>
+<polyline points="330,111 340,111" fill="none" stroke="#038d25" stroke-width="2" stroke-linejoin="round"/>
+<text x="344" y="115" font-size="12" text-anchor="start" fill="#797979">DDSIM 0.30 s</text>
+</g>
+<g class="m-feynmandd">
+<polyline points="68,116 330,116" fill="none" stroke="#e11f97" stroke-width="2" stroke-linejoin="round" stroke-dasharray="2 4"/>
+<polyline points="330,116 340,127" fill="none" stroke="#e11f97" stroke-width="2" stroke-linejoin="round"/>
+<text x="344" y="131" font-size="12" text-anchor="start" fill="#797979">FeynmanDD 0.20 s</text>
+</g>
+<text x="92" y="200" font-size="12" text-anchor="middle" fill="#797979">0.3.0</text>
+<text x="163" y="200" font-size="12" text-anchor="middle" fill="#797979">0.4.0</text>
+<text x="235" y="200" font-size="12" text-anchor="middle" fill="#797979">0.5.0</text>
+<text x="306" y="200" font-size="12" text-anchor="middle" fill="#797979">0.6.0</text>
+<g class="m-openblackfire">
+<polyline points="92,96 163,93 235,96 306,158" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="92" cy="96" r="5" fill="#0578e7"/>
+<circle cx="163" cy="93" r="5" fill="#0578e7"/>
+<circle cx="235" cy="96" r="5" fill="#0578e7"/>
+<circle cx="306" cy="158" r="5" fill="#0578e7"/>
+<text x="92" y="85" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">0.97 s</text>
+<text x="339" y="163" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">5.9 ms</text>
+</g>
+</svg>

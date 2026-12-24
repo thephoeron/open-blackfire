@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="206" viewBox="0 0 500 206" role="img" font-family="Noto Sans, Helvetica, Arial, sans-serif">
+<title>Progress. GHZ states, every CNOT from the first qubit, 1,000 qubits: one sample of every qubit or photon</title>
+<polyline points="68,180 330,180" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="184" font-size="12" text-anchor="end" fill="#797979">1 ms</text>
+<polyline points="68,138 330,138" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="142" font-size="12" text-anchor="end" fill="#797979">10 ms</text>
+<polyline points="68,96 330,96" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="100" font-size="12" text-anchor="end" fill="#797979">0.1 s</text>
+<polyline points="68,54 330,54" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="58" font-size="12" text-anchor="end" fill="#797979">1 s</text>
+<polyline points="68,12 330,12" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="16" font-size="12" text-anchor="end" fill="#797979">10 s</text>
+<g class="m-sliqsim">
+<polyline points="68,56 330,56" fill="none" stroke="#cd5400" stroke-width="2" stroke-linejoin="round" stroke-dasharray="9 4"/>
+<polyline points="330,56 340,56" fill="none" stroke="#cd5400" stroke-width="2" stroke-linejoin="round"/>
+<text x="344" y="60" font-size="12" text-anchor="start" fill="#797979">SliQSim 0.91 s</text>
+</g>
+<g class="m-ddsim">
+<polyline points="68,79 330,79" fill="none" stroke="#038d25" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 3 2 3"/>
+<polyline points="330,79 340,79" fill="none" stroke="#038d25" stroke-width="2" stroke-linejoin="round"/>
+<text x="344" y="83" font-size="12" text-anchor="start" fill="#797979">DDSIM 0.26 s</text>
+</g>
+<g class="m-feynmandd">
+<polyline points="68,85 330,85" fill="none" stroke="#e11f97" stroke-width="2" stroke-linejoin="round" stroke-dasharray="2 4"/>
+<polyline points="330,85 340,95" fill="none" stroke="#e11f97" stroke-width="2" stroke-linejoin="round"/>
+<text x="344" y="99" font-size="12" text-anchor="start" fill="#797979">FeynmanDD 0.18 s</text>
+</g>
+<g class="m-wcflobdd">
+<polyline points="68,105 330,105" fill="none" stroke="#795ffe" stroke-width="2" stroke-linejoin="round" stroke-dasharray="14 4"/>
+<polyline points="330,105 340,111" fill="none" stroke="#795ffe" stroke-width="2" stroke-linejoin="round"/>
+<text x="344" y="115" font-size="12" text-anchor="start" fill="#797979">WCFLOBDD 60 ms</text>
+</g>
+<text x="92" y="200" font-size="12" text-anchor="middle" fill="#797979">0.3.0</text>
+<text x="163" y="200" font-size="12" text-anchor="middle" fill="#797979">0.4.0</text>
+<text x="235" y="200" font-size="12" text-anchor="middle" fill="#797979">0.5.0</text>
+<text x="306" y="200" font-size="12" text-anchor="middle" fill="#797979">0.6.0</text>
+<g class="m-openblackfire">
+<polyline points="163,43 235,44 306,147" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="163" cy="43" r="5" fill="#0578e7"/>
+<circle cx="235" cy="44" r="5" fill="#0578e7"/>
+<circle cx="306" cy="147" r="5" fill="#0578e7"/>
+<text x="163" y="32" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">1.8 s</text>
+<text x="306" y="167" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">6.0 ms</text>
+</g>
+</svg>

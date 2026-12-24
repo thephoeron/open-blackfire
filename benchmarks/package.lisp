@@ -62,7 +62,14 @@
            #:read-pair
            #:run-pair
            #:course
-           #:profile-last-run))
+           #:profile-last-run
+           #:chart-svg
+           #:progress-chart
+           #:growth-chart
+           #:change-chart
+           #:strengths-chart
+           #:page-files
+           #:write-pages))
 
 (setf (documentation (find-package '#:blackfire/benchmarks) t)
       "The benchmark of OPEN-BLACKFIRE, and the comparison of its results with

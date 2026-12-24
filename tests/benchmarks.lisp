@@ -598,9 +598,157 @@ after 5 for :TIME."
           while line
           collect (string-right-trim '(#\Return) line))))
 
-(deftest the-page-is-up-to-date
+(defun made-up-runs ()
+  "Runs of two versions on 1,000 and 5,000 qubits."
+  (list (made-up-run "2026-01-01T00:00:00Z" "0.9.0" "SBCL"
+                     (made-up-record 1000 10d0) (made-up-record 5000 :time))
+        (made-up-run "2026-01-02T00:00:00Z" "0.9.0" "LispWorks" (made-up-record 1000 77d0))
+        (made-up-run "2026-02-01T00:00:00Z" "0.10.0" "SBCL"
+                     (made-up-record 1000 0.1d0) (made-up-record 5000 1d0))
+        (made-up-run "2026-02-02T00:00:00Z" "0.10.0" "LispWorks" (made-up-record 1000 77d0))))
+
+(defparameter *beads*
+  '((:circuit :ghz :task :state :simulator "Beads" :numbers :exact :threads 1 :from :paper
+     :place "Table 9" :times ((1000 1) (5000 ">3600"))))
+  "The times of one made-up simulator for the sizes of MADE-UP-RUNS.")
+
+(defun marks-in (svg shape)
+  "The coordinates of the marks of SHAPE, such as <circle, in the lines of SVG, a string: lists of
+the middle of each in x and y."
+  (with-input-from-string (stream svg)
+    (loop for line = (read-line stream nil)
+          while line
+          when (and (uiop:string-prefix-p shape line) (search "cx=" line))
+            collect (flet ((number-after (mark)
+                             (parse-integer line :start (+ (length mark) (search mark line))
+                                                 :junk-allowed t)))
+                      (list (number-after "cx=\"") (number-after "cy=\""))))))
+
+(deftest runs-on-the-newest-machine-come-first
     (:suite pages
-     :claim "benchmarks/comparison.md is what compare.lisp would write now")
-  (expect-equal (comparison (read-records (checkout-file "published.sexp"))
-                            (blackfire/benchmarks::read-runs (checkout-file "results/")))
-                (text-lines (checkout-file "comparison.md"))))
+     :claim "A chart has the last run of each version on the machine of the newest run, or else its last run anywhere")
+  (flet ((run (date version processor)
+           (list (list :date date :lisp '("SBCL" "1.0") :processor processor
+                       :libraries (list (list "open-blackfire" version nil))))))
+    (let ((runs (list (run "1" "0.1.0" "Abacus") (run "2" "0.2.0" "Beads")
+                      (run "3" "0.2.0" "Abacus") (run "4" "0.3.0" "Beads"))))
+      (expect-equal '("1" "2" "4")
+                    (mapcar (lambda (run) (getf (first run) :date))
+                            (blackfire/benchmarks::charted-runs runs))))))
+
+(deftest charts-put-times-where-they-belong
+    (:suite pages
+     :claim "On a chart of progress from 0.1 to 10 seconds the oldest version comes first, 0.9.0 before 0.10.0, its 10 seconds stand at the top line and the newer 0.1 seconds at the bottom line, and no run but those in SBCL is there")
+  (let* ((runs (blackfire/benchmarks::charted-runs (made-up-runs)))
+         (svg (chart-svg (progress-chart :ghz :state *beads* runs)))
+         (marks (marks-in svg "<circle")))
+    (expect-equal '("0.9.0" "0.10.0") (mapcar #'blackfire/benchmarks::run-version runs))
+    (expect-equal "SBCL" (blackfire/benchmarks::run-lisp (first runs)))
+    (expect-equal 2 (length marks))
+    (expect (< (first (first marks)) (first (second marks))) "the older version is on the left")
+    (expect-equal '(12 180) (mapcar #'second marks))
+    (expect (search "points=\"68,96 330,96\" fill=\"none\" stroke=\"#795ffe\"" svg)
+            "the published 1 second is a line halfway")
+    (expect (search ">10 s</text>" svg) "the first time is written beside its mark")))
+
+(deftest scales-are-of-factors
+    (:suite pages :trials 100
+     :claim "On a scale equal factors are equal steps, and the ends of a chart are powers of ten that hold every time between them")
+  (with-factors ((digits (integers 1 9999)) (power (integers -6 3)))
+    (let ((time (* digits (expt 10 power)))
+          (scale (blackfire/benchmarks::log-scale -7 8 0 15000)))
+      (multiple-value-bind (low high) (blackfire/benchmarks::decades (list time))
+        (expect (<= (expt 10 low) time (expt 10 high)))
+        (expect-equal 1 (- high low)))
+      (expect (<= (abs (- (funcall scale (* 10 time)) (funcall scale time) 1000)) 1)))))
+
+(deftest labels-stay-off-lines
+    (:suite pages :trials 200 :evidence (:max-failure-rate 1/60)
+     :claim "A line crosses a box exactly when one of 200 points along it is inside, or it only grazes the box")
+  (with-factors ((x1 (integers 0 40)) (y1 (integers 0 40)) (x2 (integers 0 40)) (y2 (integers 0 40)))
+    (flet ((inside-p (margin)
+             ;; Whether a point of the line is in the box from 10 to 30 each way, MARGIN wider.
+             (loop for k to 200
+                   for x = (+ x1 (* (- x2 x1) (/ k 200))) for y = (+ y1 (* (- y2 y1) (/ k 200)))
+                     thereis (and (<= (- 10 margin) x (+ 30 margin))
+                                  (<= (- 10 margin) y (+ 30 margin))))))
+      (let ((crossed (blackfire/benchmarks::crossed-p `((,x1 ,y1) (,x2 ,y2)) 10 10 30 30)))
+        (expect (or crossed (not (inside-p 0))) "a line with a point inside crosses")
+        (expect (or (not crossed) (inside-p 1/2)) "a line that crosses has a point inside")))))
+
+(deftest names-stand-side-by-side
+    (:suite pages :trials 100
+     :claim "Names in a row don't touch each other and end inside the chart whenever they fit")
+  (with-factors ((seed (integers 0 4294967295)) (count (integers 1 5)))
+    (let* ((draw (make-draw seed))
+           (widths (loop repeat count collect (+ 30 (funcall draw 60))))
+           (middles (sort (loop repeat count collect (funcall draw 500)) #'<))
+           (starts (blackfire/benchmarks::side-by-side middles widths 8 500)))
+      (loop for (start next) on starts for width in widths
+            do (expect (<= 8 start (- 500 width)))
+               (when next (expect (< (+ start width) next)))))))
+
+(deftest strengths-keep-every-simulator
+    (:suite pages
+     :claim "The chart of strengths names every simulator with a number once and draws a mark for each, the best at 1")
+  ;; The one that failed stands before others, which must not lose their marks when it is left out.
+  (let* ((published (append '((:circuit :ghz :task :state :simulator "Lost" :numbers :exact
+                               :threads 1 :from :paper :place "Table 9" :times ((1000 "lost"))))
+                            *beads*
+                            '((:circuit :ghz :task :state :simulator "Abacus" :numbers :exact
+                               :threads 1 :from :paper :place "Table 9" :times ((1000 1/100))))))
+         (svg (chart-svg (strengths-chart published (third (made-up-runs))))))
+    (loop for (name count) in '(("Beads" 1) ("Abacus" 1) ("open-blackfire" 1) ("Lost" 0))
+          do (expect-equal count (loop with mark = (format nil ">~A</text>" name)
+                                       for start = (search mark svg)
+                                         then (search mark svg :start2 (1+ start))
+                                       while start count t)
+                           :description name))
+    ;; Each has a mark, and a small dot before its name, all in different places.
+    (expect-equal 6 (length (remove-duplicates (marks-in svg "<circle") :test #'equal)))))
+
+(deftest texts-become-html
+    (:suite pages
+     :claim "Links, bold words and code become HTML, a page in docs/ gets its address on the site, and characters that mean something in HTML are escaped")
+  (loop for (text html)
+          in '(("[The register](register.md)" "<a href=\"register.html\">The register</a>")
+               ("[one](https://example.org/a.md)" "<a href=\"https://example.org/a.md\">one</a>")
+               ("**bold** `a<b` & [" "<strong>bold</strong> <code>a&lt;b</code> &amp; [")
+               ("2 * 3" "2 * 3"))
+        do (expect-equal html (blackfire/benchmarks::html-text text))))
+
+(defun counted (text lines)
+  "How often TEXT occurs in LINES."
+  (loop for line in lines
+        sum (loop for start = (search text line) then (search text line :start2 (1+ start))
+                  while start count t)))
+
+(deftest pages-hold-together
+    (:suite pages
+     :claim "Every image on the page of images is written, both pages have the same charts, every mark of the interactive page has its text and can be reached with the Tab key, every element that opens is closed, and nothing in it means something to Jekyll")
+  (let* ((files (blackfire/benchmarks::checkout-pages))
+         (images (cdr (assoc "docs/benchmarks.md" files :test #'string=)))
+         (page (cdr (assoc "docs/benchmarks-interactive.html" files :test #'string=)))
+         (drawings (remove-if-not (lambda (name) (search ".svg" name)) (mapcar #'first files))))
+    (expect (plusp (length drawings)))
+    (expect-equal (length drawings) (length (remove-duplicates drawings :test #'string=)))
+    (dolist (name drawings)
+      (expect-equal 1 (counted (format nil "](~A)" (subseq name (length "docs/"))) images)
+                    :description name))
+    (expect-equal (length drawings) (counted "<svg " page))
+    (expect-equal (counted "<g class=\"mark\" tabindex=\"0\">" page)
+                  (counted "<text class=\"detail\"" page))
+    (dolist (element '("g" "svg" "details" "summary" "div" "table" "ul" "p" "style" "label"))
+      (expect-equal (counted (format nil "</~A>" element) page)
+                    (+ (counted (format nil "<~A>" element) page)
+                       (counted (format nil "<~A " element) page))
+                    :description element))
+    (dolist (mark '("{{" "{%"))
+      (expect-equal 0 (counted mark page) :description mark))))
+
+(deftest the-pages-are-up-to-date
+    (:suite pages
+     :claim "comparison.md, both pages in docs/ and every image are what compare.lisp would write now")
+  (loop for (name . lines) in (blackfire/benchmarks::checkout-pages)
+        for file = (asdf:system-relative-pathname "open-blackfire" name)
+        do (expect-equal lines (and (probe-file file) (text-lines file)) :description name)))

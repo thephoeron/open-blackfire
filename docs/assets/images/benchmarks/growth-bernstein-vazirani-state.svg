@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="256" viewBox="0 0 500 256" role="img" font-family="Noto Sans, Helvetica, Arial, sans-serif">
+<title>Growth. Bernstein-Vazirani, a hidden string of 1s: qubits</title>
+<polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">0.1 ms</text>
+<polyline points="68,155 330,155" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="159" font-size="12" text-anchor="end" fill="#797979">10 ms</text>
+<polyline points="68,98 330,98" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="102" font-size="12" text-anchor="end" fill="#797979">1 s</text>
+<polyline points="68,41 330,41" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="45" font-size="12" text-anchor="end" fill="#797979">100 s</text>
+<text x="82" y="232" font-size="12" text-anchor="middle" fill="#797979">80</text>
+<text x="171" y="232" font-size="12" text-anchor="middle" fill="#797979">500</text>
+<text x="316" y="232" font-size="12" text-anchor="middle" fill="#797979">10,000</text>
+<text x="199" y="250" font-size="12" text-anchor="middle" fill="#797979">qubits</text>
+<g class="m-openblackfire">
+<polyline points="82,197 88,196 93,196 171,175 204,165 282,139 316,128" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="82" cy="197" r="5" fill="#0578e7"/>
+<circle cx="88" cy="196" r="5" fill="#0578e7"/>
+<circle cx="93" cy="196" r="5" fill="#0578e7"/>
+<circle cx="171" cy="175" r="5" fill="#0578e7"/>
+<circle cx="204" cy="165" r="5" fill="#0578e7"/>
+<circle cx="282" cy="139" r="5" fill="#0578e7"/>
+<circle cx="316" cy="128" r="5" fill="#0578e7"/>
+</g>
+<g class="m-sliqsim">
+<polyline points="82,133 88,131 93,131 171,79 204,39 282,33 316,18" fill="none" stroke="#cd5400" stroke-width="2" stroke-linejoin="round" stroke-dasharray="9 4"/>
+<circle cx="82" cy="133" r="5" fill="#cd5400"/>
+<circle cx="88" cy="131" r="5" fill="#cd5400"/>
+<circle cx="93" cy="131" r="5" fill="#cd5400"/>
+<circle cx="171" cy="79" r="5" fill="#cd5400"/>
+<circle cx="204" cy="39" r="5" fill="#cd5400"/>
+<circle cx="282" cy="33" r="5" fill="#cd5400"/>
+<circle cx="316" cy="18" r="5" fill="#cd5400"/>
+</g>
+<g class="m-sliqsim">
+<polyline points="324,18 334,18 340,18" fill="none" stroke="#cd5400" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="22" font-size="12" text-anchor="start" fill="#797979">SliQSim</text>
+</g>
+<g class="m-openblackfire">
+<polyline points="324,128 334,128 340,128" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="132" font-size="12" text-anchor="start" fill="#797979">open-blackfire 0.6.0</text>
+</g>
+</svg>
