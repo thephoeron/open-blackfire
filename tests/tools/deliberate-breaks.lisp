@@ -572,8 +572,44 @@ is the old one."
          '(flat-registers-agree-with-whole-matrices)))
   "Breaks of registers that keep their state in another encoding.")
 
+(defparameter *run-breaks*
+  (list
+   (list "the runs that come up for an outcome all have it"
+         (wrapped '%choice-of '(step)
+                  '(let ((choice (funcall original step)))
+                    (setf (slot-value choice 'blackfire/register::known-p) t)
+                    choice))
+         '(runs-agree-with-the-density-matrix errors-on-a-long-way))
+   (list "the likely outcome is taken for no change"
+         (wrapped '%choice-of '(step)
+                  '(let ((choice (funcall original step)))
+                    (when (and (blackfire/register::choice-usual choice)
+                               (blackfire/register::choice-others choice))
+                      (setf (slot-value choice 'blackfire/register::usual)
+                            (cons 1 (gate-map (find-gate :id)))))
+                    choice))
+         '(runs-agree-with-the-density-matrix))
+   (list "no run ends early"
+         (wrapped '%choice-of '(step)
+                  '(let ((choice (funcall original step)))
+                    (setf (slot-value choice 'blackfire/register::lost) 0)
+                    choice))
+         '(runs-agree-with-the-density-matrix))
+   (list "outcomes that add up to less than 1 are taken for all there are"
+         '(setf (fdefinition 'blackfire/register::%certain-sum-p) (constantly t))
+         '(runs-agree-with-the-density-matrix))
+   (list "a bound is half of what it should be"
+         (wrapped '%probability-bound '(weight matrix) '(/ (funcall original weight matrix) 2))
+         '(runs-agree-with-the-density-matrix))
+   (list "runs that found the same count once"
+         (wrapped '%samples '(register hyperlattice qubits number)
+                  '(loop for (bits) in (funcall original register hyperlattice qubits number)
+                         collect (cons bits 1)))
+         '(runs-agree-with-the-density-matrix errors-on-a-long-way)))
+  "Breaks of many runs at once.")
+
 (setf *breaks* (append *breaks* *register-breaks* *noise-breaks* *circuit-breaks*
-                       *order-breaks* *encoding-breaks*))
+                       *order-breaks* *encoding-breaks* *run-breaks*))
 
 (in-package #:open-blackfire-photonic-test)
 

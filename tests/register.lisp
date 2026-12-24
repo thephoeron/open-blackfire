@@ -280,14 +280,14 @@ rational."
                     "QUANTUM-OPERATION-MAPS" "QUANTUM-OPERATION-QUBITS" "REGISTER"
                     "REGISTER-HYPERLATTICE" "REGISTER-ORDER" "REGISTER-QUBITS" "REGISTER-SEED"
                     "REGISTER-SUCCESS-PROBABILITY" "RUN-CIRCUIT" "SAMPLE-CIRCUIT"
-                    "SAMPLE-QUBITS" "SUGGEST-ORDER")
+                    "SAMPLE-QUBITS" "SAMPLE-RUNS" "SUGGEST-ORDER")
                   (sort (mapcar #'symbol-name names) #'string<))
     (dolist (name '(apply-operation controlled-gate find-gate gate-adjoint gate-angle-count
                     gate-names make-gate make-register operation-maps
                     register-hyperlattice register-qubits run-circuit find-operation
                     make-quantum-operation measure-qubits noise-names operation-outcomes
                     operation-parameter-count register-seed register-success-probability
-                    sample-circuit sample-qubits register-order suggest-order))
+                    sample-circuit sample-qubits sample-runs register-order suggest-order))
       (expect (documentation name 'function) (format nil "~S has a docstring" name)))
     (dolist (name '(gate monomial-gate diagonal-gate permutation-gate identity-gate register
                     quantum-operation))

@@ -56,6 +56,7 @@ system is in BLACKFIRE/REGISTER, and each back end is in a package of its own.")
            #:sample-circuit
            #:measure-qubits
            #:sample-qubits
+           #:sample-runs
            #:operation-outcomes
            #:operation-maps
            #:quantum-operation

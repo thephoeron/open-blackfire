@@ -90,7 +90,7 @@ open-blackfire has not been timed on this yet.
 | 100 | 22 | 81 | 0.02 | 0.003 | 14.34 | 2.82 |
 
 - open-blackfire ran the circuit with every CNOT from the first qubit.
-- open-blackfire's time is that of 100 runs, times 10. Each run starts from a new register, measures every qubit and uses one thread.
+- open-blackfire 0.5.0's time is that of 100 runs, times 10. Each run starts from a new register, measures every qubit and uses one thread.
 - Qiskit MPS, MIMIQ MPS, Quimb MPS, QMatchaTea MPS: Table 2 of [utility-scale](#utility-scale).
 
 ### GHZ states, the order of the gates not known: 30,000 noisy runs
@@ -107,7 +107,7 @@ open-blackfire has not been timed on this yet.
 | 64 | 1200 | 2600 | >3600 | >3600 | 2.72 |
 
 - open-blackfire ran the circuit with every CNOT from the first qubit.
-- open-blackfire's time is that of 100 runs, times 300. Each run starts from a new register, measures every qubit and uses one thread.
+- open-blackfire 0.5.0's time is that of 100 runs, times 300. Each run starts from a new register, measures every qubit and uses one thread.
 - Qiskit, Atos QLM, DDSIM, stochastic: Table Ia of [stochastic](#stochastic).
 
 ### Boson sampling, one photon in each mode: one sample of every qubit or photon

@@ -302,7 +302,7 @@ so that tests that run at the same time stay apart."
     (:suite runs
      :claim "Every kind of work in the benchmark, those of the photonic back end included, can be done on 3 qubits or photons and gives findings to write down")
   (let ((workloads (workloads)))
-    (expect-equal 13 (length workloads))
+    (expect-equal 15 (length workloads))
     (dolist (workload workloads)
       (dolist (trial (trials workload 3))
         (expect (listp (findings workload 3 (funcall trial)))
@@ -319,6 +319,19 @@ so that tests that run at the same time stay apart."
                                                                     collect (list :x qubit))))))))
     (expect-equal 4 (getf record :runs))
     (expect-equal '(12 4095) (getf record :fingerprint))))
+
+(deftest runs-together-find-what-single-runs-find
+    (:suite runs
+     :claim "Without noise, 1000 runs in one call find the bits that each single run finds, as many as there are runs, and a record says that they were together")
+  (flet ((flips (count)
+           (list (loop for qubit below count collect (list :x qubit)))))
+    (destructuring-bind (record)
+        (rest (small-run (list (make-instance 'runs-together-workload
+                                              :name :ones :sizes '(3) :runs 1000
+                                              :circuits #'flips))))
+      (expect-equal 1000 (getf record :runs))
+      (expect-equal t (getf record :together))
+      (expect-equal (list 3000 (+ (* 65536 7) 1000)) (getf record :fingerprint)))))
 
 (deftest a-call-is-given-up-at-its-limit
     (:suite runs
@@ -402,7 +415,7 @@ after 5 for :TIME."
 
 (deftest runs-are-scaled
     (:suite pages
-     :claim "100 timed noisy runs stand beside a published time of 30,000 as 300 times as long, and the page says so and that the order of our gates is our own")
+     :claim "100 timed noisy runs stand beside a published time of 30,000 as 300 times as long, 30,000 in one call as they are, and the page says so of each version, and that the order of our gates is our own")
   (let ((lines (comparison
                 (list (first *made-up-figures*)
                       '(:circuit :ghz-unknown-order :task :noisy-runs :simulator "Beads"
@@ -410,10 +423,14 @@ after 5 for :TIME."
                         :times ((21 7.5))))
                 (list (made-up-run "2026-01-01T00:00:00Z" "0.4.0" "SBCL"
                                    '(:workload :ghz :task :noisy-runs :qubits 21 :median 0.5d0
-                                     :runs 100))))))
-    (dolist (line '("| 21 | 150 | 7.5 |"
+                                     :runs 100))
+                      (made-up-run "2026-01-02T00:00:00Z" "0.5.0" "CLISP"
+                                   '(:workload :ghz :task :noisy-runs :qubits 21 :median 0.5d0
+                                     :runs 30000 :together t))))))
+    (dolist (line '("| 21 | 150 | 0.50 | 7.5 |"
                     "- open-blackfire ran the circuit with every CNOT from the first qubit."
-                    "- open-blackfire's time is that of 100 runs, times 300. Each run starts from a new register, measures every qubit and uses one thread."))
+                    "- open-blackfire 0.4.0's time is that of 100 runs, times 300. Each run starts from a new register, measures every qubit and uses one thread."
+                    "- open-blackfire 0.5.0's time is that of all 30,000 runs in one call, on one thread. Runs in the same state share the work, and every qubit is measured at the end."))
       (expect-equal 1 (count line lines :test #'string=)
                     :description (format nil "the page has the line ~A once" line)))))
 

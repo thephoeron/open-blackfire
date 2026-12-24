@@ -220,16 +220,23 @@ is timed in cl-photonic alone, which works in double-floats."
   (append
    (when (assoc circuit *stand-ins*)
      (list "- open-blackfire ran the circuit with every CNOT from the first qubit."))
-   (loop for timed in (remove-duplicates
-                       (loop for run in runs
-                             append (loop for record in (rest run)
-                                          when (and (eq task (getf record :task))
-                                                    (getf record :runs))
-                                            collect (getf record :runs))))
+   (loop for (version timed together)
+           in (remove-duplicates
+               (loop for run in runs
+                     append (loop for record in (rest run)
+                                  when (and (eq task (getf record :task))
+                                            (getf record :runs))
+                                    collect (list (run-version run)
+                                                  (getf record :runs)
+                                                  (getf record :together))))
+               :test #'equal :from-end t)
          for all = (cdr (assoc task *run-counts*))
          when all
-           collect (format nil "- open-blackfire's time is that of ~:D run~:P, times ~:D. Each run starts from a new register, measures every qubit and uses one thread."
-                           timed (/ all timed)))))
+           collect (if together
+                       (format nil "- open-blackfire ~A's time is that of all ~:D run~:P in one call, on one thread. Runs in the same state share the work, and every qubit is measured at the end."
+                               version timed)
+                       (format nil "- open-blackfire ~A's time is that of ~:D run~:P, times ~:D. Each run starts from a new register, measures every qubit and uses one thread."
+                               version timed (/ all timed))))))
 
 (defun section (key published runs)
   "The lines of the section on KEY, a list of a circuit and a task: a table with a column for

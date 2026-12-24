@@ -10,8 +10,9 @@
 (in-package #:blackfire/benchmarks)
 
 (defparameter *benchmark-number* 2
-  "The number of this benchmark. It changes whenever a circuit or a way of timing does, since
-results are comparable from version to version only under the same number.")
+  "The number of this benchmark. It changes whenever a circuit or a way of timing does, or a task
+asks for something else, since results are comparable from version to version only under the same
+number. It stays when a version has a faster way to answer the same question.")
 
 (defparameter *run-limit* 1200
   "The time after which no new size is started, in seconds.")
@@ -44,6 +45,11 @@ to the number of runs that a published result has."))
   (:default-initargs :task :sample)
   (:documentation "Runs of a circuit on the register, each from a new register to the bits of
 all its qubits. The runs have the seeds 1, 2 and so on, so every Lisp draws the same bits."))
+
+(defclass runs-together-workload (runs-workload)
+  ()
+  (:documentation "Runs of a circuit on the register, all in one call, from one register with the
+seed 1. The number of them is that of a published result, and nothing is scaled."))
 
 (defclass sample-workload (workload)
   ()
@@ -155,6 +161,22 @@ end."
                     collect (drawn-run size circuit seed))))
           (funcall (workload-circuits workload) size)))
 
+(defmethod trials ((workload runs-together-workload) size)
+  "One for each circuit: a list of conses of the bits that runs found and how many did. A call
+can't be given up halfway, so the limits are looked at when it is done."
+  (mapcar (lambda (circuit)
+            (lambda ()
+              (prog1 (sample-runs (make-register size :seed 1) circuit
+                                  (loop for qubit below size collect qubit)
+                                  (workload-runs workload))
+                (check-limits))))
+          (funcall (workload-circuits workload) size)))
+
+(defun number-of-bits (bits number)
+  "The digits of NUMBER in base 2 followed by BITS, as a number modulo 2^31 - 1."
+  (loop for bit across bits do (setf number (mod (+ (* 2 number) bit) 2147483647)))
+  number)
+
 (defmethod findings ((workload runs-workload) size result)
   "The number of runs, and as their fingerprint how many bits are 1 and all the bits, read as
 one number, modulo 2^31 - 1."
@@ -163,8 +185,21 @@ one number, modulo 2^31 - 1."
         :fingerprint (list (loop for bits in result sum (count 1 bits))
                            (let ((number 0))
                              (dolist (bits result number)
-                               (loop for bit across bits
-                                     do (setf number (mod (+ (* 2 number) bit) 2147483647))))))))
+                               (setf number (number-of-bits bits number)))))))
+
+(defmethod findings ((workload runs-together-workload) size result)
+  "The number of runs, that they were together, and as their fingerprint how many bits are 1 and
+all the bits and counts in one number, modulo 2^31 - 1."
+  (declare (ignore size))
+  (list :runs (workload-runs workload)
+        :together t
+        :fingerprint (list (loop for (bits . count) in result sum (* count (count 1 bits)))
+                           (let ((number 0))
+                             (loop for (bits . count) in result
+                                   do (setf number (mod (+ (* 65536 (number-of-bits bits number))
+                                                           count)
+                                                        2147483647)))
+                             number))))
 
 ;;; Photons. The back end is another system, so its functions are found by name.
 
@@ -233,25 +268,32 @@ the same SEED on every Lisp."
   (loop for size from from to to by 2 collect size))
 
 (defun register-workloads ()
-  "The kinds of circuit for the register. The first six have published results at these
+  "The kinds of circuit for the register. The first eight have published results at these
 sizes, and the others none."
   (list (make-instance 'register-workload
-                       :name :ghz :task :amplitude :sizes '(100 500 1000 5000) :limit 90
+                       :name :ghz :task :amplitude :sizes '(100 500 1000 5000 10000) :limit 90
                        :circuits (one-circuit #'ghz))
         (make-instance 'register-workload
-                       :name :bernstein-vazirani :task :amplitude :sizes '(100 500 1000 5000)
+                       :name :bernstein-vazirani :task :amplitude
+                       :sizes '(100 500 1000 5000 10000)
+                       :limit 90 :circuits (one-circuit #'bernstein-vazirani))
+        (make-instance 'register-workload
+                       :name :ghz :sizes '(100 500 1000 5000 10000) :limit 90
+                       :circuits (one-circuit #'ghz))
+        (make-instance 'register-workload
+                       :name :bernstein-vazirani :sizes '(80 90 100 500 1000 5000 10000)
                        :limit 90 :circuits (one-circuit #'bernstein-vazirani))
         (make-instance 'runs-workload
-                       :name :ghz :sizes '(100 500 1000 5000) :limit 120
+                       :name :ghz :sizes '(100 500 1000 5000 10000) :limit 120
                        :circuits (one-circuit #'ghz))
         (make-instance 'runs-workload
-                       :name :bernstein-vazirani :sizes '(100 500 1000 5000) :limit 120
+                       :name :bernstein-vazirani :sizes '(100 500 1000 5000 10000) :limit 120
                        :circuits (one-circuit #'bernstein-vazirani))
-        (make-instance 'runs-workload
-                       :name :ghz :task :thousand-samples :sizes '(100) :runs 100 :limit 60
+        (make-instance 'runs-together-workload
+                       :name :ghz :task :thousand-samples :sizes '(100) :runs 1000 :limit 60
                        :circuits (one-circuit #'ghz))
-        (make-instance 'runs-workload
-                       :name :ghz :task :noisy-runs :sizes '(21 22 23 27 28 29 63 64) :runs 100
+        (make-instance 'runs-together-workload
+                       :name :ghz :task :noisy-runs :sizes '(21 22 23 27 28 29 63 64) :runs 30000
                        :limit 60 :circuits (one-circuit (lambda (count) (with-noise (ghz count)))))
         (make-instance 'register-workload
                        :name :ghz-chain :sizes '(100 1000 10000)

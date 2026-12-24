@@ -31,6 +31,7 @@
                              (:file "operations")
                              (:file "chance")
                              (:file "register")
+                             (:file "runs")
                              (:file "order"))))
   :perform (asdf:load-op :after (op c)
              (provide :blackfire)
@@ -57,7 +58,8 @@
                (:file "noise")
                (:file "whole-circuits")
                (:file "order")
-               (:file "encodings"))
+               (:file "encodings")
+               (:file "runs"))
   :perform (asdf:test-op (op c)
              (uiop:symbol-call '#:cl-falsify '#:test-system "OPEN-BLACKFIRE-TEST:ALL")))
 

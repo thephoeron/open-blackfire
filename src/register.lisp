@@ -415,20 +415,25 @@ order of the list FACTORS, which holds the same numbers."
       (let ((all (%bit-vector bits)))
         (%bit-vector (loop for factor in factors collect (sbit all (gethash factor places))))))))
 
-(defmethod sample-qubits ((register register) qubits number)
-  "Measurements that find the same share the work."
-  (%check-measured register qubits)
-  (unless (typep number '(integer 0))
-    (%refuse number "a number of measurements is an integer from 0"))
+(defun %samples (register hyperlattice qubits number)
+  "What NUMBER measurements of the list QUBITS of REGISTER find in the state of HYPERLATTICE, as
+SAMPLE-QUBITS returns it."
   (cond ((zerop number) '())
         ((null qubits) (list (cons (%bit-vector '()) number)))
         (t (let* ((factors (%factors-of register qubits))
                   (sorted (sort (copy-list factors) #'<))
                   (in-order (%in-order-of factors sorted)))
-             (loop for (bits . count) in (draw-values (register-hyperlattice register)
+             (loop for (bits . count) in (draw-values hyperlattice
                                                       sorted
                                                       number
                                                       (lambda (number probabilities)
                                                         (%shares number probabilities
                                                                  (%generator register))))
                    collect (cons (funcall in-order bits) count))))))
+
+(defmethod sample-qubits ((register register) qubits number)
+  "Measurements that find the same share the work."
+  (%check-measured register qubits)
+  (unless (typep number '(integer 0))
+    (%refuse number "a number of measurements is an integer from 0"))
+  (%samples register (register-hyperlattice register) qubits number))

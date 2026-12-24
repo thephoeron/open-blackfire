@@ -80,6 +80,13 @@ gives the mean of what can happen, `sample-circuit` makes one run, and
 ;; => #*00, 1/2
 ```
 
+`sample-runs` counts what many noisy runs find, and runs in the same state share the work:
+
+```lisp
+(sample-runs (make-register 2 :seed 1) '((:h 0) (:cnot 0 1) (:bit-flip 1 1/10)) '(0 1) 1000)
+;; => ((#*00 . 438) (#*01 . 56) (#*10 . 51) (#*11 . 455))
+```
+
 There are bit and phase flips, depolarizing on one and two qubits, resets, amplitude damping
 and loss, and `make-quantum-operation` takes a list of weights and matrices for any other. A
 seed gives one run on every Lisp, by ISAAC-32 of [CL-ISAAC][].

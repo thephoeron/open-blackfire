@@ -362,6 +362,8 @@ with the mean, and `sample-circuit` with one outcome that is drawn. The mean can
 rank with every noisy operation: 8 flips on a GHZ state of 10 qubits take it to 256, and the
 eighth takes 0.07 s, where a whole run that is drawn takes a third of a millisecond.
 
+[`sample-runs`](#many-noisy-runs) draws many runs at once.
+
 - **Measurement** of chosen qubits, `measure-qubits`, along z, or along any axis by a
   gate first. It returns the outcome and leaves the register in the state that belongs
   to it, which is the `conditional-state` of HYPERLATTICES (E). The outcome is drawn
@@ -382,6 +384,39 @@ lists differ, Z and −Z half of the time for one, so noise takes no control.
 traces; the set of outcomes against its maps; the state after a measurement; teleportation;
 which lists of outcomes are possible, by determinants; samples against the mean by binomial
 tails.
+
+### Many noisy runs
+
+*Built, in version 0.6.0:
+[`sample-runs`](docs/noise.md#sample-runs-register-circuit-qubits-number) counts what many runs find.*
+
+Runs in one state are a group, and one run stands for all of them until they part. A group at an
+operation with the outcomes *K*₁, *K*₂ … of weights *w*₁, *w*₂ … has to be split with the
+probabilities *p*ᵢ = *w*ᵢ |*K*ᵢ*v*|² in its state *v*. Numbers of runs drawn one outcome after
+another, each binomial with what is left, are those of independent runs, by the definition of the
+multinomial distribution. To find the *p*ᵢ takes the state *v*, and so all gates before the
+operation. That is avoided in two ways.
+
+- *When each K is a multiple of a unitary matrix, its p is the same in every state.* For *K* K* = *c*,
+  *p* = *w c*. Flips and depolarizing are of this kind.
+- *Otherwise a bound comes first.* The largest sum of absolute values in a row of *K*, times the
+  largest in a column, is at least |*K*|² (Schur's test, for numbers with the absolute value of a
+  complex number replaced by the sum of those of its parts, which is not smaller). So *b*ᵢ, *w*ᵢ
+  times that, is at least *p*ᵢ. One outcome is called the usual one. When the *b*ᵢ of the others
+  add up to 1 at most, and all *p*ᵢ to exactly 1, each run draws one of the others with the
+  probabilities *b*ᵢ, or none. If it drew *i*, it has that outcome with the probability
+  *p*ᵢ/*b*ᵢ. In every other case it has the usual one. *Then each outcome has its probability:* the
+  others have *b*ᵢ · *p*ᵢ/*b*ᵢ = *p*ᵢ, and the usual one has what is left, 1 − Σ*p*ᵢ. ∎
+
+Only the runs that drew an *i* need the state. With damping of 0.2 % these are 1 in 500. The usual
+outcome of a group waits, and goes into one call with the gates around it. It can't take the state
+to 0: that would need its *p* to be 0, so the others to have *p*ᵢ = *b*ᵢ with Σ*b*ᵢ = 1, and then
+every run would have left. ∎ Any other operation is done as it stands: the state goes through each
+outcome.
+
+*Tests:* the counts of 1,000 runs of drawn circuits, with operations of all these kinds, against
+density matrices that are multiplied out apart from the library, by binomial tails, and the number
+of runs that get to the end against their trace.
 
 ## 4. T, controlled Hadamard and turns by any angle
 
