@@ -21,6 +21,8 @@
     (:turns-deep . "Drawn circuits with turns, 20 gates for each qubit")
     (:turns-deep-amplitudes . "Drawn circuits with turns, 20 gates for each qubit, every amplitude kept")
     (:linear-network . "Linear networks of Z, CZ and CCZ gates, 7-local")
+    (:google-5 . "Google's random circuits, the first 5 cycles")
+    (:google-10 . "Google's random circuits, 10 cycles")
     (:photon-sample . "Photonic back end, one sample")
     (:photon-exact . "Photonic back end, exact distribution")
     (:boson-sampling . "Boson sampling, one photon in each mode"))
@@ -41,7 +43,7 @@
   "The number of runs in a published time of each task that has many.")
 
 (defparameter *means*
-  '(:linear-network)
+  '(:linear-network :google-5 :google-10)
   "The circuits whose published time is the mean over several, so that ours has to be one too. The
 time on any other circuit is the median.")
 

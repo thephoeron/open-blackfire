@@ -102,6 +102,51 @@ Written by `benchmarks/compare.lisp`, so change the data and not this page.
 - Every time is the mean over the same ten circuits.
 - DDSIM, WCFLOBDD, FeynmanDD: Table 6 of [feynmandd](#feynmandd).
 
+### Google's random circuits, the first 5 cycles: the final state
+
+| Qubits | SliQSim, exact | DDSIM, floating point |
+| ---: | ---: | ---: |
+| 16 | 0.14 | <0.01 |
+| 20 | 1.09 | 0.01 |
+| 25 | 4.38 | 0.01 |
+| 30 | 4.19 | 0.01 |
+| 36 | 25.86 | 0.58 |
+| 42 | 938.06, 1 of 10 over 7200 | 0.16, 4 of 10 out of memory |
+| 49 | 2095.56, 1 of 10 over 7200 | 4.50, 6 of 10 out of memory |
+| 56 | 1478.19, 5 of 10 over 7200 | 93.24, 3 of 10 out of memory |
+| 64 | 3339.24, 6 of 10 over 7200 | 10.66, 6 of 10 out of memory |
+| 72 | >7200 | 613.29, 8 of 10 out of memory |
+| 81 | >7200 | 2.22, 8 of 10 out of memory and 1 over 7200 |
+| 90 | >7200 | failed, 7 of 10 out of memory and 3 over 7200 |
+
+open-blackfire has not been timed on this yet.
+
+- SliQSim, DDSIM: Table VI of [sliqsim](#sliqsim).
+
+### Google's random circuits, 10 cycles: the state, then the amplitude or probability of all zeros
+
+| Qubits | DDSIM, floating point | SliQSim, exact | FeynmanDD, exact |
+| ---: | ---: | ---: | ---: |
+| 16 | 0.64 | 5.8 | 0.01 |
+| 20 | 67.6 | 666.9 | 0.03 |
+| 25 | >3600 | >3600 | 0.04 |
+
+open-blackfire has not been timed on this yet.
+
+- DDSIM, SliQSim, FeynmanDD: Table 2 of [feynmandd](#feynmandd).
+
+### Google's random circuits, 10 cycles: one sample of every qubit or photon
+
+| Qubits | DDSIM, floating point | SliQSim, exact | WCFLOBDD, arithmetic not checked | FeynmanDD, exact |
+| ---: | ---: | ---: | ---: | ---: |
+| 16 | 0.53 | 6.1 | 184.32 | 4.94 |
+| 20 | 71.65 | 785.91 | >3600 | 34.66 |
+| 25 | >3600 | >3600 | >3600 | 94.63 |
+
+open-blackfire has not been timed on this yet.
+
+- DDSIM, SliQSim, WCFLOBDD, FeynmanDD: Table 3 of [feynmandd](#feynmandd).
+
 ### GHZ states, the order of the gates not known: 1,000 samples
 
 | Qubits | **open-blackfire 0.6.0**, exact, SBCL, run 6 | Qiskit MPS, floating point | MIMIQ MPS, floating point | Quimb MPS, floating point | QMatchaTea MPS, floating point |
@@ -278,7 +323,7 @@ Z. Wang, B. Cheng, L. Yuan and Z. Ji, *FeynmanDD: Quantum Circuit Analysis with 
 - Published: CAV 2025, doi 10.1007/978-3-031-98685-7_2; not compared with the arXiv version.
 - Machine: 2 x Intel Xeon Platinum 8358P, 2.60 GHz.
 - Threads: 1.
-- The authors ran every simulator themselves, on circuits in their repository, which the arXiv page links: https://github.com/cqs-thu/feynman-decision-diagram, commit 9ec9ff3 of 2025-07-23, benchmark/exp/GHZ/ and benchmark/exp/BV/. Their script benchmark/test_zerotozero.py runs up to 5 circuits at once, each on a thread of its own.
+- The authors ran every simulator themselves, on circuits in their repository, which the arXiv page links: https://github.com/cqs-thu/feynman-decision-diagram, commit 9ec9ff3 of 2025-07-23, benchmark/exp/GHZ/ and benchmark/exp/BV/. Their script benchmark/test_zerotozero.py runs up to 5 circuits at once, each on a thread of its own. Google's circuits are those of 10 cycles in inst/rectangular/cz_v2/ of https://github.com/sboixo/GRCS, commit f4981a7 of 2019-01-28, ten for each size, and the times are means over the ten. For WCFLOBDD the authors put H S H for the quarter turn about x and H Z for the one about y.
 
 ### sliqsim
 
@@ -288,7 +333,7 @@ Y.-H. Tsai, J.-H. R. Jiang and C.-S. Jhang, *Bit-Slicing the Hilbert Space: Scal
 - Published: DAC 2021, doi 10.1109/DAC18074.2021.9586191, under a shorter title; not compared with the arXiv version.
 - Machine: Intel Xeon Silver 4210, 2.20 GHz.
 - Threads: not stated for every figure.
-- The paper does not say in which order the gates of the GHZ circuit come, whether one or more threads ran, or whether an amplitude was computed.
+- The paper does not say in which order the gates of the GHZ circuit come, whether one or more threads ran, or whether an amplitude was computed. Google's circuits are the first 5 cycles of those of 10 cycles in inst/rectangular/cz_v2/ of https://github.com/sboixo/GRCS, commit f4981a7 of 2019-01-28, ten for each size. The paper's mean numbers of gates are those of the ten files up to and with cycle 5. Its times are means over the circuits that finished in 7200 s and 2 GB of memory.
 
 ### utility-scale
 

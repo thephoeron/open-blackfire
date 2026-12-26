@@ -17,6 +17,9 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 - Controls on gates whose unitary matrix has √2, such as Hadamard and quarter turns. They were
   refused.
 - `:damp` with a rate whose root has √2 in it, such as 1/2.
+- Google's random circuits in the benchmark, for as many qubits as SliQSim's and FeynmanDD's papers
+  have times for: 16 to 90 with 5 cycles, and 16 to 25 with 10. Their files are not in the
+  repository, and [benchmarks/README.md](benchmarks/README.md) says how to get them.
 - 14 tests with √2, against whole matrices whose entries are polynomials in e^(iπ/4), and
   14 deliberate breaks.
 

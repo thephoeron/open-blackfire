@@ -23,7 +23,7 @@ workload that is not listed are comparable since number 2.")
   "The benchmark number since which the results of the workload NAME are comparable."
   (or (cdr (assoc name *last-changes*)) 2))
 
-(defparameter *run-limit* 1200
+(defparameter *run-limit* 2400
   "The time after which no new size is started, in seconds.")
 
 (defparameter *results* (make-broadcast-stream)
@@ -145,13 +145,19 @@ been computed too."
 (defun fingerprint (space size)
   "The exact probability in the state of SPACE that each of SIZE qubits is found along
 2|0> + |1>, as its numerator and denominator modulo 2^31 - 1. The arithmetic is exact, so
-the same circuit gives the same two numbers on every Lisp."
+the same circuit gives the same two numbers on every Lisp. A probability p + q r, for the root r of 2,
+gives four, those of p and then those of q."
   (let ((chance (product-probability space size '(2 1))))
-    (list (mod (numerator chance) 2147483647) (mod (denominator chance) 2147483647))))
+    (loop for part in (if (rationalp chance)
+                          (list chance)
+                          (list (exact-rational-part chance) (exact-root-part chance)))
+          collect (mod (numerator part) 2147483647)
+          collect (mod (denominator part) 2147483647))))
 
 (defun state-size (space)
   "The number of octets of the state of SPACE when it is written out whole, as HYPERLATTICES writes
-it. It grows with the cuts and with the digits of the numbers, and is the same on every machine."
+it. It grows with the cuts and with the digits of the numbers, and is the same on every machine. A
+state with the root of 2 is made of two vectors without it, and the size is that of both."
   (let ((octets 0))
     (write-element space (state-support space)
                    (lambda (octet) (declare (ignore octet)) (incf octets)))
@@ -293,9 +299,30 @@ the same SEED on every Lisp."
   "The even numbers from FROM to TO, for an even FROM."
   (loop for size from from to to by 2 collect size))
 
+(defun google-workloads ()
+  "Google's random circuits, or none when the environment doesn't say where their files are. Every
+size has published results."
+  (cond ((google-folder)
+         (flet ((up-to (cycles) (lambda (count) (google-circuits count cycles))))
+           (list (make-instance 'register-workload
+                                :name :google-5 :sizes (mapcar #'first *google-lattices*)
+                                :limit 60 :circuits (up-to 5))
+                 (make-instance 'register-workload
+                                :name :google-10 :task :amplitude :sizes '(16 20 25) :limit 60
+                                :circuits (up-to 10))
+                 (make-instance 'runs-workload
+                                :name :google-10 :sizes '(16 20 25) :limit 60
+                                :circuits (up-to 10)))))
+        (t (format t "BLACKFIRE_GRCS names no folder, so Google's random circuits are left out.~%")
+           '())))
+
 (defun register-workloads ()
-  "The kinds of circuit for the register. The first ten have published results at these sizes, and
-the others none."
+  "The kinds of circuit for the register: those of STANDING-WORKLOADS, and Google's."
+  (append (standing-workloads) (google-workloads)))
+
+(defun standing-workloads ()
+  "The kinds of circuit for the register whose circuits are in this repository. The first ten have
+published results at these sizes, and the others none."
   (list (make-instance 'register-workload
                        :name :ghz :task :amplitude :sizes '(100 500 1000 5000 10000) :limit 90
                        :circuits (one-circuit #'ghz))
@@ -376,7 +403,7 @@ the others none."
                                 (:time (format nil "more than ~D s" (getf facts :limit)))
                                 (:memory "too much memory")
                                 (t (getf facts :stopped))))
-      (format t "~10@A (~A to ~A)~@[, largest cut ~D~]~@[, state ~{~D/~D~}~]"
+      (format t "~10@A (~A to ~A)~@[, largest cut ~D~]~@[, state ~{~D/~D~^ ~}~]"
               (duration (getf facts :median)) (duration (getf facts :least))
               (duration (getf facts :greatest)) (getf facts :largest-cut)
               (getf facts :fingerprint)))

@@ -12,7 +12,8 @@
                 #:register-hyperlattice
                 #:run-circuit)
   (:import-from #:hyperlattices
-                #:density-matrix)
+                #:density-matrix
+                #:exact-float)
   (:export #:all))
 
 (in-package #:open-blackfire-benchmarks-test)
@@ -171,6 +172,88 @@ length."
         for circuits = (linear-networks count)
         do (expect-equal 10 (length circuits))
            (expect-equal tenfold (reduce #'+ (mapcar #'length circuits)))))
+
+;;; Google's circuits, from files made up here
+
+(defparameter *root-of-half* (sqrt 0.5d0)
+  "1/sqrt(2), a float.")
+
+(defparameter *google-matrices*
+  (let ((r *root-of-half*))
+    (list (cons "h" (list r r r (- r)))
+          (cons "t" (list 1 0 0 (complex r r)))
+          (cons "x_1_2" (list r (complex 0 (- r)) (complex 0 (- r)) r))
+          (cons "y_1_2" (list r (- r) r r))))
+  "The gates on one qubit of Google's files, as their README says what they are, in floats: Hadamard,
+T, and the turns by pi/2 about x and about y, each as [[a, b], [c, d]] in the order a, b, c, d.")
+
+(defun drawn-google-gates (count cycles seed)
+  "Gates as Google's files have them, drawn from SEED: lists of a cycle from 0 to CYCLES, a gate and
+its qubits below COUNT."
+  (let ((draw (make-draw seed)))
+    (loop for cycle from 0 to cycles
+          append (loop repeat (funcall draw 6)
+                       collect (let ((name (elt '("h" "t" "x_1_2" "y_1_2" "cz") (funcall draw 5))))
+                                 (list* cycle name
+                                        (if (string= "cz" name)
+                                            (blackfire/benchmarks::pair count draw)
+                                            (list (funcall draw count)))))))))
+
+(defun google-text (count gates line-end)
+  "The text of a file of Google's with GATES on COUNT qubits, each line with LINE-END."
+  (format nil "~D~A~:{~D ~A~@{ ~D~}~}" count line-end
+          (loop for gate in gates collect (append gate (list line-end)))))
+
+(defun google-chance (count gates zero one)
+  "The chance that after GATES each of COUNT qubits is found along ZERO|0> + ONE|1>, in floats."
+  (let ((vector (make-array (expt 2 count) :initial-element 0d0)))
+    (setf (aref vector 0) 1d0)
+    (loop for (nil name first second) in gates
+          for place = (- count 1 first)
+          do (if second
+                 (dotimes (index (length vector))
+                   (when (and (logbitp place index) (logbitp (- count 1 second) index))
+                     (setf (aref vector index) (- (aref vector index)))))
+                 (turn-pairs vector place
+                             (rest (assoc name *google-matrices* :test #'string=)))))
+    (/ (square-of (loop for index below (length vector)
+                        sum (* (aref vector index)
+                               (expt one (logcount index))
+                               (expt zero (- count (logcount index))))))
+       (expt (+ (* zero zero) (* one one)) count))))
+
+(deftest gates-that-google-has-not-are-refused
+    (:suite circuits :trials 1
+     :claim "A file with a gate that the circuits cz_v2 do not have signals an error")
+  (expect-signals error
+    (with-input-from-string (stream (google-text 2 '((0 "is" 0 1)) (string #\Newline)))
+      (blackfire/benchmarks::read-google-circuit stream 0))))
+
+(deftest google-circuits-leave-the-right-state
+    (:suite circuits :trials 100 :evidence (:max-failure-rate 1/30)
+     :claim "A file in the form of Google's, with lines that end in LF or in CR LF, is read as the gates of its cycles up to the one asked for, and they give the chances that a state vector in floats gives, to 1e-12")
+  (with-factors ((count (integers 2 5)) (cycles (integers 0 6)) (asked (integers 0 6))
+                 (seed (integers 0 4294967295))
+                 (carriage-return (one-of '(nil t))))
+    (let* ((gates (drawn-google-gates count cycles seed))
+           (text (google-text count gates
+                              (coerce (if carriage-return
+                                          '(#\Return #\Newline)
+                                          '(#\Newline))
+                                      'string)))
+           (kept (remove-if (lambda (gate) (> (first gate) asked)) gates)))
+      (multiple-value-bind (circuit qubits)
+          (with-input-from-string (stream text)
+            (blackfire/benchmarks::read-google-circuit stream asked))
+        (expect-equal count qubits)
+        (expect-equal (length kept) (length circuit))
+        (let ((space (register-after count circuit)))
+          (loop for (zero one) in '((1 0) (2 1))
+                for chance = (exact-float
+                              (blackfire/benchmarks::product-probability space count
+                                                                         (list zero one)))
+                do (expect (< (abs (- chance (google-chance count kept zero one))) 1d-12)
+                           (format nil "along ~D|0> + ~D|1>" zero one))))))))
 
 ;;; A density matrix of its own, for the noise as the paper defines it
 
@@ -342,7 +425,10 @@ so that tests that run at the same time stay apart."
 (deftest every-workload-works
     (:suite runs
      :claim "Every kind of work in the benchmark, those of the photonic back end included, can be done on 3 qubits or photons and gives findings to write down")
-  (let ((workloads (workloads)))
+  (let ((workloads (remove-if (lambda (workload)
+                                ;; Their files are there or not. They have tests of their own.
+                                (member (workload-name workload) '(:google-5 :google-10)))
+                              (workloads))))
     (expect-equal 18 (length workloads))
     (dolist (workload workloads)
       ;; There are linear networks for the published sizes alone.
@@ -470,7 +556,7 @@ after 5 for :TIME."
 
 (deftest means-stand-beside-means
     (:suite pages
-     :claim "The time of a linear network is the mean over its circuits, as the published one is, and that of any other circuit is the median")
+     :claim "The time of a linear network and of Google's circuits is the mean over them, as the published one is, and that of any other circuit is the median")
   (flet ((time-of (circuit)
            (blackfire/benchmarks::run-time
             (cons '() (loop for median in '(1 2 9)
@@ -478,6 +564,7 @@ after 5 for :TIME."
                                           :median median)))
             circuit :sample 20)))
     (expect-equal 4 (time-of :linear-network))
+    (expect-equal 4 (time-of :google-5))
     (expect-equal 2 (time-of :ghz))))
 
 (deftest changed-circuits-are-left-out

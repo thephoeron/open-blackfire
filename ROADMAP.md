@@ -18,7 +18,8 @@ is a promise of a release date.
 
 **Status.** Milestones 1 to 3 are built, in versions 0.2.0, 0.3.0 and 0.4.0, on the linear
 maps of HYPERLATTICES: see [The register and its gates](docs/register.md) and [Measurement
-and noise](docs/noise.md). Milestones 4 and 5 are planned here and not built. Milestones 6 to 9 need plans of their own.
+and noise](docs/noise.md). Of milestone 4, T and controlled Hadamard are built, in version
+0.8.0. The rest of it and milestone 5 are planned here and not built. Milestones 6 to 9 need plans of their own.
 
 **Speed.** Since 0.5.0 [benchmarks/comparison.md](benchmarks/comparison.md) has the times of
 the register beside published times of other simulators, and those of each later version are

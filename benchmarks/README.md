@@ -23,11 +23,23 @@ If Quicklisp stops because it can't rename `system-index.txt` in `quicklisp/loca
 which can happen on Windows when another program has the file open, close other Lisps, delete
 that file and start again. Quicklisp writes a new one.
 
-It takes about ten minutes, and starts nothing new after 20. A size that goes past its time
-limit is stopped, and larger ones are not tried. The results are written to
-`results/` one circuit at a time, so a run that is broken off keeps what it had. At the end it
-notes how each kind of circuit goes, tenth by tenth, and writes the pages anew with the new
-results. Close other programs first.
+Google's random circuits are timed only when their files are there. They are not in this
+repository. The papers took them from [sboixo/GRCS](https://github.com/sboixo/GRCS), and so does the
+benchmark, from its commit f4981a7 of 2019-01-28. Clone that, unpack the twelve archives in
+`inst/rectangular/cz_v2/` that have a time in the papers, and name the folder:
+
+```
+git clone https://github.com/sboixo/GRCS.git
+cd GRCS/inst/rectangular/cz_v2
+for size in 4x4 4x5 5x5 5x6 6x6 6x7 7x7 7x8 8x8 8x9 9x9 9x10; do tar xzf $size.tar.gz; done
+export BLACKFIRE_GRCS=$PWD/
+```
+
+The benchmark takes about ten minutes, and as long again with Google's circuits. After 40 minutes
+it starts nothing new. A size that goes past its time limit is stopped, and larger ones are not
+tried. The results are written to `results/` one circuit at a time, so a run that is broken off
+keeps what it had. At the end it notes how each kind of circuit goes, tenth by tenth, and writes
+the pages anew with the new results. Close other programs first.
 
 After a run that was broken off, or a change to `published.sexp` or to the files in `results/`,
 write the pages alone:
@@ -54,7 +66,8 @@ export BLACKFIRE_OLDER=../older/open-blackfire/:../older/hyperlattices/
 sbcl --non-interactive --no-userinit --load benchmarks/pair.lisp
 ```
 
-It takes about half an hour, and writes to `results/pairs/`.
+It takes about half an hour, and as long again with Google's circuits. It writes to
+`results/pairs/`.
 
 ## See where the time goes
 
@@ -103,15 +116,20 @@ The charts are in [docs/benchmarks.md](../docs/benchmarks.md), and with a value 
 6. **The noise is as close as exact numbers allow.** Depolarizing and phase flips have the
    published chances. Amplitude damping has the rate 0.1999 % in place of 0.2 %, since the
    register needs a rational root of 1 less the rate.
-7. **There is no total score,** and a circuit on which OPEN-BLACKFIRE is slower stays.
-8. **Progress is measured against ourselves:** two versions on the same machine, in the same
+7. **Google's circuits are the first ten files of each size** with 10 cycles, `inst_4x4_10_0.txt` to
+   `inst_4x4_10_9.txt` for 16 qubits. SliQSim's paper cut them to 5 cycles. Its numbers of gates are
+   those of the cycles 0 to 5, and so ours are too. The papers average the times of the circuits that
+   finished, so where some failed, their time is too short.
+8. **There is no total score,** and a circuit on which OPEN-BLACKFIRE is slower stays.
+9. **Progress is measured against ourselves:** two versions on the same machine, in the same
    Lisp, with the same circuits. `*last-changes*` in `workloads.lisp` has the benchmark number at
    which a circuit or its sizes last changed. Older records of that circuit are then left out of the
    pages, and those of all other circuits stay.
 
 A time is the median of up to five rounds, each of 0.2 seconds or more. A circuit that takes
 longer than three seconds is timed once. A linear network is ten circuits for each size, and its time
-is their mean, as in the paper. Where any other kind has several circuits, its time is their median.
+is their mean, as in the paper. So it is for Google's circuits. Where any other kind has several
+circuits, its time is their median.
 
 ## Add to it
 
