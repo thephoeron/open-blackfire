@@ -27,6 +27,7 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
   any more. Code that counted on that has to change.
 - A circuit without √2 gives the states, the probabilities and the draws that it gave, in the same
   time.
+- ROADMAP.md has a language for circuits as its eighth milestone, and the later ones move by one.
 
 ## [0.7.0] - 2026-12-24
 

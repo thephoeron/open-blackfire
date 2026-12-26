@@ -25,7 +25,9 @@ What comes next, in this order, with the plan in [ROADMAP.md](./ROADMAP.md):
    quantum states.
 2. A specialization of [PROTOCOL-PHI][] on hyperlattice virtual quantum
    systems.
-3. The `back-ends` module grows: the photonic back end becomes a full
+3. A small language for circuits, which runs on such a system and on any other that has methods
+   for PROTOCOL-PHI. Its syntax is open.
+4. The `back-ends` module grows: the photonic back end becomes a full
    gate-model back end, and an adapter to a proposed stand-alone library for
    IBM's quantum cloud joins it.
 

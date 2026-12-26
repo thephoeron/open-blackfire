@@ -12,12 +12,13 @@ is a promise of a release date.
 5. [Examples of quantum states](#5-examples-of-quantum-states)
 6. [States from samples](#6-states-from-samples)
 7. [PROTOCOL-PHI on the virtual quantum system](#7-protocol-phi-on-the-virtual-quantum-system)
-8. [The back ends](#8-the-back-ends)
-9. [Full review of the code](#9-full-review-of-the-code)
+8. [A language for circuits](#8-a-language-for-circuits)
+9. [The back ends](#9-the-back-ends)
+10. [Full review of the code](#10-full-review-of-the-code)
 
 **Status.** Milestones 1 to 3 are built, in versions 0.2.0, 0.3.0 and 0.4.0, on the linear
 maps of HYPERLATTICES: see [The register and its gates](docs/register.md) and [Measurement
-and noise](docs/noise.md). Milestones 4 and 5 are planned here and not built. Milestones 6 to 8 need plans of their own.
+and noise](docs/noise.md). Milestones 4 and 5 are planned here and not built. Milestones 6 to 9 need plans of their own.
 
 **Speed.** Since 0.5.0 [benchmarks/comparison.md](benchmarks/comparison.md) has the times of
 the register beside published times of other simulators, and those of each later version are
@@ -530,13 +531,49 @@ main names of the gates in the table above, `measure`,
 
 Needs its own plan.
 
-## 8. The back ends
+## 8. A language for circuits
+
+A small language for circuits, in the style of QGAME and BLACK-STONE. A program names no
+quantum system and no register: both are assumed, and are given when it is run. Each gate is
+an instruction, and instructions stand in the order in which they are applied:
+
+```lisp
+((hadamard 0)
+ (cnot 0 1)
+ (t-gate 1))
+```
+
+- **A program is a list.** It is read as data and checked whole before anything is run, as
+  `run-circuit` checks a circuit now. An instruction that the language does not have is refused,
+  and never called as a function. No macro is needed to write one.
+- **On PROTOCOL-PHI**, `(cnot 0 1)` stands for `(cnot system 0 1)`. So one program runs on any
+  `phi:quantum-system` with methods for its instructions, which are those of PROTOCOL-PHI's generic
+  interface, with its functors.
+- **On hyperlattices**, all gates between two operations with several outcomes go into one
+  operation on the state. `run-circuit` does this since 0.6.0, by one call of `transform-in-turn`.
+  Inside that call gates are joined where the joined map has no more terms than each of them. They
+  are not multiplied out into one matrix, which would have 4^*n* entries for *n* qubits.
+- **Measurement ends such a run of gates.** QGAME's `measure` has a branch for each outcome, up to
+  an `end`. Its gate compression too leaves out `measure`, `oracle`, `limited-oracle`, `end` and
+  `halt`.
+
+The lists that `run-circuit` takes now, such as `((:h 0) (:cnot 0 1))`, stay as they are.
+
+*Open:* the syntax itself, which may not stay that of QGAME and is reviewed before this milestone
+starts; whether branches, `halt` and oracles are in the first version; how a program names an
+angle, since the register takes a half-tangent and PROTOCOL-PHI radians; and whether a program
+can hold another one.
+
+Sources: L. Spector's QGAME, in [its Common Lisp version](https://github.com/thephoeron/qgame), and
+[BLACK-STONE](https://github.com/thephoeron/black-stone). Needs its own plan.
+
+## 9. The back ends
 
 The photonic back end becomes a full gate-model back end, and an adapter to a
 proposed stand-alone library for IBM's quantum cloud joins it. Each needs its own
 plan.
 
-## 9. Full review of the code
+## 10. Full review of the code
 
 The last milestone reviews all of the library, its tests and its documentation,
 to find what the milestones missed.
