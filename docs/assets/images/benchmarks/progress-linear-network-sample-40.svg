@@ -30,10 +30,10 @@
 <text x="263" y="200" font-size="12" text-anchor="middle" fill="#797979">0.6.0</text>
 <text x="306" y="200" font-size="12" text-anchor="middle" fill="#797979">0.8.0</text>
 <g class="m-openblackfire">
-<polyline points="263,168 306,175" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="263,168 306,170" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="263" cy="168" r="5" fill="#0578e7"/>
-<circle cx="306" cy="175" r="5" fill="#0578e7"/>
+<circle cx="306" cy="170" r="5" fill="#0578e7"/>
 <text x="263" y="157" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">26 ms</text>
-<text x="306" y="164" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">16 ms</text>
+<text x="306" y="159" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">23 ms</text>
 </g>
 </svg>

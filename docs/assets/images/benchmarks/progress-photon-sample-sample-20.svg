@@ -13,13 +13,13 @@
 <text x="263" y="200" font-size="12" text-anchor="middle" fill="#797979">0.6.0</text>
 <text x="306" y="200" font-size="12" text-anchor="middle" fill="#797979">0.8.0</text>
 <g class="m-openblackfire">
-<polyline points="135,97 178,93 220,98 263,95 306,102" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="135,97 178,93 220,98 263,95 306,100" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="135" cy="97" r="5" fill="#0578e7"/>
 <circle cx="178" cy="93" r="5" fill="#0578e7"/>
 <circle cx="220" cy="98" r="5" fill="#0578e7"/>
 <circle cx="263" cy="95" r="5" fill="#0578e7"/>
-<circle cx="306" cy="102" r="5" fill="#0578e7"/>
+<circle cx="306" cy="100" r="5" fill="#0578e7"/>
 <text x="135" y="86" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">0.97 s</text>
-<text x="306" y="91" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">0.86 s</text>
+<text x="306" y="89" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">0.90 s</text>
 </g>
 </svg>

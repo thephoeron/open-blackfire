@@ -27,7 +27,7 @@
 <text x="263" y="200" font-size="12" text-anchor="middle" fill="#797979">0.6.0</text>
 <text x="306" y="200" font-size="12" text-anchor="middle" fill="#797979">0.8.0</text>
 <g class="m-openblackfire">
-<circle cx="306" cy="154" r="5" fill="#0578e7"/>
-<text x="306" y="174" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">41 ms</text>
+<circle cx="306" cy="158" r="5" fill="#0578e7"/>
+<text x="336" y="163" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">33 ms</text>
 </g>
 </svg>

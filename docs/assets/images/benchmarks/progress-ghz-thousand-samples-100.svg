@@ -35,12 +35,12 @@
 <text x="263" y="200" font-size="12" text-anchor="middle" fill="#797979">0.6.0</text>
 <text x="306" y="200" font-size="12" text-anchor="middle" fill="#797979">0.8.0</text>
 <g class="m-openblackfire">
-<polyline points="178,30 220,30 263,160 306,162" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="178,30 220,30 263,160 306,160" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="178" cy="30" r="4" fill="none" stroke="#0578e7" stroke-width="2"/>
 <circle cx="220" cy="30" r="4" fill="none" stroke="#0578e7" stroke-width="2"/>
 <circle cx="263" cy="160" r="5" fill="#0578e7"/>
-<circle cx="306" cy="162" r="5" fill="#0578e7"/>
+<circle cx="306" cy="160" r="5" fill="#0578e7"/>
 <text x="178" y="50" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">23 s</text>
-<text x="306" y="151" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">0.43 ms</text>
+<text x="343" y="165" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">0.54 ms</text>
 </g>
 </svg>
