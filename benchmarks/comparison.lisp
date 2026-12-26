@@ -240,7 +240,7 @@ is timed in cl-photonic alone."
    (when (assoc circuit *stand-ins*)
      (list "- open-blackfire ran the circuit with every CNOT from the first qubit."))
    (when (member circuit *means*)
-     (list "- Every time is the mean over the same ten circuits."))
+     (list "- Every time is the mean over the same ten circuits, less those that a remark leaves out."))
    (loop for (version timed together)
            in (remove-duplicates
                (loop for run in runs

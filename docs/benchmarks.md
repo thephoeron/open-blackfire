@@ -22,46 +22,58 @@ How many times the best time each simulator takes for the same work. The best on
 
 | Circuit | Simulator | Seconds | Times the best |
 | --- | --- | ---: | ---: |
-| GHZ, 1,000 qubits, one amplitude | open-blackfire | 0.0033 | 1.0 |
-| GHZ, 1,000 qubits, one amplitude | SliQSim | 0.90 | 270 |
-| GHZ, 1,000 qubits, one amplitude | FeynmanDD | 0.040 | 12 |
-| GHZ, 1,000 qubits, one amplitude | DDSIM | 0.30 | 91 |
-| Bernstein-Vazirani, 1,000 qubits, one amplitude | open-blackfire | 0.0043 | 1.0 |
-| Bernstein-Vazirani, 1,000 qubits, one amplitude | SliQSim | 100 | 24000 |
-| Bernstein-Vazirani, 1,000 qubits, one amplitude | FeynmanDD | 0.20 | 46 |
-| Bernstein-Vazirani, 1,000 qubits, one amplitude | DDSIM | 0.30 | 70 |
+| GHZ, 1,000 qubits, one amplitude | open-blackfire | 0.0027 | 1.0 |
+| GHZ, 1,000 qubits, one amplitude | SliQSim | 0.90 | 330 |
+| GHZ, 1,000 qubits, one amplitude | FeynmanDD | 0.040 | 15 |
+| GHZ, 1,000 qubits, one amplitude | DDSIM | 0.30 | 110 |
+| Bernstein-Vazirani, 1,000 qubits, one amplitude | open-blackfire | 0.0036 | 1.0 |
+| Bernstein-Vazirani, 1,000 qubits, one amplitude | SliQSim | 100 | 29000 |
+| Bernstein-Vazirani, 1,000 qubits, one amplitude | FeynmanDD | 0.20 | 56 |
+| Bernstein-Vazirani, 1,000 qubits, one amplitude | DDSIM | 0.30 | 84 |
 | GHZ, 1,000 qubits, the state | open-blackfire | 0.0024 | 1.0 |
 | GHZ, 1,000 qubits, the state | SliQSim | 0.99 | 420 |
 | GHZ, 1,000 qubits, the state | DDSIM | 0.87 | 370 |
-| Bernstein-Vazirani, 1,000 qubits, the state | open-blackfire | 0.0041 | 1.0 |
-| Bernstein-Vazirani, 1,000 qubits, the state | SliQSim | 120 | 29000 |
-| GHZ, 1,000 qubits, one sample | open-blackfire | 0.0045 | 1.0 |
+| Bernstein-Vazirani, 1,000 qubits, the state | open-blackfire | 0.0047 | 1.0 |
+| Bernstein-Vazirani, 1,000 qubits, the state | SliQSim | 120 | 25000 |
+| GHZ, 1,000 qubits, one sample | open-blackfire | 0.0046 | 1.0 |
 | GHZ, 1,000 qubits, one sample | SliQSim | 0.91 | 200 |
-| GHZ, 1,000 qubits, one sample | FeynmanDD | 0.18 | 40 |
-| GHZ, 1,000 qubits, one sample | DDSIM | 0.26 | 58 |
+| GHZ, 1,000 qubits, one sample | FeynmanDD | 0.18 | 39 |
+| GHZ, 1,000 qubits, one sample | DDSIM | 0.26 | 57 |
 | GHZ, 1,000 qubits, one sample | WCFLOBDD | 0.060 | 13 |
-| Bernstein-Vazirani, 1,000 qubits, one sample | open-blackfire | 0.0084 | 1.0 |
-| Bernstein-Vazirani, 1,000 qubits, one sample | SliQSim | 120 | 14000 |
-| Bernstein-Vazirani, 1,000 qubits, one sample | FeynmanDD | 0.47 | 56 |
+| Bernstein-Vazirani, 1,000 qubits, one sample | open-blackfire | 0.0044 | 1.0 |
+| Bernstein-Vazirani, 1,000 qubits, one sample | SliQSim | 120 | 27000 |
+| Bernstein-Vazirani, 1,000 qubits, one sample | FeynmanDD | 0.47 | 110 |
 | Bernstein-Vazirani, 1,000 qubits, one sample | DDSIM | error |  |
-| Bernstein-Vazirani, 1,000 qubits, one sample | WCFLOBDD | 0.23 | 27 |
-| GHZ, 100 qubits, 1,000 samples | open-blackfire | 0.00051 | 1.0 |
-| GHZ, 100 qubits, 1,000 samples | Qiskit MPS | 0.020 | 39 |
-| GHZ, 100 qubits, 1,000 samples | MIMIQ MPS | 0.0030 | 5.9 |
-| GHZ, 100 qubits, 1,000 samples | Quimb MPS | 14 | 28000 |
-| GHZ, 100 qubits, 1,000 samples | QMatchaTea MPS | 2.8 | 5600 |
-| GHZ, 64 qubits, 30,000 noisy runs | open-blackfire | 2.9 | 1.1 |
-| GHZ, 64 qubits, 30,000 noisy runs | Qiskit | >3600 | >1300 |
-| GHZ, 64 qubits, 30,000 noisy runs | Atos QLM | >3600 | >1300 |
-| GHZ, 64 qubits, 30,000 noisy runs | DDSIM, stochastic | 2.7 | 1.0 |
-| Linear networks, 40 qubits, one amplitude | open-blackfire | 0.015 | 3.0 |
+| Bernstein-Vazirani, 1,000 qubits, one sample | WCFLOBDD | 0.23 | 52 |
+| GHZ, 100 qubits, 1,000 samples | open-blackfire | 0.00043 | 1.0 |
+| GHZ, 100 qubits, 1,000 samples | Qiskit MPS | 0.020 | 47 |
+| GHZ, 100 qubits, 1,000 samples | MIMIQ MPS | 0.0030 | 7.0 |
+| GHZ, 100 qubits, 1,000 samples | Quimb MPS | 14 | 33000 |
+| GHZ, 100 qubits, 1,000 samples | QMatchaTea MPS | 2.8 | 6600 |
+| GHZ, 64 qubits, 30,000 noisy runs | open-blackfire | 2.1 | 1.0 |
+| GHZ, 64 qubits, 30,000 noisy runs | Qiskit | >3600 | >1700 |
+| GHZ, 64 qubits, 30,000 noisy runs | Atos QLM | >3600 | >1700 |
+| GHZ, 64 qubits, 30,000 noisy runs | DDSIM, stochastic | 2.7 | 1.3 |
+| Linear networks, 40 qubits, one amplitude | open-blackfire | 0.011 | 2.1 |
 | Linear networks, 40 qubits, one amplitude | DDSIM | >3600 | >720000 |
 | Linear networks, 40 qubits, one amplitude | FeynmanDD | 0.0050 | 1.0 |
-| Linear networks, 40 qubits, one sample | open-blackfire | 0.026 | 1.0 |
-| Linear networks, 40 qubits, one sample | DDSIM | >3600 | >140000 |
-| Linear networks, 40 qubits, one sample | WCFLOBDD | >3600 | >140000 |
-| Linear networks, 40 qubits, one sample | FeynmanDD | 1.6 | 62 |
-| Boson sampling, 20 photons, one sample | cl-photonic | 0.62 | 4.7 |
+| Linear networks, 40 qubits, one sample | open-blackfire | 0.016 | 1.0 |
+| Linear networks, 40 qubits, one sample | DDSIM | >3600 | >230000 |
+| Linear networks, 40 qubits, one sample | WCFLOBDD | >3600 | >230000 |
+| Linear networks, 40 qubits, one sample | FeynmanDD | 1.6 | 100 |
+| Google, 5 cycles, 36 qubits, the state | open-blackfire | 0.041 | 1.0 |
+| Google, 5 cycles, 36 qubits, the state | SliQSim | 26 | 640 |
+| Google, 5 cycles, 36 qubits, the state | DDSIM | 0.58 | 14 |
+| Google, 10 cycles, 20 qubits, one amplitude | open-blackfire | 0.52 | 17 |
+| Google, 10 cycles, 20 qubits, one amplitude | DDSIM | 68 | 2300 |
+| Google, 10 cycles, 20 qubits, one amplitude | SliQSim | 670 | 22000 |
+| Google, 10 cycles, 20 qubits, one amplitude | FeynmanDD | 0.030 | 1.0 |
+| Google, 10 cycles, 20 qubits, one sample | open-blackfire | 2.4 | 1.0 |
+| Google, 10 cycles, 20 qubits, one sample | DDSIM | 72 | 29 |
+| Google, 10 cycles, 20 qubits, one sample | SliQSim | 790 | 320 |
+| Google, 10 cycles, 20 qubits, one sample | WCFLOBDD | >3600 | >1500 |
+| Google, 10 cycles, 20 qubits, one sample | FeynmanDD | 35 | 14 |
+| Boson sampling, 20 photons, one sample | cl-photonic | 0.30 | 2.3 |
 | Boson sampling, 20 photons, one sample | BosonSampling.jl | 0.22 | 1.7 |
 | Boson sampling, 20 photons, one sample | Perceval | 0.13 | 1.0 |
 
@@ -94,6 +106,7 @@ For each circuit, our time in every version, and then the time against the numbe
 | **open-blackfire 0.4.0** | 1.6 | exact | 2026-12-23 |
 | **open-blackfire 0.5.0** | 1.6 | exact | 2026-12-23 |
 | **open-blackfire 0.6.0** | 0.0033 | exact | 2026-12-24 |
+| **open-blackfire 0.8.0** | 0.0027 | exact | 2026-12-26 |
 | SliQSim | 0.9 | exact | Table 5, feynmandd |
 | FeynmanDD | 0.04 | exact | Table 5, feynmandd |
 | DDSIM | 0.3 | floating point | Table 5, feynmandd |
@@ -104,13 +117,13 @@ For each circuit, our time in every version, and then the time against the numbe
 
 <details markdown="1"><summary>The numbers</summary>
 
-| Qubits | open-blackfire 0.2.0 | open-blackfire 0.3.0 | open-blackfire 0.4.0 | open-blackfire 0.5.0 | open-blackfire 0.6.0 | SliQSim | FeynmanDD | DDSIM |
-| ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 100 | 0.021 | 0.016 | 0.016 | 0.017 | 0.00034 | 0.01 | 0.0023 | 0.0019 |
-| 500 | 0.41 | 0.38 | 0.40 | 0.40 | 0.0017 | 0.07 | 0.01 | 0.04 |
-| 1,000 | 1.6 | 1.5 | 1.6 | 1.6 | 0.0033 | 0.9 | 0.04 | 0.3 |
-| 5,000 | 42 | 38 | 45 | 39 | 0.017 | 17.2 | 1.4 | 19.9 |
-| 10,000 |  |  |  |  | 0.034 | 74.9 | 6.2 | 142.1 |
+| Qubits | open-blackfire 0.2.0 | open-blackfire 0.3.0 | open-blackfire 0.4.0 | open-blackfire 0.5.0 | open-blackfire 0.6.0 | open-blackfire 0.8.0 | SliQSim | FeynmanDD | DDSIM |
+| ---: | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 100 | 0.021 | 0.016 | 0.016 | 0.017 | 0.00034 | 0.00027 | 0.01 | 0.0023 | 0.0019 |
+| 500 | 0.41 | 0.38 | 0.40 | 0.40 | 0.0017 | 0.0013 | 0.07 | 0.01 | 0.04 |
+| 1,000 | 1.6 | 1.5 | 1.6 | 1.6 | 0.0033 | 0.0027 | 0.9 | 0.04 | 0.3 |
+| 5,000 | 42 | 38 | 45 | 39 | 0.017 | 0.014 | 17.2 | 1.4 | 19.9 |
+| 10,000 |  |  |  |  | 0.034 | 0.029 | 74.9 | 6.2 | 142.1 |
 
 </details>
 
@@ -127,6 +140,7 @@ For each circuit, our time in every version, and then the time against the numbe
 | **open-blackfire 0.4.0** | 1.3 | exact | 2026-12-23 |
 | **open-blackfire 0.5.0** | 1.0 | exact | 2026-12-23 |
 | **open-blackfire 0.6.0** | 0.0043 | exact | 2026-12-24 |
+| **open-blackfire 0.8.0** | 0.0036 | exact | 2026-12-26 |
 | SliQSim | 104.6 | exact | Table 4, feynmandd |
 | FeynmanDD | 0.2 | exact | Table 4, feynmandd |
 | DDSIM | 0.3 | floating point | Table 4, feynmandd |
@@ -137,13 +151,13 @@ For each circuit, our time in every version, and then the time against the numbe
 
 <details markdown="1"><summary>The numbers</summary>
 
-| Qubits | open-blackfire 0.2.0 | open-blackfire 0.3.0 | open-blackfire 0.4.0 | open-blackfire 0.5.0 | open-blackfire 0.6.0 | SliQSim | FeynmanDD | DDSIM |
-| ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 100 | 0.026 | 0.011 | 0.015 | 0.011 | 0.00041 | 0.05 | 0.005 | 0.002 |
-| 500 | 0.71 | 0.24 | 0.31 | 0.26 | 0.0022 | 3.7 | 0.06 | 0.04 |
-| 1,000 | 1.7 | 0.97 | 1.3 | 1.0 | 0.0043 | 104.6 | 0.2 | 0.3 |
-| 5,000 | 41 | 25 | 31 | 25 | 0.029 | 506.0 | 5.8 | 19.5 |
-| 10,000 |  |  |  |  | 0.071 | 394.3 | 24.2 | 138.7 |
+| Qubits | open-blackfire 0.2.0 | open-blackfire 0.3.0 | open-blackfire 0.4.0 | open-blackfire 0.5.0 | open-blackfire 0.6.0 | open-blackfire 0.8.0 | SliQSim | FeynmanDD | DDSIM |
+| ---: | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 100 | 0.026 | 0.011 | 0.015 | 0.011 | 0.00041 | 0.00038 | 0.05 | 0.005 | 0.002 |
+| 500 | 0.71 | 0.24 | 0.31 | 0.26 | 0.0022 | 0.0018 | 3.7 | 0.06 | 0.04 |
+| 1,000 | 1.7 | 0.97 | 1.3 | 1.0 | 0.0043 | 0.0036 | 104.6 | 0.2 | 0.3 |
+| 5,000 | 41 | 25 | 31 | 25 | 0.029 | 0.030 | 506.0 | 5.8 | 19.5 |
+| 10,000 |  |  |  |  | 0.071 | 0.068 | 394.3 | 24.2 | 138.7 |
 
 </details>
 
@@ -158,6 +172,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 | Simulator | Seconds | Numbers | From |
 | --- | ---: | --- | --- |
 | **open-blackfire 0.6.0** | 0.0024 | exact | 2026-12-24 |
+| **open-blackfire 0.8.0** | 0.0024 | exact | 2026-12-26 |
 | SliQSim | 0.99 | exact | Table V, sliqsim |
 | DDSIM | 0.87 | floating point | Table V, sliqsim |
 
@@ -167,13 +182,13 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 <details markdown="1"><summary>The numbers</summary>
 
-| Qubits | open-blackfire 0.6.0 | SliQSim | DDSIM |
-| ---: | --- | --- | --- |
-| 100 | 0.00025 | 0.01 | 0.01 |
-| 500 | 0.0015 | 0.19 | 0.19 |
-| 1,000 | 0.0024 | 0.99 | 0.87 |
-| 5,000 | 0.012 | 15.2 | 46.21 |
-| 10,000 | 0.024 | 66.95 | out of memory |
+| Qubits | open-blackfire 0.6.0 | open-blackfire 0.8.0 | SliQSim | DDSIM |
+| ---: | --- | --- | --- | --- |
+| 100 | 0.00025 | 0.00031 | 0.01 | 0.01 |
+| 500 | 0.0015 | 0.0011 | 0.19 | 0.19 |
+| 1,000 | 0.0024 | 0.0024 | 0.99 | 0.87 |
+| 5,000 | 0.012 | 0.014 | 15.2 | 46.21 |
+| 10,000 | 0.024 | 0.024 | 66.95 | out of memory |
 
 </details>
 
@@ -186,6 +201,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 | Simulator | Seconds | Numbers | From |
 | --- | ---: | --- | --- |
 | **open-blackfire 0.6.0** | 0.0041 | exact | 2026-12-24 |
+| **open-blackfire 0.8.0** | 0.0047 | exact | 2026-12-26 |
 | SliQSim | 116.8 | exact | Table V, sliqsim |
 
 </details>
@@ -194,15 +210,15 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 <details markdown="1"><summary>The numbers</summary>
 
-| Qubits | open-blackfire 0.6.0 | SliQSim |
-| ---: | --- | --- |
-| 80 | 0.00026 | 0.06 |
-| 90 | 0.00030 | 0.07 |
-| 100 | 0.00033 | 0.07 |
-| 500 | 0.0028 | 4.48 |
-| 1,000 | 0.0041 | 116.8 |
-| 5,000 | 0.025 | 186.93 |
-| 10,000 | 0.062 | 595.74 |
+| Qubits | open-blackfire 0.6.0 | open-blackfire 0.8.0 | SliQSim |
+| ---: | --- | --- | --- |
+| 80 | 0.00026 | 0.00025 | 0.06 |
+| 90 | 0.00030 | 0.00030 | 0.07 |
+| 100 | 0.00033 | 0.00031 | 0.07 |
+| 500 | 0.0028 | 0.0018 | 4.48 |
+| 1,000 | 0.0041 | 0.0047 | 116.8 |
+| 5,000 | 0.025 | 0.028 | 186.93 |
+| 10,000 | 0.062 | 0.080 | 595.74 |
 
 </details>
 
@@ -217,6 +233,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 | **open-blackfire 0.4.0** | 1.8 | exact | 2026-12-23 |
 | **open-blackfire 0.5.0** | 1.8 | exact | 2026-12-23 |
 | **open-blackfire 0.6.0** | 0.0045 | exact | 2026-12-24 |
+| **open-blackfire 0.8.0** | 0.0046 | exact | 2026-12-26 |
 | SliQSim | 0.91 | exact | Table 5, feynmandd |
 | FeynmanDD | 0.18 | exact | Table 5, feynmandd |
 | DDSIM | 0.26 | floating point | Table 5, feynmandd |
@@ -228,13 +245,13 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 <details markdown="1"><summary>The numbers</summary>
 
-| Qubits | open-blackfire 0.4.0 | open-blackfire 0.5.0 | open-blackfire 0.6.0 | SliQSim | FeynmanDD | DDSIM | WCFLOBDD |
-| ---: | --- | --- | --- | --- | --- | --- | --- |
-| 100 | 0.021 | 0.019 | 0.00052 | 0.009 | 0.005 | 0.002 | 0.03 |
-| 500 | 0.47 | 0.44 | 0.0022 | 0.06 | 0.05 | 0.04 | 0.04 |
-| 1,000 | 1.8 | 1.8 | 0.0045 | 0.91 | 0.18 | 0.26 | 0.06 |
-| 5,000 | 52 | 44 | 0.025 | 18.73 | 4.14 | 19.58 | 0.22 |
-| 10,000 |  |  | 0.046 | 78.12 | 16.68 | 144.98 | 0.43 |
+| Qubits | open-blackfire 0.4.0 | open-blackfire 0.5.0 | open-blackfire 0.6.0 | open-blackfire 0.8.0 | SliQSim | FeynmanDD | DDSIM | WCFLOBDD |
+| ---: | --- | --- | --- | --- | --- | --- | --- | --- |
+| 100 | 0.021 | 0.019 | 0.00052 | 0.00064 | 0.009 | 0.005 | 0.002 | 0.03 |
+| 500 | 0.47 | 0.44 | 0.0022 | 0.0021 | 0.06 | 0.05 | 0.04 | 0.04 |
+| 1,000 | 1.8 | 1.8 | 0.0045 | 0.0046 | 0.91 | 0.18 | 0.26 | 0.06 |
+| 5,000 | 52 | 44 | 0.025 | 0.028 | 18.73 | 4.14 | 19.58 | 0.22 |
+| 10,000 |  |  | 0.046 | 0.055 | 78.12 | 16.68 | 144.98 | 0.43 |
 
 </details>
 
@@ -249,6 +266,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 | **open-blackfire 0.4.0** | 1.3 | exact | 2026-12-23 |
 | **open-blackfire 0.5.0** | 1.3 | exact | 2026-12-23 |
 | **open-blackfire 0.6.0** | 0.0084 | exact | 2026-12-24 |
+| **open-blackfire 0.8.0** | 0.0044 | exact | 2026-12-26 |
 | SliQSim | 118.02 | exact | Table 4, feynmandd |
 | FeynmanDD | 0.47 | exact | Table 4, feynmandd |
 | DDSIM | error | floating point | Table 4, feynmandd |
@@ -260,13 +278,13 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 <details markdown="1"><summary>The numbers</summary>
 
-| Qubits | open-blackfire 0.4.0 | open-blackfire 0.5.0 | open-blackfire 0.6.0 | SliQSim | FeynmanDD | DDSIM | WCFLOBDD |
-| ---: | --- | --- | --- | --- | --- | --- | --- |
-| 100 | 0.016 | 0.015 | 0.00051 | 0.05 | 0.007 | error | 0.04 |
-| 500 | 0.36 | 0.32 | 0.0040 | 3.96 | 0.12 | error | 0.12 |
-| 1,000 | 1.3 | 1.3 | 0.0084 | 118.02 | 0.47 | error | 0.23 |
-| 5,000 | 34 | 32 | 0.051 | 520.05 | 10.27 | error | 1.21 |
-| 10,000 |  |  | 0.13 | 367.66 | 42.74 | error | 2.37 |
+| Qubits | open-blackfire 0.4.0 | open-blackfire 0.5.0 | open-blackfire 0.6.0 | open-blackfire 0.8.0 | SliQSim | FeynmanDD | DDSIM | WCFLOBDD |
+| ---: | --- | --- | --- | --- | --- | --- | --- | --- |
+| 100 | 0.016 | 0.015 | 0.00051 | 0.00044 | 0.05 | 0.007 | error | 0.04 |
+| 500 | 0.36 | 0.32 | 0.0040 | 0.0021 | 3.96 | 0.12 | error | 0.12 |
+| 1,000 | 1.3 | 1.3 | 0.0084 | 0.0044 | 118.02 | 0.47 | error | 0.23 |
+| 5,000 | 34 | 32 | 0.051 | 0.028 | 520.05 | 10.27 | error | 1.21 |
+| 10,000 |  |  | 0.13 | 0.069 | 367.66 | 42.74 | error | 2.37 |
 
 </details>
 
@@ -283,6 +301,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 | **open-blackfire 0.4.0** | 23, estimated | exact | 2026-12-23 |
 | **open-blackfire 0.5.0** | 22, estimated | exact | 2026-12-23 |
 | **open-blackfire 0.6.0** | 0.00051 | exact | 2026-12-24 |
+| **open-blackfire 0.8.0** | 0.00043 | exact | 2026-12-26 |
 | Qiskit MPS | 0.02 | floating point | Table 2, utility-scale |
 | MIMIQ MPS | 0.003 | floating point | Table 2, utility-scale |
 | Quimb MPS | 14.34 | floating point | Table 2, utility-scale |
@@ -303,6 +322,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 | **open-blackfire 0.4.0** | 1500, estimated | exact | 2026-12-23 |
 | **open-blackfire 0.5.0** | 1200, estimated | exact | 2026-12-23 |
 | **open-blackfire 0.6.0** | 2.9 | exact | 2026-12-24 |
+| **open-blackfire 0.8.0** | 2.1 | exact | 2026-12-26 |
 | Qiskit | >3600 | floating point | Table Ia, stochastic |
 | Atos QLM | >3600 | floating point | Table Ia, stochastic |
 | DDSIM, stochastic | 2.72 | floating point | Table Ia, stochastic |
@@ -313,16 +333,16 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 <details markdown="1"><summary>The numbers</summary>
 
-| Qubits | open-blackfire 0.4.0 | open-blackfire 0.5.0 | open-blackfire 0.6.0 | Qiskit | Atos QLM | DDSIM, stochastic |
-| ---: | --- | --- | --- | --- | --- | --- |
-| 21 | 170 | 150 | 0.23 | 1075.74 | 22.05 | 0.58 |
-| 22 | 170 | 160 | 0.25 | 2247.9 | 42.57 | 0.88 |
-| 23 | 190 | 180 | 0.27 | >3600 | 155.22 | 0.68 |
-| 27 | 250 | 240 | 0.38 |  | 1186.58 | 0.78 |
-| 28 | 300 | 250 | 0.41 |  | 2251.19 | 0.89 |
-| 29 | 310 | 270 | 0.42 |  | >3600 | 0.88 |
-| 63 | 1500 | 1100 | 2.8 |  |  | 2.61 |
-| 64 | 1500 | 1200 | 2.9 | >3600 | >3600 | 2.72 |
+| Qubits | open-blackfire 0.4.0 | open-blackfire 0.5.0 | open-blackfire 0.6.0 | open-blackfire 0.8.0 | Qiskit | Atos QLM | DDSIM, stochastic |
+| ---: | --- | --- | --- | --- | --- | --- | --- |
+| 21 | 170 | 150 | 0.23 | 0.18 | 1075.74 | 22.05 | 0.58 |
+| 22 | 170 | 160 | 0.25 | 0.21 | 2247.9 | 42.57 | 0.88 |
+| 23 | 190 | 180 | 0.27 | 0.22 | >3600 | 155.22 | 0.68 |
+| 27 | 250 | 240 | 0.38 | 0.31 |  | 1186.58 | 0.78 |
+| 28 | 300 | 250 | 0.41 | 0.30 |  | 2251.19 | 0.89 |
+| 29 | 310 | 270 | 0.42 | 0.31 |  | >3600 | 0.88 |
+| 63 | 1500 | 1100 | 2.8 | 2.0 |  |  | 2.61 |
+| 64 | 1500 | 1200 | 2.9 | 2.1 | >3600 | >3600 | 2.72 |
 
 </details>
 
@@ -335,6 +355,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 | Simulator | Seconds | Numbers | From |
 | --- | ---: | --- | --- |
 | **open-blackfire 0.6.0** | 0.015 | exact | 2026-12-24 |
+| **open-blackfire 0.8.0** | 0.011 | exact | 2026-12-26 |
 | DDSIM | >3600 | floating point | Table 6, feynmandd |
 | FeynmanDD | 0.005 | exact | Table 6, feynmandd |
 
@@ -344,11 +365,11 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 <details markdown="1"><summary>The numbers</summary>
 
-| Qubits | open-blackfire 0.6.0 | DDSIM | FeynmanDD |
-| ---: | --- | --- | --- |
-| 20 | 0.0069 | 0.3 | 0.003 |
-| 30 | 0.011 | 1065.42, 4 of 10 over 3600 | 0.003 |
-| 40 | 0.015 | >3600 | 0.005 |
+| Qubits | open-blackfire 0.6.0 | open-blackfire 0.8.0 | DDSIM | FeynmanDD |
+| ---: | --- | --- | --- | --- |
+| 20 | 0.0069 | 0.0050 | 0.3 | 0.003 |
+| 30 | 0.011 | 0.0083 | 1065.42, 4 of 10 over 3600 | 0.003 |
+| 40 | 0.015 | 0.011 | >3600 | 0.005 |
 
 </details>
 
@@ -361,6 +382,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 | Simulator | Seconds | Numbers | From |
 | --- | ---: | --- | --- |
 | **open-blackfire 0.6.0** | 0.026 | exact | 2026-12-24 |
+| **open-blackfire 0.8.0** | 0.016 | exact | 2026-12-26 |
 | DDSIM | >3600 | floating point | Table 6, feynmandd |
 | WCFLOBDD | >3600 | not checked | Table 6, feynmandd |
 | FeynmanDD | 1.6 | exact | Table 6, feynmandd |
@@ -371,11 +393,11 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 <details markdown="1"><summary>The numbers</summary>
 
-| Qubits | open-blackfire 0.6.0 | DDSIM | WCFLOBDD | FeynmanDD |
-| ---: | --- | --- | --- | --- |
-| 20 | 0.011 | 0.29 | 464.12 | 0.64 |
-| 30 | 0.016 | 1428.32, 3 of 10 over 3600 | >3600 | 1.0 |
-| 40 | 0.026 | >3600 | >3600 | 1.6 |
+| Qubits | open-blackfire 0.6.0 | open-blackfire 0.8.0 | DDSIM | WCFLOBDD | FeynmanDD |
+| ---: | --- | --- | --- | --- | --- |
+| 20 | 0.011 | 0.0077 | 0.29 | 464.12 | 0.64 |
+| 30 | 0.016 | 0.012 | 1428.32, 3 of 10 over 3600 | >3600 | 1.0 |
+| 40 | 0.026 | 0.016 | >3600 | >3600 | 1.6 |
 
 </details>
 
@@ -392,6 +414,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 | **open-blackfire 0.4.0** | 0.054 | exact | 2026-12-23 |
 | **open-blackfire 0.5.0** | 0.043 | exact | 2026-12-23 |
 | **open-blackfire 0.6.0** | 0.0033 | exact | 2026-12-24 |
+| **open-blackfire 0.8.0** | 0.0027 | exact | 2026-12-26 |
 
 </details>
 
@@ -399,11 +422,11 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 <details markdown="1"><summary>The numbers</summary>
 
-| Qubits | open-blackfire 0.2.0 | open-blackfire 0.3.0 | open-blackfire 0.4.0 | open-blackfire 0.5.0 | open-blackfire 0.6.0 |
-| ---: | --- | --- | --- | --- | --- |
-| 100 | 0.024 | 0.0010 | 0.0013 | 0.0010 | 0.00036 |
-| 1,000 | 2.3 | 0.043 | 0.054 | 0.043 | 0.0033 |
-| 10,000 | >20 | 3.7 | 4.6 | 3.7 | 0.035 |
+| Qubits | open-blackfire 0.2.0 | open-blackfire 0.3.0 | open-blackfire 0.4.0 | open-blackfire 0.5.0 | open-blackfire 0.6.0 | open-blackfire 0.8.0 |
+| ---: | --- | --- | --- | --- | --- | --- |
+| 100 | 0.024 | 0.0010 | 0.0013 | 0.0010 | 0.00036 | 0.00027 |
+| 1,000 | 2.3 | 0.043 | 0.054 | 0.043 | 0.0033 | 0.0027 |
+| 10,000 | >20 | 3.7 | 4.6 | 3.7 | 0.035 | 0.028 |
 
 </details>
 
@@ -420,6 +443,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 | **open-blackfire 0.4.0** | 0.12 | exact | 2026-12-23 |
 | **open-blackfire 0.5.0** | 0.10 | exact | 2026-12-23 |
 | **open-blackfire 0.6.0** | 0.020 | exact | 2026-12-24 |
+| **open-blackfire 0.8.0** | 0.011 | exact | 2026-12-26 |
 
 </details>
 
@@ -427,22 +451,22 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 <details markdown="1"><summary>The numbers</summary>
 
-| Qubits | open-blackfire 0.2.0 | open-blackfire 0.3.0 | open-blackfire 0.4.0 | open-blackfire 0.5.0 | open-blackfire 0.6.0 |
-| ---: | --- | --- | --- | --- | --- |
-| 4 | 0.00098 | 0.00011 | 0.00014 | 0.00011 | 0.000060 |
-| 6 | 0.0020 | 0.00035 | 0.00048 | 0.00036 | 0.00015 |
-| 8 | 0.0034 | 0.00084 | 0.0011 | 0.00086 | 0.00032 |
-| 10 | 0.0049 | 0.0015 | 0.0020 | 0.0016 | 0.00075 |
-| 12 | 0.050 | 0.030 | 0.039 | 0.029 | 0.0086 |
-| 14 | 0.021 | 0.012 | 0.015 | 0.012 | 0.0047 |
-| 16 | 0.091 | 0.071 | 0.078 | 0.071 | 0.014 |
-| 18 | 0.20 | 0.076 | 0.090 | 0.075 | 0.016 |
-| 20 | 0.14 | 0.11 | 0.12 | 0.10 | 0.020 |
-| 22 | >20 | >20 | >20 | >20 | 0.76 |
-| 24 |  |  |  |  | 0.088 |
-| 26 |  |  |  |  | 6.6 |
-| 28 |  |  |  |  | 2.9 |
-| 30 |  |  |  |  | 1.3 |
+| Qubits | open-blackfire 0.2.0 | open-blackfire 0.3.0 | open-blackfire 0.4.0 | open-blackfire 0.5.0 | open-blackfire 0.6.0 | open-blackfire 0.8.0 |
+| ---: | --- | --- | --- | --- | --- | --- |
+| 4 | 0.00098 | 0.00011 | 0.00014 | 0.00011 | 0.000060 | 0.000044 |
+| 6 | 0.0020 | 0.00035 | 0.00048 | 0.00036 | 0.00015 | 0.00011 |
+| 8 | 0.0034 | 0.00084 | 0.0011 | 0.00086 | 0.00032 | 0.00025 |
+| 10 | 0.0049 | 0.0015 | 0.0020 | 0.0016 | 0.00075 | 0.00038 |
+| 12 | 0.050 | 0.030 | 0.039 | 0.029 | 0.0086 | 0.0055 |
+| 14 | 0.021 | 0.012 | 0.015 | 0.012 | 0.0047 | 0.0024 |
+| 16 | 0.091 | 0.071 | 0.078 | 0.071 | 0.014 | 0.0077 |
+| 18 | 0.20 | 0.076 | 0.090 | 0.075 | 0.016 | 0.0084 |
+| 20 | 0.14 | 0.11 | 0.12 | 0.10 | 0.020 | 0.011 |
+| 22 | >20 | >20 | >20 | >20 | 0.76 | 0.64 |
+| 24 |  |  |  |  | 0.088 | 0.050 |
+| 26 |  |  |  |  | 6.6 | 4.6 |
+| 28 |  |  |  |  | 2.9 | 2.1 |
+| 30 |  |  |  |  | 1.3 | 0.89 |
 
 </details>
 
@@ -459,6 +483,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 | **open-blackfire 0.4.0** | 0.053 | exact | 2026-12-23 |
 | **open-blackfire 0.5.0** | 0.029 | exact | 2026-12-23 |
 | **open-blackfire 0.6.0** | 0.013 | exact | 2026-12-24 |
+| **open-blackfire 0.8.0** | 0.0066 | exact | 2026-12-26 |
 
 </details>
 
@@ -466,22 +491,22 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 <details markdown="1"><summary>The numbers</summary>
 
-| Qubits | open-blackfire 0.2.0 | open-blackfire 0.3.0 | open-blackfire 0.4.0 | open-blackfire 0.5.0 | open-blackfire 0.6.0 |
-| ---: | --- | --- | --- | --- | --- |
-| 4 | 0.0011 | 0.00025 | 0.00030 | 0.00027 | 0.00034 |
-| 6 | 0.0017 | 0.00050 | 0.00062 | 0.00051 | 0.00057 |
-| 8 | 0.0034 | 0.0013 | 0.0015 | 0.0013 | 0.0015 |
-| 10 | 0.0096 | 0.0034 | 0.0041 | 0.0035 | 0.0021 |
-| 12 | 0.044 | 0.019 | 0.021 | 0.019 | 0.0066 |
-| 14 | 0.016 | 0.0054 | 0.0061 | 0.0055 | 0.0037 |
-| 16 | 0.31 | 0.24 | 0.26 | 0.24 | 0.034 |
-| 18 | 0.19 | 0.11 | 0.15 | 0.12 | 0.019 |
-| 20 | 0.049 | 0.029 | 0.053 | 0.029 | 0.013 |
-| 22 | >20 | >20 | >20 | >20 | 0.096 |
-| 24 |  |  |  |  | 0.28 |
-| 26 |  |  |  |  | 0.47 |
-| 28 |  |  |  |  | 0.071 |
-| 30 |  |  |  |  | 3.3 |
+| Qubits | open-blackfire 0.2.0 | open-blackfire 0.3.0 | open-blackfire 0.4.0 | open-blackfire 0.5.0 | open-blackfire 0.6.0 | open-blackfire 0.8.0 |
+| ---: | --- | --- | --- | --- | --- | --- |
+| 4 | 0.0011 | 0.00025 | 0.00030 | 0.00027 | 0.00034 | 0.00016 |
+| 6 | 0.0017 | 0.00050 | 0.00062 | 0.00051 | 0.00057 | 0.00030 |
+| 8 | 0.0034 | 0.0013 | 0.0015 | 0.0013 | 0.0015 | 0.00067 |
+| 10 | 0.0096 | 0.0034 | 0.0041 | 0.0035 | 0.0021 | 0.0014 |
+| 12 | 0.044 | 0.019 | 0.021 | 0.019 | 0.0066 | 0.0049 |
+| 14 | 0.016 | 0.0054 | 0.0061 | 0.0055 | 0.0037 | 0.0026 |
+| 16 | 0.31 | 0.24 | 0.26 | 0.24 | 0.034 | 0.034 |
+| 18 | 0.19 | 0.11 | 0.15 | 0.12 | 0.019 | 0.017 |
+| 20 | 0.049 | 0.029 | 0.053 | 0.029 | 0.013 | 0.0066 |
+| 22 | >20 | >20 | >20 | >20 | 0.096 | 0.081 |
+| 24 |  |  |  |  | 0.28 | 0.29 |
+| 26 |  |  |  |  | 0.47 | 0.43 |
+| 28 |  |  |  |  | 0.071 | 0.058 |
+| 30 |  |  |  |  | 3.3 | 3.4 |
 
 </details>
 
@@ -498,6 +523,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 | **open-blackfire 0.4.0** | 8.9 | exact | 2026-12-23 |
 | **open-blackfire 0.5.0** | 8.4 | exact | 2026-12-23 |
 | **open-blackfire 0.6.0** | 0.32 | exact | 2026-12-24 |
+| **open-blackfire 0.8.0** | 0.26 | exact | 2026-12-26 |
 
 </details>
 
@@ -505,16 +531,16 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 <details markdown="1"><summary>The numbers</summary>
 
-| Qubits | open-blackfire 0.2.0 | open-blackfire 0.3.0 | open-blackfire 0.4.0 | open-blackfire 0.5.0 | open-blackfire 0.6.0 |
-| ---: | --- | --- | --- | --- | --- |
-| 3 | 0.0035 | 0.0014 | 0.0016 | 0.0014 | 0.00073 |
-| 4 | 0.047 | 0.041 | 0.059 | 0.041 | 0.0069 |
-| 5 | 0.24 | 0.21 | 0.23 | 0.21 | 0.021 |
-| 6 | 1.6 | 1.3 | 1.8 | 1.3 | 0.090 |
-| 7 | >20 | 8.5 | 8.9 | 8.4 | 0.32 |
-| 8 |  | >20 | >20 | >20 | 1.5 |
-| 9 |  |  |  |  | 5.5 |
-| 10 |  |  |  |  | >20 |
+| Qubits | open-blackfire 0.2.0 | open-blackfire 0.3.0 | open-blackfire 0.4.0 | open-blackfire 0.5.0 | open-blackfire 0.6.0 | open-blackfire 0.8.0 |
+| ---: | --- | --- | --- | --- | --- | --- |
+| 3 | 0.0035 | 0.0014 | 0.0016 | 0.0014 | 0.00073 | 0.00084 |
+| 4 | 0.047 | 0.041 | 0.059 | 0.041 | 0.0069 | 0.0075 |
+| 5 | 0.24 | 0.21 | 0.23 | 0.21 | 0.021 | 0.019 |
+| 6 | 1.6 | 1.3 | 1.8 | 1.3 | 0.090 | 0.068 |
+| 7 | >20 | 8.5 | 8.9 | 8.4 | 0.32 | 0.26 |
+| 8 |  | >20 | >20 | >20 | 1.5 | 1.2 |
+| 9 |  |  |  |  | 5.5 | 3.8 |
+| 10 |  |  |  |  | >20 | >20 |
 
 </details>
 
@@ -527,6 +553,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 | Simulator | Seconds | Numbers | From |
 | --- | ---: | --- | --- |
 | **open-blackfire 0.6.0** | 1.6 | exact | 2026-12-24 |
+| **open-blackfire 0.8.0** | 1.2 | exact | 2026-12-26 |
 
 </details>
 
@@ -534,19 +561,110 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 <details markdown="1"><summary>The numbers</summary>
 
-| Qubits | open-blackfire 0.6.0 |
-| ---: | --- |
-| 3 | 0.00061 |
-| 4 | 0.0010 |
-| 5 | 0.0012 |
-| 6 | 0.0014 |
-| 7 | 0.0028 |
-| 8 | 0.0049 |
-| 10 | 0.015 |
-| 12 | 0.056 |
-| 14 | 0.22 |
-| 16 | 1.6 |
-| 18 | >20 |
+| Qubits | open-blackfire 0.6.0 | open-blackfire 0.8.0 |
+| ---: | --- | --- |
+| 3 | 0.00061 | 0.00050 |
+| 4 | 0.0010 | 0.00081 |
+| 5 | 0.0012 | 0.00092 |
+| 6 | 0.0014 | 0.0011 |
+| 7 | 0.0028 | 0.0022 |
+| 8 | 0.0049 | 0.0037 |
+| 10 | 0.015 | 0.011 |
+| 12 | 0.056 | 0.044 |
+| 14 | 0.22 | 0.18 |
+| 16 | 1.6 | 1.2 |
+| 18 | >20 | 8.6 |
+| 20 |  | >20 |
+
+</details>
+
+### Google's random circuits, the first 5 cycles: the final state
+
+![Progress. Google's random circuits, the first 5 cycles, 36 qubits: the final state](assets/images/benchmarks/progress-google-5-state-36.svg)
+
+<details markdown="1"><summary>The numbers</summary>
+
+| Simulator | Seconds | Numbers | From |
+| --- | ---: | --- | --- |
+| **open-blackfire 0.8.0** | 0.041 | exact | 2026-12-26 |
+| SliQSim | 25.86 | exact | Table VI, sliqsim |
+| DDSIM | 0.58 | floating point | Table VI, sliqsim |
+
+</details>
+
+![Growth. Google's random circuits, the first 5 cycles: the final state](assets/images/benchmarks/growth-google-5-state.svg)
+
+<details markdown="1"><summary>The numbers</summary>
+
+| Qubits | open-blackfire 0.8.0 | SliQSim | DDSIM |
+| ---: | --- | --- | --- |
+| 16 | 0.0024 | 0.14 | <0.01 |
+| 20 | 0.0077 | 1.09 | 0.01 |
+| 25 | 0.011 | 4.38 | 0.01 |
+| 30 | 0.024 | 4.19 | 0.01 |
+| 36 | 0.041 | 25.86 | 0.58 |
+| 42 | 0.088 | 938.06, 1 of 10 over 7200 | 0.16, 4 of 10 out of memory |
+| 49 | 0.14 | 2095.56, 1 of 10 over 7200 | 4.50, 6 of 10 out of memory |
+| 56 | 0.24 | 1478.19, 5 of 10 over 7200 | 93.24, 3 of 10 out of memory |
+| 64 | 0.30 | 3339.24, 6 of 10 over 7200 | 10.66, 6 of 10 out of memory |
+| 72 | 1.1 | >7200 | 613.29, 8 of 10 out of memory |
+| 81 | 1.2 | >7200 | 2.22, 8 of 10 out of memory and 1 over 7200 |
+| 90 | 2.7 | >7200 | failed, 7 of 10 out of memory and 3 over 7200 |
+
+</details>
+
+### Google's random circuits, 10 cycles: the state, then the amplitude or probability of all zeros
+
+![Progress. Google's random circuits, 10 cycles, 20 qubits: the state, then the amplitude or probability of all zeros](assets/images/benchmarks/progress-google-10-amplitude-20.svg)
+
+<details markdown="1"><summary>The numbers</summary>
+
+| Simulator | Seconds | Numbers | From |
+| --- | ---: | --- | --- |
+| **open-blackfire 0.8.0** | 0.52 | exact | 2026-12-26 |
+| DDSIM | 67.6 | floating point | Table 2, feynmandd |
+| SliQSim | 666.9 | exact | Table 2, feynmandd |
+| FeynmanDD | 0.03 | exact | Table 2, feynmandd |
+
+</details>
+
+![Growth. Google's random circuits, 10 cycles: the state, then the amplitude or probability of all zeros](assets/images/benchmarks/growth-google-10-amplitude.svg)
+
+<details markdown="1"><summary>The numbers</summary>
+
+| Qubits | open-blackfire 0.8.0 | DDSIM | SliQSim | FeynmanDD |
+| ---: | --- | --- | --- | --- |
+| 16 | 0.054 | 0.64 | 5.8 | 0.01 |
+| 20 | 0.52 | 67.6 | 666.9 | 0.03 |
+| 25 | 0.77 | >3600 | >3600 | 0.04 |
+
+</details>
+
+### Google's random circuits, 10 cycles: one sample of every qubit or photon
+
+![Progress. Google's random circuits, 10 cycles, 20 qubits: one sample of every qubit or photon](assets/images/benchmarks/progress-google-10-sample-20.svg)
+
+<details markdown="1"><summary>The numbers</summary>
+
+| Simulator | Seconds | Numbers | From |
+| --- | ---: | --- | --- |
+| **open-blackfire 0.8.0** | 2.4 | exact | 2026-12-26 |
+| DDSIM | 71.65 | floating point | Table 3, feynmandd |
+| SliQSim | 785.91 | exact | Table 3, feynmandd |
+| WCFLOBDD | >3600 | not checked | Table 3, feynmandd |
+| FeynmanDD | 34.66 | exact | Table 3, feynmandd |
+
+</details>
+
+![Growth. Google's random circuits, 10 cycles: one sample of every qubit or photon](assets/images/benchmarks/growth-google-10-sample.svg)
+
+<details markdown="1"><summary>The numbers</summary>
+
+| Qubits | open-blackfire 0.8.0 | DDSIM | SliQSim | WCFLOBDD | FeynmanDD |
+| ---: | --- | --- | --- | --- | --- |
+| 16 | 0.20 | 0.53 | 6.1 | 184.32 | 4.94 |
+| 20 | 2.4 | 71.65 | 785.91 | >3600 | 34.66 |
+| 25 | 4.2 | >3600 | >3600 | >3600 | 94.63 |
 
 </details>
 
@@ -562,6 +680,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 | **open-blackfire 0.4.0** | 1.1 | floating point | 2026-12-23 |
 | **open-blackfire 0.5.0** | 0.94 | floating point | 2026-12-23 |
 | **open-blackfire 0.6.0** | 1.0 | floating point | 2026-12-24 |
+| **open-blackfire 0.8.0** | 0.86 | floating point | 2026-12-26 |
 
 </details>
 
@@ -569,13 +688,13 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 <details markdown="1"><summary>The numbers</summary>
 
-| Qubits | open-blackfire 0.3.0 | open-blackfire 0.4.0 | open-blackfire 0.5.0 | open-blackfire 0.6.0 |
-| ---: | --- | --- | --- | --- |
-| 4 | 0.0074 | 0.0080 | 0.0075 | 0.0078 |
-| 8 | 0.040 | 0.043 | 0.040 | 0.044 |
-| 12 | 0.12 | 0.14 | 0.12 | 0.17 |
-| 16 | 0.31 | 0.36 | 0.31 | 0.34 |
-| 20 | 0.97 | 1.1 | 0.94 | 1.0 |
+| Qubits | open-blackfire 0.3.0 | open-blackfire 0.4.0 | open-blackfire 0.5.0 | open-blackfire 0.6.0 | open-blackfire 0.8.0 |
+| ---: | --- | --- | --- | --- | --- |
+| 4 | 0.0074 | 0.0080 | 0.0075 | 0.0078 | 0.0083 |
+| 8 | 0.040 | 0.043 | 0.040 | 0.044 | 0.035 |
+| 12 | 0.12 | 0.14 | 0.12 | 0.17 | 0.11 |
+| 16 | 0.31 | 0.36 | 0.31 | 0.34 | 0.27 |
+| 20 | 0.97 | 1.1 | 0.94 | 1.0 | 0.86 |
 
 </details>
 
@@ -591,6 +710,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 | **open-blackfire 0.4.0** | 1.1 | floating point | 2026-12-23 |
 | **open-blackfire 0.5.0** | 0.96 | floating point | 2026-12-23 |
 | **open-blackfire 0.6.0** | 1.4 | floating point | 2026-12-24 |
+| **open-blackfire 0.8.0** | 0.88 | floating point | 2026-12-26 |
 
 </details>
 
@@ -598,12 +718,12 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 <details markdown="1"><summary>The numbers</summary>
 
-| Qubits | open-blackfire 0.3.0 | open-blackfire 0.4.0 | open-blackfire 0.5.0 | open-blackfire 0.6.0 |
-| ---: | --- | --- | --- | --- |
-| 2 | 0.0025 | 0.0022 | 0.0021 | 0.0022 |
-| 3 | 0.011 | 0.0079 | 0.0075 | 0.0079 |
-| 4 | 0.069 | 0.068 | 0.065 | 0.071 |
-| 5 | 0.99 | 1.1 | 0.96 | 1.4 |
+| Qubits | open-blackfire 0.3.0 | open-blackfire 0.4.0 | open-blackfire 0.5.0 | open-blackfire 0.6.0 | open-blackfire 0.8.0 |
+| ---: | --- | --- | --- | --- | --- |
+| 2 | 0.0025 | 0.0022 | 0.0021 | 0.0022 | 0.0020 |
+| 3 | 0.011 | 0.0079 | 0.0075 | 0.0079 | 0.0069 |
+| 4 | 0.069 | 0.068 | 0.065 | 0.071 | 0.059 |
+| 5 | 0.99 | 1.1 | 0.96 | 1.4 | 0.88 |
 
 </details>
 
@@ -616,7 +736,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 | Simulator | Seconds | Numbers | From |
 | --- | ---: | --- | --- |
 | **cl-photonic 0.5.0** | 0.42 | floating point | 2026-12-23 |
-| **cl-photonic 0.6.0** | 0.62 | floating point | 2026-12-24 |
+| **cl-photonic 0.6.0** | 0.30 | floating point | 2026-12-26 |
 | BosonSampling.jl | 0.22 | floating point | Figure 6b, boson-sampling-jl |
 | Perceval | 0.13 | floating point | Figure 6b, boson-sampling-jl |
 
@@ -628,11 +748,11 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 | Photons | cl-photonic 0.5.0 | cl-photonic 0.6.0 | BosonSampling.jl | Perceval |
 | ---: | --- | --- | --- | --- |
-| 5 | 0.000039 | 0.000041 |  |  |
-| 10 | 0.00047 | 0.00054 | 0.00017 | 0.00028 |
-| 15 | 0.012 | 0.017 | 0.004 | 0.0029 |
-| 20 | 0.42 | 0.62 | 0.22 | 0.13 |
-| 25 | 19 | 21 | 11 | 5.5 |
+| 5 | 0.000039 | 0.000031 |  |  |
+| 10 | 0.00047 | 0.00036 | 0.00017 | 0.00028 |
+| 15 | 0.012 | 0.0089 | 0.004 | 0.0029 |
+| 20 | 0.42 | 0.30 | 0.22 | 0.13 |
+| 25 | 19 | 10 | 11 | 5.5 |
 
 </details>
 
@@ -730,14 +850,14 @@ The largest circuit of each kind that was finished, in ten parts. A state that g
 | ---: | ---: | ---: | ---: |
 | 1 | 0.0021 | 2 | 123,972 |
 | 2 | 0.0019 | 2 | 147,972 |
-| 3 | 0.0018 | 2 | 171,972 |
-| 4 | 0.0024 | 2 | 195,972 |
-| 5 | 0.0019 | 2 | 219,972 |
-| 6 | 0.0021 | 2 | 243,972 |
+| 3 | 0.0019 | 2 | 171,972 |
+| 4 | 0.0019 | 2 | 195,972 |
+| 5 | 0.0022 | 2 | 219,972 |
+| 6 | 0.0019 | 2 | 243,972 |
 | 7 | 0.0021 | 2 | 267,972 |
-| 8 | 0.0016 | 2 | 291,972 |
-| 9 | 0.0025 | 2 | 315,972 |
-| 10 | 0.0020 | 2 | 339,972 |
+| 8 | 0.0022 | 2 | 291,972 |
+| 9 | 0.0021 | 2 | 315,972 |
+| 10 | 0.0021 | 2 | 339,972 |
 
 </details>
 
@@ -750,36 +870,36 @@ The largest circuit of each kind that was finished, in ten parts. A state that g
 | Tenth | Seconds | Largest cut | Bytes |
 | ---: | ---: | ---: | ---: |
 | 1 | 0.0028 | 1 | 100,004 |
-| 2 | 0.0024 | 1 | 100,004 |
-| 3 | 0.0021 | 1 | 100,004 |
-| 4 | 0.0026 | 1 | 100,004 |
-| 5 | 0.0021 | 1 | 100,004 |
-| 6 | 0.0023 | 1 | 100,004 |
-| 7 | 0.0028 | 1 | 100,004 |
-| 8 | 0.0059 | 1 | 100,004 |
-| 9 | 0.0056 | 1 | 100,004 |
-| 10 | 0.0056 | 1 | 100,004 |
+| 2 | 0.0028 | 1 | 100,004 |
+| 3 | 0.0028 | 1 | 100,004 |
+| 4 | 0.0028 | 1 | 100,004 |
+| 5 | 0.0022 | 1 | 100,004 |
+| 6 | 0.0026 | 1 | 100,004 |
+| 7 | 0.0030 | 1 | 100,004 |
+| 8 | 0.0066 | 1 | 100,004 |
+| 9 | 0.0072 | 1 | 100,004 |
+| 10 | 0.0062 | 1 | 100,004 |
 
 </details>
 
-### Along the circuit. Linear networks of Z, CZ and CCZ gates, 7-local, 40 qubits, circuit 2
+### Along the circuit. Linear networks of Z, CZ and CCZ gates, 7-local, 40 qubits, circuit 5
 
-![Along the circuit. Linear networks of Z, CZ and CCZ gates, 7-local, 40 qubits, circuit 2](assets/images/benchmarks/inside-linear-network.svg)
+![Along the circuit. Linear networks of Z, CZ and CCZ gates, 7-local, 40 qubits, circuit 5](assets/images/benchmarks/inside-linear-network.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
 | Tenth | Seconds | Largest cut | Bytes |
 | ---: | ---: | ---: | ---: |
-| 1 | 0.000099 | 2 | 1,091 |
-| 2 | 0.00025 | 4 | 2,907 |
-| 3 | 0.00030 | 4 | 3,867 |
-| 4 | 0.00030 | 4 | 3,099 |
-| 5 | 0.00020 | 4 | 2,715 |
-| 6 | 0.00025 | 4 | 2,811 |
-| 7 | 0.00015 | 4 | 1,947 |
-| 8 | 0.00020 | 2 | 1,307 |
-| 9 | 0.0039 | 20 | 23,067 |
-| 10 | 0.0068 | 26 | 39,844 |
+| 1 | 0.00013 | 2 | 923 |
+| 2 | 0.00032 | 4 | 2,931 |
+| 3 | 0.00032 | 4 | 2,643 |
+| 4 | 0.00039 | 4 | 3,027 |
+| 5 | 0.00019 | 4 | 2,451 |
+| 6 | 0.00058 | 4 | 3,315 |
+| 7 | 0.00013 | 2 | 1,331 |
+| 8 | 0.00032 | 2 | 1,331 |
+| 9 | 0.0052 | 20 | 29,491 |
+| 10 | 0.0086 | 22 | 44,861 |
 
 </details>
 
@@ -791,16 +911,16 @@ The largest circuit of each kind that was finished, in ten parts. A state that g
 
 | Tenth | Seconds | Largest cut | Bytes |
 | ---: | ---: | ---: | ---: |
-| 1 | 0.0019 | 2 | 123,972 |
-| 2 | 0.0034 | 2 | 147,972 |
-| 3 | 0.0024 | 2 | 171,972 |
-| 4 | 0.0027 | 2 | 195,972 |
-| 5 | 0.0031 | 2 | 219,972 |
-| 6 | 0.0025 | 2 | 243,972 |
-| 7 | 0.0024 | 2 | 267,972 |
-| 8 | 0.0034 | 2 | 291,972 |
-| 9 | 0.0019 | 2 | 315,972 |
-| 10 | 0.0030 | 2 | 339,972 |
+| 1 | 0.0036 | 2 | 123,972 |
+| 2 | 0.0038 | 2 | 147,972 |
+| 3 | 0.0038 | 2 | 171,972 |
+| 4 | 0.0030 | 2 | 195,972 |
+| 5 | 0.0032 | 2 | 219,972 |
+| 6 | 0.0036 | 2 | 243,972 |
+| 7 | 0.0034 | 2 | 267,972 |
+| 8 | 0.0040 | 2 | 291,972 |
+| 9 | 0.0034 | 2 | 315,972 |
+| 10 | 0.0038 | 2 | 339,972 |
 
 </details>
 
@@ -815,19 +935,19 @@ The largest circuit of each kind that was finished, in ten parts. A state that g
 | 1 | under the clock's tick | 1 | 303 |
 | 2 | under the clock's tick | 2 | 823 |
 | 3 | under the clock's tick | 8 | 8,799 |
-| 4 | 0.0040 | 16 | 12,895 |
+| 4 | under the clock's tick | 16 | 12,895 |
 | 5 | under the clock's tick | 16 | 12,895 |
-| 6 | 0.0080 | 64 | 146,383 |
+| 6 | 0.012 | 64 | 146,383 |
 | 7 | 0.0080 | 64 | 146,383 |
-| 8 | 0.048 | 64 | 238,543 |
-| 9 | 0.088 | 128 | 726,563 |
-| 10 | 2.5 | 512 | 9,156,362 |
+| 8 | 0.032 | 64 | 238,543 |
+| 9 | 0.076 | 128 | 726,563 |
+| 10 | 2.1 | 512 | 9,156,362 |
 
 </details>
 
-### Along the circuit. Drawn circuits with turns, 6 gates for each qubit, 30 qubits, circuit 1
+### Along the circuit. Drawn circuits with turns, 6 gates for each qubit, 30 qubits, circuit 3
 
-![Along the circuit. Drawn circuits with turns, 6 gates for each qubit, 30 qubits, circuit 1](assets/images/benchmarks/inside-turns-shallow.svg)
+![Along the circuit. Drawn circuits with turns, 6 gates for each qubit, 30 qubits, circuit 3](assets/images/benchmarks/inside-turns-shallow.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -835,14 +955,14 @@ The largest circuit of each kind that was finished, in ten parts. A state that g
 | ---: | ---: | ---: | ---: |
 | 1 | under the clock's tick | 1 | 303 |
 | 2 | under the clock's tick | 1 | 303 |
-| 3 | under the clock's tick | 4 | 2,351 |
-| 4 | under the clock's tick | 16 | 18,855 |
-| 5 | 0.0040 | 16 | 19,623 |
-| 6 | 0.012 | 32 | 86,043 |
-| 7 | 0.028 | 64 | 246,839 |
-| 8 | 0.31 | 512 | 6,031,746 |
-| 9 | 2.1 | 512 | 8,255,462 |
-| 10 | 2.4 | 512 | 9,830,861 |
+| 3 | under the clock's tick | 4 | 695 |
+| 4 | under the clock's tick | 4 | 799 |
+| 5 | 0.0040 | 16 | 14,065 |
+| 6 | 0.0080 | 32 | 38,988 |
+| 7 | 0.016 | 64 | 143,192 |
+| 8 | 0.040 | 128 | 542,149 |
+| 9 | 0.52 | 512 | 6,160,500 |
+| 10 | 4.2 | 1,024 | 23,482,851 |
 
 </details>
 
@@ -859,32 +979,74 @@ The largest circuit of each kind that was finished, in ten parts. A state that g
 | 3 | under the clock's tick | 8 | 2,468 |
 | 4 | 0.0040 | 12 | 4,743 |
 | 5 | 0.12 | 16 | 33,342 |
-| 6 | 0.90 | 16 | 176,718 |
-| 7 | 0.70 | 16 | 218,148 |
-| 8 | 1.1 | 16 | 250,168 |
-| 9 | 1.6 | 16 | 286,160 |
-| 10 | 3.5 | 16 | 389,084 |
+| 6 | 0.77 | 16 | 176,718 |
+| 7 | 0.62 | 16 | 218,148 |
+| 8 | 1.2 | 16 | 250,168 |
+| 9 | 1.5 | 16 | 286,160 |
+| 10 | 3.0 | 16 | 389,084 |
 
 </details>
 
-### Along the circuit. Drawn circuits with turns, 20 gates for each qubit, every amplitude kept, 16 qubits, circuit 2
+### Along the circuit. Drawn circuits with turns, 20 gates for each qubit, every amplitude kept, 18 qubits, circuit 2
 
-![Along the circuit. Drawn circuits with turns, 20 gates for each qubit, every amplitude kept, 16 qubits, circuit 2](assets/images/benchmarks/inside-turns-deep-amplitudes.svg)
+![Along the circuit. Drawn circuits with turns, 20 gates for each qubit, every amplitude kept, 18 qubits, circuit 2](assets/images/benchmarks/inside-turns-deep-amplitudes.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
 | Tenth | Seconds | Bytes |
 | ---: | ---: | ---: |
-| 1 | 0.0040 | 131,094 |
-| 2 | 0.0080 | 161,080 |
-| 3 | 0.0080 | 251,537 |
-| 4 | 0.016 | 367,794 |
-| 5 | 0.12 | 828,635 |
-| 6 | 0.24 | 1,049,402 |
-| 7 | 0.21 | 2,354,885 |
-| 8 | 0.24 | 2,617,102 |
-| 9 | 0.22 | 2,763,881 |
-| 10 | 0.46 | 3,430,543 |
+| 1 | 0.040 | 526,209 |
+| 2 | 0.052 | 686,955 |
+| 3 | 0.11 | 1,453,723 |
+| 4 | 0.35 | 3,171,622 |
+| 5 | 0.54 | 3,595,603 |
+| 6 | 1.1 | 8,318,829 |
+| 7 | 1.4 | 9,418,967 |
+| 8 | 1.7 | 11,748,643 |
+| 9 | 1.3 | 13,035,776 |
+| 10 | 1.5 | 14,583,589 |
+
+</details>
+
+### Along the circuit. Google's random circuits, the first 5 cycles, 90 qubits, circuit 10
+
+![Along the circuit. Google's random circuits, the first 5 cycles, 90 qubits, circuit 10](assets/images/benchmarks/inside-google-5.svg)
+
+<details markdown="1"><summary>The numbers</summary>
+
+| Tenth | Seconds | Largest cut | Bytes |
+| ---: | ---: | ---: | ---: |
+| 1 | under the clock's tick | 1 | 903 |
+| 2 | under the clock's tick | 1 | 903 |
+| 3 | under the clock's tick | 2 | 1,207 |
+| 4 | 0.0080 | 2 | 3,679 |
+| 5 | 0.012 | 32 | 458,407 |
+| 6 | 0.016 | 32 | 535,399 |
+| 7 | 0.36 | 32 | 559,975 |
+| 8 | 0.58 | 64 | 2,719,180 |
+| 9 | 0.48 | 64 | 2,782,700 |
+| 10 | 1.2 | 64 | 2,789,868 |
+
+</details>
+
+### Along the circuit. Google's random circuits, 10 cycles, 25 qubits, circuit 5
+
+![Along the circuit. Google's random circuits, 10 cycles, 25 qubits, circuit 5](assets/images/benchmarks/inside-google-10.svg)
+
+<details markdown="1"><summary>The numbers</summary>
+
+| Tenth | Seconds | Largest cut | Bytes |
+| ---: | ---: | ---: | ---: |
+| 1 | under the clock's tick | 1 | 253 |
+| 2 | under the clock's tick | 2 | 653 |
+| 3 | under the clock's tick | 8 | 8,133 |
+| 4 | 0.0040 | 8 | 14,917 |
+| 5 | 0.0040 | 8 | 25,413 |
+| 6 | 0.064 | 32 | 151,109 |
+| 7 | 0.12 | 32 | 158,936 |
+| 8 | 0.15 | 64 | 612,604 |
+| 9 | 0.33 | 64 | 574,125 |
+| 10 | 1.8 | 64 | 640,254 |
 
 </details>
 
@@ -1067,6 +1229,7 @@ The share of the time that was spent in each function itself, by SBCL's profiler
 - 2026-12-23T20:20:06Z: SBCL 2.6.11, Intel(R) Xeon(R) Processor @ 2.10GHz, 16473144 kB, Linux 6.18.44-fc-v5705; open-blackfire 0.4.0 (d4630f3); hyperlattices 2.2.0 (f8fbd84); cl-photonic 0.5.0 (2e98700); cl-isaac 2.0.2 (84867be).
 - 2026-12-23T21:52:10Z: SBCL 2.6.11, Intel(R) Xeon(R) Processor @ 2.10GHz, 16473148 kB, Linux 6.18.44-fc-v5705; open-blackfire 0.5.0 (3dcb024); hyperlattices 2.2.0 (f8fbd84); cl-photonic 0.6.0 (5fad7f6); cl-isaac 2.0.2 (84867be).
 - 2026-12-24T16:57:30Z: SBCL 2.6.11, Intel(R) Xeon(R) Processor @ 2.10GHz, 16473148 kB, Linux 6.18.44-fc-v5705; open-blackfire 0.6.0 (56dca5f); hyperlattices 2.3.0 (a7b88ae); cl-photonic 0.6.0 (5fad7f6); cl-isaac 2.0.2 (84867be).
+- 2026-12-26T17:14:26Z: SBCL 2.6.11, Intel(R) Xeon(R) Processor @ 2.30GHz, 16473148 kB, Linux 6.18.44-fc-v5705; open-blackfire 0.8.0 (a4c45ef); hyperlattices 2.4.0 (3d76ea1); cl-photonic 0.6.0 (5fad7f6); cl-isaac 2.0.2 (84867be).
 
 ---
 
