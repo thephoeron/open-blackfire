@@ -165,19 +165,23 @@ and [how to run it and read it](./benchmarks/README.md). From the top of the che
 sbcl --dynamic-space-size 4GB --non-interactive --no-userinit --load benchmarks/run.lisp
 ```
 
-These are from SBCL, on one thread of a 2.1 GHz Xeon. The published ones are from other machines,
-so a factor below 4 says little.
+These are from SBCL, on one thread of a 2.3 GHz Xeon, or a 2.1 GHz one for 0.5.0. The published
+ones are from other machines, so a factor below 4 says little.
 
-| Circuit | Version 0.6.0 | 0.5.0 | Published |
+| Circuit | Version 0.8.0 | 0.5.0 | Published |
 | --- | ---: | ---: | --- |
 | Bernstein-Vazirani, 1,000 qubits, and one probability | 0.004 s | 1.0 s | FeynmanDD 0.2 s, DDSIM 0.3 s, SliQSim 104.6 s |
 | GHZ, 1,000 qubits, and one probability | 0.003 s | 1.6 s | FeynmanDD 0.04 s, DDSIM 0.3 s, SliQSim 0.9 s |
 | GHZ, 10,000 qubits, and one probability | 0.03 s | not run | FeynmanDD 6.2 s, SliQSim 74.9 s, DDSIM 142.1 s |
-| GHZ, 100 qubits, 1,000 samples | 0.0005 s | 22 s | tensor trains, on 12 threads: MIMIQ 0.003 s, Qiskit 0.02 s, QMatchaTea 2.82 s, Quimb 14.34 s |
+| GHZ, 100 qubits, 1,000 samples | 0.0004 s | 22 s | tensor trains, on 12 threads: MIMIQ 0.003 s, Qiskit 0.02 s, QMatchaTea 2.82 s, Quimb 14.34 s |
 | GHZ, 21 qubits, 30,000 noisy runs | 0.2 s | 150 s | stochastic DDSIM 0.58 s, on several cores; Atos QLM 22 s; Qiskit 1,076 s |
-| GHZ, 64 qubits, 30,000 noisy runs | 2.9 s | 1,200 s | stochastic DDSIM 2.72 s, on several cores; Qiskit and Atos QLM more than 3600 s |
-| Linear networks of FeynmanDD's paper, 40 qubits, and one probability | 0.015 s | not run | FeynmanDD 0.005 s, DDSIM more than 3600 s |
-| The same, one sample | 0.026 s | not run | FeynmanDD 1.6 s, DDSIM and WCFLOBDD more than 3600 s |
+| GHZ, 64 qubits, 30,000 noisy runs | 2.1 s | 1,200 s | stochastic DDSIM 2.72 s, on several cores; Qiskit and Atos QLM more than 3600 s |
+| Linear networks of FeynmanDD's paper, 40 qubits, and one probability | 0.011 s | not run | FeynmanDD 0.005 s, DDSIM more than 3600 s |
+| The same, one sample | 0.016 s | not run | FeynmanDD 1.6 s, DDSIM and WCFLOBDD more than 3600 s |
+| Google's random circuits, with T, 36 qubits, 5 cycles | 0.04 s | no T | DDSIM 0.58 s, SliQSim 26 s |
+| The same, 90 qubits | 2.7 s | no T | SliQSim more than 7200 s; DDSIM out of memory, or more than 7200 s |
+| The same, 20 qubits, 10 cycles, and one probability | 0.5 s | no T | FeynmanDD 0.03 s, DDSIM 68 s, SliQSim 667 s |
+| The same, one sample | 2.4 s | no T | FeynmanDD 35 s, DDSIM 72 s, SliQSim 786 s, WCFLOBDD more than 3600 s |
 
 All of the register's results are exact. The papers of the circuits with samples and with noise
 don't give the order of their gates, so theirs may differ from ours. These circuits have a lot of
