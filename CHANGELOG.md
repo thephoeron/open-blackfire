@@ -4,6 +4,32 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.0] - 2026-12-24
+
+### Added
+
+- Charts of the benchmark, drawn as SVG by the system itself: [docs/benchmarks.md](docs/benchmarks.md)
+  with images, and [an interactive page](docs/benchmarks-interactive.html) where every mark says its
+  value, in HTML and CSS without a script. They show our times in every version beside the published
+  ones, how both grow with the number of qubits, how far each simulator is from the best time, and
+  what each version made faster or slower.
+- Every run of the benchmark so far, with one of version 0.2.0. The charts take the last run of
+  each version. Runs of steps between versions are kept apart in `benchmarks/results/not-charted/`.
+- `benchmarks/pair.lisp`, which times two versions in turn. The newer one is timed twice, and what
+  moves between those two times is the band in which nothing counts as faster or slower.
+- `benchmarks/profile.lisp`, the functions that take the most time for each kind of circuit, by SBCL's
+  profiler, and in each run how the time and the size of the state go along a circuit.
+- The linear networks of FeynmanDD's paper in the benchmark, 30 circuits on 20, 30 and 40 qubits with
+  their published times, and deep circuits with turns in a register that keeps every amplitude.
+- `benchmarks/earlier.lisp`, which times versions from before the benchmark.
+
+### Changed
+
+- The benchmark keeps a number for each circuit. When a circuit changes, its older times leave the
+  pages, and those of all others stay.
+
+The library itself is that of 0.6.0.
+
 ## [0.6.0] - 2026-12-24
 
 ### Added

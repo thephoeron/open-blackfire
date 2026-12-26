@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="268" viewBox="0 0 500 268" role="img" font-family="Noto Sans, Helvetica, Arial, sans-serif">
+<title>Along the circuit. GHZ states, every CNOT from the first qubit, 10,000 qubits, circuit 1</title>
+<text x="8" y="16" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Time of each tenth of the circuit</text>
+<polyline points="78,116 488,116" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="70" y="120" font-size="12" text-anchor="end" fill="#797979">1 ms</text>
+<polyline points="78,30 488,30" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="70" y="34" font-size="12" text-anchor="end" fill="#797979">10 ms</text>
+<polyline points="116,88 154,93 190,95 228,84 264,93 302,88 338,88 376,98 412,82 450,90" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="116" cy="88" r="5" fill="#0578e7"/>
+<circle cx="154" cy="93" r="5" fill="#0578e7"/>
+<circle cx="190" cy="95" r="5" fill="#0578e7"/>
+<circle cx="228" cy="84" r="5" fill="#0578e7"/>
+<circle cx="264" cy="93" r="5" fill="#0578e7"/>
+<circle cx="302" cy="88" r="5" fill="#0578e7"/>
+<circle cx="338" cy="88" r="5" fill="#0578e7"/>
+<circle cx="376" cy="98" r="5" fill="#0578e7"/>
+<circle cx="412" cy="82" r="5" fill="#0578e7"/>
+<circle cx="450" cy="90" r="5" fill="#0578e7"/>
+<text x="8" y="142" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Size of the state after it</text>
+<polyline points="78,242 488,242" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="70" y="246" font-size="12" text-anchor="end" fill="#797979">100 kB</text>
+<polyline points="78,156 488,156" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="70" y="160" font-size="12" text-anchor="end" fill="#797979">1.0 MB</text>
+<polyline points="116,234 154,227 190,222 228,217 264,213 302,209 338,205 376,202 412,199 450,196" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="116" cy="234" r="5" fill="#0578e7"/>
+<circle cx="154" cy="227" r="5" fill="#0578e7"/>
+<circle cx="190" cy="222" r="5" fill="#0578e7"/>
+<circle cx="228" cy="217" r="5" fill="#0578e7"/>
+<circle cx="264" cy="213" r="5" fill="#0578e7"/>
+<circle cx="302" cy="209" r="5" fill="#0578e7"/>
+<circle cx="338" cy="205" r="5" fill="#0578e7"/>
+<circle cx="376" cy="202" r="5" fill="#0578e7"/>
+<circle cx="412" cy="199" r="5" fill="#0578e7"/>
+<circle cx="450" cy="196" r="5" fill="#0578e7"/>
+</svg>

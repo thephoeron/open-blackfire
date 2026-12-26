@@ -26,10 +26,11 @@ that file and start again. Quicklisp writes a new one.
 It takes about ten minutes, and starts nothing new after 20. A size that goes past its time
 limit is stopped, and larger ones are not tried. The results are written to
 `results/` one circuit at a time, so a run that is broken off keeps what it had. At the end it
-writes `comparison.md` anew with the new results. Close other programs first.
+notes how each kind of circuit goes, tenth by tenth, and writes the pages anew with the new
+results. Close other programs first.
 
 After a run that was broken off, or a change to `published.sexp` or to the files in `results/`,
-write the page alone:
+write the pages alone:
 
 ```
 sbcl --non-interactive --no-userinit --load benchmarks/compare.lisp
@@ -37,17 +38,52 @@ sbcl --non-interactive --no-userinit --load benchmarks/compare.lisp
 
 The tests are `(asdf:test-system "open-blackfire/benchmarks")`.
 
+## Time two versions in turn
+
+Two runs of the same code can differ by a factor of 2, even on one kind of machine. So a new version
+is also timed in turn with the one before it, one kind of work after another: the old version, the
+new one, and the new one again. How far the last two are apart is the band in which nothing counts as
+faster or slower. What is slower by more than that is timed once more, and counts only when it is
+slower again.
+
+Check out the earlier version, 0.5.0 or later, and the HYPERLATTICES that it needs, each in a folder
+of its own. Name both folders, with a colon between them, or a semicolon on Windows:
+
+```
+export BLACKFIRE_OLDER=../older/open-blackfire/:../older/hyperlattices/
+sbcl --non-interactive --no-userinit --load benchmarks/pair.lisp
+```
+
+It takes about half an hour, and writes to `results/pairs/`.
+
+## See where the time goes
+
+This asks SBCL's profiler for the ten functions that take the most time on the largest circuit of
+each kind that the last run of this version finished, and writes them to `results/profiles/`:
+
+```
+sbcl --dynamic-space-size 4GB --non-interactive --no-userinit --load benchmarks/profile.lisp
+```
+
 ## What is in the folder
 
 | File | What it holds |
 | --- | --- |
-| `run.lisp`, `compare.lisp` | The two commands above |
-| `circuits.lisp` | The circuits |
-| `workloads.lisp` | What is timed, at which sizes, and the results files |
+| `run.lisp`, `compare.lisp`, `pair.lisp`, `profile.lisp` | The commands above |
+| `one.lisp` | What `pair.lisp` starts for each kind of work and version |
+| `earlier.lisp` | Times versions 0.2.0 to 0.4.0, which have no benchmark of their own |
+| `circuits.lisp`, `linear-networks.sexp` | The circuits |
+| `workloads.lisp`, `inside.lisp`, `pairs.lisp` | What is timed, at which sizes, and the results files |
 | `timing.lisp`, `machine.lisp` | The clock and the limits, and what a results file says of the machine |
 | `published.sexp` | The published times, each with its paper, table, threads and numbers |
 | `results/` | One file for each run |
+| `results/pairs/`, `results/profiles/` | One folder for each pair of versions, and one file for each profile |
+| `results/not-charted/` | Runs of an older benchmark, and of steps between two versions. The pages leave them out |
 | `comparison.lisp` | Makes `comparison.md` from the published times and the results |
+| `drawing.lisp`, `charts.lisp`, `pages.lisp` | Draw the charts, and make the pages in `docs/` |
+
+The charts are in [docs/benchmarks.md](../docs/benchmarks.md), and with a value for every mark on
+[the interactive page](https://thephoeron.github.io/open-blackfire/benchmarks-interactive.html).
 
 ## How to read a comparison
 
@@ -69,11 +105,13 @@ The tests are `(asdf:test-system "open-blackfire/benchmarks")`.
    register needs a rational root of 1 less the rate.
 7. **There is no total score,** and a circuit on which OPEN-BLACKFIRE is slower stays.
 8. **Progress is measured against ourselves:** two versions on the same machine, in the same
-   Lisp, with the same benchmark number. The benchmark number goes up when a circuit or a
-   size that was timed before changes.
+   Lisp, with the same circuits. `*last-changes*` in `workloads.lisp` has the benchmark number at
+   which a circuit or its sizes last changed. Older records of that circuit are then left out of the
+   pages, and those of all other circuits stay.
 
 A time is the median of up to five rounds, each of 0.2 seconds or more. A circuit that takes
-longer than three seconds is timed once.
+longer than three seconds is timed once. A linear network is ten circuits for each size, and its time
+is their mean, as in the paper. Where any other kind has several circuits, its time is their median.
 
 ## Add to it
 
@@ -81,7 +119,9 @@ longer than three seconds is timed once.
   `register-workload` of it in `workloads.lisp`, and give its state to the test
   `circuits-leave-the-right-state`.
 - **A published time:** add a record to `published.sexp`, and its source if it is new. Give the
-  table or figure it was read in, and say so when it was read off a graph. Then write the page
+  table or figure it was read in, and say so when it was read off a graph. Then write the pages
   anew.
-- **A run:** commit its file in `results/` together with `comparison.md`. For a file from
-  another machine, put it in `results/` and write the page anew.
+- **A run:** commit its file in `results/` together with the pages. For a file from another machine,
+  put it in `results/` and write the pages anew. A file in `results/` is never changed or removed
+  afterwards. For each new version, time a pair with the version before and take a profile. The newer
+  half of the pair then stands for that version on the pages.
