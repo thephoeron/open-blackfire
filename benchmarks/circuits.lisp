@@ -82,12 +82,12 @@ y. :SQRT-X is the first of them times a phase, which no probability shows.")
 (defun read-google-circuit (stream cycles)
   "The circuit on STREAM as a list of operations, up to and with the cycle CYCLES, and as a second
 value its number of qubits. The first line has that number, and each other line a cycle, a gate and
-its qubits. Lines may end in CR LF."
+its qubits. Lines may end in CR LF, and empty ones are passed over."
   (flet ((next-words ()
-           (let ((line (read-line stream nil)))
-             (and line
-                  (remove "" (uiop:split-string line :separator '(#\Space #\Tab #\Return))
-                          :test #'string=)))))
+           (loop for line = (read-line stream nil)
+                 while line
+                 thereis (remove "" (uiop:split-string line :separator '(#\Space #\Tab #\Return))
+                                 :test #'string=))))
     (let ((count (parse-integer (first (next-words)))))
       (values (loop for (cycle . words) = (next-words)
                     while cycle

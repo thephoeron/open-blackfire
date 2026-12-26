@@ -200,9 +200,16 @@ its qubits below COUNT."
                                             (list (funcall draw count)))))))))
 
 (defun google-text (count gates line-end)
-  "The text of a file of Google's with GATES on COUNT qubits, each line with LINE-END."
-  (format nil "~D~A~:{~D ~A~@{ ~D~}~}" count line-end
-          (loop for gate in gates collect (append gate (list line-end)))))
+  "The text of a file of Google's with GATES on COUNT qubits, each line with LINE-END, and with an
+empty line after the first."
+  ;; In CLISP, FORMAT puts a string with a newline in it on a line of its own, so this writes them.
+  (with-output-to-string (stream)
+    (format stream "~D" count)
+    (write-string line-end stream)
+    (write-string line-end stream)
+    (dolist (gate gates)
+      (format stream "~{~A~^ ~}" gate)
+      (write-string line-end stream))))
 
 (defun google-chance (count gates zero one)
   "The chance that after GATES each of COUNT qubits is found along ZERO|0> + ONE|1>, in floats."
@@ -231,7 +238,7 @@ its qubits below COUNT."
 
 (deftest google-circuits-leave-the-right-state
     (:suite circuits :trials 100 :evidence (:max-failure-rate 1/30)
-     :claim "A file in the form of Google's, with lines that end in LF or in CR LF, is read as the gates of its cycles up to the one asked for, and they give the chances that a state vector in floats gives, to 1e-12")
+     :claim "A file in the form of Google's, with an empty line and with lines that end in LF or in CR LF, is read as the gates of its cycles up to the one asked for, and they give the chances that a state vector in floats gives, to 1e-12")
   (with-factors ((count (integers 2 5)) (cycles (integers 0 6)) (asked (integers 0 6))
                  (seed (integers 0 4294967295))
                  (carriage-return (one-of '(nil t))))
