@@ -21,7 +21,7 @@ and noise](docs/noise.md). Milestones 4 and 5 are planned here and not built. Mi
 
 **Speed.** Since 0.5.0 [benchmarks/comparison.md](benchmarks/comparison.md) has the times of
 the register beside published times of other simulators, and those of each later version are
-added to it.
+added to it. Since 0.7.0 [docs/benchmarks.md](docs/benchmarks.md) has charts of them.
 
 **Evidence.** Letters such as (A) are sections of
 [tests/tools/gates/output.txt](tests/tools/gates/output.txt), which the five scripts in
@@ -427,7 +427,7 @@ of runs that get to the end against their trace.
 
 ## 4. T, controlled Hadamard and turns by any angle
 
-*T, its inverse and controlled Hadamard are built, in version 0.7.0:
+*T, its inverse and controlled Hadamard are built, in version 0.8.0:
 [the root of 2](docs/register.md#the-root-of-2). HYPERLATTICES 2.4.0 has the added qubit inside its
 states with √2, and its functions return the true numbers. The proofs are in
 [its roadmap](https://github.com/thephoeron/hyperlattices/blob/main/ROADMAP.md). Turns by any angle

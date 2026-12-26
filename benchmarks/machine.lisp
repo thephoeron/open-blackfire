@@ -74,11 +74,21 @@ operating system."
                  (packed-commit git name))))
           (t head))))
 
+(defun changed-p (folder)
+  "True when Lisp code in FOLDER, a clone of a git repository, differs from the commit that is checked
+out. Only Lisp files count, since a run writes its results and pages itself."
+  (and (program-line "git" "-C" (uiop:native-namestring folder)
+                     "status" "--porcelain" "--untracked-files=no" "--" "*.lisp" "*.asd")
+       t))
+
 (defun library (name)
-  "The name, version and commit of the system NAME, or NIL when there is none."
+  "The name, version and commit of the system NAME, and :CHANGED when its files differ from that
+commit, or NIL when there is no such system."
   (let ((system (asdf:find-system name nil)))
     (when system
-      (list name (asdf:component-version system) (commit (asdf:system-source-directory system))))))
+      (let ((folder (asdf:system-source-directory system)))
+        (append (list name (asdf:component-version system) (commit folder))
+                (and (changed-p folder) '(:changed)))))))
 
 (defun timestamp ()
   "The time now in UTC, as 2026-12-23T18:43:02Z."

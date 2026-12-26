@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="256" viewBox="0 0 500 256" role="img" font-family="Noto Sans, Helvetica, Arial, sans-serif">
+<title>Growth. Drawn circuits with turns, 6 gates for each qubit: the final state</title>
+<polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">0.1 ms</text>
+<polyline points="68,145 330,145" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="149" font-size="12" text-anchor="end" fill="#797979">10 ms</text>
+<polyline points="68,79 330,79" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="83" font-size="12" text-anchor="end" fill="#797979">1 s</text>
+<polyline points="68,12 330,12" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="16" font-size="12" text-anchor="end" fill="#797979">100 s</text>
+<text x="82" y="232" font-size="12" text-anchor="middle" fill="#797979">4</text>
+<text x="129" y="232" font-size="12" text-anchor="middle" fill="#797979">6</text>
+<text x="188" y="232" font-size="12" text-anchor="middle" fill="#797979">10</text>
+<text x="227" y="232" font-size="12" text-anchor="middle" fill="#797979">14</text>
+<text x="269" y="232" font-size="12" text-anchor="middle" fill="#797979">20</text>
+<text x="316" y="232" font-size="12" text-anchor="middle" fill="#797979">30</text>
+<text x="199" y="250" font-size="12" text-anchor="middle" fill="#797979">qubits</text>
+<g class="m-openblackfire">
+<polyline points="82,194 129,187 162,173 188,168 210,151 227,160 243,128 257,136 269,142 280,113 290,97 299,90 308,117 316,61" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="82" cy="194" r="5" fill="#0578e7"/>
+<circle cx="129" cy="187" r="5" fill="#0578e7"/>
+<circle cx="162" cy="173" r="5" fill="#0578e7"/>
+<circle cx="188" cy="168" r="5" fill="#0578e7"/>
+<circle cx="210" cy="151" r="5" fill="#0578e7"/>
+<circle cx="227" cy="160" r="5" fill="#0578e7"/>
+<circle cx="243" cy="128" r="5" fill="#0578e7"/>
+<circle cx="257" cy="136" r="5" fill="#0578e7"/>
+<circle cx="269" cy="142" r="5" fill="#0578e7"/>
+<circle cx="280" cy="113" r="5" fill="#0578e7"/>
+<circle cx="290" cy="97" r="5" fill="#0578e7"/>
+<circle cx="299" cy="90" r="5" fill="#0578e7"/>
+<circle cx="308" cy="117" r="5" fill="#0578e7"/>
+<circle cx="316" cy="61" r="5" fill="#0578e7"/>
+</g>
+<g class="m-openblackfire">
+<polyline points="82,177 129,171 162,161 188,146 210,124 227,138 243,96 257,103 269,122 280,35" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round"/>
+<circle cx="82" cy="177" r="5" fill="#0578e7"/>
+<circle cx="129" cy="171" r="5" fill="#0578e7"/>
+<circle cx="162" cy="161" r="5" fill="#0578e7"/>
+<circle cx="188" cy="146" r="5" fill="#0578e7"/>
+<circle cx="210" cy="124" r="5" fill="#0578e7"/>
+<circle cx="227" cy="138" r="5" fill="#0578e7"/>
+<circle cx="243" cy="96" r="5" fill="#0578e7"/>
+<circle cx="257" cy="103" r="5" fill="#0578e7"/>
+<circle cx="269" cy="122" r="5" fill="#0578e7"/>
+<polygon points="280,29 286,40 274,40" fill="#0578e7"/>
+</g>
+<g class="m-openblackfire">
+<polyline points="288,35 334,35 340,35" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="39" font-size="12" text-anchor="start" fill="#797979">ours, 0.2.0</text>
+</g>
+<g class="m-openblackfire">
+<polyline points="324,61 334,61 340,61" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="65" font-size="12" text-anchor="start" fill="#797979">open-blackfire 0.6.0</text>
+</g>
+</svg>
