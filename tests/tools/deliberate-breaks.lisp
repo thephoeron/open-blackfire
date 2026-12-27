@@ -126,8 +126,9 @@
              (cons (blackfire/register::%scaled-term -1 '()) terms)))
          '(sixty-four-qubits matrices-become-few-terms))
    (list "a control does not look at the size of the matrix"
-         '(setf (fdefinition 'blackfire/register::%rational-root) (constantly 1))
-         '(malformed-operations-are-refused controlled-maps-are-exact controls-need-a-rational-root))
+         '(setf (fdefinition 'blackfire/register::%exact-root) (constantly 1))
+         '(malformed-operations-are-refused controlled-maps-are-exact controls-need-an-exact-root
+           which-gates-take-a-control))
    (list "MAKE-GATE does not see permutations"
          (class-break '(lambda (name m)
                         (declare (ignore m))
@@ -160,8 +161,8 @@
    (list "gates made from gates are plain ones"
          '(let ((original (fdefinition 'blackfire/register::%gate)))
            (setf (fdefinition 'blackfire/register::%gate)
-            (lambda (class qubits terms)
-              (funcall original (if (symbolp class) class 'gate) qubits terms))))
+            (lambda (class qubits terms matrix)
+              (funcall original (if (symbolp class) class 'gate) qubits terms matrix))))
          '(adjoints-undo-gates-and-keep-the-class controls-keep-the-class))
    (list "the adjoint is only the transpose"
          '(setf (fdefinition 'blackfire/register::%adjoint)
@@ -185,10 +186,8 @@
    (list "MAKE-GATE does not ask for a multiple of a unitary matrix"
          '(setf (fdefinition 'make-gate)
            (lambda (m)
-             (blackfire/register::%check-matrix m)
-             (let ((qubits (1- (integer-length (array-dimension m 0)))))
-               (blackfire/register::%gate 'gate qubits
-                                          (blackfire/register::%product-terms m 0)))))
+             (make-instance 'gate :qubits (blackfire/register::%check-matrix m)
+                                  :map nil :maps '())))
          '(wrong-gates-are-refused))
    (list "MAKE-GATE takes floats"
          '(let ((original (fdefinition 'blackfire/register::%check-matrix)))
@@ -233,7 +232,8 @@
          '(defmethod find-gate ((name (eql :t)) &rest angles)
            (declare (ignore angles))
            (find-gate :s))
-         '(malformed-operations-are-refused refused-circuits-change-nothing))
+         '(gates-with-the-root-of-2 root-two-circuits-agree-with-whole-matrices
+           known-answers-with-the-root-of-2 many-qubits-with-t))
    (list "a register starts at |1...1>"
          '(let ((original #'blackfire/register:make-register))
            (setf (fdefinition 'blackfire/register:make-register)
@@ -533,10 +533,10 @@ is the old one."
                          for place from 1
                          collect (min bound (expt 2 (floor place 2)))))
          '(cuts-are-within-their-bounds))
-   (list "the search never puts a qubit last"
+   (list "the search never puts a qubit into the last two places"
          (wrapped '%best-place '(qubit others links)
                   '(multiple-value-bind (place cost) (funcall original qubit others links)
-                    (values (min place (1- (length others))) cost)))
+                    (values (min place (max 0 (- (length others) 2))) cost)))
          '(the-best-place-is-the-best))
    (list "any order that is smaller is suggested"
          '(defun suggest-order (circuit qubits)
@@ -571,6 +571,85 @@ is the old one."
                 (values (list (first echelon)) (list (first leads)))))))
          '(flat-registers-agree-with-whole-matrices)))
   "Breaks of registers that keep their state in another encoding.")
+
+(defparameter *root-two-breaks*
+  (list
+   (list "the inverse of T is T"
+         '(defmethod find-gate ((name (eql :tdg)) &rest angles)
+           (declare (ignore angles))
+           (find-gate :t))
+         '(gates-with-the-root-of-2 root-two-circuits-agree-with-whole-matrices))
+   (list "controlled Hadamard is controlled Z"
+         '(defmethod find-gate ((name (eql :ch)) &rest angles)
+           (declare (ignore angles))
+           (find-gate :cz))
+         '(gates-with-the-root-of-2 known-answers-with-the-root-of-2))
+   (list "the exact root can be the negative one"
+         (wrapped '%exact-root '(number)
+                  '(let ((root (funcall original number)))
+                    (and root (hyperlattices:exact-product -1 root))))
+         '(made-gates-with-the-root-of-2 which-gates-take-a-control))
+   (list "only a rational has an exact root"
+         (wrapped '%exact-root '(number) '(and (rationalp number) (funcall original number)))
+         '(which-gates-take-a-control))
+   (list "only a rational is an exact root"
+         (wrapped '%exact-root '(number)
+                  '(let ((root (funcall original number))) (and (rationalp root) root)))
+         '(which-gates-take-a-control controls-need-an-exact-root))
+   (list "a number with a rational part of 0 is taken for 0"
+         (wrapped '%zero-p '(number)
+                  '(funcall original (hyperlattices:exact-rational-part number)))
+         '(root-two-circuits-agree-with-whole-matrices))
+   (list "a diagonal matrix with the root of 2 in its last entry changes nothing"
+         (class-break '(lambda (name m)
+                        (if (and (eq 'diagonal-gate name)
+                                 (typep (row-major-aref m (1- (array-total-size m)))
+                                        'hyperlattices:root-two-number))
+                            'identity-gate
+                            name)))
+         '(gates-with-the-root-of-2))
+   (list "a sum leaves the root of 2 out"
+         (wrapped '%sum '(numbers) '(hyperlattices:exact-rational-part (funcall original numbers)))
+         '(root-two-outcomes-are-images one-seed-one-run-with-the-root-of-2))
+   (list "a draw against a chance with the root of 2 takes its rational part for all of it"
+         (wrapped '%draws-below '(number chance generator)
+                  '(funcall original number
+                    (max 0 (min 1 (hyperlattices:exact-rational-part chance))) generator))
+         '(root-two-samples-agree root-two-runs-that-end))
+   (list "a draw by digits stops after 32 of them"
+         '(setf (fdefinition 'blackfire/register::%draw-by-digits)
+           (lambda (probabilities generator)
+             (let ((drawn (/ (cl-isaac:rand-bits generator 32) (expt 2 32))))
+               (loop with sum = 0
+                     for (probability . more) on probabilities
+                     for position from 0
+                     do (setf sum (hyperlattices:exact-sum sum probability))
+                     when (or (null more) (hyperlattices:exact-less-p drawn sum))
+                       return position))))
+         '(draws-with-the-root-of-2-are-exact))
+   (list "a draw by digits forgets that the outcomes before took their part"
+         (wrapped '%draw-by-digits '(probabilities generator)
+                  '(funcall original (reverse probabilities) generator))
+         '(draws-with-the-root-of-2-are-exact root-two-samples-agree))
+   (list "the largest of some chances is the first"
+         (wrapped '%largest '(numbers) '(progn original (first numbers)))
+         '(root-two-samples-agree))
+   (list "a weight with the root of 2 may be negative"
+         (wrapped 'make-quantum-operation '(outcomes)
+                  '(funcall original
+                    (loop for (weight . matrix) in outcomes
+                          collect (cons (if (and (typep weight 'hyperlattices:root-two-number)
+                                                 (blackfire/register::%real-p weight)
+                                                 (minusp (hyperlattices:exact-sign weight)))
+                                            0
+                                            weight)
+                                        matrix))))
+         '(refusals-with-the-root-of-2))
+   (list "the probability of a run keeps no root of 2"
+         '(defmethod register-success-probability :around ((register register))
+           (hyperlattices:exact-rational-part (call-next-method)))
+         '(root-two-circuits-agree-with-whole-matrices)))
+  "Breaks of gates, noise and draws with the root of 2.")
 
 (defparameter *run-breaks*
   (list
@@ -609,7 +688,7 @@ is the old one."
   "Breaks of many runs at once.")
 
 (setf *breaks* (append *breaks* *register-breaks* *noise-breaks* *circuit-breaks*
-                       *order-breaks* *encoding-breaks* *run-breaks*))
+                       *order-breaks* *encoding-breaks* *root-two-breaks* *run-breaks*))
 
 (in-package #:open-blackfire-photonic-test)
 

@@ -54,6 +54,59 @@ for any other number."
         when (eql count (getf record :qubits))
           collect (linear-network-circuit record)))
 
+;;; Google's random circuits. Their files are not in this repository: README.md says how to get them.
+
+(defun google-folder ()
+  "The folder of the circuits, which the environment variable BLACKFIRE_GRCS names, or NIL."
+  (first (uiop:getenv-pathnames "BLACKFIRE_GRCS" :ensure-directory t)))
+
+(defparameter *google-lattices*
+  '((16 4 4) (20 4 5) (25 5 5) (30 5 6) (36 6 6) (42 6 7) (49 7 7) (56 7 8) (64 8 8) (72 8 9)
+    (81 9 9) (90 9 10))
+  "The numbers of qubits that the papers have times for, each with the rows and the columns of its
+lattice.")
+
+(defparameter *google-gates*
+  '(("h" :h) ("t" :t) ("cz" :cz) ("x_1_2" :sqrt-x) ("y_1_2" :ry (:half-tangent 1)))
+  "The gates of the files, each with ours and its angle. Theirs are a quarter turn about x and about
+y. :SQRT-X is the first of them times a phase, which no probability shows.")
+
+(defun google-operation (words)
+  "The operation of WORDS, a gate and its qubits as a line of a file has them after the cycle."
+  (destructuring-bind (gate . qubits) words
+    (destructuring-bind (name . angles)
+        (or (rest (assoc gate *google-gates* :test #'string=))
+            (error "There is no gate ~S in the circuits cz_v2." gate))
+      (cons name (append (mapcar #'parse-integer qubits) angles)))))
+
+(defun read-google-circuit (stream cycles)
+  "The circuit on STREAM as a list of operations, up to and with the cycle CYCLES, and as a second
+value its number of qubits. The first line has that number, and each other line a cycle, a gate and
+its qubits. Lines may end in CR LF, and empty ones are passed over."
+  (flet ((next-words ()
+           (loop for line = (read-line stream nil)
+                 while line
+                 thereis (remove "" (uiop:split-string line :separator '(#\Space #\Tab #\Return))
+                                 :test #'string=))))
+    (let ((count (parse-integer (first (next-words)))))
+      (values (loop for (cycle . words) = (next-words)
+                    while cycle
+                    when (<= (parse-integer cycle) cycles)
+                      collect (google-operation words))
+              count))))
+
+(defun google-circuits (count cycles &optional (folder (google-folder)))
+  "The first ten circuits of cz_v2 on COUNT qubits with 10 cycles, up to and with the cycle CYCLES,
+from the files in FOLDER."
+  (destructuring-bind (rows columns) (rest (assoc count *google-lattices*))
+    (loop for number below 10
+          for name = (format nil "~Dx~D/inst_~:*~:*~Dx~D_10_~D.txt" rows columns number)
+          collect (with-open-file (stream (merge-pathnames name folder))
+                    (multiple-value-bind (circuit qubits) (read-google-circuit stream cycles)
+                      (unless (= count qubits)
+                        (error "~A is on ~D qubits, not on ~D." name qubits count))
+                      circuit)))))
+
 (defun with-noise (circuit)
   "CIRCUIT, a list of gates by name, with the noise of the paper that published.sexp calls
 :STOCHASTIC on each qubit of each gate, after it: depolarizing, then amplitude damping, then

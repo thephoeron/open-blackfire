@@ -11,14 +11,26 @@
                 #:decoherence
                 #:density-matrix
                 #:equal-states-p
+                #:exact-conjugate
+                #:exact-difference
+                #:exact-equal-p
+                #:exact-product
+                #:exact-quotient
+                #:exact-rational-part
+                #:exact-root-part
+                #:exact-sign
+                #:exact-sum
                 #:flat-basis
                 #:in-join-p
                 #:linear-map-terms
+                #:make-root-two-number
                 #:probability
                 #:product-vector
                 #:projection-onto
                 #:purity
                 #:reduced-state
+                #:root-two-number
+                #:root-two-quantum-hyperlattice
                 #:schmidt-ranks
                 #:tensor-train
                 #:transform

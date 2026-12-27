@@ -15,7 +15,21 @@
 <text x="316" y="232" font-size="12" text-anchor="middle" fill="#797979">18</text>
 <text x="199" y="250" font-size="12" text-anchor="middle" fill="#797979">qubits</text>
 <g class="m-openblackfire">
-<polyline points="82,186 120,179 149,176 173,173 193,164 210,156 239,140 263,120 283,100 301,72 316,35" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="82,187 120,181 149,179 173,177 193,165 210,156 239,139 263,119 283,100 301,72 316,35" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="82" cy="187" r="5" fill="#0578e7"/>
+<circle cx="120" cy="181" r="5" fill="#0578e7"/>
+<circle cx="149" cy="179" r="5" fill="#0578e7"/>
+<circle cx="173" cy="177" r="5" fill="#0578e7"/>
+<circle cx="193" cy="165" r="5" fill="#0578e7"/>
+<circle cx="210" cy="156" r="5" fill="#0578e7"/>
+<circle cx="239" cy="139" r="5" fill="#0578e7"/>
+<circle cx="263" cy="119" r="5" fill="#0578e7"/>
+<circle cx="283" cy="100" r="5" fill="#0578e7"/>
+<circle cx="301" cy="72" r="5" fill="#0578e7"/>
+<polygon points="316,29 322,40 310,40" fill="#0578e7"/>
+</g>
+<g class="m-openblackfire">
+<polyline points="82,186 120,179 149,176 173,173 193,164 210,156 239,140 263,120 283,100 301,72 316,35" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round"/>
 <circle cx="82" cy="186" r="5" fill="#0578e7"/>
 <circle cx="120" cy="179" r="5" fill="#0578e7"/>
 <circle cx="149" cy="176" r="5" fill="#0578e7"/>
@@ -30,6 +44,10 @@
 </g>
 <g class="m-openblackfire">
 <polyline points="324,35 334,35 340,35" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="344" y="39" font-size="12" text-anchor="start" fill="#797979">open-blackfire 0.6.0</text>
+<text x="344" y="39" font-size="12" text-anchor="start" fill="#797979">open-blackfire 0.8.0</text>
+</g>
+<g class="m-openblackfire">
+<polyline points="324,35 334,50 340,50" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="54" font-size="12" text-anchor="start" fill="#797979">ours, 0.6.0</text>
 </g>
 </svg>

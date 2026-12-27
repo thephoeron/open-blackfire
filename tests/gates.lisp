@@ -167,7 +167,7 @@ the number of points minus 1."
 
 (deftest gates-equal-the-textbook-for-every-angle
     (:suite gate-checks
-     :claim "Each of the 23 gates has its textbook matrix times a known positive number, for 3 values of each half-tangent and the half turn. In each half-tangent T the entries are polynomials of degree 1 or less for a turn, and become polynomials of degree 2 or less when multiplied by 1 + T^2 for every other angle, so this settles every angle")
+     :claim "Each of the 23 gates with complex rational entries has its textbook matrix times a known positive number, for 3 values of each half-tangent and the half turn. In each half-tangent T the entries are polynomials of degree 1 or less for a turn, and become polynomials of degree 2 or less when multiplied by 1 + T^2 for every other angle, so this settles every angle")
   (let ((compared 0))
     (loop for (name qubits number) in *signatures*
           do (dolist (angles (tuples number *grid*))
@@ -271,20 +271,27 @@ the number of points minus 1."
 
 (deftest controls-keep-the-class
     (:suite gate-checks :trials 200 :evidence (:max-failure-rate 1/50)
-     :claim "CONTROLLED-GATE has the unitary matrix with 1 before it, and the class of the gate, for drawn gates whose unitary matrix is rational, and refuses the others as inexact")
+     :claim "CONTROLLED-GATE has the unitary matrix with 1 before it, and the class of the gate, for drawn gates whose unitary matrix is rational, and refuses as inexact those that need another root than that of 2")
   (with-factors ((drawn (matrices 2)) (controls (integers 1 2)))
     (let* ((matrix (second drawn))
            (gate (make-gate matrix))
            (factor (aref (times (dagger matrix) matrix) 0 0))
-           (root (/ (isqrt (numerator factor)) (isqrt (denominator factor)))))
+           (root (/ (isqrt (numerator factor)) (isqrt (denominator factor))))
+           (half (/ factor 2))
+           (half-root (/ (isqrt (numerator half)) (isqrt (denominator half)))))
       (observe :exact (= factor (* root root)))
-      (if (= factor (* root root))
-          (let ((controlled (controlled-gate gate controls)))
-            (expect-equal (+ controls (gate-qubits gate)) (gate-qubits controlled))
-            (expect (equalp (controlled (scaled (/ root) matrix) controls) (gate-matrix controlled)))
-            (expect-equal (class-name-of gate) (class-name-of controlled))
-            (expect-equal (class-by-definition (gate-matrix controlled)) (class-name-of controlled)))
-          (expect-signals inexact-operation (controlled-gate gate controls))))))
+      (cond ((= factor (* root root))
+             (let ((controlled (controlled-gate gate controls)))
+               (expect-equal (+ controls (gate-qubits gate)) (gate-qubits controlled))
+               (expect (equalp (controlled (scaled (/ root) matrix) controls)
+                               (gate-matrix controlled)))
+               (expect-equal (class-name-of gate) (class-name-of controlled))
+               (expect-equal (class-by-definition (gate-matrix controlled))
+                             (class-name-of controlled))))
+            ;; Its matrix is compared in root-two.lisp.
+            ((= half (* half-root half-root))
+             (expect-equal (class-name-of gate) (class-name-of (controlled-gate gate controls))))
+            (t (expect-signals inexact-operation (controlled-gate gate controls)))))))
 
 (deftest products-stay-in-the-class
     (:suite gate-checks :trials 200 :evidence (:max-failure-rate 1/50)
@@ -397,13 +404,13 @@ the number of points minus 1."
     (let ((condition (handler-case (progn (apply #'find-gate call) nil)
                        (operation-error (c) c))))
       (expect (and condition (not (typep condition 'inexact-operation))) (format nil "~S" call))))
-  (dolist (call '((:t) (:tdg) (:rx 1) (:u3 0 0.5 0)))
+  (dolist (call '((:rx 1) (:u3 0 0.5 0)))
     (expect-signals inexact-operation (apply #'find-gate call)))
   (dolist (controls '(0 -1 1/2 nil))
     (expect-signals operation-error (controlled-gate (find-gate :x) controls)))
-  (expect-signals inexact-operation (controlled-gate (find-gate :h)))
+  (expect-signals inexact-operation (controlled-gate (find-gate :rx '(:half-tangent 2))))
   (dolist (operation (list (list *mixer*) (list *mixer* 0 1) (list *mixer* 3) '(shift 0 1) '(shift 0)
-                           '(:rx 0 1/2) '(:controlled (0) (:h 1)) (list :controlled '(0) (list *mixer* 0))))
+                           '(:rx 0 1/2) '(:controlled (0) (:rx 1 (:half-tangent 2))) (list :controlled '(0) (list *mixer* 0))))
     (let ((condition (handler-case (progn (operation-maps operation 3) nil)
                        (operation-error (c) c))))
       (expect condition (format nil "~S is refused" operation))

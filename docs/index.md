@@ -7,11 +7,11 @@
 </blockquote>
 
 Vendor-agnostic Quantum Computing framework for Common Lisp. These pages document
-version 0.7.0.
+version 0.8.0.
 
 | Page | Package | Contents |
 | --- | --- | --- |
-| [The register and its gates](register.md) | `blackfire/register` | A register of qubits on a projection hyperlattice, the exact gates as objects with their classes, circuits, the order of the qubits, and what they cost. |
+| [The register and its gates](register.md) | `blackfire/register` | A register of qubits on a projection hyperlattice, the exact gates, T among them, as objects with their classes, circuits, the order of the qubits, and what they cost. |
 | [Measurement and noise](noise.md) | `blackfire/register` | Operations with several outcomes: measuring qubits, flips, dephasing, depolarizing, damping, resets and loss with exact chances, the set of outcomes, their mean, and runs from a seed. |
 | [Benchmarks](benchmarks.md), and [the same with a value for every mark](benchmarks-interactive.html) | `blackfire/benchmarks` | Charts of the times of each version beside published times of other simulators: progress, growth, strengths and weaknesses, and where the time goes. |
 

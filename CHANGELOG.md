@@ -4,6 +4,34 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.0] - 2026-12-26
+
+### Added
+
+- The gates T, its inverse and controlled Hadamard, exactly: `:t`, `:tdg` and `:ch`. The state after
+  them is a `root-two-quantum-hyperlattice`, new in HYPERLATTICES 2.4.0, whose probabilities are
+  numbers *p* + *q*√2. `register-success-probability`, `measure-qubits` and `operation-outcomes`
+  return such numbers too, and a draw against one is exact.
+- `make-gate` and `make-quantum-operation` take numbers of `make-root-two-number` in matrices and
+  weights.
+- Controls on gates whose unitary matrix has √2, such as Hadamard and quarter turns. They were
+  refused.
+- `:damp` with a rate whose root has √2 in it, such as 1/2.
+- Google's random circuits in the benchmark, for as many qubits as SliQSim's and FeynmanDD's papers
+  have times for: 16 to 90 with 5 cycles, and 16 to 25 with 10. Their files are not in the
+  repository, and [benchmarks/README.md](benchmarks/README.md) says how to get them.
+- 14 tests with √2, against whole matrices whose entries are polynomials in e^(iπ/4), and
+  14 deliberate breaks.
+
+### Changed
+
+- `open-blackfire` depends on HYPERLATTICES 2.4.0 or later.
+- `:t`, `:tdg`, `(:controlled (c) (:h q))` and `(:damp q 1/2)` don't signal `inexact-operation`
+  any more. Code that counted on that has to change.
+- A circuit without √2 gives the states, the probabilities and the draws that it gave, in the same
+  time.
+- ROADMAP.md has a language for circuits as its eighth milestone, and the later ones move by one.
+
 ## [0.7.0] - 2026-12-24
 
 ### Added

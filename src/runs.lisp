@@ -30,26 +30,30 @@ the state tells how likely each outcome is.")
   (:documentation "What the runs in one state can do at an operation."))
 
 (defun %size-bound (number)
-  "A rational that the absolute value of NUMBER is not above, and that it is for a real or an
+  "An exact number that the absolute value of NUMBER is not above, and that it is for a real or an
 imaginary number."
-  (+ (abs (realpart number)) (abs (imagpart number))))
+  (let ((p (exact-rational-part number))
+        (q (exact-root-part number)))
+    (flet ((size (x) (exact-product (exact-sign x) x)))
+      (exact-sum (size (make-root-two-number (realpart p) (realpart q)))
+                 (size (make-root-two-number (imagpart p) (imagpart q)))))))
 
 (defun %probability-bound (weight matrix)
   "A bound on WEIGHT times the squared length of MATRIX times a unit vector: the largest sum of a
 row times the largest sum of a column, in absolute values."
   (let ((size (array-dimension matrix 0)))
     (flet ((largest-sum (function)
-             (loop for i below size
-                   maximize (loop for j below size sum (%size-bound (funcall function i j))))))
-      (* weight
-         (largest-sum (lambda (i j) (aref matrix i j)))
-         (largest-sum (lambda (i j) (aref matrix j i)))))))
+             (%largest (loop for i below size
+                             collect (%sum (loop for j below size
+                                                 collect (%size-bound (funcall function i j))))))))
+      (exact-product weight
+                     (exact-product (largest-sum (lambda (i j) (aref matrix i j)))
+                                    (largest-sum (lambda (i j) (aref matrix j i))))))))
 
 (defun %certain-sum-p (outcomes)
   "True when the probabilities of OUTCOMES, conses (WEIGHT . MATRIX), add up to 1 in every state."
   (let ((squares (%weighted-squares outcomes)))
-    (equalp squares (%tabulated (array-dimension squares 0) (array-dimension squares 1)
-                                (lambda (i j) (if (= i j) 1 0))))))
+    (%same-matrix-p squares (%unit-matrix (array-dimension squares 0)))))
 
 (defun %without (position list)
   "LIST without the element at POSITION."
@@ -67,16 +71,16 @@ row times the largest sum of a column, in absolute values."
                              collect (%terms-matrix (linear-map-terms map)
                                                     (length (step-qubits step))))))
          (bounds (if known-p
-                     (mapcar #'* weights factors)
+                     (mapcar #'exact-product weights factors)
                      (mapcar #'%probability-bound weights matrices)))
-         (usual (position (reduce #'max bounds) bounds))
+         (usual (position (%largest bounds) bounds :test #'exact-equal-p))
          (others (%without usual bounds)))
     (if (or known-p
-            (and (<= (reduce #'+ others) 1)
+            (and (not (exact-less-p 1 (%sum others)))
                  (%certain-sum-p (mapcar #'cons weights matrices))))
         (make-instance 'choice
                        :usual (nth usual maps) :others (%without usual maps) :bounds others
-                       :lost (if known-p (- 1 (reduce #'+ bounds)) 0)
+                       :lost (if known-p (exact-difference 1 (%sum bounds)) 0)
                        :known-p known-p)
         (make-instance 'choice :usual nil :others maps :bounds '() :lost 0 :known-p nil))))
 
@@ -84,12 +88,12 @@ row times the largest sum of a column, in absolute values."
   "For each of the others of CHOICE how many of NUMBER runs come up for it, as a list, and how many
 end."
   (let* ((parts (append (choice-bounds choice) (list (choice-lost choice))))
-         (all (reduce #'+ parts))
+         (all (%sum parts))
          (leaving (%draws-below number all generator))
          (numbers (if (zerop leaving)
                       (mapcar (constantly 0) parts)
                       (%shares leaving
-                               (loop for part in parts collect (/ part all))
+                               (loop for part in parts collect (exact-quotient part all))
                                generator))))
     (values (butlast numbers) (first (last numbers)))))
 
@@ -128,7 +132,9 @@ that is 0."
                                                         (if (choice-known-p choice)
                                                             up
                                                             (%draws-below up
-                                                                          (/ (* weight trace) bound)
+                                                                          (exact-quotient
+                                                                           (exact-product weight trace)
+                                                                           bound)
                                                                           generator))))
                                                   (decf number leaving)
                                                   (unless (zerop leaving)
@@ -139,10 +145,10 @@ that is 0."
                       (let* ((outcomes (loop for (weight . map) in (choice-others choice)
                                              collect (multiple-value-bind (new trace)
                                                          (after map factors)
-                                                       (cons new (* weight trace)))))
+                                                       (cons new (exact-product weight trace)))))
                              (chances (mapcar #'cdr outcomes))
                              (numbers (%shares number
-                                               (append chances (list (- 1 (reduce #'+ chances))))
+                                               (append chances (list (exact-difference 1 (%sum chances))))
                                                generator)))
                         (setf number 0)
                         (loop for (new) in outcomes

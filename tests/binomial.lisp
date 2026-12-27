@@ -24,12 +24,15 @@
   "The chance that a count is as far from its mean TOTAL P as COUNT, or
 farther, on the same side, but for terms below 1e-30."
   (let* ((p (float p 1d0))
-         (up (>= count (* total p))))
+         (up (>= count (* total p)))
+         (term (binomial-term count total p)))
+    ;; Each term is worked out from the one before it: BINOMIAL-TERM takes as long as all of them.
     (loop for k = count then (if up (1+ k) (1- k))
-          while (<= 0 k total)
-          for term = (binomial-term k total p)
           sum term
-          until (<= term 1d-30))))
+          until (or (<= term 1d-30) (= k (if up total 0)))
+          do (setf term (if up
+                            (/ (* term (- total k) p) (* (1+ k) (- 1 p)))
+                            (/ (* term k (- 1 p)) (* (- total k -1) p)))))))
 
 (defun agrees-p (count total p)
   "True unless COUNT of TOTAL is so far from the probability P that chance

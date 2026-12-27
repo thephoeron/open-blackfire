@@ -25,6 +25,8 @@
                 #:schmidt-ranks
                 #:state-support
                 #:write-element
+                #:exact-rational-part
+                #:exact-root-part
                 #:tensor-train
                 #:flat-basis)
   (:export #:*benchmark-number*
@@ -35,6 +37,7 @@
            #:ghz-chain
            #:bernstein-vazirani
            #:linear-networks
+           #:google-circuits
            #:clifford-gate
            #:turn-gate
            #:drawn-circuits

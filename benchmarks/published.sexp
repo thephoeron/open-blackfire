@@ -15,7 +15,7 @@
  :published "CAV 2025, doi 10.1007/978-3-031-98685-7_2; not compared with the arXiv version"
  :processor "2 x Intel Xeon Platinum 8358P, 2.60 GHz"
  :threads 1
- :note "The authors ran every simulator themselves, on circuits in their repository, which the arXiv page links: https://github.com/cqs-thu/feynman-decision-diagram, commit 9ec9ff3 of 2025-07-23, benchmark/exp/GHZ/ and benchmark/exp/BV/. Their script benchmark/test_zerotozero.py runs up to 5 circuits at once, each on a thread of its own.")
+ :note "The authors ran every simulator themselves, on circuits in their repository, which the arXiv page links: https://github.com/cqs-thu/feynman-decision-diagram, commit 9ec9ff3 of 2025-07-23, benchmark/exp/GHZ/ and benchmark/exp/BV/. Their script benchmark/test_zerotozero.py runs up to 5 circuits at once, each on a thread of its own. Google's circuits are those of 10 cycles in inst/rectangular/cz_v2/ of https://github.com/sboixo/GRCS, commit f4981a7 of 2019-01-28, ten for each size, and the times are means over the ten. For WCFLOBDD the authors put H S H for the quarter turn about x and H Z for the one about y.")
 
 (:source :sliqsim
  :title "Bit-Slicing the Hilbert Space: Scaling Up Accurate Quantum Circuit Simulation to a New Level"
@@ -25,7 +25,7 @@
  :published "DAC 2021, doi 10.1109/DAC18074.2021.9586191, under a shorter title; not compared with the arXiv version"
  :processor "Intel Xeon Silver 4210, 2.20 GHz"
  :threads nil
- :note "The paper does not say in which order the gates of the GHZ circuit come, whether one or more threads ran, or whether an amplitude was computed.")
+ :note "The paper does not say in which order the gates of the GHZ circuit come, whether one or more threads ran, or whether an amplitude was computed. Google's circuits are the first 5 cycles of those of 10 cycles in inst/rectangular/cz_v2/ of https://github.com/sboixo/GRCS, commit f4981a7 of 2019-01-28, ten for each size. The paper's mean numbers of gates are those of the ten files up to and with cycle 5. Its times are means over the circuits that finished in 7200 s and 2 GB of memory.")
 
 (:source :utility-scale
  :title "Comparative Benchmarking of Utility-Scale Quantum Emulators"
@@ -132,6 +132,44 @@
 (:circuit :linear-network :task :sample :simulator "FeynmanDD" :numbers :exact :threads 1
  :from :feynmandd :place "Table 6"
  :times ((20 0.64) (30 1.00) (40 1.60)))
+
+;;; Google's random circuits: means over ten circuits for each size. A string with "of 10" is a mean
+;;; over those that finished, so the time of all ten is more.
+
+(:circuit :google-5 :task :state :simulator "SliQSim" :numbers :exact :threads nil
+ :from :sliqsim :place "Table VI"
+ :times ((16 0.14) (20 1.09) (25 4.38) (30 4.19) (36 25.86) (42 "938.06, 1 of 10 over 7200")
+         (49 "2095.56, 1 of 10 over 7200") (56 "1478.19, 5 of 10 over 7200")
+         (64 "3339.24, 6 of 10 over 7200") (72 ">7200") (81 ">7200") (90 ">7200")))
+(:circuit :google-5 :task :state :simulator "DDSIM" :numbers :floating-point :threads nil
+ :from :sliqsim :place "Table VI"
+ :times ((16 "<0.01") (20 0.01) (25 0.01) (30 0.01) (36 0.58)
+         (42 "0.16, 4 of 10 out of memory") (49 "4.50, 6 of 10 out of memory")
+         (56 "93.24, 3 of 10 out of memory") (64 "10.66, 6 of 10 out of memory")
+         (72 "613.29, 8 of 10 out of memory")
+         (81 "2.22, 8 of 10 out of memory and 1 over 7200")
+         (90 "failed, 7 of 10 out of memory and 3 over 7200")))
+(:circuit :google-10 :task :amplitude :simulator "DDSIM" :numbers :floating-point :threads 1
+ :from :feynmandd :place "Table 2"
+ :times ((16 0.64) (20 67.6) (25 ">3600")))
+(:circuit :google-10 :task :amplitude :simulator "SliQSim" :numbers :exact :threads 1
+ :from :feynmandd :place "Table 2"
+ :times ((16 5.8) (20 666.9) (25 ">3600")))
+(:circuit :google-10 :task :amplitude :simulator "FeynmanDD" :numbers :exact :threads 1
+ :from :feynmandd :place "Table 2"
+ :times ((16 0.01) (20 0.03) (25 0.04)))
+(:circuit :google-10 :task :sample :simulator "DDSIM" :numbers :floating-point :threads 1
+ :from :feynmandd :place "Table 3"
+ :times ((16 0.53) (20 71.65) (25 ">3600")))
+(:circuit :google-10 :task :sample :simulator "SliQSim" :numbers :exact :threads 1
+ :from :feynmandd :place "Table 3"
+ :times ((16 6.10) (20 785.91) (25 ">3600")))
+(:circuit :google-10 :task :sample :simulator "WCFLOBDD" :numbers :unknown :threads 1
+ :from :feynmandd :place "Table 3"
+ :times ((16 184.32) (20 ">3600") (25 ">3600")))
+(:circuit :google-10 :task :sample :simulator "FeynmanDD" :numbers :exact :threads 1
+ :from :feynmandd :place "Table 3"
+ :times ((16 4.94) (20 34.66) (25 94.63)))
 
 ;;; Tensor trains, with 1,000 samples
 

@@ -3,7 +3,7 @@
 ;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
-;;;; Runs the benchmark, about ten minutes, and then writes benchmarks/comparison.md anew with
+;;;; Runs the benchmark, about 20 minutes, and then writes benchmarks/comparison.md anew with
 ;;;; the results. From the top of the checkout:
 ;;;;   sbcl --dynamic-space-size 4GB --non-interactive --no-userinit --load benchmarks/run.lisp
 

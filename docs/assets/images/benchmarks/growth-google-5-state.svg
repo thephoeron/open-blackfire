@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="256" viewBox="0 0 500 256" role="img" font-family="Noto Sans, Helvetica, Arial, sans-serif">
+<title>Growth. Google's random circuits, the first 5 cycles: the final state</title>
+<polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">1 ms</text>
+<polyline points="68,155 330,155" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="159" font-size="12" text-anchor="end" fill="#797979">0.1 s</text>
+<polyline points="68,98 330,98" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="102" font-size="12" text-anchor="end" fill="#797979">10 s</text>
+<polyline points="68,41 330,41" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="45" font-size="12" text-anchor="end" fill="#797979">1,000 s</text>
+<text x="82" y="232" font-size="12" text-anchor="middle" fill="#797979">16</text>
+<text x="142" y="232" font-size="12" text-anchor="middle" fill="#797979">25</text>
+<text x="192" y="232" font-size="12" text-anchor="middle" fill="#797979">36</text>
+<text x="234" y="232" font-size="12" text-anchor="middle" fill="#797979">49</text>
+<text x="316" y="232" font-size="12" text-anchor="middle" fill="#797979">90</text>
+<text x="199" y="250" font-size="12" text-anchor="middle" fill="#797979">qubits</text>
+<g class="m-openblackfire">
+<polyline points="82,201 112,186 142,181 167,172 192,168 213,155 234,148 252,143 270,138 286,123 302,121 316,113" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="82" cy="201" r="5" fill="#0578e7"/>
+<circle cx="112" cy="186" r="5" fill="#0578e7"/>
+<circle cx="142" cy="181" r="5" fill="#0578e7"/>
+<circle cx="167" cy="172" r="5" fill="#0578e7"/>
+<circle cx="192" cy="168" r="5" fill="#0578e7"/>
+<circle cx="213" cy="155" r="5" fill="#0578e7"/>
+<circle cx="234" cy="148" r="5" fill="#0578e7"/>
+<circle cx="252" cy="143" r="5" fill="#0578e7"/>
+<circle cx="270" cy="138" r="5" fill="#0578e7"/>
+<circle cx="286" cy="123" r="5" fill="#0578e7"/>
+<circle cx="302" cy="121" r="5" fill="#0578e7"/>
+<circle cx="316" cy="113" r="5" fill="#0578e7"/>
+</g>
+<g class="m-sliqsim">
+<polyline points="82,151 112,125 142,108 167,109 192,86 213,41 234,31 252,36 270,26 286,16 302,16 316,16" fill="none" stroke="#cd5400" stroke-width="2" stroke-linejoin="round" stroke-dasharray="9 4"/>
+<circle cx="82" cy="151" r="5" fill="#cd5400"/>
+<circle cx="112" cy="125" r="5" fill="#cd5400"/>
+<circle cx="142" cy="108" r="5" fill="#cd5400"/>
+<circle cx="167" cy="109" r="5" fill="#cd5400"/>
+<circle cx="192" cy="86" r="5" fill="#cd5400"/>
+<polygon points="213,35 219,46 207,46" fill="#cd5400"/>
+<polygon points="234,25 240,36 228,36" fill="#cd5400"/>
+<polygon points="252,30 258,41 246,41" fill="#cd5400"/>
+<polygon points="270,20 276,31 264,31" fill="#cd5400"/>
+<polygon points="286,10 292,21 280,21" fill="#cd5400"/>
+<polygon points="302,10 308,21 296,21" fill="#cd5400"/>
+<polygon points="316,10 322,21 310,21" fill="#cd5400"/>
+</g>
+<g class="m-ddsim">
+<polyline points="112,183 142,183 167,183 192,133 213,149 234,108 252,70 270,97 286,47 302,116" fill="none" stroke="#038d25" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 3 2 3"/>
+<circle cx="112" cy="183" r="4" fill="none" stroke="#038d25" stroke-width="2"/>
+<circle cx="142" cy="183" r="4" fill="none" stroke="#038d25" stroke-width="2"/>
+<circle cx="167" cy="183" r="4" fill="none" stroke="#038d25" stroke-width="2"/>
+<circle cx="192" cy="133" r="4" fill="none" stroke="#038d25" stroke-width="2"/>
+<polygon points="213,143 219,154 207,154" fill="#038d25"/>
+<polygon points="234,102 240,113 228,113" fill="#038d25"/>
+<polygon points="252,64 258,75 246,75" fill="#038d25"/>
+<polygon points="270,91 276,102 264,102" fill="#038d25"/>
+<polygon points="286,41 292,52 280,52" fill="#038d25"/>
+<polygon points="302,110 308,121 296,121" fill="#038d25"/>
+</g>
+<g class="m-sliqsim">
+<polyline points="324,16 334,16 340,16" fill="none" stroke="#cd5400" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="20" font-size="12" text-anchor="start" fill="#797979">SliQSim</text>
+</g>
+<g class="m-openblackfire">
+<polyline points="324,113 334,113 340,113" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="117" font-size="12" text-anchor="start" fill="#797979">open-blackfire 0.8.0</text>
+</g>
+<g class="m-ddsim">
+<polyline points="310,116 334,128 340,128" fill="none" stroke="#038d25" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="132" font-size="12" text-anchor="start" fill="#797979">DDSIM</text>
+</g>
+</svg>
