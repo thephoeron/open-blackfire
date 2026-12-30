@@ -429,6 +429,44 @@ so that tests that run at the same time stay apart."
       (expect (<= (getf record :least) (getf record :median) (getf record :greatest))
               "the times are in order"))))
 
+(defun put-line (folder name line)
+  "Write LINE to the file NAME, a path in the way of Unix, in FOLDER."
+  (let ((path (merge-pathnames (uiop:parse-unix-namestring name) folder)))
+    (ensure-directories-exist path)
+    (with-open-file (stream path :direction :output :if-exists :supersede)
+      (write-line line stream))))
+
+(deftest commits-are-found-in-worktrees
+    (:suite runs
+     :claim "COMMIT finds what is checked out in a clone and in a linked worktree of it, on a branch in a file of its own, on a packed one and on none, and NIL elsewhere")
+  (uiop:with-temporary-file (:pathname name)
+    (let* ((folder (uiop:ensure-directory-pathname
+                    (merge-pathnames (concatenate 'string (pathname-name name) "-git") name)))
+           (clone (merge-pathnames "clone/" folder))
+           (tree (merge-pathnames "tree/" folder))
+           (commits (loop for digit across "abc"
+                          collect (make-string 40 :initial-element digit))))
+      (flet ((expect-commit (commit folder)
+               (expect-equal commit (blackfire/benchmarks::commit folder)))
+             (check-out (line)
+               (put-line clone ".git/worktrees/tree/HEAD" line)))
+        (unwind-protect
+             (destructuring-bind (loose packed alone) commits
+               (put-line clone ".git/HEAD" "ref: refs/heads/main")
+               (put-line clone ".git/refs/heads/main" loose)
+               (put-line clone ".git/packed-refs" (format nil "~A refs/heads/some/branch" packed))
+               (put-line tree ".git" "gitdir: ../clone/.git/worktrees/tree")
+               (put-line clone ".git/worktrees/tree/commondir" "../..")
+               (expect-commit loose clone)
+               (check-out "ref: refs/heads/some/branch")
+               (expect-commit packed tree)
+               (check-out "ref: refs/heads/main")
+               (expect-commit loose tree)
+               (check-out alone)
+               (expect-commit alone tree)
+               (expect-commit nil folder))
+          (uiop:delete-directory-tree folder :validate t :if-does-not-exist :ignore))))))
+
 (deftest every-workload-works
     (:suite runs
      :claim "Every kind of work in the benchmark, those of the photonic back end included, can be done on 3 qubits or photons and gives findings to write down")

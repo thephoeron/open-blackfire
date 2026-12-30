@@ -115,7 +115,7 @@ The charts are in [docs/benchmarks.md](../docs/benchmarks.md), and with a value 
    are for 100 runs, each from a new register, and the page multiplies them.
 6. **The noise is as close as exact numbers allow.** Depolarizing and phase flips have the
    published chances. Amplitude damping has the rate 0.1999 % in place of 0.2 %, since the
-   register needs a rational root of 1 less the rate.
+   register needs the root of 1 less the rate to be a rational, or a rational times √2.
 7. **Google's circuits are the first ten files of each size** with 10 cycles, `inst_4x4_10_0.txt` to
    `inst_4x4_10_9.txt` for 16 qubits. SliQSim's paper cut them to 5 cycles. Its numbers of gates are
    those of the cycles 0 to 5, and so ours are too. The papers average the times of the circuits that
