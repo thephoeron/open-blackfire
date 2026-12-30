@@ -82,9 +82,8 @@ GATE-ERROR-BOUND of GATE."))
 (defgeneric controlled-gate (gate &optional controls)
   (:documentation "GATE with CONTROLS controls, 1 by default, on the qubits before its own. It
 acts when all of them are 1, and has the class and the GATE-ERROR-BOUND of GATE. Signals
-INEXACT-OPERATION when the
-unitary matrix of GATE is not exact, as for a gate with the unitary matrix #2A((1 2) (-2 1))
-over the root of 5."))
+INEXACT-OPERATION when the unitary matrix of GATE is not exact, as for a gate with the unitary matrix
+#2A((1 2) (-2 1)) over the root of 5."))
 
 ;;; Matrices
 

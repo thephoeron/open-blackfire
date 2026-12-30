@@ -451,7 +451,7 @@ unitary matrix in double floats. About half have a control, when there is a qubi
 
 (deftest what-an-angle-can-be
     (:suite angle-checks
-     :claim "A bare number is refused as inexact without *ANGLE-TOLERANCE* and is an angle in radians with it, a tolerance of its own comes first, and an angle or tolerance that is none is refused as malformed")
+     :claim "A bare number is refused as inexact without *ANGLE-TOLERANCE* and is an angle in radians with it, a tolerance of its own comes first, a control is taken by the operation and not by a gate made before, and an angle or tolerance that is none is refused as malformed")
   (let ((bare '(:rx 0 1)))
     (expect-equal nil *angle-tolerance*)
     (expect-signals inexact-operation (operation-maps bare 1))
@@ -478,6 +478,10 @@ unitary matrix in double floats. About half have a control, when there is a qubi
     (let ((condition (nth-value 1 (ignore-errors (operation-maps (list :rx 0 angle) 1)))))
       (expect (typep condition 'operation-error) (format nil "~S is refused" angle))
       (expect (not (typep condition 'inexact-operation)) (format nil "~S is no angle" angle))))
+  ;; Only the operation knows that a control comes.
+  (let ((turn '(:pi 1/3 1/100)))
+    (expect-signals inexact-operation (controlled-gate (find-gate :rx turn)))
+    (expect (operation-maps `(:controlled (0) (:rx 1 ,turn)) 2)))
   (dolist (bound '(-1 0.5d0 nil))
     (expect-signals operation-error (make-gate #2A((1 0) (0 1)) :error-bound bound)))
   (expect-equal 1/7 (gate-error-bound (make-gate #2A((1 0) (0 1)) :error-bound 1/7))))

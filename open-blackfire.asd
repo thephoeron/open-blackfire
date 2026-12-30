@@ -49,8 +49,10 @@
   :mailto "thephoeron@protonmail.com"
   :version (:read-file-form "VERSION")
   :license "MIT"
-  ;; A second reference for the tests of angles, on the Lisps where it is known to run.
-  :depends-on ("open-blackfire" "cl-falsify" "computable-reals")
+  ;; COMPUTABLE-REALS is a second reference for the tests of angles, on the Lisps where it is known
+  ;; to run. Elsewhere the one test that needs it is skipped.
+  :depends-on ("open-blackfire" "cl-falsify"
+               (:feature (:or :sbcl :ccl :ecl :abcl :clasp :clisp :cmu) "computable-reals"))
   :pathname "tests/"
   :serial t
   :components ((:file "package")

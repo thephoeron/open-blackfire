@@ -480,6 +480,9 @@ more.
 ```
 
 That was one turn there and one back. The bound can't know that they undo each other.
+[`sample-runs`](noise.md#sample-runs-register-circuit-qubits-number) and `operation-outcomes` leave the
+register as it was, and its bound too. The bound for what they return is the one that `run-circuit`
+leaves after the same circuit.
 
 *Why the sum is enough.* The largest difference in the probability of any event is a distance between
 two states. Gates, noise and measurements never make it larger, and each gate that is not exact adds
@@ -555,6 +558,9 @@ length is rational too, which is C : S = 1 − *u*² : 2*u* for the simplest fra
 ```
 
 The second is P ⊗ (U − 1), so C and S are 209/241 and 120/241 there, and 209² + 120² = 241².
+A gate that `find-gate` makes on its own doesn't know that a control will come. So
+[`controlled-gate`](#controlled-gate-gate-optional-controls) can refuse one with such an angle, where the
+operation `:controlled` takes it.
 
 **And a whole turn is not nothing.** A turn by 2π about X, Y or Z is −1, which a control shows as a
 Z on itself. `(:controlled (0) (:rx 1 (:pi 7/3 1/1000)))` is the one by π/3 with that Z.

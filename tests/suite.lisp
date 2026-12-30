@@ -50,9 +50,13 @@ non-negative decimal integers with no leading zeros, separated by dots."
                      parts)))))
 
 (defun dependency-names (system)
-  "The names of SYSTEM's direct dependencies, as strings, those for some Lisps included."
-  (mapcar (lambda (d) (string-downcase (if (consp d) (first (last d (if (eq :version (first d)) 2 1))) (string d))))
-          (asdf:system-depends-on (asdf:find-system system))))
+  "The names of SYSTEM's direct dependencies, as strings, those that only some Lisps have included."
+  (loop for dependency in (asdf:system-depends-on (asdf:find-system system))
+        collect (string-downcase
+                 (cond ((atom dependency) dependency)
+                       ;; (:VERSION NAME VERSION) or (:FEATURE FEATURES NAME)
+                       ((eq :version (first dependency)) (second dependency))
+                       (t (third dependency))))))
 
 ;;; ------------------------------------------------------------------
 ;;; Known answers

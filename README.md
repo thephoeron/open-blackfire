@@ -201,7 +201,9 @@ seconds on 9 qubits.
 ## Running the Tests
 
 The tests use [cl-falsify][], which is not in Quicklisp yet: clone it into
-`~/quicklisp/local-projects/` first. Then:
+`~/quicklisp/local-projects/` first. They compare π, the cosine and the sine with those of
+[COMPUTABLE-REALS](https://github.com/stylewarning/computable-reals) too, which Quicklisp fetches. The
+library itself doesn't need that. Then:
 
 ```lisp
 (ql:quickload '("open-blackfire/test" "open-blackfire/back-ends/photonic/test"

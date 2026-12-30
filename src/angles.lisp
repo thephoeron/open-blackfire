@@ -181,7 +181,10 @@ rational, or NIL when there is none. OPERATION is what an error is about."
 
 (defun %rational-of (number)
   "The real NUMBER as the rational that it is, or NIL for a float that is none, such as infinity."
-  (handler-case (rational number)
+  ;; ABCL makes a rational of infinity, and other Lisps signal an error, if they have it at all.
+  (handler-case (and (or (rationalp number)
+                         (<= (abs number) most-positive-long-float))
+                     (rational number))
     (error () nil)))
 
 (defun %exact-part-of-pi (number)
