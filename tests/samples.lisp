@@ -48,10 +48,14 @@ rows, by Jacobi's method."
                                     (t (imagpart entry)))
                               1d0))))))
     (loop repeat 40
+          do (dotimes (k (* size size))
+               (when (< (abs (row-major-aref a k)) 1d-20)
+                 (setf (row-major-aref a k) 0d0)))
           while (loop for i below size thereis (loop for j below i thereis (> (abs (aref a i j)) 1d-13)))
           do (dotimes (p size)
                (loop for q from (1+ p) below size
-                     unless (zerop (aref a p q))
+                     ;; CLISP signals an error for a number that is too small for a float.
+                     when (> (abs (aref a p q)) 1d-15)
                        do (let* ((angle (/ (atan (* 2 (aref a p q)) (- (aref a q q) (aref a p p))) 2))
                                  (c (cos angle))
                                  (s (sin angle)))
