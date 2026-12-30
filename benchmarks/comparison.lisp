@@ -21,6 +21,7 @@
     (:turns-deep . "Drawn circuits with turns, 20 gates for each qubit")
     (:turns-deep-amplitudes . "Drawn circuits with turns, 20 gates for each qubit, every amplitude kept")
     (:linear-network . "Linear networks of Z, CZ and CCZ gates, 7-local")
+    (:fourier . "Fourier transform of a basis state")
     (:google-5 . "Google's random circuits, the first 5 cycles")
     (:google-10 . "Google's random circuits, 10 cycles")
     (:photon-sample . "Photonic back end, one sample")
@@ -34,11 +35,13 @@
     (:sample . "one sample of every qubit or photon")
     (:distribution . "the probability of every outcome")
     (:thousand-samples . "1,000 samples")
+    (:million-samples . "1,000,000 samples, without the circuit")
     (:noisy-runs . "30,000 noisy runs"))
   "What each task is called on the page.")
 
 (defparameter *run-counts*
   '((:thousand-samples . 1000)
+    (:million-samples . 1000000)
     (:noisy-runs . 30000))
   "The number of runs in a published time of each task that has many.")
 
@@ -209,9 +212,12 @@ increasing order."
         #'<))
 
 (defun our-numbers (circuit)
-  "How our times on CIRCUIT are computed, in words. The register is exact, and cl-photonic, which is
-under the photonic back end too, works in double-floats."
-  (if (member circuit '(:boson-sampling :photon-sample :photon-exact)) "floating point" "exact"))
+  "How our times on CIRCUIT are computed, in words. The register is exact, but the turns of a Fourier
+transform are not. cl-photonic, which is under the photonic back end too, works in double-floats."
+  (case circuit
+    ((:boson-sampling :photon-sample :photon-exact) "floating point")
+    (:fourier "turns to 1e-10")
+    (t "exact")))
 
 (defun run-heading (run circuit number)
   "The heading of the column of RUN, which has NUMBER on the page, for CIRCUIT. Boson sampling
@@ -239,6 +245,9 @@ is timed in cl-photonic alone."
   (append
    (when (assoc circuit *stand-ins*)
      (list "- open-blackfire ran the circuit with every CNOT from the first qubit."))
+   (when (eq :fourier circuit)
+     (list "- open-blackfire takes the simplest exact turns within 1e-10 radians, and all else is exact. On 64 qubits no probability is off by more than 1e-7. Turns by a half and a quarter of pi are exact."
+           "- The basis states are drawn, three for each size, and one for samples."))
    (when (member circuit *means*)
      (list "- Every time is the mean over the same ten circuits, less those that a remark leaves out."))
    (loop for (version timed together)
@@ -253,11 +262,15 @@ is timed in cl-photonic alone."
                :test #'equal :from-end t)
          for all = (cdr (assoc task *run-counts*))
          when all
-           collect (if together
+           collect (cond
+                     ((eq :million-samples task)
+                      (format nil "- open-blackfire ~A's time is that of ~:D samples in one call~[~;~:;, times ~:*~:D~], on one thread, from a state that was made before the clock started."
+                              version timed (/ all timed)))
+                     (together
                        (format nil "- open-blackfire ~A's time is that of all ~:D run~:P in one call, on one thread. Runs in the same state share the work, and every qubit is measured at the end."
-                               version timed)
-                       (format nil "- open-blackfire ~A's time is that of ~:D run~:P, times ~:D. Each run starts from a new register, measures every qubit and uses one thread."
-                               version timed (/ all timed))))))
+                               version timed))
+                     (t (format nil "- open-blackfire ~A's time is that of ~:D run~:P, times ~:D. Each run starts from a new register, measures every qubit and uses one thread."
+                               version timed (/ all timed)))))))
 
 (defun section (key published runs)
   "The lines of the section on KEY, a list of a circuit and a task: a table with a column for

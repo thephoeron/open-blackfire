@@ -35,7 +35,7 @@ workload that is not listed are comparable since number 2.")
    (task :initarg :task :initform :state :reader workload-task
          :documentation "What is timed after the circuit, a keyword: :STATE for nothing more,
 :AMPLITUDE for the probability of finding every qubit in |0>, :SAMPLE, :DISTRIBUTION,
-:THOUSAND-SAMPLES or :NOISY-RUNS.")
+:THOUSAND-SAMPLES or :NOISY-RUNS. :MILLION-SAMPLES is timed without the circuit.")
    (sizes :initarg :sizes :reader workload-sizes
           :documentation "The numbers of qubits or photons to try, in increasing order.")
    (limit :initarg :limit :initform 20 :reader workload-limit
@@ -61,6 +61,11 @@ all its qubits. The runs have the seeds 1, 2 and so on, so every Lisp draws the 
   ()
   (:documentation "Runs of a circuit on the register, all in one call, from one register with the
 seed 1. The number of them is that of a published result, and nothing is scaled."))
+
+(defclass samples-workload (runs-workload)
+  ()
+  (:documentation "As many samples as there are runs, in one call, of every qubit of a state that a
+circuit has left before the clock starts. The register has the seed 1."))
 
 (defclass sample-workload (workload)
   ()
@@ -204,6 +209,17 @@ can't be given up halfway, so the limits are looked at when it is done."
                 (check-limits))))
           (funcall (workload-circuits workload) size)))
 
+(defmethod trials ((workload samples-workload) size)
+  "One for each circuit: a list of conses of the bits that samples found and how many did. A call
+can't be given up halfway, so the limits are looked at when it is done."
+  (loop for circuit in (funcall (workload-circuits workload) size)
+        for register = (run-circuit (make-register size :seed 1) circuit)
+        collect (let ((register register))
+                  (lambda ()
+                    (prog1 (sample-qubits register (loop for qubit below size collect qubit)
+                                          (workload-runs workload))
+                      (check-limits))))))
+
 (defun number-of-bits (bits number)
   "The digits of NUMBER in base 2 followed by BITS, as a number modulo 2^31 - 1."
   (loop for bit across bits do (setf number (mod (+ (* 2 number) bit) 2147483647)))
@@ -232,6 +248,12 @@ all the bits and counts in one number, modulo 2^31 - 1."
                                                            count)
                                                         2147483647)))
                              number))))
+
+(defmethod findings ((workload samples-workload) size result)
+  "The number of samples. They have no fingerprint: each round goes on with the draws where the one
+before stopped, and how many rounds there are depends on the time that they take."
+  (declare (ignore size result))
+  (list :runs (workload-runs workload)))
 
 ;;; Photons. The back end is another system, so its functions are found by name.
 
@@ -321,8 +343,8 @@ size has published results."
   (append (standing-workloads) (google-workloads)))
 
 (defun standing-workloads ()
-  "The kinds of circuit for the register whose circuits are in this repository. The first ten have
-published results at these sizes, and the others none."
+  "The kinds of circuit for the register whose circuits are in this repository. All but the last
+five have published results at these sizes."
   (list (make-instance 'register-workload
                        :name :ghz :task :amplitude :sizes '(100 500 1000 5000 10000) :limit 90
                        :circuits (one-circuit #'ghz))
@@ -353,6 +375,15 @@ published results at these sizes, and the others none."
                        :circuits #'linear-networks)
         (make-instance 'runs-workload
                        :name :linear-network :sizes '(20 30 40) :circuits #'linear-networks)
+        (make-instance 'register-workload
+                       :name :fourier :sizes '(18 20 21 22 23 24 26 29 30 31 64)
+                       :circuits #'fouriers)
+        (make-instance 'samples-workload
+                       :name :fourier :task :million-samples :sizes '(16) :runs 1000000 :limit 90
+                       :circuits (one-circuit (lambda (count) (first (fouriers count)))))
+        (make-instance 'samples-workload
+                       :name :fourier :task :million-samples :sizes '(32 48) :runs 1000 :limit 90
+                       :circuits (one-circuit (lambda (count) (first (fouriers count)))))
         (make-instance 'register-workload
                        :name :ghz-chain :sizes '(100 1000 10000)
                        :circuits (one-circuit #'ghz-chain))

@@ -9,6 +9,7 @@
   (:use #:cl #:cl-falsify #:blackfire/benchmarks)
   (:import-from #:blackfire/register
                 #:make-register
+                #:register-error-bound
                 #:register-hyperlattice
                 #:run-circuit)
   (:import-from #:hyperlattices
@@ -138,6 +139,32 @@ length."
   (loop for (count gates) in '((100 299) (500 1499) (1000 2999) (5000 14999))
         do (expect-equal gates (length (bernstein-vazirani count)))
            (expect-equal count (length (ghz count)))))
+
+(deftest fourier-transforms-are-those-of-their-basis-states
+    (:suite circuits :trials 60
+     :claim "FOURIER has COUNT (COUNT + 1) / 2 gates after the X gates that set its basis state X, and leaves e^(2 pi i X K / 2^COUNT) / 2^(COUNT/2) at the basis state K read backwards, to within the bound of the register")
+  (with-factors ((count (integers 1 7)) (seed (integers 0 4294967295)))
+    (let* ((circuit (fourier count (make-draw seed)))
+           (ones (loop for (name qubit) in circuit while (eq :x name) collect qubit))
+           (size (expt 2 count))
+           (start (loop for qubit in ones sum (expt 2 (- count 1 qubit))))
+           (register (run-circuit (make-register count) circuit))
+           (matrix (density-matrix (register-hyperlattice register)))
+           (state (make-array size)))
+      (expect-equal (/ (* count (1+ count)) 2) (- (length circuit) (length ones)))
+      (dotimes (index size)
+        (let ((backwards (loop for qubit below count
+                               sum (ash (ldb (byte 1 (- count 1 qubit)) index) qubit))))
+          (setf (aref state index)
+                (cis (/ (* 2 (float pi 1d0) (mod (* start backwards) size)) size)))))
+      ;; The weight of the true state in the one of the register.
+      (let ((weight (loop for i below size
+                          sum (loop for j below size
+                                    sum (realpart (* (conjugate (aref state i))
+                                                     (exact-float (aref matrix i j))
+                                                     (aref state j)))))))
+        (expect (<= (abs (- 1 (/ weight size)))
+                    (+ (register-error-bound register) 1d-12)))))))
 
 (defun drawn-terms (count length seed)
   "LENGTH terms on COUNT qubits, lists of one to three different ones, drawn from SEED."
@@ -474,7 +501,7 @@ so that tests that run at the same time stay apart."
                                 ;; Their files are there or not. They have tests of their own.
                                 (member (workload-name workload) '(:google-5 :google-10)))
                               (workloads))))
-    (expect-equal 18 (length workloads))
+    (expect-equal 21 (length workloads))
     (dolist (workload workloads)
       ;; There are linear networks for the published sizes alone.
       (let ((size (if (eq :linear-network (workload-name workload)) 20 3)))
@@ -695,6 +722,7 @@ after 5 for :TIME."
     (:suite pages
      :claim "The heading of our column says exact for the register, and floating point for what cl-photonic does in double-floats, alone or in the photonic back end")
   (loop for (circuit numbers) in '((:ghz "exact") (:turns-deep-amplitudes "exact")
+                                   (:fourier "turns to 1e-10")
                                    (:boson-sampling "floating point")
                                    (:photon-sample "floating point")
                                    (:photon-exact "floating point"))
@@ -706,6 +734,21 @@ after 5 for :TIME."
                   (blackfire/benchmarks::run-heading run :ghz 1))
     (expect-equal "**cl-photonic 0.5.0**, floating point, SBCL, run 1"
                   (blackfire/benchmarks::run-heading run :boson-sampling 1))))
+
+(deftest samples-are-told-apart-from-runs
+    (:suite pages
+     :claim "The remark on a million samples says how many were taken in one call, by what the time is multiplied, and that the state was there before the clock started")
+  (flet ((remarks (runs)
+           (blackfire/benchmarks::remarks
+            :fourier :million-samples
+            (list (list '(:libraries (("open-blackfire" "0.9.0" nil)))
+                        (list :workload :fourier :task :million-samples :qubits 16 :runs runs
+                              :median 2))))))
+    (loop for (runs words) in '((1000000 "that of 1,000,000 samples in one call, on one thread")
+                                (1000 "that of 1,000 samples in one call, times 1,000, on one thread"))
+          do (expect (search words (first (last (remarks runs)))) words)))
+  (expect-equal 2000 (blackfire/benchmarks::scaled-time
+                      '(:task :million-samples :runs 1000 :median 2))))
 
 (deftest times-have-two-digits
     (:suite pages

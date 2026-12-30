@@ -54,6 +54,27 @@ for any other number."
         when (eql count (getf record :qubits))
           collect (linear-network-circuit record)))
 
+(defparameter *turn-tolerance* 1/10000000000
+  "How far off, in radians, the turns of FOURIER may be.")
+
+(defun fourier (count draw)
+  "The quantum Fourier transform of COUNT qubits from a basis state drawn by DRAW, without the swaps at
+its end: first X on the qubits that start as 1, and then COUNT (COUNT + 1) / 2 gates. From qubit J a
+qubit I before it gets the phase pi / 2^(J - I)."
+  (append (loop for qubit below count
+                when (= 1 (funcall draw 2)) collect (list :x qubit))
+          (loop for target below count
+                collect (list :h target)
+                append (loop for control from (1+ target) below count
+                             collect `(:controlled
+                                       (,control)
+                                       (:phase ,target (:pi ,(/ (expt 2 (- control target)))
+                                                            ,*turn-tolerance*)))))))
+
+(defun fouriers (count)
+  "Three circuits of FOURIER on COUNT qubits, from three basis states."
+  (loop for seed from 1 to 3 collect (fourier count (make-draw (+ (* 1000 count) seed)))))
+
 ;;; Google's random circuits. Their files are not in this repository: README.md says how to get them.
 
 (defun google-folder ()

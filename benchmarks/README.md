@@ -105,14 +105,17 @@ The charts are in [docs/benchmarks.md](../docs/benchmarks.md), and with a value 
 2. **The machines differ.** Two papers that timed SliQSim on the same circuits differ by up to
    2.7 between them. So a factor below 4 between a published time and ours says little.
 3. **The numbers differ.** OPEN-BLACKFIRE keeps every digit. Each column says whether its
-   simulator does, or rounds.
+   simulator does, or rounds. The turns of the Fourier transform have no exact numbers. There
+   OPEN-BLACKFIRE takes exact turns within 1e-10 radians of them, and keeps every digit from there on.
 4. **Threads are given** where a source gives them. OPEN-BLACKFIRE uses one, also for the noisy
    runs, which others spread over many.
 5. **Many runs are one call.** Where a published time is that of 1,000 samples or 30,000 noisy
    runs, ours is that of as many runs by
    [`sample-runs`](../docs/noise.md#sample-runs-register-circuit-qubits-number), in which runs in
    the same state share the work. Before version 0.6.0 there was no such call, so older results
-   are for 100 runs, each from a new register, and the page multiplies them.
+   are for 100 runs, each from a new register, and the page multiplies them. A million samples of
+   the Fourier transform are timed whole on 16 qubits. On more, where nearly every sample is new, the
+   page multiplies the time of 1,000.
 6. **The noise is as close as exact numbers allow.** Depolarizing and phase flips have the
    published chances. Amplitude damping has the rate 0.1999 % in place of 0.2 %, since the
    register needs the root of 1 less the rate to be a rational, or a rational times √2.

@@ -144,6 +144,38 @@ Written by `benchmarks/compare.lisp`, so change the data and not this page.
 - Every time is the mean over the same ten circuits, less those that a remark leaves out.
 - DDSIM, SliQSim, WCFLOBDD, FeynmanDD: Table 3 of [feynmandd](#feynmandd).
 
+### Fourier transform of a basis state: the final state
+
+| Qubits | Zulehner and Wille, floating point | QuIDDPro, floating point | ProjectQ, floating point | QX, floating point |
+| ---: | ---: | ---: | ---: | ---: |
+| 18 | 0.01 | 24.21 | 0.87 | 0.27 |
+| 20 | 0.01 | 2263.38 | 0.5 | 1.59 |
+| 21 | 0.01 | 10208.06 | 0.66 | 3.63 |
+| 22 | 0.01 | out of memory | 1.06 | 8.06 |
+| 23 | 0.01 | out of memory | 1.55 | 15.06 |
+| 24 | 0.01 | out of memory | 3.27 | 31.66 |
+| 26 | 0.02 | out of memory | 12.84 | 139.23 |
+| 29 | 0.02 | out of memory | 109.19 | 1270.03 |
+| 30 | 0.02 | out of memory | 234.27 | not possible |
+| 31 | 0.03 | out of memory | out of memory | not possible |
+| 64 | 0.09 | out of memory | out of memory | not possible |
+
+open-blackfire has not been timed on this yet.
+
+- Zulehner and Wille, QuIDDPro, ProjectQ, QX: Table I of [advanced](#advanced).
+
+### Fourier transform of a basis state: 1,000,000 samples, without the circuit
+
+| Qubits | Hillmich and others, diagrams, floating point | Hillmich and others, vectors, floating point |
+| ---: | ---: | ---: |
+| 16 | 0.22 | 0.12 |
+| 32 | 0.43 | out of memory |
+| 48 | 0.63 | out of memory |
+
+open-blackfire has not been timed on this yet.
+
+- Hillmich and others, diagrams, Hillmich and others, vectors: Table I of [weak-simulation](#weak-simulation).
+
 ### GHZ states, the order of the gates not known: 1,000 samples
 
 | Qubits | **open-blackfire 0.6.0**, exact, SBCL, run 6 | **open-blackfire 0.8.0**, exact, SBCL, run 8 | Qiskit MPS, floating point | MIMIQ MPS, floating point | Quimb MPS, floating point | QMatchaTea MPS, floating point |
@@ -500,4 +532,24 @@ B. Seron and A. Restivo, *BosonSampling.jl: A Julia package for quantum multi-ph
 - Machine: Apple M1, 3.2 GHz.
 - Threads: not stated for every figure.
 - Read from the graph, by the positions of its marks, to about 10 %. The number of modes is not given; the axis says matrix size.
+
+### advanced
+
+A. Zulehner and R. Wille, *Advanced Simulation of Quantum Computations*, https://arxiv.org/abs/1707.00865.
+
+- Read: arXiv v3 of 2018-06-06, on 2026-12-27.
+- Published: IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems 38(5), 2019, doi 10.1109/TCAD.2018.2834427; not compared with the arXiv version.
+- Machine: 4 cores, 3.8 GHz.
+- Threads: not stated for every figure.
+- Each time is that of the whole run, from the start of the program to its end, from a basis state that was drawn. The circuit has a Hadamard for each qubit and a controlled phase for each pair, n(n+1)/2 gates in all, and the paper does not say in which order the qubits stand. The authors' decision diagrams and QuIDDPro use one core, and the others may use more. The decision diagrams have floating-point numbers of 200 binary digits. The table has times of LIQUi|> too, up to 23 qubits, which are longer than those of ProjectQ at every size.
+
+### weak-simulation
+
+S. Hillmich, I. L. Markov and R. Wille, *Just Like the Real Thing: Fast Weak Simulation of Quantum Computation*, https://arxiv.org/abs/2007.15285.
+
+- Read: arXiv v1 of 2020-07-30, on 2026-12-27.
+- Published: DAC 2020, doi 10.1109/DAC18072.2020.9218555; not compared with the arXiv version.
+- Machine: Intel Core i7-7700K, 4.2 GHz.
+- Threads: not stated for every figure.
+- Each time is that of drawing a million samples from a state that had been worked out before, in CPU seconds. For vectors it includes the sums of the probabilities. The paper does not say from which state the Fourier transform started. From |0...0> its result would have the same amplitude everywhere, and samples of it would take less time here.
 

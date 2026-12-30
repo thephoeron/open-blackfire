@@ -20,7 +20,7 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 - π, the cosine and the sine in whole numbers, with bounds on their errors, so every Lisp finds the same
   turn.
 - The Fourier transform in the benchmark, on 18 to 64 qubits, beside published times.
-- 18 tests of angles and 22 deliberate breaks. The tests use COMPUTABLE-REALS as one more reference, on
+- 18 tests of angles, 3 of the benchmark and 22 deliberate breaks. The tests use COMPUTABLE-REALS as one more reference, on
   the Lisps where it runs. The library doesn't depend on it.
 
 ### Changed
