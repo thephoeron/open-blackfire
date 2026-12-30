@@ -183,7 +183,7 @@ tell them apart:
 
 The second value is the sum of the squared differences between the means of products of Pauli matrices
 that the samples show and those in the state, and the third the most that the sum may be. The state can
-have √2 in it. The test looks at all entries of the density matrix, so it is for few qubits.
+have √2 in it. The test looks at all entries of the density matrix, so it takes 12 qubits at most.
 
 ## Estimate a state
 

@@ -313,30 +313,32 @@ density MATRIX. PLUS, MINUS and TIMES are the functions for its entries."
                                            (funcall times (%product-phase x z) (svref true z)))))
                   (setf sum (funcall plus sum (funcall times difference difference))))))))))))
 
-(defun %check-agreement (hyperlattice samples chance)
-  "The SEEN-MEANS of SAMPLES. Signal an error when they don't fit HYPERLATTICE, or when CHANCE is none."
+(defconstant +most-qubits+ 12
+  "The most qubits whose density matrix AGREES-P looks at. It has 4^12 entries then.")
+
+(defun %agreement (hyperlattice samples chance plus minus times at-most-p)
+  "The values of AGREES-P. PLUS, MINUS, TIMES and AT-MOST-P are the functions for the entries of the density
+matrix. Signal an error when SAMPLES don't fit HYPERLATTICE, or are of too many qubits, or when CHANCE is none."
   (%check-chance chance)
-  (let ((means (%seen-means samples))
-        (dimension (array-dimension (density-matrix hyperlattice) 0)))
+  (when (> (%samples-qubits samples) +most-qubits+)
+    (%refuse samples "this looks at the whole density matrix, of ~D qubits at most" +most-qubits+))
+  (let ((dimension (reduce #'* (factor-dimensions hyperlattice)))
+        (means (%seen-means samples)))
     (unless (= dimension (%means-dimension means))
       (%refuse samples "they are of ~D qubit~:P, and the state has the dimension ~D"
                (%samples-qubits samples) dimension))
-    means))
+    (let ((sum (%squared-differences (density-matrix hyperlattice) means plus minus times))
+          (bound (%statistical-square (%means-spread means) chance)))
+      (values (funcall at-most-p sum bound) sum bound))))
 
 (defmethod agrees-p ((state projection-quantum-hyperlattice) (samples state-samples) chance)
   "The entries of the density matrix are complex rationals."
-  (let* ((means (%check-agreement state samples chance))
-         (sum (%squared-differences (density-matrix state) means #'+ #'- #'*))
-         (bound (%statistical-square (%means-spread means) chance)))
-    (values (<= sum bound) sum bound)))
+  (%agreement state samples chance #'+ #'- #'* #'<=))
 
 (defmethod agrees-p ((state root-two-quantum-hyperlattice) (samples state-samples) chance)
   "The entries of the density matrix can have the root of 2 in them."
-  (let* ((means (%check-agreement state samples chance))
-         (sum (%squared-differences (density-matrix state) means
-                                    #'exact-sum #'exact-difference #'exact-product))
-         (bound (%statistical-square (%means-spread means) chance)))
-    (values (not (exact-less-p bound sum)) sum bound)))
+  (%agreement state samples chance #'exact-sum #'exact-difference #'exact-product
+              (lambda (sum bound) (not (exact-less-p bound sum)))))
 
 (defun %reordered (samples order)
   "SAMPLES with the qubits in the order of the list ORDER."

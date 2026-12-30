@@ -215,7 +215,9 @@ rational."
                                                                 (list (cons (make-array 64 :element-type 'bit) 1)))))))
     (multiple-value-bind (axes number) (unseen-axes samples :limit 1)
       (expect-equal (list (append (make-list 63 :initial-element :x) '(:y))) axes)
-      (expect-equal (1- (expt 3 64)) number))))
+      (expect-equal (1- (expt 3 64)) number))
+    (expect-signals operation-error (blackfire/samples:agrees-p (make-register 64) samples 1/20))
+    (expect-signals undetermined-state (sampled-register samples))))
 
 (deftest means-are-those-of-pauli-matrices
     (:suite sample-checks :trials 150 :evidence (:max-failure-rate 1/20)

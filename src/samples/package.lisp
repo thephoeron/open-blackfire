@@ -32,6 +32,7 @@
                 #:exact-less-p
                 #:exact-product
                 #:exact-sum
+                #:factor-dimensions
                 #:make-projection-hyperlattice
                 #:make-projection-quantum-hyperlattice
                 #:projection-quantum-hyperlattice
