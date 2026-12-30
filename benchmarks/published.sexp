@@ -210,10 +210,10 @@
  :from :advanced :place "Table I"
  :times ((18 0.27) (20 1.59) (21 3.63) (22 8.06) (23 15.06) (24 31.66) (26 139.23) (29 1270.03)
          (30 "not possible") (31 "not possible") (64 "not possible")))
-(:circuit :fourier :task :million-samples :simulator "Hillmich and others, diagrams"
+(:circuit :fourier :task :million-samples :simulator "Hillmich et al., diagrams"
  :numbers :floating-point :threads nil :from :weak-simulation :place "Table I"
  :times ((16 0.22) (32 0.43) (48 0.63)))
-(:circuit :fourier :task :million-samples :simulator "Hillmich and others, vectors"
+(:circuit :fourier :task :million-samples :simulator "Hillmich et al., vectors"
  :numbers :floating-point :threads nil :from :weak-simulation :place "Table I"
  :times ((16 0.12) (32 "out of memory") (48 "out of memory")))
 

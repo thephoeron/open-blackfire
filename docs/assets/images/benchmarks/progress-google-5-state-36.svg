@@ -32,6 +32,6 @@
 <circle cx="270" cy="158" r="5" fill="#0578e7"/>
 <circle cx="306" cy="155" r="5" fill="#0578e7"/>
 <text x="240" y="163" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">33 ms</text>
-<text x="306" y="175" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">39 ms</text>
+<text x="306" y="175" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">40 ms</text>
 </g>
 </svg>

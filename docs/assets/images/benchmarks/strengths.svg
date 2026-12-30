@@ -89,13 +89,13 @@
 <circle cx="24" cy="38" r="5" fill="#0578e7"/>
 </g>
 <g class="m-sliqsim">
-<circle cx="207" cy="38" r="5" fill="#cd5400"/>
+<circle cx="212" cy="38" r="5" fill="#cd5400"/>
 </g>
 <g class="m-feynmandd">
-<circle cx="105" cy="38" r="5" fill="#e11f97"/>
+<circle cx="110" cy="38" r="5" fill="#e11f97"/>
 </g>
 <g class="m-ddsim">
-<circle cx="171" cy="38" r="4" fill="none" stroke="#038d25" stroke-width="2"/>
+<circle cx="176" cy="38" r="4" fill="none" stroke="#038d25" stroke-width="2"/>
 </g>
 <text x="8" y="81" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Bernstein-Vazirani, 1,000 qubits, one amplitude</text>
 <g class="m-openblackfire">
@@ -103,28 +103,28 @@
 <text x="18" y="117" font-size="12" text-anchor="start" fill="#797979">open-blackfire</text>
 </g>
 <g class="m-feynmandd">
-<circle cx="118" cy="113" r="3" fill="#e11f97"/>
-<text x="125" y="117" font-size="12" text-anchor="start" fill="#797979">FeynmanDD</text>
+<circle cx="117" cy="113" r="3" fill="#e11f97"/>
+<text x="124" y="117" font-size="12" text-anchor="start" fill="#797979">FeynmanDD</text>
 </g>
 <g class="m-ddsim">
-<circle cx="203" cy="113" r="3" fill="#038d25"/>
-<text x="210" y="117" font-size="12" text-anchor="start" fill="#797979">DDSIM</text>
+<circle cx="202" cy="113" r="3" fill="#038d25"/>
+<text x="209" y="117" font-size="12" text-anchor="start" fill="#797979">DDSIM</text>
 </g>
 <g class="m-sliqsim">
-<circle cx="332" cy="113" r="3" fill="#cd5400"/>
-<text x="339" y="117" font-size="12" text-anchor="start" fill="#797979">SliQSim</text>
+<circle cx="320" cy="113" r="3" fill="#cd5400"/>
+<text x="327" y="117" font-size="12" text-anchor="start" fill="#797979">SliQSim</text>
 </g>
 <g class="m-openblackfire">
 <circle cx="24" cy="96" r="5" fill="#0578e7"/>
 </g>
 <g class="m-sliqsim">
-<circle cx="358" cy="96" r="5" fill="#cd5400"/>
+<circle cx="346" cy="96" r="5" fill="#cd5400"/>
 </g>
 <g class="m-feynmandd">
-<circle cx="154" cy="96" r="5" fill="#e11f97"/>
+<circle cx="141" cy="96" r="5" fill="#e11f97"/>
 </g>
 <g class="m-ddsim">
-<circle cx="167" cy="96" r="4" fill="none" stroke="#038d25" stroke-width="2"/>
+<circle cx="154" cy="96" r="4" fill="none" stroke="#038d25" stroke-width="2"/>
 </g>
 <text x="8" y="139" font-size="12" text-anchor="start" font-weight="700" fill="#797979">GHZ, 1,000 qubits, the state</text>
 <g class="m-openblackfire">
@@ -132,21 +132,21 @@
 <text x="18" y="175" font-size="12" text-anchor="start" fill="#797979">open-blackfire</text>
 </g>
 <g class="m-ddsim">
-<circle cx="195" cy="171" r="3" fill="#038d25"/>
-<text x="202" y="175" font-size="12" text-anchor="start" fill="#797979">DDSIM</text>
+<circle cx="198" cy="171" r="3" fill="#038d25"/>
+<text x="205" y="175" font-size="12" text-anchor="start" fill="#797979">DDSIM</text>
 </g>
 <g class="m-sliqsim">
-<circle cx="256" cy="171" r="3" fill="#cd5400"/>
-<text x="263" y="175" font-size="12" text-anchor="start" fill="#797979">SliQSim</text>
+<circle cx="259" cy="171" r="3" fill="#cd5400"/>
+<text x="266" y="175" font-size="12" text-anchor="start" fill="#797979">SliQSim</text>
 </g>
 <g class="m-openblackfire">
 <circle cx="24" cy="154" r="5" fill="#0578e7"/>
 </g>
 <g class="m-sliqsim">
-<circle cx="223" cy="154" r="5" fill="#cd5400"/>
+<circle cx="226" cy="154" r="5" fill="#cd5400"/>
 </g>
 <g class="m-ddsim">
-<circle cx="219" cy="154" r="4" fill="none" stroke="#038d25" stroke-width="2"/>
+<circle cx="222" cy="154" r="4" fill="none" stroke="#038d25" stroke-width="2"/>
 </g>
 <text x="8" y="197" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Bernstein-Vazirani, 1,000 qubits, the state</text>
 <g class="m-openblackfire">
@@ -154,14 +154,14 @@
 <text x="18" y="233" font-size="12" text-anchor="start" fill="#797979">open-blackfire</text>
 </g>
 <g class="m-sliqsim">
-<circle cx="344" cy="229" r="3" fill="#cd5400"/>
-<text x="351" y="233" font-size="12" text-anchor="start" fill="#797979">SliQSim</text>
+<circle cx="337" cy="229" r="3" fill="#cd5400"/>
+<text x="344" y="233" font-size="12" text-anchor="start" fill="#797979">SliQSim</text>
 </g>
 <g class="m-openblackfire">
 <circle cx="24" cy="212" r="5" fill="#0578e7"/>
 </g>
 <g class="m-sliqsim">
-<circle cx="370" cy="212" r="5" fill="#cd5400"/>
+<circle cx="363" cy="212" r="5" fill="#cd5400"/>
 </g>
 <text x="8" y="255" font-size="12" text-anchor="start" font-weight="700" fill="#797979">GHZ, 1,000 qubits, one sample</text>
 <g class="m-openblackfire">
@@ -188,16 +188,16 @@
 <circle cx="24" cy="270" r="5" fill="#0578e7"/>
 </g>
 <g class="m-sliqsim">
-<circle cx="202" cy="270" r="5" fill="#cd5400"/>
+<circle cx="198" cy="270" r="5" fill="#cd5400"/>
 </g>
 <g class="m-feynmandd">
-<circle cx="149" cy="270" r="5" fill="#e11f97"/>
+<circle cx="145" cy="270" r="5" fill="#e11f97"/>
 </g>
 <g class="m-ddsim">
-<circle cx="161" cy="270" r="4" fill="none" stroke="#038d25" stroke-width="2"/>
+<circle cx="157" cy="270" r="4" fill="none" stroke="#038d25" stroke-width="2"/>
 </g>
 <g class="m-wcflobdd">
-<circle cx="113" cy="270" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="109" cy="270" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
 </g>
 <text x="8" y="313" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Bernstein-Vazirani, 1,000 qubits, one sample</text>
 <g class="m-openblackfire">
@@ -213,20 +213,20 @@
 <text x="212" y="349" font-size="12" text-anchor="start" fill="#797979">FeynmanDD</text>
 </g>
 <g class="m-sliqsim">
-<circle cx="326" cy="345" r="3" fill="#cd5400"/>
-<text x="333" y="349" font-size="12" text-anchor="start" fill="#797979">SliQSim</text>
+<circle cx="318" cy="345" r="3" fill="#cd5400"/>
+<text x="325" y="349" font-size="12" text-anchor="start" fill="#797979">SliQSim</text>
 </g>
 <g class="m-openblackfire">
 <circle cx="24" cy="328" r="5" fill="#0578e7"/>
 </g>
 <g class="m-sliqsim">
-<circle cx="352" cy="328" r="5" fill="#cd5400"/>
+<circle cx="344" cy="328" r="5" fill="#cd5400"/>
 </g>
 <g class="m-feynmandd">
-<circle cx="171" cy="328" r="5" fill="#e11f97"/>
+<circle cx="163" cy="328" r="5" fill="#e11f97"/>
 </g>
 <g class="m-wcflobdd">
-<circle cx="148" cy="328" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="140" cy="328" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
 </g>
 <text x="8" y="371" font-size="12" text-anchor="start" font-weight="700" fill="#797979">GHZ, 100 qubits, 1,000 samples</text>
 <g class="m-openblackfire">
@@ -253,16 +253,16 @@
 <circle cx="24" cy="386" r="5" fill="#0578e7"/>
 </g>
 <g class="m-qiskitmps">
-<circle cx="150" cy="386" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="147" cy="386" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
 </g>
 <g class="m-mimiqmps">
-<circle cx="88" cy="386" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="85" cy="386" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
 </g>
 <g class="m-quimbmps">
-<circle cx="365" cy="386" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="362" cy="386" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
 </g>
 <g class="m-qmatchateamps">
-<circle cx="312" cy="386" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="309" cy="386" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
 </g>
 <text x="8" y="429" font-size="12" text-anchor="start" font-weight="700" fill="#797979">GHZ, 64 qubits, 30,000 noisy runs</text>
 <g class="m-ddsimstochastic">
@@ -282,7 +282,7 @@
 <text x="313" y="465" font-size="12" text-anchor="start" fill="#797979">Atos QLM</text>
 </g>
 <g class="m-openblackfire">
-<circle cx="25" cy="444" r="5" fill="#0578e7"/>
+<circle cx="29" cy="444" r="5" fill="#0578e7"/>
 </g>
 <g class="m-qiskit">
 <polygon points="259,438 265,449 253,449" fill="#795ffe"/>
@@ -307,7 +307,7 @@
 <text x="448" y="523" font-size="12" text-anchor="start" fill="#797979">DDSIM</text>
 </g>
 <g class="m-openblackfire">
-<circle cx="46" cy="502" r="5" fill="#0578e7"/>
+<circle cx="63" cy="502" r="5" fill="#0578e7"/>
 </g>
 <g class="m-ddsim">
 <polygon points="465,496 471,507 459,507" fill="#038d25"/>
@@ -321,8 +321,8 @@
 <text x="18" y="581" font-size="12" text-anchor="start" fill="#797979">open-blackfire</text>
 </g>
 <g class="m-feynmandd">
-<circle cx="134" cy="577" r="3" fill="#e11f97"/>
-<text x="141" y="581" font-size="12" text-anchor="start" fill="#797979">FeynmanDD</text>
+<circle cx="132" cy="577" r="3" fill="#e11f97"/>
+<text x="139" y="581" font-size="12" text-anchor="start" fill="#797979">FeynmanDD</text>
 </g>
 <g class="m-ddsim">
 <circle cx="360" cy="577" r="3" fill="#038d25"/>
@@ -336,13 +336,13 @@
 <circle cx="24" cy="560" r="5" fill="#0578e7"/>
 </g>
 <g class="m-ddsim">
-<polygon points="422,554 428,565 416,565" fill="#038d25"/>
+<polygon points="420,554 426,565 414,565" fill="#038d25"/>
 </g>
 <g class="m-wcflobdd">
-<polygon points="422,554 428,565 416,565" fill="#795ffe"/>
+<polygon points="420,554 426,565 414,565" fill="#795ffe"/>
 </g>
 <g class="m-feynmandd">
-<circle cx="170" cy="560" r="5" fill="#e11f97"/>
+<circle cx="168" cy="560" r="5" fill="#e11f97"/>
 </g>
 <text x="8" y="603" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Fourier transform, 64 qubits, the state</text>
 <g class="m-zulehnerandwille">
@@ -354,24 +354,24 @@
 <text x="152" y="639" font-size="12" text-anchor="start" fill="#797979">open-blackfire</text>
 </g>
 <g class="m-openblackfire">
-<circle cx="61" cy="618" r="5" fill="#0578e7"/>
+<circle cx="73" cy="618" r="5" fill="#0578e7"/>
 </g>
 <g class="m-zulehnerandwille">
 <circle cx="24" cy="618" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
 </g>
 <text x="8" y="661" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Fourier transform, 48 qubits, 1,000,000 samples</text>
-<g class="m-hillmichandothersdiagrams">
+<g class="m-hillmichetaldiagrams">
 <circle cx="11" cy="693" r="3" fill="#795ffe"/>
-<text x="18" y="697" font-size="12" text-anchor="start" fill="#797979">Hillmich and others, diagrams</text>
+<text x="18" y="697" font-size="12" text-anchor="start" fill="#797979">Hillmich et al., diagrams</text>
 </g>
 <g class="m-openblackfire">
-<circle cx="319" cy="693" r="3" fill="#0578e7"/>
-<text x="326" y="697" font-size="12" text-anchor="start" fill="#797979">open-blackfire</text>
+<circle cx="313" cy="693" r="3" fill="#0578e7"/>
+<text x="320" y="697" font-size="12" text-anchor="start" fill="#797979">open-blackfire</text>
 </g>
 <g class="m-openblackfire">
-<circle cx="366" cy="676" r="4" fill="none" stroke="#0578e7" stroke-width="2"/>
+<circle cx="360" cy="676" r="4" fill="none" stroke="#0578e7" stroke-width="2"/>
 </g>
-<g class="m-hillmichandothersdiagrams">
+<g class="m-hillmichetaldiagrams">
 <circle cx="24" cy="676" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
 </g>
 <text x="8" y="719" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Google, 5 cycles, 36 qubits, the state</text>
@@ -384,14 +384,14 @@
 <text x="124" y="755" font-size="12" text-anchor="start" fill="#797979">DDSIM</text>
 </g>
 <g class="m-sliqsim">
-<circle cx="211" cy="751" r="3" fill="#cd5400"/>
-<text x="218" y="755" font-size="12" text-anchor="start" fill="#797979">SliQSim</text>
+<circle cx="210" cy="751" r="3" fill="#cd5400"/>
+<text x="217" y="755" font-size="12" text-anchor="start" fill="#797979">SliQSim</text>
 </g>
 <g class="m-openblackfire">
 <circle cx="24" cy="734" r="5" fill="#0578e7"/>
 </g>
 <g class="m-sliqsim">
-<circle cx="237" cy="734" r="5" fill="#cd5400"/>
+<circle cx="236" cy="734" r="5" fill="#cd5400"/>
 </g>
 <g class="m-ddsim">
 <circle cx="112" cy="734" r="4" fill="none" stroke="#038d25" stroke-width="2"/>
@@ -414,7 +414,7 @@
 <text x="332" y="813" font-size="12" text-anchor="start" fill="#797979">SliQSim</text>
 </g>
 <g class="m-openblackfire">
-<circle cx="118" cy="792" r="5" fill="#0578e7"/>
+<circle cx="123" cy="792" r="5" fill="#0578e7"/>
 </g>
 <g class="m-ddsim">
 <circle cx="277" cy="792" r="4" fill="none" stroke="#038d25" stroke-width="2"/>
@@ -450,16 +450,16 @@
 <circle cx="24" cy="850" r="5" fill="#0578e7"/>
 </g>
 <g class="m-ddsim">
-<circle cx="137" cy="850" r="4" fill="none" stroke="#038d25" stroke-width="2"/>
+<circle cx="135" cy="850" r="4" fill="none" stroke="#038d25" stroke-width="2"/>
 </g>
 <g class="m-sliqsim">
-<circle cx="216" cy="850" r="5" fill="#cd5400"/>
+<circle cx="213" cy="850" r="5" fill="#cd5400"/>
 </g>
 <g class="m-wcflobdd">
-<polygon points="265,844 271,855 259,855" fill="#795ffe"/>
+<polygon points="263,844 269,855 257,855" fill="#795ffe"/>
 </g>
 <g class="m-feynmandd">
-<circle cx="114" cy="850" r="5" fill="#e11f97"/>
+<circle cx="111" cy="850" r="5" fill="#e11f97"/>
 </g>
 <text x="8" y="893" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Boson sampling, 20 photons, one sample</text>
 <g class="m-perceval">
@@ -475,7 +475,7 @@
 <text x="212" y="929" font-size="12" text-anchor="start" fill="#797979">cl-photonic</text>
 </g>
 <g class="m-openblackfire">
-<circle cx="51" cy="908" r="5" fill="#0578e7"/>
+<circle cx="47" cy="908" r="5" fill="#0578e7"/>
 </g>
 <g class="m-bosonsamplingjl">
 <circle cx="41" cy="908" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>

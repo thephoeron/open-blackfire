@@ -14,14 +14,14 @@
 <text x="270" y="200" font-size="12" text-anchor="middle" fill="#797979">0.8.0</text>
 <text x="306" y="200" font-size="12" text-anchor="middle" fill="#797979">0.9.0</text>
 <g class="m-openblackfire">
-<polyline points="128,97 163,93 199,98 235,95 270,100 306,105" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="128,97 163,93 199,98 235,95 270,100 306,99" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="128" cy="97" r="5" fill="#0578e7"/>
 <circle cx="163" cy="93" r="5" fill="#0578e7"/>
 <circle cx="199" cy="98" r="5" fill="#0578e7"/>
 <circle cx="235" cy="95" r="5" fill="#0578e7"/>
 <circle cx="270" cy="100" r="5" fill="#0578e7"/>
-<circle cx="306" cy="105" r="5" fill="#0578e7"/>
+<circle cx="306" cy="99" r="5" fill="#0578e7"/>
 <text x="128" y="86" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">0.97 s</text>
-<text x="306" y="125" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">0.78 s</text>
+<text x="306" y="88" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">0.93 s</text>
 </g>
 </svg>

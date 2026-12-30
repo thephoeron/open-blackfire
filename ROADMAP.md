@@ -475,7 +475,7 @@ of π, is replaced by the simplest such turn within a tolerance. An angle given 
 and so does a multiple of π/4.
 
 - *A turn back is the opposite turn.* The turn for −A is that for A with its sign changed, so one
-  after the other is nothing at all. In a trial where they differed by a hair, a Fourier transform on 64
+  after the other changes nothing. In a trial where they differed slightly, a Fourier transform on 64
   qubits and its inverse ran for more than 40 s and not 2, since the cuts that should vanish stayed.
 - *With a control the length shows,* so there it is the simplest turn whose cos(A/2) is rational too.
 - *The turn is found in whole numbers.* π is worked out by F. Bellard's series of 1997, and the cosine and

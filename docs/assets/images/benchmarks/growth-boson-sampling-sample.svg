@@ -14,12 +14,12 @@
 <text x="316" y="232" font-size="12" text-anchor="middle" fill="#797979">25</text>
 <text x="199" y="250" font-size="12" text-anchor="middle" fill="#797979">photons</text>
 <g class="m-openblackfire">
-<polyline points="82,198 183,169 242,130 284,84 316,36" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="82,198 183,168 242,130 284,86 316,40" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="82" cy="198" r="5" fill="#0578e7"/>
-<circle cx="183" cy="169" r="5" fill="#0578e7"/>
+<circle cx="183" cy="168" r="5" fill="#0578e7"/>
 <circle cx="242" cy="130" r="5" fill="#0578e7"/>
-<circle cx="284" cy="84" r="5" fill="#0578e7"/>
-<circle cx="316" cy="36" r="5" fill="#0578e7"/>
+<circle cx="284" cy="86" r="5" fill="#0578e7"/>
+<circle cx="316" cy="40" r="5" fill="#0578e7"/>
 </g>
 <g class="m-openblackfire">
 <polyline points="82,195 183,164 242,124 284,80 316,33" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round"/>
@@ -47,13 +47,13 @@
 <polyline points="324,33 334,33 340,33" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="344" y="37" font-size="12" text-anchor="start" fill="#797979">ours, 0.5.0</text>
 </g>
-<g class="m-openblackfire">
-<polyline points="324,36 334,48 340,48" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="344" y="52" font-size="12" text-anchor="start" fill="#797979">cl-photonic 0.8.0</text>
-</g>
 <g class="m-bosonsamplingjl">
-<polyline points="324,39 334,63 340,63" fill="none" stroke="#795ffe" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="344" y="67" font-size="12" text-anchor="start" fill="#797979">BosonSampling.jl</text>
+<polyline points="324,39 334,48 340,48" fill="none" stroke="#795ffe" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="52" font-size="12" text-anchor="start" fill="#797979">BosonSampling.jl</text>
+</g>
+<g class="m-openblackfire">
+<polyline points="324,40 334,63 340,63" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="67" font-size="12" text-anchor="start" fill="#797979">cl-photonic 0.8.0</text>
 </g>
 <g class="m-perceval">
 <polyline points="324,48 334,78 340,78" fill="none" stroke="#795ffe" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>

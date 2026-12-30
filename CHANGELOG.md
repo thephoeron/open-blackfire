@@ -19,9 +19,12 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
   that its caller has rounded.
 - π, the cosine and the sine in whole numbers, with bounds on their errors, so every Lisp finds the same
   turn.
-- The Fourier transform in the benchmark, on 18 to 64 qubits, beside published times.
-- 18 tests of angles, one of the photonic back end, 3 of the benchmark and 22 deliberate breaks. The tests use COMPUTABLE-REALS as one more reference, on
-  the Lisps where it runs. The library doesn't depend on it.
+- The Fourier transform in the benchmark, on 18 to 64 qubits, and samples of its result, both beside
+  published times. The transform takes 2 to 6 times as long as with decision diagrams, and samples are far
+  slower than theirs: 3.7 s and 0.22 s for a million on 16 qubits, 18,000 s and 0.63 s on 48.
+- 18 tests of angles, one of the photonic back end, 3 of the benchmark and 22 deliberate breaks. The
+  tests use COMPUTABLE-REALS as one more reference, on the Lisps where it runs. The library doesn't
+  depend on it.
 
 ### Changed
 

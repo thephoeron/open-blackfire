@@ -178,25 +178,33 @@ sbcl --dynamic-space-size 4GB --non-interactive --no-userinit --load benchmarks/
 These are from SBCL, on one thread of a 2.3 GHz Xeon, or a 2.1 GHz one for 0.5.0. The published
 ones are from other machines, so a factor below 4 says little.
 
-| Circuit | Version 0.8.0 | 0.5.0 | Published |
+| Circuit | Version 0.9.0 | 0.5.0 | Published |
 | --- | ---: | ---: | --- |
-| Bernstein-Vazirani, 1,000 qubits, and one probability | 0.004 s | 1.0 s | FeynmanDD 0.2 s, DDSIM 0.3 s, SliQSim 104.6 s |
+| Bernstein-Vazirani, 1,000 qubits, and one probability | 0.006 s | 1.0 s | FeynmanDD 0.2 s, DDSIM 0.3 s, SliQSim 104.6 s |
 | GHZ, 1,000 qubits, and one probability | 0.003 s | 1.6 s | FeynmanDD 0.04 s, DDSIM 0.3 s, SliQSim 0.9 s |
-| GHZ, 10,000 qubits, and one probability | 0.03 s | not run | FeynmanDD 6.2 s, SliQSim 74.9 s, DDSIM 142.1 s |
-| GHZ, 100 qubits, 1,000 samples | 0.0004 s | 22 s | tensor trains, on 12 threads: MIMIQ 0.003 s, Qiskit 0.02 s, QMatchaTea 2.82 s, Quimb 14.34 s |
+| GHZ, 10,000 qubits, and one probability | 0.05 s | not run | FeynmanDD 6.2 s, SliQSim 74.9 s, DDSIM 142.1 s |
+| GHZ, 100 qubits, 1,000 samples | 0.0005 s | 22 s | tensor trains, on 12 threads: MIMIQ 0.003 s, Qiskit 0.02 s, QMatchaTea 2.82 s, Quimb 14.34 s |
 | GHZ, 21 qubits, 30,000 noisy runs | 0.2 s | 150 s | stochastic DDSIM 0.58 s, on several cores; Atos QLM 22 s; Qiskit 1,076 s |
-| GHZ, 64 qubits, 30,000 noisy runs | 2.1 s | 1,200 s | stochastic DDSIM 2.72 s, on several cores; Qiskit and Atos QLM more than 3600 s |
-| Linear networks of FeynmanDD's paper, 40 qubits, and one probability | 0.011 s | not run | FeynmanDD 0.005 s, DDSIM more than 3600 s |
-| The same, one sample | 0.016 s | not run | FeynmanDD 1.6 s, DDSIM and WCFLOBDD more than 3600 s |
+| GHZ, 64 qubits, 30,000 noisy runs | 3.2 s | 1,200 s | stochastic DDSIM 2.72 s, on several cores; Qiskit and Atos QLM more than 3600 s |
+| Linear networks of FeynmanDD's paper, 40 qubits, and one probability | 0.017 s | not run | FeynmanDD 0.005 s, DDSIM more than 3600 s |
+| The same, one sample | 0.020 s | not run | FeynmanDD 1.6 s, DDSIM and WCFLOBDD more than 3600 s |
 | Google's random circuits, with T, 36 qubits, 5 cycles | 0.04 s | no T | DDSIM 0.58 s, SliQSim 26 s |
-| The same, 90 qubits | 2.7 s | no T | SliQSim more than 7200 s; DDSIM out of memory, or more than 7200 s |
-| The same, 20 qubits, 10 cycles, and one probability | 0.5 s | no T | FeynmanDD 0.03 s, DDSIM 68 s, SliQSim 667 s |
+| The same, 90 qubits | 3.1 s | no T | SliQSim more than 7200 s; DDSIM out of memory, or more than 7200 s |
+| The same, 20 qubits, 10 cycles, and one probability | 0.6 s | no T | FeynmanDD 0.03 s, DDSIM 68 s, SliQSim 667 s |
 | The same, one sample | 2.4 s | no T | FeynmanDD 35 s, DDSIM 72 s, SliQSim 786 s, WCFLOBDD more than 3600 s |
+| Fourier transform of a basis state, 64 qubits | 0.4 s | no such angles | Zulehner and Wille's decision diagrams 0.09 s; ProjectQ and QuIDDPro out of memory |
+| A million samples of its result, 16 qubits | 3.7 s | no such angles | Hillmich and others, with decision diagrams 0.22 s, with vectors 0.12 s |
+| The same, 48 qubits | 18,000 s, from 1,000 samples | no such angles | with decision diagrams 0.63 s, with vectors out of memory |
 
-All of the register's results are exact. The papers of the circuits with samples and with noise
-don't give the order of their gates, so theirs may differ from ours. These circuits have a lot of
-structure. Circuits without it stay hard: 20 gates for each qubit, with turns among them, take
-seconds on 9 qubits.
+The older circuits take as long as in 0.8.0: the same code timed twice differed by up to a factor of 1.9,
+and no difference between the versions is larger. The register is far behind on samples of a Fourier
+transform.
+
+All of the register's results are exact, but for the Fourier transform: its angles are within
+10⁻¹⁰ radians, and on 64 qubits no probability is off by more than 10⁻⁷. The papers of the
+circuits with samples and with noise don't give the order of their gates, so theirs may differ from ours.
+These circuits have a lot of structure. Circuits without it stay hard: 20 gates for each qubit, with
+turns among them, take seconds on 9 qubits.
 
 ## Running the Tests
 
@@ -266,20 +274,22 @@ on Windows. The tests run only when Lisp source (`*.lisp`, `*.asd`) or the CI it
 commit on the branch whose run passed with the tests of SBCL on Linux run;
 otherwise every job finishes as skipped, which GitHub counts as passed. A
 newer commit on a pull request cancels the run still going for an older
-one. Results of version 0.8.0 (2026-12-26), where no other is named:
+one. Results of version 0.9.0 (2026-12-30), where no other is named:
 
 | Implementation | Version | Result |
 |----------------|---------|--------|
-| SBCL | 2.6.11 (sbcl.org binary release) | passes: core 96 tests, 8513 trials; photonic 17 tests, 1411 trials; benchmark 40 tests, 1499 trials |
-| Clozure CL | 1.14 (binary release) | passes: core 96 tests, 8513 trials; photonic 17 tests, 1411 trials; benchmark 40 tests, 1499 trials |
-| ECL | 21.2.1 (Ubuntu's package; ECL publishes no Linux binaries) | passes: core 96 tests, 8513 trials; photonic 17 tests, 1411 trials; benchmark 40 tests, 1499 trials |
-| ABCL | 1.9.2 (abcl.org binary release) | passes: core 96 tests, 8513 trials; photonic 17 tests, 1411 trials; benchmark 40 tests, 1499 trials |
-| Clasp | 3.0.1-432-g90f0ff882 (the developers' nightly Ubuntu 24.04 package) | passes: core 96 tests, 8513 trials; photonic 17 tests, 1411 trials; benchmark 40 tests, 1499 trials |
-| CLISP | 2.49.93+ (Ubuntu's package 1:2.49.20210628.gitde01f0f-3.1build3) | passes: core 96 tests, 8513 trials; photonic 17 tests, 1411 trials; benchmark 40 tests, 1499 trials |
-| CMUCL | 21f (common-lisp.net binary release) | passes: core 96 tests, 8513 trials; photonic 17 tests, 1411 trials; benchmark 40 tests, 1499 trials |
-| SBCL on macOS | 2.6.11 (Homebrew), macOS 26.7.3 arm64 | passes: core 96 tests, 8513 trials; photonic 17 tests, 1411 trials; benchmark 40 tests, 1499 trials |
-| SBCL on Windows | 2.6.11 (sbcl.org installer), Windows Server 2025 x86-64, files with CR LF | passes: core 96 tests, 8513 trials; photonic 17 tests, 1411 trials; benchmark 40 tests, 1499 trials |
+| SBCL | 2.6.11 (sbcl.org binary release) | passes: core 114 tests, 11973 trials; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
+| Clozure CL | 1.14 (binary release) | passes: core 114 tests, 11972 trials, one of the tests skipped; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
+| ECL | 21.2.1 (Ubuntu's package; ECL publishes no Linux binaries) | passes: core 114 tests, 11972 trials, one of the tests skipped; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
+| ABCL | 1.9.2 (abcl.org binary release) | passes: core 114 tests, 11973 trials; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
+| Clasp | 3.0.1-432-g90f0ff882 (the developers' nightly Ubuntu 24.04 package) | passes: core 114 tests, 11972 trials, one of the tests skipped; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
+| CLISP | 2.49.93+ (Ubuntu's package 1:2.49.20210628.gitde01f0f-3.1build3) | passes: core 114 tests, 11972 trials, one of the tests skipped; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
+| CMUCL | 21f (common-lisp.net binary release) | passes: core 114 tests, 11972 trials, one of the tests skipped; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
+| SBCL on macOS | 2.6.11 (Homebrew), macOS 26.7.3 arm64 | version 0.8.0 passes: core 96 tests, 8513 trials; photonic 17 tests, 1411 trials; benchmark 40 tests, 1499 trials (2026-12-26); no machine was free for 0.9.0 |
+| SBCL on Windows | 2.6.11 (sbcl.org installer), Windows Server 2025 x86-64, files with CR LF | passes: core 114 tests, 11973 trials; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
 | LispWorks on Windows | 8.1.2 | version 0.4.0 passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials (2026-12-23); later versions have not been run with it; not in CI, run by the maintainer with `tests/tools/run-tests-lispworks.ps1` |
+
+The test that some skip gives the register an infinite float, which those Lisps don't make.
 
 SBCL on Linux decides whether a CI run passes; each of the other Lisps shows
 its own result. macOS and Windows are optional: CI doesn't wait for them, and
