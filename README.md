@@ -19,15 +19,19 @@ noise](#measurement-and-noise), in the package `blackfire/register`, with
 version 0.0.1 held (see [CHANGELOG.md](./CHANGELOG.md)). The `blackfire` package
 itself exports nothing yet.
 
-What comes next, in this order, with the plan in [ROADMAP.md](./ROADMAP.md):
+What comes next, in the order of [ROADMAP.md](./ROADMAP.md) and with its numbers. The first five
+milestones are built.
 
-1. A specialization of [PROTOCOL-PHI][] on hyperlattice virtual quantum
+6. States built from groups of samples, such as those of the photonic back end, in place of a
+   circuit.
+7. A specialization of [PROTOCOL-PHI][] on hyperlattice virtual quantum
    systems.
-2. A small language for circuits, which runs on such a system and on any other that has methods
+8. A small language for circuits, which runs on such a system and on any other that has methods
    for PROTOCOL-PHI. Its syntax is open.
-3. The `back-ends` module grows: the photonic back end becomes a full
+9. The `back-ends` module grows: the photonic back end becomes a full
    gate-model back end, and an adapter to a proposed stand-alone library for
    IBM's quantum cloud joins it.
+10. A full review of the code, its tests and its documentation.
 
 [HYPERLATTICES]: https://github.com/thephoeron/hyperlattices/
 [PROTOCOL-PHI]: https://github.com/thephoeron/protocol-phi/
