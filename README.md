@@ -12,8 +12,8 @@ Vendor-agnostic Quantum Computing framework for Common Lisp.
 
 ## Status
 
-Version 0.8.0 has the first parts of a hyperlattice virtual quantum system:
-[a register of qubits and its exact gates](#a-register-of-qubits), and [measurement and
+Version 0.9.0 has the first parts of a hyperlattice virtual quantum system:
+[a register of qubits and its gates](#a-register-of-qubits), and [measurement and
 noise](#measurement-and-noise), in the package `blackfire/register`, and
 [a benchmark](#benchmarks) of them. Version 0.1.0 was a clean slate, which removed everything
 version 0.0.1 held (see [CHANGELOG.md](./CHANGELOG.md)). The `blackfire` package
@@ -21,8 +21,7 @@ itself exports nothing yet.
 
 What comes next, in this order, with the plan in [ROADMAP.md](./ROADMAP.md):
 
-1. The rest of the virtual quantum system: turns by any angle, and worked examples of
-   quantum states.
+1. Worked examples of quantum states, on the virtual quantum system.
 2. A specialization of [PROTOCOL-PHI][] on hyperlattice virtual quantum
    systems.
 3. A small language for circuits, which runs on such a system and on any other that has methods
@@ -57,10 +56,21 @@ rationals and √2:
 
 There are 26 gates on one to three qubits, and `(:controlled (0 1) (:y 2))` adds any
 number of controls to one. A gate is an object, made from its matrix by `make-gate`, and one
-method on `find-gate` adds a gate of your own. A turn is given by the tangent of half its angle, a rational:
-`(:rx 0 (:half-tangent 1/3))`. After the gate T a probability is a number such as 1/2 + 1/4 √2,
-still exact. A gate that no exact matrix gives, such as a turn by 1/2 radian, is refused and never
-rounded. States with structure stay small: a GHZ state of 64 qubits
+method on `find-gate` adds a gate of your own. A turn is exact when it is given by the tangent of half
+its angle, as in `(:rx 0 (:half-tangent 1/3))`, or is a multiple of π/4. After the gate T a probability
+is a number such as 1/2 + 1/4 √2, still exact.
+
+Any other angle comes with a tolerance, in radians, and stands for the simplest exact turn within it. The
+register adds up how far off a run can be, and without a tolerance the angle is refused, never rounded:
+
+```lisp
+(defparameter *turned*
+  (run-circuit (make-register 1) '((:ry 0 (:pi 1/3 1/1000000)))))
+(exact-float (aref (density-matrix (register-hyperlattice *turned*)) 1 1))  ; => 0.25000038338795333d0
+(float (register-error-bound *turned*) 1d0)  ; => 4.4269817145448087d-7
+```
+
+States with structure stay small: a GHZ state of 64 qubits
 has no cut above 2.
 
 [The register and its gates](./docs/register.md) documents every name, with examples.
@@ -279,7 +289,7 @@ the tests with it on Windows, by hand.
 
 ## About this release
 
-Version 0.8.0, with the gate T, was prepared by Claude (Anthropic),
+Versions 0.8.0, with the gate T, and 0.9.0, with turns by any angle, were prepared by Claude (Anthropic),
 orchestrated by "the Phoeron" Colin J.E. Lupton, who wrote OPEN-BLACKFIRE and
 maintains it.
 

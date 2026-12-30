@@ -5,8 +5,9 @@ Package: `blackfire/register`, in the system `open-blackfire`.
 A **register** is a number of qubits in a joint state. It holds a
 [projection hyperlattice](https://github.com/thephoeron/hyperlattices/blob/main/docs/projection-hyperlattice.md)
 of [HYPERLATTICES](https://github.com/thephoeron/hyperlattices), and quantum gates move
-its state. Everything is exact: a gate is a matrix of complex rationals and their multiples of
-√2, and a gate that has none is refused, never rounded.
+its state. A gate is a matrix of complex rationals and their multiples of √2, and all that follows
+from it is exact. A gate that has no such matrix is refused, never rounded, unless you say how near
+is near enough. Then the register says how far off its probabilities can be.
 
 - [Quick start](#quick-start)
 - [Registers](#registers)
@@ -14,6 +15,7 @@ its state. Everything is exact: a gate is a matrix of complex rationals and thei
 - [The gates](#the-gates)
 - [The root of 2](#the-root-of-2)
 - [Angles](#angles)
+- [How far off a run can be](#how-far-off-a-run-can-be)
 - [Controls](#controls)
 - [Gates as objects](#gates-as-objects)
 - [What a gate does to events](#what-a-gate-does-to-events)
@@ -365,29 +367,130 @@ An angle A is one of these:
 
 | Argument | Angle |
 | --- | --- |
-| `(:half-tangent T)`, for a rational T | the A with tan(A/2) = T, between −π and π |
-| `:half-turn` | π |
-| `0` | 0 |
+| `0` and `:half-turn` | 0 and π |
+| `(:half-tangent T)` | the A with tan(A/2) = T, between −π and π. T is a rational, or a [number with √2](#the-root-of-2) |
+| `(:pi R)`, for a rational R | *R*π, when 4*R* is a whole number |
+| `(:pi R TOLERANCE)` | *R*π |
+| `(:radians A TOLERANCE)`, for a real number A | A radians |
+| a real number A | A radians, within [`*angle-tolerance*`](#angle-tolerance) |
 
-A turn by A is exact when tan(A/2) is rational, or A is a half turn. So T = 1 is a quarter
-turn, T = −1 a quarter turn back, and T = 1/2 has the cosine 3/5 and the sine 4/5:
+The first three are exact. A turn by A is exact when tan(A/2) is *p* + *q*√2 for rationals *p* and
+*q*, or A is a half turn. So T = 1 is a quarter turn, T = −1 a quarter turn back, and T = 1/2 has the
+cosine 3/5 and the sine 4/5:
 
 ```lisp
 (defparameter *turned* (run-circuit (make-register 1) '((:ry 0 (:half-tangent 1/2)))))
 (density-matrix (register-hyperlattice *turned*))  ; => #2A((4/5 2/5) (2/5 1/5))
 ```
 
-An angle in radians is refused, even one near a half turn. For a nonzero algebraic A,
-which every rational and every float is, tan(A/2) is transcendental, by the theorem of
-Lindemann and Weierstrass:
+**Any other angle needs a tolerance,** a positive number of radians. It stands for the *simplest*
+exact turn within that: the one whose tan(A/2) is the fraction with the least denominator.
+
+```lisp
+(defparameter *third* (run-circuit (make-register 1) '((:ry 0 (:pi 1/3 1/1000000)))))
+(density-matrix (register-hyperlattice *third*))
+;; => #2A((978121/1304162 564719/1304162) (564719/1304162 326041/1304162))
+(exact-float (aref (density-matrix (register-hyperlattice *third*)) 1 1))  ; => 0.25000038338795333d0
+```
+
+Without one it is refused:
 
 ```lisp
 (apply-operation *turned* '(:rx 0 1/2))
-;; signals INEXACT-OPERATION: The register refused (:RX 0 1/2): no turn by 1/2 radians is exact: give (:half-tangent T), for the angle A with tan(A/2) = T, a rational, or :half-turn
+;; signals INEXACT-OPERATION: The register refused (:RX 0 1/2): no turn by 1/2 radians is exact: give a tolerance, as in (:radians 1/2 1/1000000), or an angle that is exact: (:half-tangent T), for the angle A with tan(A/2) = T, a multiple of (:pi 1/4), or :half-turn
 ```
 
-A turn by 45 degrees about Z is `:t`, up to a phase. Turns by any angle, to an error that is known, are the rest of milestone 4 of the
-[roadmap](../ROADMAP.md).
+*Why no other angle is exact.* For a nonzero algebraic A, which every rational and every float is,
+tan(A/2) is transcendental, by the theorem of Lindemann and Weierstrass. If a turn by *R*π is exact,
+then e^(i*R*π) is a root of 1 in the field ℚ(e^(iπ/4)), which has no others than the eighth ones.
+
+**A turn back undoes a turn, exactly.** What stands for −A is the opposite of what stands for A, when
+both have one tolerance:
+
+```lisp
+(run-circuit *third* '((:ry 0 (:pi -1/3 1/1000000))))
+(density-matrix (register-hyperlattice *third*))  ; => #2A((1 0) (0 0))
+```
+
+**How small should the tolerance be?** The fraction has about 3.3 binary digits more, in both its
+numbers together, for each decimal digit less of tolerance. So a small tolerance costs little for one
+turn. The numbers of the state grow with every turn, though, and there a larger one is faster.
+
+**The same turn on every Lisp.** The library works out π, the cosine and the sine in whole numbers,
+with bounds on their errors, and takes no float function for it. π comes from
+[F. Bellard's series of 1997](https://bellard.org/pi/pi_bin/pi_bin.html). A float as an angle is the
+rational that it is.
+
+### `nearest-turn` *angle tolerance*
+
+The simplest exact angle within *tolerance* of *angle*, as `0`, `:half-turn` or `(:half-tangent T)`. A
+plain number is in radians, and an angle that is exact stays as it is. The second value is the most
+that the change does to any probability: see [below](#how-far-off-a-run-can-be).
+
+```lisp
+(nearest-turn 1 1/1000)          ; => (:HALF-TANGENT 35/64), 3877433389/8796093022208
+(nearest-turn '(:pi 1/3) 1/1000)  ; => (:HALF-TANGENT 15/26), 352342315/1099511627776
+(nearest-turn '(:pi 1/4) 1/1000)  ; => (:HALF-TANGENT #<-1+1*sqrt(2)>), 0
+```
+
+It takes whole turns off. [Only a control](#controls) can show that, and an operation keeps their sign.
+
+### `*angle-tolerance*`
+
+The tolerance of an angle that brings none. It is NIL at first, and then such an angle is refused
+unless it is exact. Bind it to run a circuit whose angles are plain radians, as the
+[photonic back end](https://github.com/thephoeron/open-blackfire#photonic-back-end) takes them:
+
+```lisp
+(let ((*angle-tolerance* 1/1000000))
+  (run-circuit (make-register 2) '((:rx 0 0.3d0) (:rz 1 1/2) (:cz 0 1))))
+```
+
+A number near an exact angle is not taken for it: 0.785398 is not π/4. Write `(:pi 1/4)`.
+
+## How far off a run can be
+
+### `gate-error-bound` *gate*
+
+The most that any probability changes because *gate* stands for the gate that was asked for: in any
+state, for any event, and with any controls. It is 0 for a gate that is exact.
+
+```lisp
+(gate-error-bound (find-gate :rx '(:pi 1/3 1/1000000)))  ; => 249216915/562949953421312
+(gate-error-bound (find-gate :x))                        ; => 0
+```
+
+For a gate with one angle it is sin(δ/2), rounded up, where δ is what lies between the two angles. The
+bounds of several angles add up, and the angles θ and φ of `:barenco` and θ of `:deutsch` count twice,
+since what turns there is twice the angle.
+
+*Proof.* Let U be the gate that was asked for and U W the one that is done. Up to a factor that no event
+shows, W has the eigenvalues e^(±iδ/2), and with controls also a 1, or the like in between. So ⟨ψ|W|ψ⟩
+is in the triangle or on the line with these corners, which is cos(δ/2) or more away from 0. Two pure states with
+the inner product *a* give an event probabilities that differ by √(1 − |*a*|²) at most, here
+sin(δ/2). A mixed state is a mean of pure ones. ∎
+
+### `register-error-bound` *register*
+
+The sum of the bounds of all gates so far. Nothing that a run can find has a probability that is off by
+more.
+
+```lisp
+(float (register-error-bound *third*) 1d0)  ; => 8.853963429089617d-7
+```
+
+That was one turn there and one back. The bound can't know that they undo each other.
+
+*Why the sum is enough.* The largest difference in the probability of any event is a distance between
+two states. Gates, noise and measurements never make it larger, and each gate that is not exact adds
+its own bound at most. ∎ Lost runs count too: `register-success-probability`, and the probability of a result
+in a run that is not lost, are off by no more than the bound.
+
+**After a rare result a state can be farther off.** The bound is about all that a run finds: that a
+measurement gives 1 *and* a later one gives 1. The probability of the second *once the first has
+happened* is a quotient. When the first has the probability *P*, that is off by 2*B*/*P* at most, for
+the bound *B*. [An experiment](#experiments) shows a case. So give a small tolerance to circuits that
+go on after something rare, or that count only runs with a rare result.
 
 ## Controls
 
@@ -440,6 +543,22 @@ T = p/q the condition is that p² + q² is a square or twice a square:
 So a quarter turn, with T = 1, takes a control. `:phase`, `:barenco` and `:deutsch` take one for
 any T, since their entries are complex rationals as they stand.
 
+**An angle with a tolerance always takes a control.** It then stands for the simplest turn whose
+length is rational too, which is C : S = 1 − *u*² : 2*u* for the simplest fraction *u* near tan(A/4):
+
+```lisp
+(linear-map-terms (cdr (first (operation-maps '(:rx 0 (:pi 1/3 1/1000)) 1))))
+;; => (((0 . #2A((26 #C(0 -15)) (#C(0 -15) 26)))))
+(second (linear-map-terms
+         (cdr (first (operation-maps '(:controlled (0) (:rx 1 (:pi 1/3 1/100))) 2)))))
+;; => ((0 . #2A((0 0) (0 1))) (1 . #2A((-32/241 #C(0 -120/241)) (#C(0 -120/241) -32/241))))
+```
+
+The second is P ⊗ (U − 1), so C and S are 209/241 and 120/241 there, and 209² + 120² = 241².
+
+**And a whole turn is not nothing.** A turn by 2π about X, Y or Z is −1, which a control shows as a
+Z on itself. `(:controlled (0) (:rx 1 (:pi 7/3 1/1000)))` is the one by π/3 with that Z.
+
 ## Gates as objects
 
 An operation finds its gate by the name, and puts it on the qubits. The gate itself is an
@@ -479,12 +598,13 @@ The multiple is positive because a control makes a phase show: −1 is a `diagon
 `identity-gate`. The classes say how a gate acts. They don't make it faster, since
 `transform` sees the form of a matrix by itself.
 
-### `make-gate` *matrix*
+### `make-gate` *matrix* `&key` *error-bound*
 
 The gate with *matrix* or any positive multiple of it, in the most specific class. A row's
 number has qubit 0 as its leftmost bit. The entries are rationals, complex rationals and
 [numbers with √2](#the-root-of-2), and a matrix that is no multiple of a unitary matrix is
-refused.
+refused. If you have rounded the matrix yourself, *error-bound* is for the most that this changes any
+probability. It is 0 unless it is given.
 
 ```lisp
 (defparameter *mixer* (make-gate #2A((3 #C(0 4)) (#C(0 4) 3))))
@@ -536,12 +656,13 @@ more. In `(:rx 0 0)`, only the name says which 0 is a qubit.
 
 ### `gate-adjoint` *gate*
 
-The gate that undoes *gate*, its phase included. It has the class of *gate*.
+The gate that undoes *gate*, its phase included. It has the class and the
+[error bound](#gate-error-bound-gate) of *gate*.
 
 ### `controlled-gate` *gate* `&optional` *controls*
 
 *gate* with *controls* controls, 1 by default, on the qubits before its own. It has the class
-of *gate*, and [needs a root](#controls) as `:controlled` does.
+and the error bound of *gate*, and [needs a root](#controls) as `:controlled` does.
 
 ```lisp
 (defparameter *back* (gate-adjoint *mixer*))
@@ -649,7 +770,7 @@ Why, as a string.
 ### `inexact-operation`
 
 An `operation-error` for a gate that exists and that no exact matrix gives: a turn by an angle in
-radians, a float in a matrix, a control on a gate with another root than √2.
+radians without a tolerance, a float in a matrix, a control on a gate with another root than √2.
 
 ```lisp
 (handler-case (run-circuit (make-register 2) '((:h 0) (:rz 0 1/2)))
@@ -755,6 +876,28 @@ the turns never come back to the start, and the numbers grow:
 ```
 
 How many turns bring the qubit within 1/1000 of |1⟩?
+
+**Look at a rare result.** Two small turns, and then qubit 0 is 1 about three times in two million runs.
+This is what the register then says of qubit 1, and of its own error:
+
+```lisp
+(defun rare (tolerance)
+  "The probability that qubit 0 is 1, that qubit 1 is then 1 too, and the bound for the run."
+  (let* ((register (run-circuit (make-register 2)
+                                `((:ising 0 1 (:radians 22/10000 ,tolerance))
+                                  (:rx 0 (:radians 11/10000 ,tolerance)))))
+         (state (density-matrix (register-hyperlattice register)))
+         (first (+ (aref state 2 2) (aref state 3 3))))
+    (loop for number in (list first (/ (aref state 3 3) first) (register-error-bound register))
+          collect (float number))))
+
+(rare 1/1000)        ; => (3.6610547e-6 0.6992495 9.993161e-4)
+(rare 1/1000000)     ; => (1.5131334e-6 0.7998239 4.6724418e-7)
+(rare 1/1000000000)  ; => (1.5124978e-6 0.8 4.991247e-10)
+```
+
+With the first tolerance the odds of qubit 1 are off by 0.1, a hundred times the bound. Yet no run is
+likely to show it. What does 2*B*/*P* say for each of the three?
 
 **Order the qubits badly.** `(ghz 64)` has no cut above 2. Six Bell pairs do too, with
 partners side by side. Put the partners half the register apart and look again:
