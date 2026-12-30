@@ -276,19 +276,19 @@ on Windows. The tests run only when Lisp source (`*.lisp`, `*.asd`) or the CI it
 commit on the branch whose run passed with the tests of SBCL on Linux run;
 otherwise every job finishes as skipped, which GitHub counts as passed. A
 newer commit on a pull request cancels the run still going for an older
-one. Results of version 0.9.0 (2026-12-30), where no other is named:
+one. Results of version 0.9.1 (2026-12-30), where no other is named:
 
 | Implementation | Version | Result |
 |----------------|---------|--------|
-| SBCL | 2.6.11 (sbcl.org binary release) | passes: core 114 tests, 11973 trials; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
-| Clozure CL | 1.14 (binary release) | passes: core 114 tests, 11972 trials, one of the tests skipped; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
-| ECL | 21.2.1 (Ubuntu's package; ECL publishes no Linux binaries) | passes: core 114 tests, 11972 trials, one of the tests skipped; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
-| ABCL | 1.9.2 (abcl.org binary release) | passes: core 114 tests, 11973 trials; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
-| Clasp | 3.0.1-432-g90f0ff882 (the developers' nightly Ubuntu 24.04 package) | passes: core 114 tests, 11972 trials, one of the tests skipped; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
-| CLISP | 2.49.93+ (Ubuntu's package 1:2.49.20210628.gitde01f0f-3.1build3) | passes: core 114 tests, 11972 trials, one of the tests skipped; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
-| CMUCL | 21f (common-lisp.net binary release) | passes: core 114 tests, 11972 trials, one of the tests skipped; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
-| SBCL on macOS | 2.6.11 (Homebrew), macOS 26.7.3 arm64 | version 0.8.0 passes: core 96 tests, 8513 trials; photonic 17 tests, 1411 trials; benchmark 40 tests, 1499 trials (2026-12-26); no machine was free for 0.9.0 |
-| SBCL on Windows | 2.6.11 (sbcl.org installer), Windows Server 2025 x86-64, files with CR LF | passes: core 114 tests, 11973 trials; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
+| SBCL | 2.6.11 (sbcl.org binary release) | passes: core 128 tests, 12554 trials; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
+| Clozure CL | 1.14 (binary release) | passes: core 128 tests, 12553 trials, one of the tests skipped; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
+| ECL | 21.2.1 (Ubuntu's package; ECL publishes no Linux binaries) | passes: core 128 tests, 12553 trials, one of the tests skipped; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
+| ABCL | 1.9.2 (abcl.org binary release) | passes: core 128 tests, 12554 trials; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
+| Clasp | 3.0.1-432-g90f0ff882 (the developers' nightly Ubuntu 24.04 package) | passes: core 128 tests, 12553 trials, one of the tests skipped; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
+| CLISP | 2.49.93+ (Ubuntu's package 1:2.49.20210628.gitde01f0f-3.1build3) | passes: core 128 tests, 12553 trials, one of the tests skipped; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
+| CMUCL | 21f (common-lisp.net binary release) | passes: core 128 tests, 12553 trials, one of the tests skipped; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
+| SBCL on macOS | 2.6.11 (Homebrew), macOS 26.7.3 arm64 | passes: core 128 tests, 12554 trials; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
+| SBCL on Windows | 2.6.11 (sbcl.org installer), Windows Server 2025 x86-64, files with CR LF | passes: core 128 tests, 12554 trials; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
 | LispWorks on Windows | 8.1.2 | version 0.4.0 passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials (2026-12-23); later versions have not been run with it; not in CI, run by the maintainer with `tests/tools/run-tests-lispworks.ps1` |
 
 The test that some skip gives the register an infinite float, which those Lisps don't make.
