@@ -468,9 +468,10 @@ rational."
 
 (deftest confirmations-that-fail-say-why
     (:suite sample-checks
-     :claim "A mixed state, a state after T, and settings that don't show enough give NIL and a reason")
+     :claim "A mixed state, a state after T, one whose bit is 1 with a chance of 1/626 only, and settings that don't show enough give NIL and a reason")
   (loop for (circuit settings reason) in '((((:h 0) (:cnot 0 1) (:phase-flip 0 1/100)) ((:x :x) (:z :z)) "mixed")
                                            (((:h 0) (:t 0)) ((:x :z) (:y :z) (:z :z)) "1 independent product ")
+                                           (((:ry 0 (:half-tangent 1/25))) ((:z :z)) "1 independent product ")
                                            (((:h 0) (:cnot 0 1)) ((:z :z)) "takes 2")
                                            (((:h 0) (:cnot 0 1)) ((:x :y)) "0 independent"))
         do (destructuring-bind (bound why)

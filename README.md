@@ -12,18 +12,17 @@ Vendor-agnostic Quantum Computing framework for Common Lisp.
 
 ## Status
 
-Version 0.9.1 has the first parts of a hyperlattice virtual quantum system:
+Version 0.10.0 has the hyperlattice virtual quantum system but for its part in PROTOCOL-PHI:
 [a register of qubits and its gates](#a-register-of-qubits), and [measurement and
-noise](#measurement-and-noise), in the package `blackfire/register`, with
+noise](#measurement-and-noise), in the package `blackfire/register`, and [states from
+samples](#states-from-samples) in `blackfire/samples`, with
 [examples of quantum states](./docs/states.md) and [a benchmark](#benchmarks). Version 0.1.0 was a clean slate, which removed everything
 version 0.0.1 held (see [CHANGELOG.md](./CHANGELOG.md)). The `blackfire` package
 itself exports nothing yet.
 
-What comes next, in the order of [ROADMAP.md](./ROADMAP.md) and with its numbers. The first five
+What comes next, in the order of [ROADMAP.md](./ROADMAP.md) and with its numbers. The first six
 milestones are built.
 
-6. States built from groups of samples, such as those of the photonic back end, in place of a
-   circuit.
 7. A specialization of [PROTOCOL-PHI][] on hyperlattice virtual quantum
    systems.
 8. A small language for circuits, which runs on such a system and on any other that has methods
@@ -113,6 +112,30 @@ seed gives one run on every Lisp, by ISAAC-32 of [CL-ISAAC][].
 vector, a stabilizer tableau, a decision diagram and others. None of them suits every state.
 
 [CL-ISAAC]: https://github.com/thephoeron/cl-isaac/
+
+## States from samples
+
+The package `blackfire/samples` goes the other way, from counts to a state. Samples along every setting of the axes
+x, y and z give a register in the state nearest to them, with a proved bound on how far off it is and the chance
+that the bound is wrong:
+
+```lisp
+(use-package '#:blackfire/samples)
+
+(defun samples-along (axes)
+  "1,000 samples of a Bell state along AXES."
+  (let ((register (run-circuit (make-register 2 :seed 1) '((:h 0) (:cnot 0 1)))))
+    (run-circuit register (axes-circuit axes))
+    (make-sample-context axes (sample-qubits register '(0 1) 1000))))
+
+(defparameter *sampled*
+  (sampled-register (make-state-samples (mapcar #'samples-along (all-axes 2)))))
+(register-sampling-bound *sampled*)  ; => 9929/62500, 1/1000
+```
+
+That is for about 6 qubits at most, since it takes 3ⁿ settings. A state that is known already can be confirmed by far
+fewer: for a GHZ state of 64 qubits two settings are enough. The samples can come from a register or from the
+photonic back end. [States from samples](./docs/samples.md) documents every name, with examples and the proofs.
 
 ## The photonic back end
 
@@ -236,7 +259,8 @@ with its own gate matrices, and compare sampled groups with exact
 distributions by binomial tails. Noise is compared with what it does to a density
 matrix, by whole matrices and partial traces, and drawn runs with the mean by binomial
 tails too. The tests of the benchmark check its circuits, its noise, its charts and its pages, and
-judge no times. The claims about the example states are tested for drawn states too. A pass means the predictions
+judge no times. The claims about the example states are tested for drawn states too. The bounds on states from samples
+are compared with the trace distance from the true state, for drawn circuits with noise. A pass means the predictions
 survived the trials run: they are corroborated, not proven.
 
 These tools live in `tests/tools/`:
@@ -307,8 +331,8 @@ the tests with it on Windows, by hand.
 
 ## About this release
 
-Versions 0.8.0, with the gate T, 0.9.0, with turns by any angle, and 0.9.1, with the example states, were
-prepared by Claude (Anthropic), orchestrated by "the Phoeron" Colin J.E. Lupton, who wrote OPEN-BLACKFIRE and
+Versions 0.8.0, with the gate T, 0.9.0, with turns by any angle, 0.9.1, with the example states, and 0.10.0, with
+states from samples, were prepared by Claude (Anthropic), orchestrated by "the Phoeron" Colin J.E. Lupton, who wrote OPEN-BLACKFIRE and
 maintains it.
 
 ## License

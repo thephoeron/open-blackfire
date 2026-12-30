@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="250" height="300" viewBox="0 0 250 300" role="img">
+<title>Hasse diagram of the events Z and X above their meet B, the Bell state, and below the certain event, each with its probability after noise of 1/10: 9/10 for B, 14/15 for Z and for X</title>
+<rect width="100%" height="100%" fill="white"/>
+<line x1="110.0" y1="270.0" x2="110.0" y2="190.0" stroke="#333" stroke-width="1.5"/>
+<line x1="110.0" y1="190.0" x2="55.0" y2="110.0" stroke="#333" stroke-width="1.5"/>
+<line x1="110.0" y1="190.0" x2="165.0" y2="110.0" stroke="#333" stroke-width="1.5"/>
+<line x1="55.0" y1="110.0" x2="110.0" y2="30.0" stroke="#333" stroke-width="1.5"/>
+<line x1="165.0" y1="110.0" x2="110.0" y2="30.0" stroke="#333" stroke-width="1.5"/>
+<circle cx="110.0" cy="270.0" r="15" fill="white" stroke="#333" stroke-width="1.5"/>
+<text x="110.0" y="274.5" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle">0</text>
+<text x="129.0" y="274.5" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#555">0</text>
+<circle cx="110.0" cy="190.0" r="15" fill="white" stroke="#333" stroke-width="1.5"/>
+<text x="110.0" y="194.5" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle">B</text>
+<text x="129.0" y="194.5" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#555">9/10</text>
+<circle cx="55.0" cy="110.0" r="15" fill="white" stroke="#333" stroke-width="1.5"/>
+<text x="55.0" y="114.5" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle">Z</text>
+<text x="74.0" y="114.5" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#555">14/15</text>
+<circle cx="165.0" cy="110.0" r="15" fill="white" stroke="#333" stroke-width="1.5"/>
+<text x="165.0" y="114.5" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle">X</text>
+<text x="184.0" y="114.5" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#555">14/15</text>
+<circle cx="110.0" cy="30.0" r="15" fill="white" stroke="#333" stroke-width="1.5"/>
+<text x="110.0" y="34.5" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle">1</text>
+<text x="129.0" y="34.5" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#555">1</text>
+</svg>

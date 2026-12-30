@@ -495,6 +495,19 @@ happened* is a quotient. When the first has the probability *P*, that is off by 
 the bound *B*. [An experiment](#experiments) shows a case. So give a small tolerance to circuits that
 go on after something rare, or that count only runs with a rare result.
 
+### `register-sampling-bound` *register*
+
+How far off the state can be that a register began with, because it was
+[found from samples](samples.md#sampled-register-samples-key-chance-seed), and as the second value the chance that this
+is wrong. Both are 0 for a register that `make-register` made. Operations leave them as they are, for the same reason.
+
+```lisp
+(register-sampling-bound *third*)  ; => 0, 0
+```
+
+It stands apart from `register-error-bound`, which is never wrong. What a run finds is off by the sum of the two at most, but
+for that chance.
+
 ## Controls
 
 `(:controlled (c …) operation)` does *operation* when every qubit in the list is 1. The
