@@ -89,8 +89,7 @@ qubits, and the sum of the counts. Signal an error when it is no such list."
                    (typep (car pair) 'bit-vector)
                    (= width (length (car pair)))
                    (typep (cdr pair) '(integer 0)))
-        (%refuse pair "a count is a cons of a bit vector with a bit for each of ~D qubit~:P and an ~
-integer from 0" width))
+        (%refuse pair "a count is a cons of a bit vector of the length ~D and an integer from 0" width))
       (unless (zerop (cdr pair))
         (incf (gethash (%bits-number (car pair)) sums 0) (cdr pair))
         (incf size (cdr pair))))

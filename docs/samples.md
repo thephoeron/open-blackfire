@@ -234,7 +234,7 @@ The error of `sampled-register` when a setting is missing. It is an `operation-e
 
 ```lisp
 (sampled-register *along-z*)
-;; signals UNDETERMINED-STATE: The register refused #<STATE-SAMPLES of 2 qubits, 1000 along 1 setting>: they leave a set of states, since 8 of the 9 settings are missing: (:X :X) (:X :Y) (:X :Z) and others
+;; signals UNDETERMINED-STATE: The register refused #<STATE-SAMPLES of 2 qubits, 1000 along 1 setting>: 8 of the 9 settings are missing, (:X :X) (:X :Y) (:X :Z) and others, so more than one state is possible
 ```
 
 ## Confirm a state
@@ -300,7 +300,7 @@ most states with T gates or turns, whatever the settings, and for every mixed st
 ```lisp
 (confirm-register (run-circuit (make-register 1) '((:h 0) (:t 0)))
                   (samples-of 1 '((:h 0) (:t 0)) (all-axes 1) 1000))
-;; => NIL, "The settings show 0 independent products of Pauli matrices that are certain in the state, and it takes 1."
+;; => NIL, "The settings show 0 of the 1 certain products of Pauli matrices that it takes."
 ```
 
 **A confirmation needs fewer samples than an estimate.** Along x and z alone, the Bell state above is
@@ -318,7 +318,9 @@ contexts as they are, so what it makes can go on where it can't. Neither package
 
 ```lisp
 (ql:quickload "open-blackfire/back-ends/photonic")
+```
 
+```lisp
 (defparameter *source* (blackfire/back-ends/photonic:make-photonic-sample-source 2))
 
 (defun photonic-context (circuit axes runs)

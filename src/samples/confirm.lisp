@@ -123,6 +123,5 @@ qubits, as after most T gates and turns."))
                                                 (/ chance (length shown))))))
           (values (%as-shown (%root-above (min 1 missed))) (%as-shown missed)))
         (values nil
-                (format nil "The settings show ~D independent product~:P of Pauli matrices that ~:*~[are~;is~:;are~] ~
-certain in the state, and it takes ~D."
+                (format nil "The settings show ~D of the ~D certain products of Pauli matrices that it takes."
                         (length rows) count)))))

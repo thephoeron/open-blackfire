@@ -31,10 +31,10 @@ OPERATION-ERROR-OPERATION is the samples, for UNSEEN-AXES and AGREES-P, and the 
       (error 'undetermined-state
              :operation samples
              :reason (let ((*print-pretty* nil))
-                       (format nil "they leave a set of states, since ~D of the ~D settings are missing:~
-~{ ~S~}~:[~; and others~]"
+                       (format nil "~D of the ~D settings are missing,~{ ~S~}~:[~; and others~], ~A"
                                missing (expt 3 (%samples-qubits samples)) some
-                               (> missing (length some))))))))
+                               (> missing (length some))
+                               "so more than one state is possible"))))))
 
 (defun %matrix-of-means (means)
   "The Hermitian matrix with MEANS, in which every product is seen, in units of 2^-48: the sum of each mean times its
