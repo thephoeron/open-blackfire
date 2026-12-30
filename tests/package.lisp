@@ -7,9 +7,25 @@
 
 (defpackage #:open-blackfire-test
   (:use #:cl #:cl-falsify #:blackfire/register)
+  ;; AGREES-P is not here, since the tests have a function of that name.
+  (:import-from #:blackfire/samples
+                #:add-context
+                #:all-axes
+                #:axes-circuit
+                #:confirm-register
+                #:context-axes
+                #:context-counts
+                #:context-size
+                #:make-sample-context
+                #:make-state-samples
+                #:sampled-register
+                #:undetermined-state
+                #:unseen-axes)
   (:import-from #:hyperlattices
+                #:commutes-p
                 #:decoherence
                 #:density-matrix
+                #:equal-elements-p
                 #:equal-states-p
                 #:exact-conjugate
                 #:exact-difference
@@ -29,6 +45,8 @@
                 #:make-projection-quantum-hyperlattice
                 #:make-quantum-lattice
                 #:make-root-two-number
+                #:meet
+                #:meet-lattice
                 #:mix-states
                 #:probability
                 #:product-vector

@@ -34,7 +34,15 @@
                              (:file "chance")
                              (:file "register")
                              (:file "runs")
-                             (:file "order"))))
+                             (:file "order")
+                             (:module "samples"
+                              :serial t
+                              :components ((:file "package")
+                                           (:file "bounds")
+                                           (:file "contexts")
+                                           (:file "eigenvectors")
+                                           (:file "sampled")
+                                           (:file "confirm"))))))
   :perform (asdf:load-op :after (op c)
              (provide :blackfire)
              (pushnew :blackfire *features*))
@@ -67,7 +75,8 @@
                (:file "runs")
                (:file "root-two")
                (:file "angles")
-               (:file "states"))
+               (:file "states")
+               (:file "samples"))
   :perform (asdf:test-op (op c)
              (uiop:symbol-call '#:cl-falsify '#:test-system "OPEN-BLACKFIRE-TEST:ALL")))
 

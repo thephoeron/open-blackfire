@@ -1,0 +1,58 @@
+;;;; src/samples/package.lisp
+
+;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
+;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
+
+;;;; The package of states from samples. It comes after the files of BLACKFIRE/REGISTER, because it
+;;;; shares some internal functions with it.
+
+(in-package #:cl-user)
+
+(defpackage #:blackfire/samples
+  (:use #:cl)
+  (:import-from #:blackfire/register
+                #:register
+                #:make-register
+                #:register-qubits
+                #:register-hyperlattice
+                #:register-order
+                #:run-circuit
+                #:sample-qubits
+                #:operation-error
+                #:%check-count
+                #:%copied-register
+                #:%proper-list-p
+                #:%refuse
+                #:%register-in)
+  (:import-from #:hyperlattices
+                #:density-matrix
+                #:equal-states-p
+                #:exact-difference
+                #:exact-equal-p
+                #:exact-less-p
+                #:exact-product
+                #:exact-sum
+                #:make-projection-hyperlattice
+                #:make-projection-quantum-hyperlattice
+                #:projection-quantum-hyperlattice
+                #:purity
+                #:root-two-quantum-hyperlattice)
+  (:export #:sample-context
+           #:make-sample-context
+           #:context-axes
+           #:context-counts
+           #:context-size
+           #:axes-circuit
+           #:all-axes
+           #:state-samples
+           #:make-state-samples
+           #:add-context
+           #:agrees-p
+           #:unseen-axes
+           #:sampled-register
+           #:confirm-register
+           #:undetermined-state))
+
+(setf (documentation (find-package '#:blackfire/samples) t)
+      "States of registers from samples, those of a register or of a back end: the states that agree with
+them, the nearest one with a bound on its error, and a bound for a state that is already known.")

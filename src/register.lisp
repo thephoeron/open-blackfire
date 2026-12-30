@@ -42,6 +42,13 @@ gates stand for others: the sum of the GATE-ERROR-BOUNDs of all gates so far. It
 was exact. It is about a whole run, with all that was drawn or measured on the way. A probability P(E)
 in a state that belongs to a result with the probability P can be off by twice the bound over P."))
 
+(defgeneric register-sampling-bound (register)
+  (:documentation "The most that the trace distance between the state that REGISTER began with and the true one can be,
+because it was found from a finite number of samples, and as the second value the chance that this is wrong. Both are 0
+for a register that MAKE-REGISTER made. No probability is off by more, before and after any operation, for whole runs.
+A probability in a state that belongs to a result with the probability P can be off by twice the bound over P. It stands
+apart from REGISTER-ERROR-BOUND, which is never wrong. What a run finds is off by the sum of the two at most."))
+
 (defgeneric apply-operation (register operation)
   (:documentation "Change the state of REGISTER by OPERATION, and return REGISTER. When OPERATION
 has several outcomes, the new state is their mean. Signals an OPERATION-ERROR, and changes
@@ -87,6 +94,9 @@ is the number of the qubit.")
                         :documentation "The probability that a run gets this far.")
    (error-bound :initform 0 :reader register-error-bound
                 :documentation "The sum of the bounds on the errors of the gates so far.")
+   (sampling-bound :initform '(0 . 0)
+                   :documentation "The cons of the bound on the error of a state that samples gave, and of the
+chance that it is wrong.")
    (seed :initarg :seed
          :documentation "The integer that seeds the generator, or NIL before anyone needs it.")
    (generator :initform nil
@@ -103,6 +113,11 @@ MAKE-REGISTER."))
   "The seed that was given, or a new one that is kept from now on."
   (with-slots (seed) register
     (or seed (setf seed (%fresh-seed)))))
+
+(defmethod register-sampling-bound ((register register))
+  "Both parts of the cons."
+  (with-slots (sampling-bound) register
+    (values (car sampling-bound) (cdr sampling-bound))))
 
 (defmethod register-order ((register register))
   "Sort the qubits by their factors."
@@ -161,6 +176,21 @@ up to about 25 qubits. It changes the time that things take, and nothing else."
                                   space
                                   (product-vector space (make-list qubits
                                                                    :initial-element '(1 0)))))))
+
+(defun %register-in (register hyperlattice bound chance)
+  "Give the new REGISTER the state of HYPERLATTICE, that samples gave with the sampling BOUND, wrong with the
+CHANCE, and return it."
+  (setf (slot-value register 'hyperlattice) hyperlattice
+        (slot-value register 'sampling-bound) (cons bound chance))
+  register)
+
+(defun %copied-register (register)
+  "A new register in the present state of REGISTER, with the seed 0."
+  (make-instance 'register
+                 :qubits (register-qubits register)
+                 :hyperlattice (register-hyperlattice register)
+                 :places (%register-places register)
+                 :seed 0))
 
 ;;; Outcomes, as a list of conses (PROBABILITY . HYPERLATTICE)
 
