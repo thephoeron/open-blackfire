@@ -500,19 +500,23 @@ that favours another representation stays.
 | --- | --- | --- |
 | \|+i⟩, \|−i⟩ and an even mixture | D(0, +) is (1 − i)/4, (1 + i)/4 and 1/4, where the counts along z and x are equal (P) | for |
 | Any qubit | D, a discrete Wigner function, the Bloch vector and the density matrix hold the same (P) | against |
-| \|+i⟩ and (2\|0⟩ + \|1⟩)/√5 | For the first D is complex and the Wigner function has no negative value. For the second both have a value of −1/10. So they don't mark the same states as non-classical (P) | neither |
+| \|+i⟩, (2\|0⟩ + \|1⟩)/√5 and T\|+⟩ | For the first D is complex and the Wigner function has no negative value. For the second both have a value of −1/10, and the Wigner function of the third goes down to 1/4 − √2/4. So they don't mark the same states as non-classical (P) | neither |
 | Half \|0⟩ and half \|1⟩, or half \|+⟩ and half \|−⟩ | one state: no representation here keeps how it was made (P) | neither |
-| Bloch vector (1, 0, 1)/√2 | not exact on one qubit: (20/29, 0, 21/29) is near it, and with the added qubit of milestone 4 it is exact | against |
+| Bloch vector (1, 0, 1)/√2, and a turn by π/3 | exact since milestone 4 has √2, and not exact, with an error that the register knows | both |
 | Sure of both \|0⟩ and \|+⟩ | refused, as quantum mechanics does; a finite `quantum-lattice` accepts it (P) | for |
 | Bell state, and the mixture with its counts along z | D(00, Φ⁺) is 1/2 and 1/4, and the least sure event has rank 1 and 2 (Q) | for |
 | \|00⟩ + \|11⟩ and \|00⟩ − \|11⟩ | both are in \|00⟩ ∨ \|11⟩: the join says that a state is a superposition, not which (Q) | against |
+| The test of Clauser, Horne, Shimony and Holt | a Bell state gives 2√2, exactly, where what is settled beforehand gives 2 at most. With the noise 3/10 it gives 1.92 and is entangled all the same | for |
 | Two qubits of a W state | the least sure event is a plane with one product vector, so the pair is entangled, by its events alone (S) | for |
 | Two qubits of a GHZ state | a mixture of \|00⟩ and \|11⟩ (S) | neither |
 | Werner states | entangled above 1/3, by the transposed matrix. The least sure event is everything, so order and join say nothing (R) | against |
 | The 18 rays of Cabello, Estebaranz and García-Alcaine | all 18, with their 9 bases, fit in one projection hyperlattice, and no yes-or-no assignment fits them (T) | for |
-| GHZ, W and line cluster states of 64 qubits | about 2,000 octets, where a vector has 2⁶⁴ numbers (U) | for |
-| Cluster states | a stabilizer tableau is smaller: 300 bits against 10,938 octets for 3 by 4 qubits. W states and CCZ have no tableau (U) | both |
-| 8 qubits without structure | 6,264 octets for 256 small numbers (U) | against |
+| GHZ, W and line cluster states of 64 qubits | 2,147 octets each, where a vector has 2⁶⁴ numbers (U) | for |
+| Cluster states | a stabilizer tableau is smaller: 300 bits against 10,939 octets for 3 by 4 qubits. W states and CCZ have no tableau (U) | both |
+| A sum of two products on 10 qubits | cuts of 2, and 396 octets. A decision diagram has 1,023 nodes, as many as there can be | for |
+| Bell pairs with partners half apart, on 10 qubits | a cut of 32, and 10,935 octets, where a decision diagram has 93 nodes. In a better order it is 183 octets | against |
+| 8 qubits after 8 layers of drawn turns | 233,341 octets, where 256 amplitudes in double floats take 4,096 | against |
+| A bit flip with the chance 1/10 on each qubit of a GHZ state | a mean of the rank 2ⁿ⁻¹, so 512 on 10 qubits. Runs that are drawn stay small | against |
 
 This milestone was first planned in the ROADMAP of HYPERLATTICES 1.6.0. Sources:
 E. F. Galvão, *Phys. Rev. A* 71 (2005) 042302,
@@ -522,8 +526,11 @@ Wigner functions and stabilizer states); S. Bravyi and A. Kitaev, *Phys. Rev. A*
 [arXiv quant-ph/0403025v2](https://arxiv.org/abs/quant-ph/0403025v2) (mixtures of
 a qubit's stabilizer states); A. Cabello, J. M. Estebaranz and G. García-Alcaine,
 *Phys. Lett. A* 212 (1996) 183,
-[arXiv quant-ph/9706009v1](https://arxiv.org/abs/quant-ph/9706009v1). Whether the
-arXiv versions match the published papers has not been determined.
+[arXiv quant-ph/9706009v1](https://arxiv.org/abs/quant-ph/9706009v1); L. Vinkhuijzen, T. Coopmans
+and A. Laarman, *Proc. AAAI* 40 (2026) 19406,
+[arXiv 2401.01322v1](https://arxiv.org/abs/2401.01322v1) (trains and decision diagrams). The arXiv
+version of the first calls itself the published one. Whether the others match the published papers
+has not been determined.
 
 ## 6. States from samples
 
