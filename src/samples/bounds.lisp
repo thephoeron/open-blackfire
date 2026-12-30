@@ -50,55 +50,78 @@ at that. It is 2 (Z + Z^3/3 + Z^5/5 ...) for Z = (NUMBER - 1)/(NUMBER + 1), at m
   "The rational BOUND, rounded up to a millionth, and at most 1, as every distance is."
   (min 1 (/ (ceiling (* bound 1000000)) 1000000)))
 
-;;; Failures
+;;; Failures. A rate is a number of units of 2^-24, and all is in integers, since fractions of this
+;;; size take most of their time to be reduced.
+
+(defconstant +rate-bits+ 24
+  "The binary digits after the point of the chance of a failure.")
+
+(defun %shortened (number shift)
+  "NUMBER times 2^SHIFT as an integer of 128 binary digits at most, not below it, times a power of 2, and the
+exponent of that."
+  (let ((extra (- (integer-length number) 128)))
+    (if (plusp extra)
+        (values (- (ash (- number) (- extra))) (+ shift extra))
+        (values number shift))))
 
 (defun %power-above (number exponent)
-  "NUMBER, from 0 to 1, to the EXPONENT, rounded up."
-  (loop with result = 1
-        do (when (oddp exponent)
-             (setf result (%up (* result number))))
-           (setf exponent (ash exponent -1))
-           (when (zerop exponent)
-             (return result))
-           (setf number (%up (* number number)))))
+  "The integer NUMBER to the EXPONENT, rounded up, as %SHORTENED returns it."
+  (let ((result 1)
+        (result-shift 0)
+        (shift 0))
+    (loop
+      (when (oddp exponent)
+        (multiple-value-setq (result result-shift)
+          (%shortened (* result number) (+ result-shift shift))))
+      (setf exponent (ash exponent -1))
+      (when (zerop exponent)
+        (return (values result result-shift)))
+      (multiple-value-setq (number shift)
+        (%shortened (* number number) (* 2 shift))))))
 
 (defun %choices (number total)
   "How many sets of NUMBER members TOTAL things have."
   (loop with choices = 1
         for k from 1 to (min number (- total number))
-        do (setf choices (/ (* choices (- total k -1)) k))
+        do (setf choices (floor (* choices (- total k -1)) k))
         finally (return choices)))
 
-(defun %few-failures (failures size rate choices)
-  "A rational that the chance of at most FAILURES failures in SIZE samples is not above, when each fails with the
-chance RATE, above FAILURES/SIZE and below 1. CHOICES is the number of sets of FAILURES samples."
+(defun %few-failures-p (failures size rate choices chance)
+  "True when the chance of at most FAILURES failures in SIZE samples is proved not to be above CHANCE. Each sample fails
+with the chance RATE, above FAILURES/SIZE and below 1, in units of 2^-24. CHOICES is the number of sets of FAILURES samples."
   ;; From the largest term down, in units of 2^-256, each rounded up. Each is less than the one before by a
   ;; factor P/Q that only gets smaller, so what is left is below a geometric series.
-  (loop with unit = (expt 2 256)
-        with sum = 0
-        with term = (ceiling (* unit choices
-                                (%power-above rate failures)
-                                (%power-above (- 1 rate) (- size failures))))
-        for k from failures downto 0
-        for p = (* k (- (denominator rate) (numerator rate)))
-        for q = (* (- size k -1) (numerator rate))
-        for rest = (ceiling (* term p) (- q p))
-        do (incf sum term)
-           (setf term (ceiling (* term p) q))
-        when (< (ash rest 110) sum)
-          return (/ (+ sum rest) unit)
-        finally (return (/ sum unit))))
+  (multiple-value-bind (failed failed-shift) (%power-above rate failures)
+    (multiple-value-bind (passed passed-shift)
+        (%power-above (- (ash 1 +rate-bits+) rate) (- size failures))
+      (loop with limit = (floor (* chance (ash 1 256)))
+            with sum = 0
+            ;; The negative of a floor of the negative rounds up.
+            with term = (- (ash (- (* choices failed passed))
+                                (+ 256 failed-shift passed-shift (- (* +rate-bits+ size)))))
+            for k from failures downto 0
+            for p = (* k (- (ash 1 +rate-bits+) rate))
+            for q = (* (- size k -1) rate)
+            do (incf sum term)
+            when (> sum limit)
+              return nil
+            do (let ((rest (ceiling (* term p) (- q p))))
+                 (when (< (ash rest 60) sum)
+                   (return (<= (+ sum rest) limit))))
+               (setf term (ceiling (* term p) q))
+            finally (return t)))))
 
 (defun %failure-bound (failures size chance)
   "A rational that the chance of a failure is not above, when FAILURES of SIZE samples failed, but with
-the CHANCE that the samples were unlucky. The least such multiple of 2^-24, by the binomial distribution."
-  (loop with scale = (expt 2 24)
+the CHANCE that the samples were unlucky. The least such multiple of 2^-24, by the binomial distribution, but for a
+part in 2^60 of the CHANCE."
+  (loop with scale = (ash 1 +rate-bits+)
         with choices = (%choices failures size)
         with low = (floor (* failures scale) size)
         with high = scale
         while (> (- high low) 1)
         do (let ((middle (floor (+ low high) 2)))
-             (if (<= (%few-failures failures size (/ middle scale) choices) chance)
+             (if (%few-failures-p failures size middle choices chance)
                  (setf high middle)
                  (setf low middle)))
         finally (return (/ high scale))))

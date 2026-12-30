@@ -319,7 +319,7 @@ rational."
             (expect (integerp (/ bound step)))
             (expect (<= (exact-tail failures size bound) (/ part)))
             ;; One step less is too small, but for what is rounded.
-            (expect (> (exact-tail failures size (- bound step)) (* (/ part) (- 1 (expt 10 -30))))))))))
+            (expect (> (exact-tail failures size (- bound step)) (* (/ part) (- 1 (expt 2 -58))))))))))
 
 (defun hermitian-matrices (max-size)
   "A generator of Hermitian matrices of complex integers over 100, of up to MAX-SIZE rows."
