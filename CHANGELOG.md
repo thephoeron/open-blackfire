@@ -4,6 +4,26 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.1] - 2026-12-30
+
+### Added
+
+- [Examples of quantum states](docs/states.md): 19 states, pure and mixed, each made by a circuit, and which
+  representation suits each of them. The other representations are vectors, density matrices, Bloch vectors, a
+  discrete Wigner function, stabilizer tableaus and decision diagrams.
+- Hasse diagrams of the events of a Bell state and of its mixture, and of a qubit after the gate T.
+- 14 tests of what that page claims.
+
+### Changed
+
+- The table of example states in ROADMAP.md says what suits each state. Four examples are new. One state that
+  it called inexact has been exact since 0.8.0, and one that no short circuit makes is replaced.
+
+### Fixed
+
+- A Hasse diagram and a sentence of docs/register.md, and a sentence of docs/noise.md, that GitHub Pages turns
+  into tables. Its converter takes a paragraph for a table when each line of it has a | in it.
+
 ## [0.9.0] - 2026-12-30
 
 ### Added

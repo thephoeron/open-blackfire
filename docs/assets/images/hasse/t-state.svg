@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="220" viewBox="0 0 960 220" role="img">
+<title>Hasse diagram of the events of a qubit along its three axes with their probabilities after H and T: 1/2 and 1/2 along z, 1/2 + 1/4 root 2 and 1/2 - 1/4 root 2 along x and along y</title>
+<rect width="100%" height="100%" fill="white"/>
+<line x1="450.0" y1="190.0" x2="75.0" y2="110.0" stroke="#333" stroke-width="1.5"/>
+<line x1="450.0" y1="190.0" x2="225.0" y2="110.0" stroke="#333" stroke-width="1.5"/>
+<line x1="450.0" y1="190.0" x2="375.0" y2="110.0" stroke="#333" stroke-width="1.5"/>
+<line x1="450.0" y1="190.0" x2="525.0" y2="110.0" stroke="#333" stroke-width="1.5"/>
+<line x1="450.0" y1="190.0" x2="675.0" y2="110.0" stroke="#333" stroke-width="1.5"/>
+<line x1="450.0" y1="190.0" x2="825.0" y2="110.0" stroke="#333" stroke-width="1.5"/>
+<line x1="75.0" y1="110.0" x2="450.0" y2="30.0" stroke="#333" stroke-width="1.5"/>
+<line x1="225.0" y1="110.0" x2="450.0" y2="30.0" stroke="#333" stroke-width="1.5"/>
+<line x1="375.0" y1="110.0" x2="450.0" y2="30.0" stroke="#333" stroke-width="1.5"/>
+<line x1="525.0" y1="110.0" x2="450.0" y2="30.0" stroke="#333" stroke-width="1.5"/>
+<line x1="675.0" y1="110.0" x2="450.0" y2="30.0" stroke="#333" stroke-width="1.5"/>
+<line x1="825.0" y1="110.0" x2="450.0" y2="30.0" stroke="#333" stroke-width="1.5"/>
+<circle cx="450.0" cy="190.0" r="15" fill="white" stroke="#333" stroke-width="1.5"/>
+<text x="450.0" y="194.5" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle">0</text>
+<text x="469.0" y="194.5" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#555">0</text>
+<circle cx="75.0" cy="110.0" r="15" fill="white" stroke="#333" stroke-width="1.5"/>
+<text x="75.0" y="114.5" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle">+z</text>
+<text x="94.0" y="114.5" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#555">1/2</text>
+<circle cx="225.0" cy="110.0" r="15" fill="white" stroke="#333" stroke-width="1.5"/>
+<text x="225.0" y="114.5" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle">-z</text>
+<text x="244.0" y="114.5" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#555">1/2</text>
+<circle cx="375.0" cy="110.0" r="15" fill="white" stroke="#333" stroke-width="1.5"/>
+<text x="375.0" y="114.5" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle">+x</text>
+<text x="394.0" y="114.5" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#555">1/2+1/4*sqrt(2)</text>
+<circle cx="525.0" cy="110.0" r="15" fill="white" stroke="#333" stroke-width="1.5"/>
+<text x="525.0" y="114.5" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle">-x</text>
+<text x="544.0" y="114.5" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#555">1/2-1/4*sqrt(2)</text>
+<circle cx="675.0" cy="110.0" r="15" fill="white" stroke="#333" stroke-width="1.5"/>
+<text x="675.0" y="114.5" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle">+y</text>
+<text x="694.0" y="114.5" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#555">1/2+1/4*sqrt(2)</text>
+<circle cx="825.0" cy="110.0" r="15" fill="white" stroke="#333" stroke-width="1.5"/>
+<text x="825.0" y="114.5" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle">-y</text>
+<text x="844.0" y="114.5" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#555">1/2-1/4*sqrt(2)</text>
+<circle cx="450.0" cy="30.0" r="15" fill="white" stroke="#333" stroke-width="1.5"/>
+<text x="450.0" y="34.5" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle">1</text>
+<text x="469.0" y="34.5" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#555">1</text>
+</svg>

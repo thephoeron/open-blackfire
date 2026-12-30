@@ -188,7 +188,7 @@ as it was. This is the operation as a hyperoperation: it takes a state to a set 
 ;; => ((41/50 #2A((25/41 20/41) (20/41 16/41))) (9/50 #2A((1 0) (0 0))))
 ```
 
-Two outcomes can hold the same state, as X does to |+⟩, and they stay two:
+Two outcomes can hold the same state, and they stay two, as here with X on the state after H:
 
 ```lisp
 (outcomes *plus* '(:bit-flip 0 1/4))

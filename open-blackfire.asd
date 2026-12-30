@@ -66,7 +66,8 @@
                (:file "encodings")
                (:file "runs")
                (:file "root-two")
-               (:file "angles"))
+               (:file "angles")
+               (:file "states"))
   :perform (asdf:test-op (op c)
              (uiop:symbol-call '#:cl-falsify '#:test-system "OPEN-BLACKFIRE-TEST:ALL")))
 

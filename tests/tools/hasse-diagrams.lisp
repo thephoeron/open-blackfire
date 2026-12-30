@@ -120,7 +120,7 @@ two nodes side by side, and MARGIN the space that the notes get at the right."
 (let ((path (merge-pathnames "docs/assets/images/hasse/cnot.svg" (uiop:getcwd))))
   (ensure-directories-exist path)
   (write-hasse-svg *events* (lambda (x) (nth x *names*))
-                   "Hasse diagram of events of two qubits, each with its image under CNOT beside it: |00> stays, |+0> and the Bell event P+ change places, so do |-0> and P-, and |10> and |11>, and the event B0 that the second bit is 0 changes places with the event E that both bits are equal"
+                   "Hasse diagram of events of two qubits, each with its image under CNOT beside it: 00 stays, +0 and the Bell event P+ change places, so do -0 and P-, and 10 and 11, and the event B0 that the second bit is 0 changes places with the event E that both bits are equal"
                    path :note #'image-name)
   (format t "~&wrote ~A~%" path))
 
@@ -141,5 +141,49 @@ two nodes side by side, and MARGIN the space that the notes get at the right."
   (write-hasse-svg *classes* #'example-of
                    "Hasse diagram of six classes, each with the name of an operation inside: IDENTITY-GATE with ID is under DIAGONAL-GATE with Z and PERMUTATION-GATE with X, both are under MONOMIAL-GATE with Y, that is under GATE with H, and GATE is under QUANTUM-OPERATION with N, for noise such as a bit flip"
                    path :note #'string-downcase :spacing 150 :margin 60)
+  (format t "~&wrote ~A~%" path))
+
+;;; The example states of docs/states.md
+
+(defun event-index (qubits rays planes)
+  "An index of events of QUBITS qubits: nothing, the RAYS, each a vector, and the PLANES, each a list of two
+vectors, in this order."
+  (let* ((space (register-hyperlattice (make-register qubits)))
+         (index (make-projection-index space)))
+    (store-element index (bottom space))
+    (dolist (vector rays) (store-element index (projection-onto space (list vector))))
+    (dolist (vectors planes) (store-element index (projection-onto space vectors)))
+    index))
+
+(defun probability-note (index qubits &rest circuits)
+  "A function that gives the probability of the event at a place of INDEX, on QUBITS qubits, after each of
+CIRCUITS, as text."
+  (let ((states (loop for circuit in circuits
+                      collect (register-hyperlattice
+                               (run-circuit (make-register qubits) circuit)))))
+    (lambda (x)
+      (format nil "~{~A~^, ~}"
+              (loop for state in states
+                    collect (probability state (stored-element index x)))))))
+
+(let ((events (event-index 2 '((1 0 0 0) (1 0 0 1) (1 0 0 -1) (0 0 0 1)) '(((1 0 0 0) (0 0 0 1)))))
+      (path (merge-pathnames "docs/assets/images/hasse/bell-or-mixture.svg" (uiop:getcwd))))
+  (write-hasse-svg events (lambda (x) (nth x '("0" "00" "P+" "P-" "11" "E")))
+                   "Hasse diagram of the events from nothing to the plane E of 00 and 11: the rays 00, 11, P+ and P- in between, each with its probability in the Bell state and in the mixture: 1/2 and 1/2 for 00 and for 11, 1 and 1/2 for P+, 0 and 1/2 for P-, and 1 and 1 for the plane"
+                   path
+                   :note (probability-note events 2 '((:h 0) (:cnot 0 1))
+                                           '((:h 0) (:cnot 0 1) (:phase-flip 0 1/2)))
+                   :spacing 110 :margin 30)
+  (format t "~&wrote ~A~%" path))
+
+(let* ((events (event-index 1 '((1 0) (0 1) (1 1) (1 -1) (1 #C(0 1)) (1 #C(0 -1))) '(((1 0) (0 1)))))
+       (note (probability-note events 1 '((:h 0) (:t 0))))
+       (path (merge-pathnames "docs/assets/images/hasse/t-state.svg" (uiop:getcwd))))
+  (write-hasse-svg events (lambda (x) (nth x '("0" "+z" "-z" "+x" "-x" "+y" "-y" "1")))
+                   "Hasse diagram of the events of a qubit along its three axes with their probabilities after H and T: 1/2 and 1/2 along z, 1/2 + 1/4 root 2 and 1/2 - 1/4 root 2 along x and along y"
+                   path
+                   ;; #<1/2+1/4*sqrt(2)> as 1/2+1/4*sqrt(2)
+                   :note (lambda (x) (remove-if (lambda (char) (find char "#<>")) (funcall note x)))
+                   :spacing 150 :margin 60)
   (format t "~&wrote ~A~%" path))
 (uiop:quit 0)
