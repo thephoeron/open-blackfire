@@ -25,9 +25,19 @@
                 #:register-error-bound
                 #:make-register
                 #:register-hyperlattice
+                #:register-sampling-bound
                 #:run-circuit)
+  (:import-from #:blackfire/samples
+                #:all-axes
+                #:axes-circuit
+                #:confirm-register
+                #:make-sample-context
+                #:make-state-samples
+                #:sampled-register)
   (:import-from #:hyperlattices
-                #:density-matrix)
+                #:density-matrix
+                #:probability
+                #:projection-onto)
   (:import-from #:open-blackfire-test
                 #:agrees-p)
   (:export #:all))
@@ -406,6 +416,26 @@ for the back end, with SWAPs and at most one CZ or CNOT."
 
 ;;; ------------------------------------------------------------------
 ;;; Devices
+
+(deftest groups-give-a-state-and-confirm-one
+    (:suite statistics
+     :claim "The counts of sample groups of a Bell pair, along the nine settings of two qubits, are contexts of BLACKFIRE/SAMPLES as they are: they give a register whose Bell state has a probability within the bound of 1, and the settings along x and along z confirm the one that a register makes")
+  (let* ((source (make-photonic-sample-source 2))
+         (bell '((:h 0) (:cnot 0 1)))
+         (numbers (make-prng 20261230))
+         (contexts (loop for axes in (all-axes 2)
+                         for group = (take-sample-group source (append bell (axes-circuit axes)) 2000
+                                                        :uniform (lambda () (prng-float numbers)))
+                         collect (make-sample-context axes (sample-group-frequencies group))))
+         (register (sampled-register (make-state-samples contexts)))
+         (state (register-hyperlattice register))
+         (bound (register-sampling-bound register)))
+    (observe :bound (float bound))
+    (expect (< bound 2/3))
+    (expect (<= (- 1 bound) (probability state (projection-onto state '((1 0 0 1)))) 1))
+    (expect (< (confirm-register (run-circuit (make-register 2) bell)
+                                 (list (first contexts) (first (last contexts))))
+               2/5))))
 
 (deftest larger-devices-and-threshold-detection
     (:suite known-answers

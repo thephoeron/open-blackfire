@@ -81,7 +81,7 @@ rows, by Jacobi's method."
                  (q (exact-root-part (aref matrix i j))))
              (+ (coerce p '(complex double-float)) (* (sqrt 2d0) (coerce q '(complex double-float))))))))
 
-(defun binomial-tail (failures size rate)
+(defun exact-tail (failures size rate)
   "The exact chance of at most FAILURES failures in SIZE samples that each fail with the chance RATE."
   (loop for k from 0 to failures
         for choices = 1 then (/ (* choices (- size k -1)) k)
@@ -140,6 +140,23 @@ rational."
 
 ;;; ------------------------------------------------------------------
 ;;; Contexts
+
+(deftest samples-package-api
+    (:suite sample-checks
+     :claim "BLACKFIRE/SAMPLES exports the names its documentation lists, each with a docstring, and none is a name that HYPERLATTICES or BLACKFIRE/REGISTER exports")
+  (let ((names '()))
+    (do-external-symbols (symbol "BLACKFIRE/SAMPLES") (push symbol names))
+    (expect-equal '("ADD-CONTEXT" "AGREES-P" "ALL-AXES" "AXES-CIRCUIT" "CONFIRM-REGISTER" "CONTEXT-AXES"
+                    "CONTEXT-COUNTS" "CONTEXT-SIZE" "MAKE-SAMPLE-CONTEXT" "MAKE-STATE-SAMPLES"
+                    "SAMPLE-CONTEXT" "SAMPLED-REGISTER" "STATE-SAMPLES" "UNDETERMINED-STATE" "UNSEEN-AXES")
+                  (sort (mapcar #'symbol-name names) #'string<))
+    (dolist (symbol names)
+      (expect (or (documentation symbol 'function) (documentation symbol 'type))
+              (format nil "~S has a docstring" symbol))
+      (dolist (package '("HYPERLATTICES" "BLACKFIRE/REGISTER"))
+        (expect (not (eq :external (nth-value 1 (find-symbol (symbol-name symbol) package))))
+                (format nil "~S is no name of ~A" symbol package)))))
+  (expect (documentation (find-package "BLACKFIRE/SAMPLES") t) "the package has a docstring"))
 
 (deftest contexts-keep-what-was-found
     (:suite sample-checks
@@ -298,9 +315,9 @@ rational."
           (expect-equal 1 bound)
           (progn
             (expect (integerp (/ bound step)))
-            (expect (<= (binomial-tail failures size bound) (/ part)))
+            (expect (<= (exact-tail failures size bound) (/ part)))
             ;; One step less is too small, but for what is rounded.
-            (expect (> (binomial-tail failures size (- bound step)) (* (/ part) (- 1 (expt 10 -30))))))))))
+            (expect (> (exact-tail failures size (- bound step)) (* (/ part) (- 1 (expt 10 -30))))))))))
 
 (defun hermitian-matrices (max-size)
   "A generator of Hermitian matrices of complex integers over 100, of up to MAX-SIZE rows."
