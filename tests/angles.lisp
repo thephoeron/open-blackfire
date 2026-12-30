@@ -235,6 +235,27 @@ denominator."
                 (expect (same-angle-p turn again) "an exact angle stays")
                 (expect-equal 0 bound)))))))))
 
+(deftest too-few-digits-show-no-turn
+    (:suite angle-checks :trials 600
+     :claim "With 4 to 40 binary digits the library finds a turn that is within the tolerance, or none when the digits are too few to be sure; both happen, and the root of C^2 + S^2 is rational when that is asked for")
+  (with-factors ((angle (integers 0 31415)) (bits (integers 4 40)) (rational-p (one-of '(t nil)))
+                 (tolerance (one-of '(1/3 1/10 1/100 1/1000))))
+    (let* ((angle (/ angle 10000))
+           (turn (blackfire/register::%turn-within (round (* angle (expt 2 bits)))
+                                                   (floor (* tolerance (expt 2 bits)))
+                                                   rational-p bits)))
+      (observe :found (not (null turn)))
+      (when turn
+        (destructuring-bind (c s) turn
+          (let* ((sum (+ (* c c) (* s s)))
+                 (length (isqrt (* +unit+ +unit+ sum))))
+            (destructuring-bind (d . e) (cosine-and-sine-near (in-units (/ angle 2)))
+              ;; The sine of half the angle between the two is below half of the tolerance.
+              (expect (<= (abs (- (* s d) (* c e)))
+                          (/ (* tolerance length) 2))))
+            (when rational-p
+              (expect-equal sum (expt (isqrt sum) 2)))))))))
+
 (deftest known-nearest-turns
     (:suite angle-checks
      :claim "NEAREST-TURN finds the turns that the documentation shows, the exact ones for whole eighths of a turn, the same for a float and the rational that it is, and whole turns make no difference")
@@ -464,8 +485,9 @@ unitary matrix in double floats. About half have a control, when there is a qubi
 (deftest floats-that-are-no-numbers
     (:suite angle-checks
      :claim "An infinite float is refused as an angle and as a tolerance, on Lisps that make one")
-  (let ((infinity (ignore-errors
-                   (reduce #'* (make-list 2 :initial-element most-positive-double-float)))))
+  (let ((infinity #+sbcl sb-ext:double-float-positive-infinity
+                  #-sbcl (ignore-errors
+                          (reduce #'* (make-list 2 :initial-element most-positive-double-float)))))
     (unless infinity
       (skip-test))
     (expect-signals operation-error (nearest-turn infinity 1/100))

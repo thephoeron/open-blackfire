@@ -687,7 +687,116 @@ is the old one."
          '(runs-agree-with-the-density-matrix errors-on-a-long-way)))
   "Breaks of many runs at once.")
 
-(setf *breaks* (append *breaks* *register-breaks* *noise-breaks* *circuit-breaks*
+(defparameter *angle-breaks*
+  (list
+   (list "pi is a unit too large"
+         (wrapped '%pi '(bits) '(+ 2 (funcall original bits)))
+         '(pi-in-whole-numbers))
+   (list "the series for pi ends a term early"
+         (wrapped '%pi '(bits) '(ash (funcall original (- bits 8)) 8))
+         '(pi-in-whole-numbers))
+   (list "pi is 22/7"
+         (wrapped '%pi '(bits) '(progn original (floor (* 22 (ash 1 bits)) 7)))
+         '(pi-in-whole-numbers nearest-turns-are-the-simplest bounds-of-nearest-turns
+           gates-are-as-near-as-their-bounds-say))
+   (list "the error of a cosine is said to be 0"
+         (wrapped '%cosine-and-sine '(x bits)
+                  '(multiple-value-bind (cosine sine) (funcall original x bits)
+                    (values cosine sine 0)))
+         '(cosines-and-sines-in-whole-numbers))
+   (list "a sine lacks the term with x^5"
+         (wrapped '%cosine-and-sine '(x bits)
+                  '(multiple-value-bind (cosine sine error) (funcall original x bits)
+                    (values cosine (- sine (floor (expt x 5) (* 120 (ash 1 (* 4 bits))))) error)))
+         '(cosines-and-sines-in-whole-numbers nearest-turns-are-the-simplest))
+   (list "the simplest fraction may lie outside, by a part in 100 of what is between"
+         (wrapped '%simplest-between '(low high)
+                  '(funcall original low (+ high (/ (- high low) 100))))
+         '(nearest-turns-are-the-simplest))
+   (list "the nearest turn is one in the middle, not the simplest"
+         (wrapped '%simplest-between '(low high) '(progn original (/ (+ low high) 2)))
+         '(nearest-turns-are-the-simplest known-nearest-turns))
+   (list "the tolerance is twice what was asked for"
+         (wrapped '%turn-within '(units tolerance rational-p bits)
+                  '(funcall original units (* 2 tolerance) rational-p bits))
+         '(nearest-turns-are-the-simplest bounds-of-nearest-turns too-few-digits-show-no-turn))
+   (list "few digits are taken for enough"
+         (wrapped '%turn-within '(units tolerance rational-p bits)
+                  '(or (funcall original units tolerance rational-p bits) '(1 0)))
+         '(too-few-digits-show-no-turn))
+   (list "the bound of a turn is half of what it should be"
+         (wrapped '%error-of-turn '(units c s bits) '(/ (funcall original units c s bits) 2))
+         '(bounds-of-nearest-turns gates-are-as-near-as-their-bounds-say
+           largest-changes-reach-the-bounds))
+   (list "the bound of a turn is 2 parts in 100 too large"
+         (wrapped '%error-of-turn '(units c s bits)
+                  '(* 102/100 (funcall original units c s bits)))
+         '(bounds-of-nearest-turns largest-changes-reach-the-bounds))
+   (list "whole turns are taken off without a change of sign"
+         (wrapped '%angle-in-units '(angle bits) '(values (funcall original angle bits)))
+         '(whole-turns-show-with-a-control gates-are-as-near-as-their-bounds-say))
+   (list "a turn back is another turn than the one there"
+         (wrapped '%nearest-half-angle '(angle tolerance rational-p)
+                  '(funcall original angle
+                    (if (minusp (second angle)) (* 9/10 tolerance) tolerance) rational-p))
+         '(turning-back-undoes-a-turn a-fourier-transform-and-back))
+   (list "a turn with a control may have any length"
+         (wrapped '%nearest-half-angle '(angle tolerance rational-p)
+                  '(progn rational-p (funcall original angle tolerance nil)))
+         '(gates-are-as-near-as-their-bounds-say whole-turns-show-with-a-control))
+   (list "a quarter of pi is half of it"
+         (wrapped '%exact-part-of-pi '(number)
+                  '(funcall original (if (= 1/4 number) 1/2 number)))
+         '(known-nearest-turns gates-are-as-near-as-their-bounds-say))
+   (list "a tolerance of its own does not come before *ANGLE-TOLERANCE*"
+         (wrapped '%tolerance-of '(rest angle operation)
+                  '(funcall original (if *angle-tolerance* '() rest) angle operation))
+         '(what-an-angle-can-be))
+   (list "a negative tolerance is taken for a positive one"
+         (wrapped '%tolerance-of '(rest angle operation)
+                  '(funcall original (if (realp (first rest)) (cons (abs (first rest)) (rest rest)) rest)
+                    angle operation))
+         '(what-an-angle-can-be))
+   (list "the angles of :BARENCO count once each"
+         (wrapped '%error-sum '(half-angles &rest factors)
+                  '(progn factors (funcall original half-angles)))
+         '(bounds-of-gates-are-those-of-their-angles gates-are-as-near-as-their-bounds-say
+           largest-changes-reach-the-bounds))
+   (list "the last angle of :U3 has no bound"
+         (wrapped '%error-sum '(half-angles &rest factors)
+                  '(apply original (if (third half-angles) (butlast half-angles) half-angles) factors))
+         '(bounds-of-gates-are-those-of-their-angles gates-are-as-near-as-their-bounds-say))
+   (list "the inverse of a gate has no bound"
+         '(defmethod gate-adjoint :around ((gate gate))
+           (let ((adjoint (call-next-method)))
+             (setf (slot-value adjoint 'blackfire/register::error-bound) 0)
+             adjoint))
+         '(bounds-of-gates-are-those-of-their-angles))
+   (list "a gate with controls has no bound"
+         '(defmethod controlled-gate :around ((gate gate) &optional controls)
+           (declare (ignore controls))
+           (let ((controlled (call-next-method)))
+             (setf (slot-value controlled 'blackfire/register::error-bound) 0)
+             controlled))
+         '(bounds-of-gates-are-those-of-their-angles gates-are-as-near-as-their-bounds-say
+           registers-are-as-near-as-their-bounds-say))
+   (list "a register keeps the largest bound of its gates"
+         '(defmethod run-circuit :around ((register register) circuit)
+           (let ((before (register-error-bound register)))
+             (call-next-method)
+             (setf (slot-value register 'blackfire/register::error-bound)
+                   (loop with largest = before
+                         for operation in circuit
+                         for found = (blackfire/register::%quantum-operation
+                                      operation (register-qubits register))
+                         when (typep found 'gate)
+                           do (setf largest (max largest (gate-error-bound found)))
+                         finally (return largest)))
+             register))
+         '(registers-are-as-near-as-their-bounds-say bounds-of-registers-add-up)))
+  "Breaks of turns by any angle and of what they say about their errors.")
+
+(setf *breaks* (append *breaks* *register-breaks* *angle-breaks* *noise-breaks* *circuit-breaks*
                        *order-breaks* *encoding-breaks* *root-two-breaks* *run-breaks*))
 
 (in-package #:open-blackfire-photonic-test)
