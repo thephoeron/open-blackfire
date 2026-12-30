@@ -17,9 +17,12 @@
   "The rational NUMBER, 0 or more, to 128 significant binary digits, and not below it."
   (if (zerop number)
       0
-      (let ((scale (expt 2 (- 128 (- (integer-length (numerator number))
-                                     (integer-length (denominator number)))))))
-        (/ (ceiling (* number scale)) scale))))
+      ;; Shifts and no powers, since CMUCL refuses a power of 2 above the 10,000th.
+      (let ((shift (- 128 (- (integer-length (numerator number))
+                             (integer-length (denominator number))))))
+        (if (minusp shift)
+            (ash (ceiling number (ash 1 (- shift))) (- shift))
+            (/ (ceiling (* number (ash 1 shift))) (ash 1 shift))))))
 
 (defun %root-above (number)
   "A rational that is above the root of the rational NUMBER, 0 or more, by less than 2^-62."
@@ -40,7 +43,7 @@ at that. It is 2 (Z + Z^3/3 + Z^5/5 ...) for Z = (NUMBER - 1)/(NUMBER + 1), at m
 (defun %logarithm-above (number)
   "A rational that the natural logarithm of the rational NUMBER, 1 or more, is not above, by little."
   (let* ((digits (1- (integer-length (floor number))))
-         (rest (/ number (expt 2 digits))))
+         (rest (/ number (ash 1 digits))))
     (%up (+ (* digits (%small-logarithm-above 2)) (%small-logarithm-above rest)))))
 
 (defun %as-shown (bound)
