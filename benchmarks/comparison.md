@@ -7,213 +7,215 @@ Written by `benchmarks/compare.lisp`, so change the data and not this page.
 
 ### GHZ states, every CNOT from the first qubit: the state, then the amplitude or probability of all zeros
 
-| Qubits | **open-blackfire 0.6.0**, exact, SBCL, run 6 | **open-blackfire 0.8.0**, exact, SBCL, run 8 | SliQSim, exact | FeynmanDD, exact | DDSIM, floating point |
+| Qubits | **open-blackfire 0.6.0**, exact, SBCL, run 6 | **open-blackfire 0.9.0**, exact, SBCL, run 9 | SliQSim, exact | FeynmanDD, exact | DDSIM, floating point |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 100 | 0.00034 | 0.00029 | 0.01 | 0.0023 | 0.0019 |
-| 500 | 0.0017 | 0.0015 | 0.07 | 0.01 | 0.04 |
-| 1,000 | 0.0033 | 0.0039 | 0.9 | 0.04 | 0.3 |
-| 5,000 | 0.017 | 0.019 | 17.2 | 1.4 | 19.9 |
-| 10,000 | 0.034 | 0.040 | 74.9 | 6.2 | 142.1 |
+| 100 | 0.00034 | 0.00027 | 0.01 | 0.0023 | 0.0019 |
+| 500 | 0.0017 | 0.0014 | 0.07 | 0.01 | 0.04 |
+| 1,000 | 0.0033 | 0.0034 | 0.9 | 0.04 | 0.3 |
+| 5,000 | 0.017 | 0.018 | 17.2 | 1.4 | 19.9 |
+| 10,000 | 0.034 | 0.038 | 74.9 | 6.2 | 142.1 |
 
 - SliQSim, FeynmanDD, DDSIM: Table 5 of [feynmandd](#feynmandd).
 
 ### GHZ states, every CNOT from the first qubit: one sample of every qubit or photon
 
-| Qubits | **open-blackfire 0.6.0**, exact, SBCL, run 6 | **open-blackfire 0.8.0**, exact, SBCL, run 8 | SliQSim, exact | FeynmanDD, exact | DDSIM, floating point | WCFLOBDD, arithmetic not checked |
+| Qubits | **open-blackfire 0.6.0**, exact, SBCL, run 6 | **open-blackfire 0.9.0**, exact, SBCL, run 9 | SliQSim, exact | FeynmanDD, exact | DDSIM, floating point | WCFLOBDD, arithmetic not checked |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 100 | 0.00052 | 0.00042 | 0.009 | 0.005 | 0.002 | 0.03 |
-| 500 | 0.0022 | 0.0021 | 0.06 | 0.05 | 0.04 | 0.04 |
-| 1,000 | 0.0045 | 0.0043 | 0.91 | 0.18 | 0.26 | 0.06 |
-| 5,000 | 0.025 | 0.023 | 18.73 | 4.14 | 19.58 | 0.22 |
-| 10,000 | 0.046 | 0.054 | 78.12 | 16.68 | 144.98 | 0.43 |
+| 100 | 0.00052 | 0.00040 | 0.009 | 0.005 | 0.002 | 0.03 |
+| 500 | 0.0022 | 0.0020 | 0.06 | 0.05 | 0.04 | 0.04 |
+| 1,000 | 0.0045 | 0.0040 | 0.91 | 0.18 | 0.26 | 0.06 |
+| 5,000 | 0.025 | 0.022 | 18.73 | 4.14 | 19.58 | 0.22 |
+| 10,000 | 0.046 | 0.041 | 78.12 | 16.68 | 144.98 | 0.43 |
 
 - SliQSim, FeynmanDD, DDSIM, WCFLOBDD: Table 5 of [feynmandd](#feynmandd).
 
 ### GHZ states, the order of the gates not known: the final state
 
-| Qubits | **open-blackfire 0.6.0**, exact, SBCL, run 6 | **open-blackfire 0.8.0**, exact, SBCL, run 8 | SliQSim, exact | DDSIM, floating point |
+| Qubits | **open-blackfire 0.6.0**, exact, SBCL, run 6 | **open-blackfire 0.9.0**, exact, SBCL, run 9 | SliQSim, exact | DDSIM, floating point |
 | ---: | ---: | ---: | ---: | ---: |
-| 100 | 0.00025 | 0.00022 | 0.01 | 0.01 |
-| 500 | 0.0015 | 0.0012 | 0.19 | 0.19 |
+| 100 | 0.00025 | 0.00020 | 0.01 | 0.01 |
+| 500 | 0.0015 | 0.0010 | 0.19 | 0.19 |
 | 1,000 | 0.0024 | 0.0022 | 0.99 | 0.87 |
-| 5,000 | 0.012 | 0.011 | 15.2 | 46.21 |
-| 10,000 | 0.024 | 0.022 | 66.95 | out of memory |
+| 5,000 | 0.012 | 0.010 | 15.2 | 46.21 |
+| 10,000 | 0.024 | 0.021 | 66.95 | out of memory |
 
 - open-blackfire ran the circuit with every CNOT from the first qubit.
 - SliQSim, DDSIM: Table V of [sliqsim](#sliqsim).
 
 ### Bernstein-Vazirani, a hidden string of 1s: the state, then the amplitude or probability of all zeros
 
-| Qubits | **open-blackfire 0.6.0**, exact, SBCL, run 6 | **open-blackfire 0.8.0**, exact, SBCL, run 8 | SliQSim, exact | FeynmanDD, exact | DDSIM, floating point |
+| Qubits | **open-blackfire 0.6.0**, exact, SBCL, run 6 | **open-blackfire 0.9.0**, exact, SBCL, run 9 | SliQSim, exact | FeynmanDD, exact | DDSIM, floating point |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 100 | 0.00041 | 0.00034 | 0.05 | 0.005 | 0.002 |
-| 500 | 0.0022 | 0.0018 | 3.7 | 0.06 | 0.04 |
-| 1,000 | 0.0043 | 0.0055 | 104.6 | 0.2 | 0.3 |
-| 5,000 | 0.029 | 0.029 | 506.0 | 5.8 | 19.5 |
-| 10,000 | 0.071 | 0.079 | 394.3 | 24.2 | 138.7 |
+| 100 | 0.00041 | 0.00037 | 0.05 | 0.005 | 0.002 |
+| 500 | 0.0022 | 0.0019 | 3.7 | 0.06 | 0.04 |
+| 1,000 | 0.0043 | 0.0038 | 104.6 | 0.2 | 0.3 |
+| 5,000 | 0.029 | 0.025 | 506.0 | 5.8 | 19.5 |
+| 10,000 | 0.071 | 0.066 | 394.3 | 24.2 | 138.7 |
 
 - SliQSim, FeynmanDD, DDSIM: Table 4 of [feynmandd](#feynmandd).
 
 ### Bernstein-Vazirani, a hidden string of 1s: one sample of every qubit or photon
 
-| Qubits | **open-blackfire 0.6.0**, exact, SBCL, run 6 | **open-blackfire 0.8.0**, exact, SBCL, run 8 | SliQSim, exact | FeynmanDD, exact | DDSIM, floating point | WCFLOBDD, arithmetic not checked |
+| Qubits | **open-blackfire 0.6.0**, exact, SBCL, run 6 | **open-blackfire 0.9.0**, exact, SBCL, run 9 | SliQSim, exact | FeynmanDD, exact | DDSIM, floating point | WCFLOBDD, arithmetic not checked |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 100 | 0.00051 | 0.00055 | 0.05 | 0.007 | error | 0.04 |
-| 500 | 0.0040 | 0.0027 | 3.96 | 0.12 | error | 0.12 |
-| 1,000 | 0.0084 | 0.0067 | 118.02 | 0.47 | error | 0.23 |
-| 5,000 | 0.051 | 0.034 | 520.05 | 10.27 | error | 1.21 |
-| 10,000 | 0.13 | 0.085 | 367.66 | 42.74 | error | 2.37 |
+| 100 | 0.00051 | 0.00042 | 0.05 | 0.007 | error | 0.04 |
+| 500 | 0.0040 | 0.0022 | 3.96 | 0.12 | error | 0.12 |
+| 1,000 | 0.0084 | 0.0052 | 118.02 | 0.47 | error | 0.23 |
+| 5,000 | 0.051 | 0.029 | 520.05 | 10.27 | error | 1.21 |
+| 10,000 | 0.13 | 0.074 | 367.66 | 42.74 | error | 2.37 |
 
 - SliQSim, FeynmanDD, DDSIM, WCFLOBDD: Table 4 of [feynmandd](#feynmandd).
 
 ### Bernstein-Vazirani, a hidden string of 1s: the final state
 
-| Qubits | **open-blackfire 0.6.0**, exact, SBCL, run 6 | **open-blackfire 0.8.0**, exact, SBCL, run 8 | SliQSim, exact |
+| Qubits | **open-blackfire 0.6.0**, exact, SBCL, run 6 | **open-blackfire 0.9.0**, exact, SBCL, run 9 | SliQSim, exact |
 | ---: | ---: | ---: | ---: |
-| 80 | 0.00026 | 0.00026 | 0.06 |
-| 90 | 0.00030 | 0.00028 | 0.07 |
-| 100 | 0.00033 | 0.00030 | 0.07 |
-| 500 | 0.0028 | 0.0018 | 4.48 |
-| 1,000 | 0.0041 | 0.0035 | 116.8 |
-| 5,000 | 0.025 | 0.026 | 186.93 |
-| 10,000 | 0.062 | 0.075 | 595.74 |
+| 80 | 0.00026 | 0.00021 | 0.06 |
+| 90 | 0.00030 | 0.00024 | 0.07 |
+| 100 | 0.00033 | 0.00027 | 0.07 |
+| 500 | 0.0028 | 0.0015 | 4.48 |
+| 1,000 | 0.0041 | 0.0030 | 116.8 |
+| 5,000 | 0.025 | 0.022 | 186.93 |
+| 10,000 | 0.062 | 0.058 | 595.74 |
 
 - SliQSim: Table V of [sliqsim](#sliqsim).
 
 ### Linear networks of Z, CZ and CCZ gates, 7-local: the state, then the amplitude or probability of all zeros
 
-| Qubits | **open-blackfire 0.6.0**, exact, SBCL, run 6 | **open-blackfire 0.8.0**, exact, SBCL, run 8 | DDSIM, floating point | FeynmanDD, exact |
+| Qubits | **open-blackfire 0.6.0**, exact, SBCL, run 6 | **open-blackfire 0.9.0**, exact, SBCL, run 9 | DDSIM, floating point | FeynmanDD, exact |
 | ---: | ---: | ---: | ---: | ---: |
-| 20 | 0.0069 | 0.0056 | 0.3 | 0.003 |
-| 30 | 0.011 | 0.0089 | 1065.42, 4 of 10 over 3600 | 0.003 |
-| 40 | 0.015 | 0.011 | >3600 | 0.005 |
+| 20 | 0.0069 | 0.0055 | 0.3 | 0.003 |
+| 30 | 0.011 | 0.0090 | 1065.42, 4 of 10 over 3600 | 0.003 |
+| 40 | 0.015 | 0.0098 | >3600 | 0.005 |
 
 - Every time is the mean over the same ten circuits, less those that a remark leaves out.
 - DDSIM, FeynmanDD: Table 6 of [feynmandd](#feynmandd).
 
 ### Linear networks of Z, CZ and CCZ gates, 7-local: one sample of every qubit or photon
 
-| Qubits | **open-blackfire 0.6.0**, exact, SBCL, run 6 | **open-blackfire 0.8.0**, exact, SBCL, run 8 | DDSIM, floating point | WCFLOBDD, arithmetic not checked | FeynmanDD, exact |
+| Qubits | **open-blackfire 0.6.0**, exact, SBCL, run 6 | **open-blackfire 0.9.0**, exact, SBCL, run 9 | DDSIM, floating point | WCFLOBDD, arithmetic not checked | FeynmanDD, exact |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 20 | 0.011 | 0.0082 | 0.29 | 464.12 | 0.64 |
-| 30 | 0.016 | 0.017 | 1428.32, 3 of 10 over 3600 | >3600 | 1.0 |
-| 40 | 0.026 | 0.023 | >3600 | >3600 | 1.6 |
+| 20 | 0.011 | 0.0067 | 0.29 | 464.12 | 0.64 |
+| 30 | 0.016 | 0.012 | 1428.32, 3 of 10 over 3600 | >3600 | 1.0 |
+| 40 | 0.026 | 0.019 | >3600 | >3600 | 1.6 |
 
 - Every time is the mean over the same ten circuits, less those that a remark leaves out.
 - DDSIM, WCFLOBDD, FeynmanDD: Table 6 of [feynmandd](#feynmandd).
 
 ### Google's random circuits, the first 5 cycles: the final state
 
-| Qubits | **open-blackfire 0.8.0**, exact, SBCL, run 8 | SliQSim, exact | DDSIM, floating point |
+| Qubits | **open-blackfire 0.9.0**, exact, SBCL, run 9 | SliQSim, exact | DDSIM, floating point |
 | ---: | ---: | ---: | ---: |
-| 16 | 0.0024 | 0.14 | <0.01 |
-| 20 | 0.0084 | 1.09 | 0.01 |
+| 16 | 0.0026 | 0.14 | <0.01 |
+| 20 | 0.0078 | 1.09 | 0.01 |
 | 25 | 0.012 | 4.38 | 0.01 |
-| 30 | 0.024 | 4.19 | 0.01 |
-| 36 | 0.033 | 25.86 | 0.58 |
-| 42 | 0.098 | 938.06, 1 of 10 over 7200 | 0.16, 4 of 10 out of memory |
-| 49 | 0.17 | 2095.56, 1 of 10 over 7200 | 4.50, 6 of 10 out of memory |
+| 30 | 0.026 | 4.19 | 0.01 |
+| 36 | 0.039 | 25.86 | 0.58 |
+| 42 | 0.096 | 938.06, 1 of 10 over 7200 | 0.16, 4 of 10 out of memory |
+| 49 | 0.15 | 2095.56, 1 of 10 over 7200 | 4.50, 6 of 10 out of memory |
 | 56 | 0.27 | 1478.19, 5 of 10 over 7200 | 93.24, 3 of 10 out of memory |
-| 64 | 0.38 | 3339.24, 6 of 10 over 7200 | 10.66, 6 of 10 out of memory |
-| 72 | 1.3 | >7200 | 613.29, 8 of 10 out of memory |
-| 81 | 1.5 | >7200 | 2.22, 8 of 10 out of memory and 1 over 7200 |
-| 90 | 2.8 | >7200 | failed, 7 of 10 out of memory and 3 over 7200 |
+| 64 | 0.33 | 3339.24, 6 of 10 over 7200 | 10.66, 6 of 10 out of memory |
+| 72 | 1.1 | >7200 | 613.29, 8 of 10 out of memory |
+| 81 | 1.3 | >7200 | 2.22, 8 of 10 out of memory and 1 over 7200 |
+| 90 | 3.1 | >7200 | failed, 7 of 10 out of memory and 3 over 7200 |
 
 - Every time is the mean over the same ten circuits, less those that a remark leaves out.
 - SliQSim, DDSIM: Table VI of [sliqsim](#sliqsim).
 
 ### Google's random circuits, 10 cycles: the state, then the amplitude or probability of all zeros
 
-| Qubits | **open-blackfire 0.8.0**, exact, SBCL, run 8 | DDSIM, floating point | SliQSim, exact | FeynmanDD, exact |
+| Qubits | **open-blackfire 0.9.0**, exact, SBCL, run 9 | DDSIM, floating point | SliQSim, exact | FeynmanDD, exact |
 | ---: | ---: | ---: | ---: | ---: |
-| 16 | 0.055 | 0.64 | 5.8 | 0.01 |
-| 20 | 0.53 | 67.6 | 666.9 | 0.03 |
-| 25 | 0.84 | >3600 | >3600 | 0.04 |
+| 16 | 0.053 | 0.64 | 5.8 | 0.01 |
+| 20 | 0.52 | 67.6 | 666.9 | 0.03 |
+| 25 | 0.69 | >3600 | >3600 | 0.04 |
 
 - Every time is the mean over the same ten circuits, less those that a remark leaves out.
 - DDSIM, SliQSim, FeynmanDD: Table 2 of [feynmandd](#feynmandd).
 
 ### Google's random circuits, 10 cycles: one sample of every qubit or photon
 
-| Qubits | **open-blackfire 0.8.0**, exact, SBCL, run 8 | DDSIM, floating point | SliQSim, exact | WCFLOBDD, arithmetic not checked | FeynmanDD, exact |
+| Qubits | **open-blackfire 0.9.0**, exact, SBCL, run 9 | DDSIM, floating point | SliQSim, exact | WCFLOBDD, arithmetic not checked | FeynmanDD, exact |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 16 | 0.17 | 0.53 | 6.1 | 184.32 | 4.94 |
-| 20 | 2.4 | 71.65 | 785.91 | >3600 | 34.66 |
-| 25 | 4.0 | >3600 | >3600 | >3600 | 94.63 |
+| 16 | 0.15 | 0.53 | 6.1 | 184.32 | 4.94 |
+| 20 | 2.2 | 71.65 | 785.91 | >3600 | 34.66 |
+| 25 | 3.7 | >3600 | >3600 | >3600 | 94.63 |
 
 - Every time is the mean over the same ten circuits, less those that a remark leaves out.
 - DDSIM, SliQSim, WCFLOBDD, FeynmanDD: Table 3 of [feynmandd](#feynmandd).
 
 ### Fourier transform of a basis state: the final state
 
-| Qubits | Zulehner and Wille, floating point | QuIDDPro, floating point | ProjectQ, floating point | QX, floating point |
-| ---: | ---: | ---: | ---: | ---: |
-| 18 | 0.01 | 24.21 | 0.87 | 0.27 |
-| 20 | 0.01 | 2263.38 | 0.5 | 1.59 |
-| 21 | 0.01 | 10208.06 | 0.66 | 3.63 |
-| 22 | 0.01 | out of memory | 1.06 | 8.06 |
-| 23 | 0.01 | out of memory | 1.55 | 15.06 |
-| 24 | 0.01 | out of memory | 3.27 | 31.66 |
-| 26 | 0.02 | out of memory | 12.84 | 139.23 |
-| 29 | 0.02 | out of memory | 109.19 | 1270.03 |
-| 30 | 0.02 | out of memory | 234.27 | not possible |
-| 31 | 0.03 | out of memory | out of memory | not possible |
-| 64 | 0.09 | out of memory | out of memory | not possible |
+| Qubits | **open-blackfire 0.9.0**, turns to 1e-10, SBCL, run 9 | Zulehner and Wille, floating point | QuIDDPro, floating point | ProjectQ, floating point | QX, floating point |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 18 | 0.022 | 0.01 | 24.21 | 0.87 | 0.27 |
+| 20 | 0.029 | 0.01 | 2263.38 | 0.5 | 1.59 |
+| 21 | 0.031 | 0.01 | 10208.06 | 0.66 | 3.63 |
+| 22 | 0.035 | 0.01 | out of memory | 1.06 | 8.06 |
+| 23 | 0.038 | 0.01 | out of memory | 1.55 | 15.06 |
+| 24 | 0.044 | 0.01 | out of memory | 3.27 | 31.66 |
+| 26 | 0.048 | 0.02 | out of memory | 12.84 | 139.23 |
+| 29 | 0.062 | 0.02 | out of memory | 109.19 | 1270.03 |
+| 30 | 0.067 | 0.02 | out of memory | 234.27 | not possible |
+| 31 | 0.070 | 0.03 | out of memory | out of memory | not possible |
+| 64 | 0.28 | 0.09 | out of memory | out of memory | not possible |
 
-open-blackfire has not been timed on this yet.
-
+- open-blackfire takes the simplest exact turns within 1e-10 radians, and all else is exact. On 64 qubits no probability is off by more than 1e-7. Turns by a half and a quarter of pi are exact.
+- The basis states are drawn, three for each size, and one for samples.
 - Zulehner and Wille, QuIDDPro, ProjectQ, QX: Table I of [advanced](#advanced).
 
 ### Fourier transform of a basis state: 1,000,000 samples, without the circuit
 
-| Qubits | Hillmich and others, diagrams, floating point | Hillmich and others, vectors, floating point |
-| ---: | ---: | ---: |
-| 16 | 0.22 | 0.12 |
-| 32 | 0.43 | out of memory |
-| 48 | 0.63 | out of memory |
+| Qubits | **open-blackfire 0.9.0**, turns to 1e-10, SBCL, run 9 | Hillmich and others, diagrams, floating point | Hillmich and others, vectors, floating point |
+| ---: | ---: | ---: | ---: |
+| 16 | 4.2 | 0.22 | 0.12 |
+| 32 | 5600 | 0.43 | out of memory |
+| 48 | 22000 | 0.63 | out of memory |
 
-open-blackfire has not been timed on this yet.
-
+- open-blackfire takes the simplest exact turns within 1e-10 radians, and all else is exact. On 64 qubits no probability is off by more than 1e-7. Turns by a half and a quarter of pi are exact.
+- The basis states are drawn, three for each size, and one for samples.
+- open-blackfire 0.9.0's time is that of 1,000,000 samples in one call, on one thread, from a state that was made before the clock started.
+- open-blackfire 0.9.0's time is that of 1,000 samples in one call, times 1,000, on one thread, from a state that was made before the clock started.
 - Hillmich and others, diagrams, Hillmich and others, vectors: Table I of [weak-simulation](#weak-simulation).
 
 ### GHZ states, the order of the gates not known: 1,000 samples
 
-| Qubits | **open-blackfire 0.6.0**, exact, SBCL, run 6 | **open-blackfire 0.8.0**, exact, SBCL, run 8 | Qiskit MPS, floating point | MIMIQ MPS, floating point | Quimb MPS, floating point | QMatchaTea MPS, floating point |
+| Qubits | **open-blackfire 0.6.0**, exact, SBCL, run 6 | **open-blackfire 0.9.0**, exact, SBCL, run 9 | Qiskit MPS, floating point | MIMIQ MPS, floating point | Quimb MPS, floating point | QMatchaTea MPS, floating point |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 100 | 0.00051 | 0.00054 | 0.02 | 0.003 | 14.34 | 2.82 |
+| 100 | 0.00051 | 0.00042 | 0.02 | 0.003 | 14.34 | 2.82 |
 
 - open-blackfire ran the circuit with every CNOT from the first qubit.
 - open-blackfire 0.6.0's time is that of all 1,000 runs in one call, on one thread. Runs in the same state share the work, and every qubit is measured at the end.
-- open-blackfire 0.8.0's time is that of all 1,000 runs in one call, on one thread. Runs in the same state share the work, and every qubit is measured at the end.
+- open-blackfire 0.9.0's time is that of all 1,000 runs in one call, on one thread. Runs in the same state share the work, and every qubit is measured at the end.
 - Qiskit MPS, MIMIQ MPS, Quimb MPS, QMatchaTea MPS: Table 2 of [utility-scale](#utility-scale).
 
 ### GHZ states, the order of the gates not known: 30,000 noisy runs
 
-| Qubits | **open-blackfire 0.6.0**, exact, SBCL, run 6 | **open-blackfire 0.8.0**, exact, SBCL, run 8 | Qiskit, floating point | Atos QLM, floating point | DDSIM, stochastic, floating point |
+| Qubits | **open-blackfire 0.6.0**, exact, SBCL, run 6 | **open-blackfire 0.9.0**, exact, SBCL, run 9 | Qiskit, floating point | Atos QLM, floating point | DDSIM, stochastic, floating point |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 21 | 0.23 | 0.20 | 1075.74 | 22.05 | 0.58 |
-| 22 | 0.25 | 0.26 | 2247.9 | 42.57 | 0.88 |
-| 23 | 0.27 | 0.31 | >3600 | 155.22 | 0.68 |
-| 27 | 0.38 | 0.32 |  | 1186.58 | 0.78 |
-| 28 | 0.41 | 0.38 |  | 2251.19 | 0.89 |
-| 29 | 0.42 | 0.35 |  | >3600 | 0.88 |
-| 63 | 2.8 | 2.8 |  |  | 2.61 |
+| 21 | 0.23 | 0.27 | 1075.74 | 22.05 | 0.58 |
+| 22 | 0.25 | 0.30 | 2247.9 | 42.57 | 0.88 |
+| 23 | 0.27 | 0.32 | >3600 | 155.22 | 0.68 |
+| 27 | 0.38 | 0.42 |  | 1186.58 | 0.78 |
+| 28 | 0.41 | 0.46 |  | 2251.19 | 0.89 |
+| 29 | 0.42 | 0.48 |  | >3600 | 0.88 |
+| 63 | 2.8 | 3.2 |  |  | 2.61 |
 | 64 | 2.9 | 2.8 | >3600 | >3600 | 2.72 |
 
 - open-blackfire ran the circuit with every CNOT from the first qubit.
 - open-blackfire 0.6.0's time is that of all 30,000 runs in one call, on one thread. Runs in the same state share the work, and every qubit is measured at the end.
-- open-blackfire 0.8.0's time is that of all 30,000 runs in one call, on one thread. Runs in the same state share the work, and every qubit is measured at the end.
+- open-blackfire 0.9.0's time is that of all 30,000 runs in one call, on one thread. Runs in the same state share the work, and every qubit is measured at the end.
 - Qiskit, Atos QLM, DDSIM, stochastic: Table Ia of [stochastic](#stochastic).
 
 ### Boson sampling, one photon in each mode: one sample of every qubit or photon
 
-| Qubits | **cl-photonic 0.6.0**, floating point, SBCL, run 6 | **cl-photonic 0.6.0**, floating point, SBCL, run 8 | BosonSampling.jl, floating point | Perceval, floating point |
+| Qubits | **cl-photonic 0.6.0**, floating point, SBCL, run 6 | **cl-photonic 0.8.0**, floating point, SBCL, run 9 | BosonSampling.jl, floating point | Perceval, floating point |
 | ---: | ---: | ---: | ---: | ---: |
-| 5 | 0.000041 | 0.000037 |  |  |
-| 10 | 0.00054 | 0.00045 | 0.00017 | 0.00028 |
-| 15 | 0.017 | 0.0088 | 0.004 | 0.0029 |
-| 20 | 0.62 | 0.33 | 0.22 | 0.13 |
-| 25 | 21 | 12 | 11 | 5.5 |
+| 5 | 0.000041 | 0.000031 |  |  |
+| 10 | 0.00054 | 0.00033 | 0.00017 | 0.00028 |
+| 15 | 0.017 | 0.0074 | 0.004 | 0.0029 |
+| 20 | 0.62 | 0.30 | 0.22 | 0.13 |
+| 25 | 21 | 15 | 11 | 5.5 |
 
 - BosonSampling.jl, Perceval: Figure 6b of [boson-sampling-jl](#boson-sampling-jl).
 
@@ -337,138 +339,153 @@ open-blackfire has not been timed on this yet.
 
 ### SBCL, Intel(R) Xeon(R) Processor @ 2.30GHz
 
-| Qubits | Circuit | Task | 0.8.0, run 7 | 0.8.0, run 8 |
-| ---: | --- | --- | ---: | ---: |
-| 100 | GHZ states, every CNOT from the first qubit | the state, then the amplitude or probability of all zeros | 0.00027 | 0.00029 |
-| 500 | GHZ states, every CNOT from the first qubit | the state, then the amplitude or probability of all zeros | 0.0013 | 0.0015 |
-| 1,000 | GHZ states, every CNOT from the first qubit | the state, then the amplitude or probability of all zeros | 0.0027 | 0.0039 |
-| 5,000 | GHZ states, every CNOT from the first qubit | the state, then the amplitude or probability of all zeros | 0.014 | 0.019 |
-| 10,000 | GHZ states, every CNOT from the first qubit | the state, then the amplitude or probability of all zeros | 0.029 | 0.040 |
-| 100 | Bernstein-Vazirani, a hidden string of 1s | the state, then the amplitude or probability of all zeros | 0.00038 | 0.00034 |
-| 500 | Bernstein-Vazirani, a hidden string of 1s | the state, then the amplitude or probability of all zeros | 0.0018 | 0.0018 |
-| 1,000 | Bernstein-Vazirani, a hidden string of 1s | the state, then the amplitude or probability of all zeros | 0.0036 | 0.0055 |
-| 5,000 | Bernstein-Vazirani, a hidden string of 1s | the state, then the amplitude or probability of all zeros | 0.030 | 0.029 |
-| 10,000 | Bernstein-Vazirani, a hidden string of 1s | the state, then the amplitude or probability of all zeros | 0.068 | 0.079 |
-| 100 | GHZ states, every CNOT from the first qubit | the final state | 0.00031 | 0.00022 |
-| 500 | GHZ states, every CNOT from the first qubit | the final state | 0.0011 | 0.0012 |
-| 1,000 | GHZ states, every CNOT from the first qubit | the final state | 0.0024 | 0.0022 |
-| 5,000 | GHZ states, every CNOT from the first qubit | the final state | 0.014 | 0.011 |
-| 10,000 | GHZ states, every CNOT from the first qubit | the final state | 0.024 | 0.022 |
-| 80 | Bernstein-Vazirani, a hidden string of 1s | the final state | 0.00025 | 0.00026 |
-| 90 | Bernstein-Vazirani, a hidden string of 1s | the final state | 0.00030 | 0.00028 |
-| 100 | Bernstein-Vazirani, a hidden string of 1s | the final state | 0.00031 | 0.00030 |
-| 500 | Bernstein-Vazirani, a hidden string of 1s | the final state | 0.0018 | 0.0018 |
-| 1,000 | Bernstein-Vazirani, a hidden string of 1s | the final state | 0.0047 | 0.0035 |
-| 5,000 | Bernstein-Vazirani, a hidden string of 1s | the final state | 0.028 | 0.026 |
-| 10,000 | Bernstein-Vazirani, a hidden string of 1s | the final state | 0.080 | 0.075 |
-| 100 | GHZ states, every CNOT from the first qubit | one sample of every qubit or photon | 0.00064 | 0.00042 |
-| 500 | GHZ states, every CNOT from the first qubit | one sample of every qubit or photon | 0.0021 | 0.0021 |
-| 1,000 | GHZ states, every CNOT from the first qubit | one sample of every qubit or photon | 0.0046 | 0.0043 |
-| 5,000 | GHZ states, every CNOT from the first qubit | one sample of every qubit or photon | 0.028 | 0.023 |
-| 10,000 | GHZ states, every CNOT from the first qubit | one sample of every qubit or photon | 0.055 | 0.054 |
-| 100 | Bernstein-Vazirani, a hidden string of 1s | one sample of every qubit or photon | 0.00044 | 0.00055 |
-| 500 | Bernstein-Vazirani, a hidden string of 1s | one sample of every qubit or photon | 0.0021 | 0.0027 |
-| 1,000 | Bernstein-Vazirani, a hidden string of 1s | one sample of every qubit or photon | 0.0044 | 0.0067 |
-| 5,000 | Bernstein-Vazirani, a hidden string of 1s | one sample of every qubit or photon | 0.028 | 0.034 |
-| 10,000 | Bernstein-Vazirani, a hidden string of 1s | one sample of every qubit or photon | 0.069 | 0.085 |
-| 100 | GHZ states, every CNOT from the first qubit | 1,000 samples | 0.00043 | 0.00054 |
-| 21 | GHZ states, every CNOT from the first qubit | 30,000 noisy runs | 0.18 | 0.20 |
-| 22 | GHZ states, every CNOT from the first qubit | 30,000 noisy runs | 0.21 | 0.26 |
-| 23 | GHZ states, every CNOT from the first qubit | 30,000 noisy runs | 0.22 | 0.31 |
-| 27 | GHZ states, every CNOT from the first qubit | 30,000 noisy runs | 0.31 | 0.32 |
-| 28 | GHZ states, every CNOT from the first qubit | 30,000 noisy runs | 0.30 | 0.38 |
-| 29 | GHZ states, every CNOT from the first qubit | 30,000 noisy runs | 0.31 | 0.35 |
-| 63 | GHZ states, every CNOT from the first qubit | 30,000 noisy runs | 2.0 | 2.8 |
-| 64 | GHZ states, every CNOT from the first qubit | 30,000 noisy runs | 2.1 | 2.8 |
-| 20 | Linear networks of Z, CZ and CCZ gates, 7-local | the state, then the amplitude or probability of all zeros | 0.0050 | 0.0056 |
-| 30 | Linear networks of Z, CZ and CCZ gates, 7-local | the state, then the amplitude or probability of all zeros | 0.0083 | 0.0089 |
-| 40 | Linear networks of Z, CZ and CCZ gates, 7-local | the state, then the amplitude or probability of all zeros | 0.011 | 0.011 |
-| 20 | Linear networks of Z, CZ and CCZ gates, 7-local | one sample of every qubit or photon | 0.0077 | 0.0082 |
-| 30 | Linear networks of Z, CZ and CCZ gates, 7-local | one sample of every qubit or photon | 0.012 | 0.017 |
-| 40 | Linear networks of Z, CZ and CCZ gates, 7-local | one sample of every qubit or photon | 0.016 | 0.023 |
-| 100 | GHZ states, each CNOT from the qubit before | the final state | 0.00027 | 0.00037 |
-| 1,000 | GHZ states, each CNOT from the qubit before | the final state | 0.0027 | 0.0035 |
-| 10,000 | GHZ states, each CNOT from the qubit before | the final state | 0.028 | 0.041 |
-| 4 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.000044 | 0.000058 |
-| 6 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.00011 | 0.00017 |
-| 8 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.00025 | 0.00039 |
-| 10 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.00038 | 0.00058 |
-| 12 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.0055 | 0.0073 |
-| 14 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.0024 | 0.0032 |
-| 16 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.0077 | 0.0096 |
-| 18 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.0084 | 0.013 |
-| 20 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.011 | 0.017 |
-| 22 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.64 | 0.92 |
-| 24 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.050 | 0.065 |
-| 26 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 4.6 | 8.2 |
-| 28 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 2.1 | >20 |
-| 30 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.89 |  |
-| 4 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.00016 | 0.00019 |
-| 6 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.00030 | 0.00033 |
-| 8 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.00067 | 0.00086 |
-| 10 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.0014 | 0.0017 |
-| 12 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.0049 | 0.0058 |
-| 14 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.0026 | 0.0026 |
-| 16 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.034 | 0.035 |
-| 18 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.017 | 0.016 |
-| 20 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.0066 | 0.0084 |
-| 22 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.081 | 0.11 |
-| 24 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.29 | 0.29 |
-| 26 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.43 | 0.46 |
-| 28 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.058 | 0.086 |
-| 30 | Drawn circuits with turns, 6 gates for each qubit | the final state | 3.4 | 3.6 |
-| 3 | Drawn circuits with turns, 20 gates for each qubit | the final state | 0.00084 | 0.00059 |
-| 4 | Drawn circuits with turns, 20 gates for each qubit | the final state | 0.0075 | 0.0051 |
-| 5 | Drawn circuits with turns, 20 gates for each qubit | the final state | 0.019 | 0.021 |
-| 6 | Drawn circuits with turns, 20 gates for each qubit | the final state | 0.068 | 0.086 |
-| 7 | Drawn circuits with turns, 20 gates for each qubit | the final state | 0.26 | 0.31 |
-| 8 | Drawn circuits with turns, 20 gates for each qubit | the final state | 1.2 | 1.5 |
-| 9 | Drawn circuits with turns, 20 gates for each qubit | the final state | 3.8 | 5.9 |
-| 10 | Drawn circuits with turns, 20 gates for each qubit | the final state | >20 | >20 |
-| 3 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.00050 | 0.00056 |
-| 4 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.00081 | 0.00084 |
-| 5 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.00092 | 0.00097 |
-| 6 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.0011 | 0.0012 |
-| 7 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.0022 | 0.0026 |
-| 8 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.0037 | 0.0049 |
-| 10 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.011 | 0.016 |
-| 12 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.044 | 0.062 |
-| 14 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.18 | 0.23 |
-| 16 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 1.2 | 1.6 |
-| 18 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 8.6 | >20 |
-| 20 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | >20 |  |
-| 16 | Google's random circuits, the first 5 cycles | the final state | 0.0024 | 0.0024 |
-| 20 | Google's random circuits, the first 5 cycles | the final state | 0.0077 | 0.0084 |
-| 25 | Google's random circuits, the first 5 cycles | the final state | 0.011 | 0.012 |
-| 30 | Google's random circuits, the first 5 cycles | the final state | 0.024 | 0.024 |
-| 36 | Google's random circuits, the first 5 cycles | the final state | 0.041 | 0.033 |
-| 42 | Google's random circuits, the first 5 cycles | the final state | 0.088 | 0.098 |
-| 49 | Google's random circuits, the first 5 cycles | the final state | 0.14 | 0.17 |
-| 56 | Google's random circuits, the first 5 cycles | the final state | 0.24 | 0.27 |
-| 64 | Google's random circuits, the first 5 cycles | the final state | 0.30 | 0.38 |
-| 72 | Google's random circuits, the first 5 cycles | the final state | 1.1 | 1.3 |
-| 81 | Google's random circuits, the first 5 cycles | the final state | 1.2 | 1.5 |
-| 90 | Google's random circuits, the first 5 cycles | the final state | 2.7 | 2.8 |
-| 16 | Google's random circuits, 10 cycles | the state, then the amplitude or probability of all zeros | 0.054 | 0.055 |
-| 20 | Google's random circuits, 10 cycles | the state, then the amplitude or probability of all zeros | 0.52 | 0.53 |
-| 25 | Google's random circuits, 10 cycles | the state, then the amplitude or probability of all zeros | 0.77 | 0.84 |
-| 16 | Google's random circuits, 10 cycles | one sample of every qubit or photon | 0.20 | 0.17 |
-| 20 | Google's random circuits, 10 cycles | one sample of every qubit or photon | 2.4 | 2.4 |
-| 25 | Google's random circuits, 10 cycles | one sample of every qubit or photon | 4.2 | 4.0 |
-| 4 | Photonic back end, one sample | one sample of every qubit or photon | 0.0083 | 0.0065 |
-| 8 | Photonic back end, one sample | one sample of every qubit or photon | 0.035 | 0.035 |
-| 12 | Photonic back end, one sample | one sample of every qubit or photon | 0.11 | 0.11 |
-| 16 | Photonic back end, one sample | one sample of every qubit or photon | 0.27 | 0.28 |
-| 20 | Photonic back end, one sample | one sample of every qubit or photon | 0.86 | 0.90 |
-| 2 | Photonic back end, exact distribution | the probability of every outcome | 0.0020 | 0.0018 |
-| 3 | Photonic back end, exact distribution | the probability of every outcome | 0.0069 | 0.0071 |
-| 4 | Photonic back end, exact distribution | the probability of every outcome | 0.059 | 0.064 |
-| 5 | Photonic back end, exact distribution | the probability of every outcome | 0.88 | 0.99 |
-| 5 | Boson sampling, one photon in each mode | one sample of every qubit or photon | 0.000031 | 0.000037 |
-| 10 | Boson sampling, one photon in each mode | one sample of every qubit or photon | 0.00036 | 0.00045 |
-| 15 | Boson sampling, one photon in each mode | one sample of every qubit or photon | 0.0089 | 0.0088 |
-| 20 | Boson sampling, one photon in each mode | one sample of every qubit or photon | 0.30 | 0.33 |
-| 25 | Boson sampling, one photon in each mode | one sample of every qubit or photon | 10 | 12 |
+| Qubits | Circuit | Task | 0.8.0, run 7 | 0.8.0, run 8 | 0.9.0, run 9 |
+| ---: | --- | --- | ---: | ---: | ---: |
+| 100 | GHZ states, every CNOT from the first qubit | the state, then the amplitude or probability of all zeros | 0.00027 | 0.00029 | 0.00027 |
+| 500 | GHZ states, every CNOT from the first qubit | the state, then the amplitude or probability of all zeros | 0.0013 | 0.0015 | 0.0014 |
+| 1,000 | GHZ states, every CNOT from the first qubit | the state, then the amplitude or probability of all zeros | 0.0027 | 0.0039 | 0.0034 |
+| 5,000 | GHZ states, every CNOT from the first qubit | the state, then the amplitude or probability of all zeros | 0.014 | 0.019 | 0.018 |
+| 10,000 | GHZ states, every CNOT from the first qubit | the state, then the amplitude or probability of all zeros | 0.029 | 0.040 | 0.038 |
+| 100 | Bernstein-Vazirani, a hidden string of 1s | the state, then the amplitude or probability of all zeros | 0.00038 | 0.00034 | 0.00037 |
+| 500 | Bernstein-Vazirani, a hidden string of 1s | the state, then the amplitude or probability of all zeros | 0.0018 | 0.0018 | 0.0019 |
+| 1,000 | Bernstein-Vazirani, a hidden string of 1s | the state, then the amplitude or probability of all zeros | 0.0036 | 0.0055 | 0.0038 |
+| 5,000 | Bernstein-Vazirani, a hidden string of 1s | the state, then the amplitude or probability of all zeros | 0.030 | 0.029 | 0.025 |
+| 10,000 | Bernstein-Vazirani, a hidden string of 1s | the state, then the amplitude or probability of all zeros | 0.068 | 0.079 | 0.066 |
+| 100 | GHZ states, every CNOT from the first qubit | the final state | 0.00031 | 0.00022 | 0.00020 |
+| 500 | GHZ states, every CNOT from the first qubit | the final state | 0.0011 | 0.0012 | 0.0010 |
+| 1,000 | GHZ states, every CNOT from the first qubit | the final state | 0.0024 | 0.0022 | 0.0022 |
+| 5,000 | GHZ states, every CNOT from the first qubit | the final state | 0.014 | 0.011 | 0.010 |
+| 10,000 | GHZ states, every CNOT from the first qubit | the final state | 0.024 | 0.022 | 0.021 |
+| 80 | Bernstein-Vazirani, a hidden string of 1s | the final state | 0.00025 | 0.00026 | 0.00021 |
+| 90 | Bernstein-Vazirani, a hidden string of 1s | the final state | 0.00030 | 0.00028 | 0.00024 |
+| 100 | Bernstein-Vazirani, a hidden string of 1s | the final state | 0.00031 | 0.00030 | 0.00027 |
+| 500 | Bernstein-Vazirani, a hidden string of 1s | the final state | 0.0018 | 0.0018 | 0.0015 |
+| 1,000 | Bernstein-Vazirani, a hidden string of 1s | the final state | 0.0047 | 0.0035 | 0.0030 |
+| 5,000 | Bernstein-Vazirani, a hidden string of 1s | the final state | 0.028 | 0.026 | 0.022 |
+| 10,000 | Bernstein-Vazirani, a hidden string of 1s | the final state | 0.080 | 0.075 | 0.058 |
+| 100 | GHZ states, every CNOT from the first qubit | one sample of every qubit or photon | 0.00064 | 0.00042 | 0.00040 |
+| 500 | GHZ states, every CNOT from the first qubit | one sample of every qubit or photon | 0.0021 | 0.0021 | 0.0020 |
+| 1,000 | GHZ states, every CNOT from the first qubit | one sample of every qubit or photon | 0.0046 | 0.0043 | 0.0040 |
+| 5,000 | GHZ states, every CNOT from the first qubit | one sample of every qubit or photon | 0.028 | 0.023 | 0.022 |
+| 10,000 | GHZ states, every CNOT from the first qubit | one sample of every qubit or photon | 0.055 | 0.054 | 0.041 |
+| 100 | Bernstein-Vazirani, a hidden string of 1s | one sample of every qubit or photon | 0.00044 | 0.00055 | 0.00042 |
+| 500 | Bernstein-Vazirani, a hidden string of 1s | one sample of every qubit or photon | 0.0021 | 0.0027 | 0.0022 |
+| 1,000 | Bernstein-Vazirani, a hidden string of 1s | one sample of every qubit or photon | 0.0044 | 0.0067 | 0.0052 |
+| 5,000 | Bernstein-Vazirani, a hidden string of 1s | one sample of every qubit or photon | 0.028 | 0.034 | 0.029 |
+| 10,000 | Bernstein-Vazirani, a hidden string of 1s | one sample of every qubit or photon | 0.069 | 0.085 | 0.074 |
+| 100 | GHZ states, every CNOT from the first qubit | 1,000 samples | 0.00043 | 0.00054 | 0.00042 |
+| 21 | GHZ states, every CNOT from the first qubit | 30,000 noisy runs | 0.18 | 0.20 | 0.27 |
+| 22 | GHZ states, every CNOT from the first qubit | 30,000 noisy runs | 0.21 | 0.26 | 0.30 |
+| 23 | GHZ states, every CNOT from the first qubit | 30,000 noisy runs | 0.22 | 0.31 | 0.32 |
+| 27 | GHZ states, every CNOT from the first qubit | 30,000 noisy runs | 0.31 | 0.32 | 0.42 |
+| 28 | GHZ states, every CNOT from the first qubit | 30,000 noisy runs | 0.30 | 0.38 | 0.46 |
+| 29 | GHZ states, every CNOT from the first qubit | 30,000 noisy runs | 0.31 | 0.35 | 0.48 |
+| 63 | GHZ states, every CNOT from the first qubit | 30,000 noisy runs | 2.0 | 2.8 | 3.2 |
+| 64 | GHZ states, every CNOT from the first qubit | 30,000 noisy runs | 2.1 | 2.8 | 2.8 |
+| 20 | Linear networks of Z, CZ and CCZ gates, 7-local | the state, then the amplitude or probability of all zeros | 0.0050 | 0.0056 | 0.0055 |
+| 30 | Linear networks of Z, CZ and CCZ gates, 7-local | the state, then the amplitude or probability of all zeros | 0.0083 | 0.0089 | 0.0090 |
+| 40 | Linear networks of Z, CZ and CCZ gates, 7-local | the state, then the amplitude or probability of all zeros | 0.011 | 0.011 | 0.0098 |
+| 20 | Linear networks of Z, CZ and CCZ gates, 7-local | one sample of every qubit or photon | 0.0077 | 0.0082 | 0.0067 |
+| 30 | Linear networks of Z, CZ and CCZ gates, 7-local | one sample of every qubit or photon | 0.012 | 0.017 | 0.012 |
+| 40 | Linear networks of Z, CZ and CCZ gates, 7-local | one sample of every qubit or photon | 0.016 | 0.023 | 0.019 |
+| 100 | GHZ states, each CNOT from the qubit before | the final state | 0.00027 | 0.00037 | 0.00027 |
+| 1,000 | GHZ states, each CNOT from the qubit before | the final state | 0.0027 | 0.0035 | 0.0029 |
+| 10,000 | GHZ states, each CNOT from the qubit before | the final state | 0.028 | 0.041 | 0.041 |
+| 4 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.000044 | 0.000058 | 0.000046 |
+| 6 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.00011 | 0.00017 | 0.00011 |
+| 8 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.00025 | 0.00039 | 0.00031 |
+| 10 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.00038 | 0.00058 | 0.00069 |
+| 12 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.0055 | 0.0073 | 0.0079 |
+| 14 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.0024 | 0.0032 | 0.0042 |
+| 16 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.0077 | 0.0096 | 0.012 |
+| 18 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.0084 | 0.013 | 0.014 |
+| 20 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.011 | 0.017 | 0.011 |
+| 22 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.64 | 0.92 | 0.79 |
+| 24 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.050 | 0.065 | 0.068 |
+| 26 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 4.6 | 8.2 | 6.2 |
+| 28 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 2.1 | >20 | 2.8 |
+| 30 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.89 |  | 1.3 |
+| 4 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.00016 | 0.00019 | 0.00022 |
+| 6 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.00030 | 0.00033 | 0.00047 |
+| 8 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.00067 | 0.00086 | 0.0011 |
+| 10 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.0014 | 0.0017 | 0.0015 |
+| 12 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.0049 | 0.0058 | 0.0047 |
+| 14 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.0026 | 0.0026 | 0.0018 |
+| 16 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.034 | 0.035 | 0.030 |
+| 18 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.017 | 0.016 | 0.022 |
+| 20 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.0066 | 0.0084 | 0.011 |
+| 22 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.081 | 0.11 | 0.089 |
+| 24 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.29 | 0.29 | 0.36 |
+| 26 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.43 | 0.46 | 0.51 |
+| 28 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.058 | 0.086 | 0.065 |
+| 30 | Drawn circuits with turns, 6 gates for each qubit | the final state | 3.4 | 3.6 | 3.0 |
+| 3 | Drawn circuits with turns, 20 gates for each qubit | the final state | 0.00084 | 0.00059 | 0.00094 |
+| 4 | Drawn circuits with turns, 20 gates for each qubit | the final state | 0.0075 | 0.0051 | 0.0053 |
+| 5 | Drawn circuits with turns, 20 gates for each qubit | the final state | 0.019 | 0.021 | 0.018 |
+| 6 | Drawn circuits with turns, 20 gates for each qubit | the final state | 0.068 | 0.086 | 0.071 |
+| 7 | Drawn circuits with turns, 20 gates for each qubit | the final state | 0.26 | 0.31 | 0.29 |
+| 8 | Drawn circuits with turns, 20 gates for each qubit | the final state | 1.2 | 1.5 | 1.6 |
+| 9 | Drawn circuits with turns, 20 gates for each qubit | the final state | 3.8 | 5.9 | 5.9 |
+| 10 | Drawn circuits with turns, 20 gates for each qubit | the final state | >20 | >20 | >20 |
+| 3 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.00050 | 0.00056 | 0.00052 |
+| 4 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.00081 | 0.00084 | 0.00083 |
+| 5 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.00092 | 0.00097 | 0.0011 |
+| 6 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.0011 | 0.0012 | 0.0012 |
+| 7 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.0022 | 0.0026 | 0.0027 |
+| 8 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.0037 | 0.0049 | 0.0038 |
+| 10 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.011 | 0.016 | 0.011 |
+| 12 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.044 | 0.062 | 0.047 |
+| 14 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.18 | 0.23 | 0.19 |
+| 16 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 1.2 | 1.6 | 1.8 |
+| 18 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 8.6 | >20 | >20 |
+| 20 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | >20 |  |  |
+| 16 | Google's random circuits, the first 5 cycles | the final state | 0.0024 | 0.0024 | 0.0026 |
+| 20 | Google's random circuits, the first 5 cycles | the final state | 0.0077 | 0.0084 | 0.0078 |
+| 25 | Google's random circuits, the first 5 cycles | the final state | 0.011 | 0.012 | 0.012 |
+| 30 | Google's random circuits, the first 5 cycles | the final state | 0.024 | 0.024 | 0.026 |
+| 36 | Google's random circuits, the first 5 cycles | the final state | 0.041 | 0.033 | 0.039 |
+| 42 | Google's random circuits, the first 5 cycles | the final state | 0.088 | 0.098 | 0.096 |
+| 49 | Google's random circuits, the first 5 cycles | the final state | 0.14 | 0.17 | 0.15 |
+| 56 | Google's random circuits, the first 5 cycles | the final state | 0.24 | 0.27 | 0.27 |
+| 64 | Google's random circuits, the first 5 cycles | the final state | 0.30 | 0.38 | 0.33 |
+| 72 | Google's random circuits, the first 5 cycles | the final state | 1.1 | 1.3 | 1.1 |
+| 81 | Google's random circuits, the first 5 cycles | the final state | 1.2 | 1.5 | 1.3 |
+| 90 | Google's random circuits, the first 5 cycles | the final state | 2.7 | 2.8 | 3.1 |
+| 16 | Google's random circuits, 10 cycles | the state, then the amplitude or probability of all zeros | 0.054 | 0.055 | 0.053 |
+| 20 | Google's random circuits, 10 cycles | the state, then the amplitude or probability of all zeros | 0.52 | 0.53 | 0.52 |
+| 25 | Google's random circuits, 10 cycles | the state, then the amplitude or probability of all zeros | 0.77 | 0.84 | 0.69 |
+| 16 | Google's random circuits, 10 cycles | one sample of every qubit or photon | 0.20 | 0.17 | 0.15 |
+| 20 | Google's random circuits, 10 cycles | one sample of every qubit or photon | 2.4 | 2.4 | 2.2 |
+| 25 | Google's random circuits, 10 cycles | one sample of every qubit or photon | 4.2 | 4.0 | 3.7 |
+| 4 | Photonic back end, one sample | one sample of every qubit or photon | 0.0083 | 0.0065 | 0.0083 |
+| 8 | Photonic back end, one sample | one sample of every qubit or photon | 0.035 | 0.035 | 0.035 |
+| 12 | Photonic back end, one sample | one sample of every qubit or photon | 0.11 | 0.11 | 0.10 |
+| 16 | Photonic back end, one sample | one sample of every qubit or photon | 0.27 | 0.28 | 0.26 |
+| 20 | Photonic back end, one sample | one sample of every qubit or photon | 0.86 | 0.90 | 0.78 |
+| 2 | Photonic back end, exact distribution | the probability of every outcome | 0.0020 | 0.0018 | 0.0017 |
+| 3 | Photonic back end, exact distribution | the probability of every outcome | 0.0069 | 0.0071 | 0.0061 |
+| 4 | Photonic back end, exact distribution | the probability of every outcome | 0.059 | 0.064 | 0.067 |
+| 5 | Photonic back end, exact distribution | the probability of every outcome | 0.88 | 0.99 | 0.76 |
+| 5 | Boson sampling, one photon in each mode | one sample of every qubit or photon | 0.000031 | 0.000037 | 0.000031 |
+| 10 | Boson sampling, one photon in each mode | one sample of every qubit or photon | 0.00036 | 0.00045 | 0.00033 |
+| 15 | Boson sampling, one photon in each mode | one sample of every qubit or photon | 0.0089 | 0.0088 | 0.0074 |
+| 20 | Boson sampling, one photon in each mode | one sample of every qubit or photon | 0.30 | 0.33 | 0.30 |
+| 25 | Boson sampling, one photon in each mode | one sample of every qubit or photon | 10 | 12 | 15 |
+| 18 | Fourier transform of a basis state | the final state |  |  | 0.022 |
+| 20 | Fourier transform of a basis state | the final state |  |  | 0.029 |
+| 21 | Fourier transform of a basis state | the final state |  |  | 0.031 |
+| 22 | Fourier transform of a basis state | the final state |  |  | 0.035 |
+| 23 | Fourier transform of a basis state | the final state |  |  | 0.038 |
+| 24 | Fourier transform of a basis state | the final state |  |  | 0.044 |
+| 26 | Fourier transform of a basis state | the final state |  |  | 0.048 |
+| 29 | Fourier transform of a basis state | the final state |  |  | 0.062 |
+| 30 | Fourier transform of a basis state | the final state |  |  | 0.067 |
+| 31 | Fourier transform of a basis state | the final state |  |  | 0.070 |
+| 64 | Fourier transform of a basis state | the final state |  |  | 0.28 |
+| 16 | Fourier transform of a basis state | 1,000,000 samples, without the circuit |  |  | 4.2 |
+| 32 | Fourier transform of a basis state | 1,000,000 samples, without the circuit |  |  | 5600 |
+| 48 | Fourier transform of a basis state | 1,000,000 samples, without the circuit |  |  | 22000 |
+| 6 | Photonic back end, exact distribution | the probability of every outcome |  |  | 15 |
 
 ## The runs
 
@@ -480,6 +497,7 @@ open-blackfire has not been timed on this yet.
 6. 2026-12-24T16:57:30Z: SBCL 2.6.11, Intel(R) Xeon(R) Processor @ 2.10GHz, 16473148 kB, Linux 6.18.44-fc-v5705; open-blackfire 0.6.0 (56dca5f); hyperlattices 2.3.0 (a7b88ae); cl-photonic 0.6.0 (5fad7f6); cl-isaac 2.0.2 (84867be).
 7. 2026-12-26T17:14:26Z: SBCL 2.6.11, Intel(R) Xeon(R) Processor @ 2.30GHz, 16473148 kB, Linux 6.18.44-fc-v5705; open-blackfire 0.8.0 (a4c45ef); hyperlattices 2.4.0 (3d76ea1); cl-photonic 0.6.0 (5fad7f6); cl-isaac 2.0.2 (84867be).
 8. 2026-12-26T17:59:36Z: SBCL 2.6.11, Intel(R) Xeon(R) Processor @ 2.30GHz, 16473148 kB, Linux 6.18.44-fc-v5705; open-blackfire 0.8.0 (798280c); hyperlattices 2.4.0 (3d76ea1); cl-photonic 0.6.0 (5fad7f6); cl-isaac 2.0.2 (84867be).
+9. 2026-12-30T16:53:11Z: SBCL 2.6.11, Intel(R) Xeon(R) Processor @ 2.30GHz, 16473216 kB, Linux 6.18.44-fc-v5796; open-blackfire 0.9.0 (8d04156); hyperlattices 2.4.0 (c5cd73b); cl-photonic 0.8.0 (43acae6); cl-isaac 2.1.2 (d7d4c33).
 
 ## The sources
 

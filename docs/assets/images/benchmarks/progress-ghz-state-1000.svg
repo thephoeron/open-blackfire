@@ -19,16 +19,18 @@
 <text x="344" y="32" font-size="12" text-anchor="start" fill="#797979">DDSIM 0.87 s</text>
 </g>
 <text x="92" y="200" font-size="12" text-anchor="middle" fill="#797979">0.2.0</text>
-<text x="135" y="200" font-size="12" text-anchor="middle" fill="#797979">0.3.0</text>
-<text x="178" y="200" font-size="12" text-anchor="middle" fill="#797979">0.4.0</text>
-<text x="220" y="200" font-size="12" text-anchor="middle" fill="#797979">0.5.0</text>
-<text x="263" y="200" font-size="12" text-anchor="middle" fill="#797979">0.6.0</text>
-<text x="306" y="200" font-size="12" text-anchor="middle" fill="#797979">0.8.0</text>
+<text x="128" y="200" font-size="12" text-anchor="middle" fill="#797979">0.3.0</text>
+<text x="163" y="200" font-size="12" text-anchor="middle" fill="#797979">0.4.0</text>
+<text x="199" y="200" font-size="12" text-anchor="middle" fill="#797979">0.5.0</text>
+<text x="235" y="200" font-size="12" text-anchor="middle" fill="#797979">0.6.0</text>
+<text x="270" y="200" font-size="12" text-anchor="middle" fill="#797979">0.8.0</text>
+<text x="306" y="200" font-size="12" text-anchor="middle" fill="#797979">0.9.0</text>
 <g class="m-openblackfire">
-<polyline points="263,159 306,161" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="263" cy="159" r="5" fill="#0578e7"/>
-<circle cx="306" cy="161" r="5" fill="#0578e7"/>
-<text x="263" y="148" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">2.4 ms</text>
-<text x="306" y="150" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">2.2 ms</text>
+<polyline points="235,159 270,161 306,160" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="235" cy="159" r="5" fill="#0578e7"/>
+<circle cx="270" cy="161" r="5" fill="#0578e7"/>
+<circle cx="306" cy="160" r="5" fill="#0578e7"/>
+<text x="235" y="148" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">2.4 ms</text>
+<text x="306" y="149" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">2.2 ms</text>
 </g>
 </svg>

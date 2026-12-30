@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="256" viewBox="0 0 500 256" role="img" font-family="Noto Sans, Helvetica, Arial, sans-serif">
+<title>Growth. Fourier transform of a basis state: the final state</title>
+<polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">1 ms</text>
+<polyline points="68,162 330,162" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="166" font-size="12" text-anchor="end" fill="#797979">0.1 s</text>
+<polyline points="68,112 330,112" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="116" font-size="12" text-anchor="end" fill="#797979">10 s</text>
+<polyline points="68,62 330,62" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="66" font-size="12" text-anchor="end" fill="#797979">1,000 s</text>
+<polyline points="68,12 330,12" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="16" font-size="12" text-anchor="end" fill="#797979">100,000 s</text>
+<text x="82" y="232" font-size="12" text-anchor="middle" fill="#797979">18</text>
+<text x="127" y="232" font-size="12" text-anchor="middle" fill="#797979">23</text>
+<text x="170" y="232" font-size="12" text-anchor="middle" fill="#797979">29</text>
+<text x="316" y="232" font-size="12" text-anchor="middle" fill="#797979">64</text>
+<text x="199" y="250" font-size="12" text-anchor="middle" fill="#797979">qubits</text>
+<g class="m-openblackfire">
+<polyline points="82,178 101,176 110,175 119,174 127,173 135,171 150,170 170,167 176,166 182,166 316,151" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="82" cy="178" r="5" fill="#0578e7"/>
+<circle cx="101" cy="176" r="5" fill="#0578e7"/>
+<circle cx="110" cy="175" r="5" fill="#0578e7"/>
+<circle cx="119" cy="174" r="5" fill="#0578e7"/>
+<circle cx="127" cy="173" r="5" fill="#0578e7"/>
+<circle cx="135" cy="171" r="5" fill="#0578e7"/>
+<circle cx="150" cy="170" r="5" fill="#0578e7"/>
+<circle cx="170" cy="167" r="5" fill="#0578e7"/>
+<circle cx="176" cy="166" r="5" fill="#0578e7"/>
+<circle cx="182" cy="166" r="5" fill="#0578e7"/>
+<circle cx="316" cy="151" r="5" fill="#0578e7"/>
+</g>
+<g class="m-zulehnerandwille">
+<polyline points="82,187 101,187 110,187 119,187 127,187 135,187 150,179 170,179 176,179 182,175 316,163" fill="none" stroke="#795ffe" stroke-width="2" stroke-linejoin="round" stroke-dasharray="14 4"/>
+<circle cx="82" cy="187" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="101" cy="187" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="110" cy="187" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="119" cy="187" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="127" cy="187" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="135" cy="187" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="150" cy="179" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="170" cy="179" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="176" cy="179" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="182" cy="175" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="316" cy="163" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+</g>
+<g class="m-quiddpro">
+<polyline points="82,102 101,53 110,37" fill="none" stroke="#795ffe" stroke-width="2" stroke-linejoin="round" stroke-dasharray="14 4"/>
+<circle cx="82" cy="102" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="101" cy="53" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="110" cy="37" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+</g>
+<g class="m-projectq">
+<polyline points="82,139 101,145 110,142 119,136 127,132 135,124 150,109 170,86 176,78" fill="none" stroke="#795ffe" stroke-width="2" stroke-linejoin="round" stroke-dasharray="14 4"/>
+<circle cx="82" cy="139" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="101" cy="145" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="110" cy="142" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="119" cy="136" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="127" cy="132" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="135" cy="124" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="150" cy="109" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="170" cy="86" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="176" cy="78" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+</g>
+<g class="m-qx">
+<polyline points="82,151 101,132 110,123 119,114 127,108 135,99 150,83 170,59" fill="none" stroke="#795ffe" stroke-width="2" stroke-linejoin="round" stroke-dasharray="14 4"/>
+<circle cx="82" cy="151" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="101" cy="132" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="110" cy="123" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="119" cy="114" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="127" cy="108" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="135" cy="99" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="150" cy="83" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="170" cy="59" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+</g>
+<g class="m-quiddpro">
+<polyline points="118,37 334,37 340,37" fill="none" stroke="#795ffe" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="41" font-size="12" text-anchor="start" fill="#797979">QuIDDPro</text>
+</g>
+<g class="m-qx">
+<polyline points="178,59 334,59 340,59" fill="none" stroke="#795ffe" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="63" font-size="12" text-anchor="start" fill="#797979">QX</text>
+</g>
+<g class="m-projectq">
+<polyline points="184,78 334,78 340,78" fill="none" stroke="#795ffe" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="82" font-size="12" text-anchor="start" fill="#797979">ProjectQ</text>
+</g>
+<g class="m-openblackfire">
+<polyline points="324,151 334,151 340,151" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="155" font-size="12" text-anchor="start" fill="#797979">open-blackfire 0.9.0</text>
+</g>
+<g class="m-zulehnerandwille">
+<polyline points="324,163 334,166 340,166" fill="none" stroke="#795ffe" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="170" font-size="12" text-anchor="start" fill="#797979">Zulehner and Wille</text>
+</g>
+</svg>

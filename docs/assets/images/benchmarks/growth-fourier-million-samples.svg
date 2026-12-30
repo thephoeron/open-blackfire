@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="256" viewBox="0 0 500 256" role="img" font-family="Noto Sans, Helvetica, Arial, sans-serif">
+<title>Growth. Fourier transform of a basis state: 1,000,000 samples, without the circuit</title>
+<polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">0.1 s</text>
+<polyline points="68,145 330,145" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="149" font-size="12" text-anchor="end" fill="#797979">10 s</text>
+<polyline points="68,79 330,79" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="83" font-size="12" text-anchor="end" fill="#797979">1,000 s</text>
+<polyline points="68,12 330,12" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="60" y="16" font-size="12" text-anchor="end" fill="#797979">100,000 s</text>
+<text x="82" y="232" font-size="12" text-anchor="middle" fill="#797979">16</text>
+<text x="230" y="232" font-size="12" text-anchor="middle" fill="#797979">32</text>
+<text x="316" y="232" font-size="12" text-anchor="middle" fill="#797979">48</text>
+<text x="199" y="250" font-size="12" text-anchor="middle" fill="#797979">qubits</text>
+<g class="m-openblackfire">
+<polyline points="82,158 230,54 316,34" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="82" cy="158" r="5" fill="#0578e7"/>
+<circle cx="230" cy="54" r="4" fill="none" stroke="#0578e7" stroke-width="2"/>
+<circle cx="316" cy="34" r="4" fill="none" stroke="#0578e7" stroke-width="2"/>
+</g>
+<g class="m-hillmichandothersdiagrams">
+<polyline points="82,201 230,191 316,185" fill="none" stroke="#795ffe" stroke-width="2" stroke-linejoin="round" stroke-dasharray="14 4"/>
+<circle cx="82" cy="201" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="230" cy="191" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+<circle cx="316" cy="185" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+</g>
+<g class="m-hillmichandothersvectors">
+<circle cx="82" cy="209" r="4" fill="none" stroke="#795ffe" stroke-width="2"/>
+</g>
+<g class="m-openblackfire">
+<polyline points="324,34 334,34 340,34" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="38" font-size="12" text-anchor="start" fill="#797979">open-blackfire 0.9.0</text>
+</g>
+<g class="m-hillmichandothersdiagrams">
+<polyline points="324,185 334,185 340,185" fill="none" stroke="#795ffe" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="189" font-size="12" text-anchor="start" fill="#797979">Hillmich and others, diagrams</text>
+</g>
+<g class="m-hillmichandothersvectors">
+<polyline points="90,209 334,209 340,209" fill="none" stroke="#795ffe" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="213" font-size="12" text-anchor="start" fill="#797979">Hillmich and others, vectors</text>
+</g>
+</svg>

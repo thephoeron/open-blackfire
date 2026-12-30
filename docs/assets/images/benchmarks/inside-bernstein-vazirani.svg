@@ -5,17 +5,17 @@
 <text x="70" y="120" font-size="12" text-anchor="end" fill="#797979">1 ms</text>
 <polyline points="78,30 488,30" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="70" y="34" font-size="12" text-anchor="end" fill="#797979">10 ms</text>
-<polyline points="116,74 154,96 190,68 228,92 264,92 302,88 338,72 376,50 412,43 450,46" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="116" cy="74" r="5" fill="#0578e7"/>
-<circle cx="154" cy="96" r="5" fill="#0578e7"/>
+<polyline points="116,68 154,78 190,68 228,78 264,85 302,81 338,73 376,42 412,45 450,41" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="116" cy="68" r="5" fill="#0578e7"/>
+<circle cx="154" cy="78" r="5" fill="#0578e7"/>
 <circle cx="190" cy="68" r="5" fill="#0578e7"/>
-<circle cx="228" cy="92" r="5" fill="#0578e7"/>
-<circle cx="264" cy="92" r="5" fill="#0578e7"/>
-<circle cx="302" cy="88" r="5" fill="#0578e7"/>
-<circle cx="338" cy="72" r="5" fill="#0578e7"/>
-<circle cx="376" cy="50" r="5" fill="#0578e7"/>
-<circle cx="412" cy="43" r="5" fill="#0578e7"/>
-<circle cx="450" cy="46" r="5" fill="#0578e7"/>
+<circle cx="228" cy="78" r="5" fill="#0578e7"/>
+<circle cx="264" cy="85" r="5" fill="#0578e7"/>
+<circle cx="302" cy="81" r="5" fill="#0578e7"/>
+<circle cx="338" cy="73" r="5" fill="#0578e7"/>
+<circle cx="376" cy="42" r="5" fill="#0578e7"/>
+<circle cx="412" cy="45" r="5" fill="#0578e7"/>
+<circle cx="450" cy="41" r="5" fill="#0578e7"/>
 <text x="8" y="142" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Size of the state after it</text>
 <polyline points="78,242 488,242" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="70" y="246" font-size="12" text-anchor="end" fill="#797979">100 kB</text>
