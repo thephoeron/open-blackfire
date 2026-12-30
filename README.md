@@ -12,21 +12,20 @@ Vendor-agnostic Quantum Computing framework for Common Lisp.
 
 ## Status
 
-Version 0.9.0 has the first parts of a hyperlattice virtual quantum system:
+Version 0.9.1 has the first parts of a hyperlattice virtual quantum system:
 [a register of qubits and its gates](#a-register-of-qubits), and [measurement and
-noise](#measurement-and-noise), in the package `blackfire/register`, and
-[a benchmark](#benchmarks) of them. Version 0.1.0 was a clean slate, which removed everything
+noise](#measurement-and-noise), in the package `blackfire/register`, with
+[examples of quantum states](./docs/states.md) and [a benchmark](#benchmarks). Version 0.1.0 was a clean slate, which removed everything
 version 0.0.1 held (see [CHANGELOG.md](./CHANGELOG.md)). The `blackfire` package
 itself exports nothing yet.
 
 What comes next, in this order, with the plan in [ROADMAP.md](./ROADMAP.md):
 
-1. Worked examples of quantum states, on the virtual quantum system.
-2. A specialization of [PROTOCOL-PHI][] on hyperlattice virtual quantum
+1. A specialization of [PROTOCOL-PHI][] on hyperlattice virtual quantum
    systems.
-3. A small language for circuits, which runs on such a system and on any other that has methods
+2. A small language for circuits, which runs on such a system and on any other that has methods
    for PROTOCOL-PHI. Its syntax is open.
-4. The `back-ends` module grows: the photonic back end becomes a full
+3. The `back-ends` module grows: the photonic back end becomes a full
    gate-model back end, and an adapter to a proposed stand-alone library for
    IBM's quantum cloud joins it.
 
@@ -105,6 +104,9 @@ and loss, and `make-quantum-operation` takes a list of weights and matrices for 
 seed gives one run on every Lisp, by ISAAC-32 of [CL-ISAAC][].
 
 [Measurement and noise](./docs/noise.md) documents every name, with examples.
+
+[Examples of quantum states](./docs/states.md) shows what suits which state: a register, a vector, a Bloch
+vector, a stabilizer tableau, a decision diagram and others. None of them suits every state.
 
 [CL-ISAAC]: https://github.com/thephoeron/cl-isaac/
 
@@ -230,7 +232,7 @@ with its own gate matrices, and compare sampled groups with exact
 distributions by binomial tails. Noise is compared with what it does to a density
 matrix, by whole matrices and partial traces, and drawn runs with the mean by binomial
 tails too. The tests of the benchmark check its circuits, its noise, its charts and its pages, and
-judge no times. A pass means the predictions
+judge no times. The claims about the example states are tested for drawn states too. A pass means the predictions
 survived the trials run: they are corroborated, not proven.
 
 These tools live in `tests/tools/`:
@@ -301,8 +303,8 @@ the tests with it on Windows, by hand.
 
 ## About this release
 
-Versions 0.8.0, with the gate T, and 0.9.0, with turns by any angle, were prepared by Claude (Anthropic),
-orchestrated by "the Phoeron" Colin J.E. Lupton, who wrote OPEN-BLACKFIRE and
+Versions 0.8.0, with the gate T, 0.9.0, with turns by any angle, and 0.9.1, with the example states, were
+prepared by Claude (Anthropic), orchestrated by "the Phoeron" Colin J.E. Lupton, who wrote OPEN-BLACKFIRE and
 maintains it.
 
 ## License
