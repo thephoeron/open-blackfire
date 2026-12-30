@@ -36,6 +36,12 @@ with it, and does the same, has the same outcomes."))
 operation such as :LOSE, whose outcomes add up to less than 1, and the state is that of the
 runs that got here."))
 
+(defgeneric register-error-bound (register)
+  (:documentation "The most that the probability of anything that a run finds can be off, because its
+gates stand for others: the sum of the GATE-ERROR-BOUNDs of all gates so far. It is 0 when every gate
+was exact. It is about a whole run, with all that was drawn or measured on the way. A probability P(E)
+in a state that belongs to a result with the probability P can be off by twice the bound over P."))
+
 (defgeneric apply-operation (register operation)
   (:documentation "Change the state of REGISTER by OPERATION, and return REGISTER. When OPERATION
 has several outcomes, the new state is their mean. Signals an OPERATION-ERROR, and changes
@@ -79,6 +85,8 @@ for the work of one."))
 is the number of the qubit.")
    (success-probability :initform 1 :reader register-success-probability
                         :documentation "The probability that a run gets this far.")
+   (error-bound :initform 0 :reader register-error-bound
+                :documentation "The sum of the bounds on the errors of the gates so far.")
    (seed :initarg :seed
          :documentation "The integer that seeds the generator, or NIL before anyone needs it.")
    (generator :initform nil
@@ -228,7 +236,9 @@ have. Otherwise NIL. The weight makes the probability that of all MAPS."
 that hold them.")
    (maps :initarg :maps :accessor step-maps
          :documentation "The outcomes that are left, as a list of conses (WEIGHT . MAP), each on those
-qubits only."))
+qubits only.")
+   (error-bound :initarg :error-bound :reader step-error-bound
+                :documentation "The GATE-ERROR-BOUND of a gate, and 0 for noise."))
   (:documentation "An operation of a circuit, checked."))
 
 (defun %circuit-steps (circuit count)
@@ -241,7 +251,10 @@ malformed or not exact."
                   (make-instance 'circuit-step
                                  :operation operation
                                  :qubits qubits
-                                 :maps (quantum-operation-maps found)))))
+                                 :maps (quantum-operation-maps found)
+                                 :error-bound (if (typep found 'gate)
+                                                  (gate-error-bound found)
+                                                  0)))))
 
 (defun %register-steps (circuit register)
   "The CIRCUIT-STEPs of CIRCUIT on REGISTER, with factors in place of qubits."
@@ -317,6 +330,7 @@ between two others are done in one call. Check every operation first, and set th
       (catch-up))
     (setf (slot-value register 'hyperlattice) hyperlattice
           (slot-value register 'success-probability) success)
+    (incf (slot-value register 'error-bound) (reduce #'+ steps :key #'step-error-bound))
     register))
 
 (defmethod run-circuit ((register register) circuit)

@@ -13,10 +13,10 @@
 <text x="316" y="232" font-size="12" text-anchor="middle" fill="#797979">40</text>
 <text x="199" y="250" font-size="12" text-anchor="middle" fill="#797979">qubits</text>
 <g class="m-openblackfire">
-<polyline points="82,191 219,185 316,182" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="82" cy="191" r="5" fill="#0578e7"/>
-<circle cx="219" cy="185" r="5" fill="#0578e7"/>
-<circle cx="316" cy="182" r="5" fill="#0578e7"/>
+<polyline points="82,188 219,182 316,177" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="82" cy="188" r="5" fill="#0578e7"/>
+<circle cx="219" cy="182" r="5" fill="#0578e7"/>
+<circle cx="316" cy="177" r="5" fill="#0578e7"/>
 </g>
 <g class="m-openblackfire">
 <polyline points="82,188 219,182 316,179" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round"/>
@@ -41,15 +41,15 @@
 <text x="344" y="29" font-size="12" text-anchor="start" fill="#797979">DDSIM</text>
 </g>
 <g class="m-openblackfire">
-<polyline points="324,179 334,179 340,179" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="344" y="183" font-size="12" text-anchor="start" fill="#797979">ours, 0.6.0</text>
+<polyline points="324,177 334,177 340,177" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="181" font-size="12" text-anchor="start" fill="#797979">open-blackfire 0.9.0</text>
 </g>
 <g class="m-openblackfire">
-<polyline points="324,182 334,194 340,194" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="344" y="198" font-size="12" text-anchor="start" fill="#797979">open-blackfire 0.8.0</text>
+<polyline points="324,179 334,192 340,192" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="196" font-size="12" text-anchor="start" fill="#797979">ours, 0.6.0</text>
 </g>
 <g class="m-feynmandd">
-<polyline points="324,192 334,209 340,209" fill="none" stroke="#e11f97" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="344" y="213" font-size="12" text-anchor="start" fill="#797979">FeynmanDD</text>
+<polyline points="324,192 334,207 340,207" fill="none" stroke="#e11f97" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="211" font-size="12" text-anchor="start" fill="#797979">FeynmanDD</text>
 </g>
 </svg>

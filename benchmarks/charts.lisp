@@ -178,7 +178,7 @@ Returns the heights."
 (defparameter *charted-sizes*
   '((:ghz . 1000) (:bernstein-vazirani . 1000) (:ghz-chain . 1000) (:clifford . 20)
     (:turns-shallow . 20) (:turns-deep . 7) (:turns-deep-amplitudes . 16)
-    (:linear-network . 40) (:google-5 . 36) (:google-10 . 20) (:boson-sampling . 20))
+    (:linear-network . 40) (:fourier . 64) (:google-5 . 36) (:google-10 . 20) (:boson-sampling . 20))
   "The number of qubits or photons at which progress is charted. It is one that the first version
 finished, where it can be.")
 
@@ -458,6 +458,7 @@ newest version of RUNS and the PUBLISHED ones, or NIL when there are not two siz
      (:bernstein-vazirani :sample))
     ("Many runs in one call" (:ghz :thousand-samples) (:ghz :noisy-runs))
     ("Linear networks" (:linear-network :amplitude) (:linear-network :sample))
+    ("Fourier transform" (:fourier :state) (:fourier :million-samples))
     ("Google's random circuits" (:google-5 :state) (:google-10 :amplitude) (:google-10 :sample))
     ("GHZ, each CNOT from the qubit before" (:ghz-chain :state))
     ("Drawn Clifford circuits" (:clifford :state))
@@ -771,9 +772,10 @@ PUBLISHED times at the charted size and that RUN timed."
   (format nil "~A, ~:D ~A, ~A"
           (ecase circuit
             (:ghz "GHZ") (:bernstein-vazirani "Bernstein-Vazirani")
-            (:linear-network "Linear networks") (:google-5 "Google, 5 cycles")
+            (:linear-network "Linear networks") (:fourier "Fourier transform") (:google-5 "Google, 5 cycles")
             (:google-10 "Google, 10 cycles") (:boson-sampling "Boson sampling"))
           qubits (if (eq :boson-sampling circuit) "photons" "qubits")
           (ecase task
             (:state "the state") (:amplitude "one amplitude") (:sample "one sample")
-            (:thousand-samples "1,000 samples") (:noisy-runs "30,000 noisy runs"))))
+            (:thousand-samples "1,000 samples") (:million-samples "1,000,000 samples")
+            (:noisy-runs "30,000 noisy runs"))))

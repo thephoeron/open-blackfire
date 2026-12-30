@@ -6,7 +6,9 @@ A gate takes a state to one state. A measurement and noise take it to a *set* of
 with a probability, and only one of them happens. This page is about such operations: the set
 of their outcomes, the mean over it, and one outcome that is drawn. It goes on from [The
 register and its gates](register.md), and is as exact: a chance is a rational, and what is
-drawn has exactly the chance that it says.
+drawn has exactly the chance that it says. So noise and measurement add nothing to the
+[`register-error-bound`](register.md#register-error-bound-register) of a circuit whose turns are not
+exact. A state after a rare result can be farther off than that, and the same place says how far.
 
 - [Quick start](#quick-start)
 - [Measuring](#measuring)

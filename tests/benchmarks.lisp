@@ -9,6 +9,7 @@
   (:use #:cl #:cl-falsify #:blackfire/benchmarks)
   (:import-from #:blackfire/register
                 #:make-register
+                #:register-error-bound
                 #:register-hyperlattice
                 #:run-circuit)
   (:import-from #:hyperlattices
@@ -138,6 +139,32 @@ length."
   (loop for (count gates) in '((100 299) (500 1499) (1000 2999) (5000 14999))
         do (expect-equal gates (length (bernstein-vazirani count)))
            (expect-equal count (length (ghz count)))))
+
+(deftest fourier-transforms-are-those-of-their-basis-states
+    (:suite circuits :trials 60
+     :claim "FOURIER has COUNT (COUNT + 1) / 2 gates after the X gates that set its basis state X, and leaves e^(2 pi i X K / 2^COUNT) / 2^(COUNT/2) at the basis state K read backwards, to within the bound of the register")
+  (with-factors ((count (integers 1 7)) (seed (integers 0 4294967295)))
+    (let* ((circuit (fourier count (make-draw seed)))
+           (ones (loop for (name qubit) in circuit while (eq :x name) collect qubit))
+           (size (expt 2 count))
+           (start (loop for qubit in ones sum (expt 2 (- count 1 qubit))))
+           (register (run-circuit (make-register count) circuit))
+           (matrix (density-matrix (register-hyperlattice register)))
+           (state (make-array size)))
+      (expect-equal (/ (* count (1+ count)) 2) (- (length circuit) (length ones)))
+      (dotimes (index size)
+        (let ((backwards (loop for qubit below count
+                               sum (ash (ldb (byte 1 (- count 1 qubit)) index) qubit))))
+          (setf (aref state index)
+                (cis (/ (* 2 (float pi 1d0) (mod (* start backwards) size)) size)))))
+      ;; The weight of the true state in the one of the register.
+      (let ((weight (loop for i below size
+                          sum (loop for j below size
+                                    sum (realpart (* (conjugate (aref state i))
+                                                     (exact-float (aref matrix i j))
+                                                     (aref state j)))))))
+        (expect (<= (abs (- 1 (/ weight size)))
+                    (+ (register-error-bound register) 1d-12)))))))
 
 (defun drawn-terms (count length seed)
   "LENGTH terms on COUNT qubits, lists of one to three different ones, drawn from SEED."
@@ -429,6 +456,44 @@ so that tests that run at the same time stay apart."
       (expect (<= (getf record :least) (getf record :median) (getf record :greatest))
               "the times are in order"))))
 
+(defun put-line (folder name line)
+  "Write LINE to the file NAME, a path in the way of Unix, in FOLDER."
+  (let ((path (merge-pathnames (uiop:parse-unix-namestring name) folder)))
+    (ensure-directories-exist path)
+    (with-open-file (stream path :direction :output :if-exists :supersede)
+      (write-line line stream))))
+
+(deftest commits-are-found-in-worktrees
+    (:suite runs
+     :claim "COMMIT finds what is checked out in a clone and in a linked worktree of it, on a branch in a file of its own, on a packed one and on none, and NIL elsewhere")
+  (uiop:with-temporary-file (:pathname name)
+    (let* ((folder (uiop:ensure-directory-pathname
+                    (merge-pathnames (concatenate 'string (pathname-name name) "-git") name)))
+           (clone (merge-pathnames "clone/" folder))
+           (tree (merge-pathnames "tree/" folder))
+           (commits (loop for digit across "abc"
+                          collect (make-string 40 :initial-element digit))))
+      (flet ((expect-commit (commit folder)
+               (expect-equal commit (blackfire/benchmarks::commit folder)))
+             (check-out (line)
+               (put-line clone ".git/worktrees/tree/HEAD" line)))
+        (unwind-protect
+             (destructuring-bind (loose packed alone) commits
+               (put-line clone ".git/HEAD" "ref: refs/heads/main")
+               (put-line clone ".git/refs/heads/main" loose)
+               (put-line clone ".git/packed-refs" (format nil "~A refs/heads/some/branch" packed))
+               (put-line tree ".git" "gitdir: ../clone/.git/worktrees/tree")
+               (put-line clone ".git/worktrees/tree/commondir" "../..")
+               (expect-commit loose clone)
+               (check-out "ref: refs/heads/some/branch")
+               (expect-commit packed tree)
+               (check-out "ref: refs/heads/main")
+               (expect-commit loose tree)
+               (check-out alone)
+               (expect-commit alone tree)
+               (expect-commit nil folder))
+          (uiop:delete-directory-tree folder :validate t :if-does-not-exist :ignore))))))
+
 (deftest every-workload-works
     (:suite runs
      :claim "Every kind of work in the benchmark, those of the photonic back end included, can be done on 3 qubits or photons and gives findings to write down")
@@ -436,7 +501,7 @@ so that tests that run at the same time stay apart."
                                 ;; Their files are there or not. They have tests of their own.
                                 (member (workload-name workload) '(:google-5 :google-10)))
                               (workloads))))
-    (expect-equal 18 (length workloads))
+    (expect-equal 21 (length workloads))
     (dolist (workload workloads)
       ;; There are linear networks for the published sizes alone.
       (let ((size (if (eq :linear-network (workload-name workload)) 20 3)))
@@ -657,6 +722,7 @@ after 5 for :TIME."
     (:suite pages
      :claim "The heading of our column says exact for the register, and floating point for what cl-photonic does in double-floats, alone or in the photonic back end")
   (loop for (circuit numbers) in '((:ghz "exact") (:turns-deep-amplitudes "exact")
+                                   (:fourier "turns to 1e-10")
                                    (:boson-sampling "floating point")
                                    (:photon-sample "floating point")
                                    (:photon-exact "floating point"))
@@ -668,6 +734,21 @@ after 5 for :TIME."
                   (blackfire/benchmarks::run-heading run :ghz 1))
     (expect-equal "**cl-photonic 0.5.0**, floating point, SBCL, run 1"
                   (blackfire/benchmarks::run-heading run :boson-sampling 1))))
+
+(deftest samples-are-told-apart-from-runs
+    (:suite pages
+     :claim "The remark on a million samples says how many were taken in one call, by what the time is multiplied, and that the state was there before the clock started")
+  (flet ((remarks (runs)
+           (blackfire/benchmarks::remarks
+            :fourier :million-samples
+            (list (list '(:libraries (("open-blackfire" "0.9.0" nil)))
+                        (list :workload :fourier :task :million-samples :qubits 16 :runs runs
+                              :median 2))))))
+    (loop for (runs words) in '((1000000 "that of 1,000,000 samples in one call, on one thread")
+                                (1000 "that of 1,000 samples in one call, times 1,000, on one thread"))
+          do (expect (search words (first (last (remarks runs)))) words)))
+  (expect-equal 2000 (blackfire/benchmarks::scaled-time
+                      '(:task :million-samples :runs 1000 :median 2))))
 
 (deftest times-have-two-digits
     (:suite pages

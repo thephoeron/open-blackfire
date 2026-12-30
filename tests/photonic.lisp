@@ -21,6 +21,8 @@
   (:use #:cl #:cl-falsify #:blackfire/back-ends/photonic)
   (:shadowing-import-from #:cl-falsify #:observe)
   (:import-from #:blackfire/register
+                #:*angle-tolerance*
+                #:register-error-bound
                 #:make-register
                 #:register-hyperlattice
                 #:run-circuit)
@@ -366,6 +368,22 @@ for the back end, with SWAPs and at most one CZ or CNOT."
             (let ((k (or (cdr (assoc (car e) (sample-group-frequencies group) :test #'equal)) 0)))
               (expect (agrees-p k accepted (cdr e))
                       (format nil "~A: ~D of ~D, exact ~,4F" (car e) k accepted (cdr e))))))))))
+
+(deftest one-circuit-runs-on-both
+    (:suite properties :trials 160 :evidence (:max-failure-rate 1/40)
+     :claim "With *ANGLE-TOLERANCE* the register takes the circuit of the back end as it stands, with its angles in radians as floats, and its probabilities are within the bound of the register and 1e-9 of the back end's")
+  (with-factors ((circuit (shared-circuits)) (tolerance (one-of '(1/50 1/1000 1/100000000))))
+    (destructuring-bind (n exact radians) circuit
+      (declare (ignore exact))
+      (let* ((*angle-tolerance* tolerance)
+             (register (run-circuit (make-register n) radians))
+             (state (density-matrix (register-hyperlattice register)))
+             (got (exact-basis-distribution (make-photonic-sample-source n) radians)))
+        (observe :bound (float (register-error-bound register) 1d0))
+        (loop for k below (expt 2 n)
+              for bits = (coerce (loop for q below n collect (bit-of k q n)) 'bit-vector)
+              do (expect (<= (abs (- (aref state k k) (probability-of bits got)))
+                             (+ (register-error-bound register) +tolerance+))))))))
 
 (deftest samples-agree-with-the-register
     (:suite statistics :trials 12

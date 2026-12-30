@@ -15,7 +15,22 @@
 <text x="316" y="232" font-size="12" text-anchor="middle" fill="#797979">90</text>
 <text x="199" y="250" font-size="12" text-anchor="middle" fill="#797979">qubits</text>
 <g class="m-openblackfire">
-<polyline points="82,201 112,186 142,181 167,172 192,168 213,155 234,148 252,143 270,138 286,123 302,121 316,113" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="82,200 112,183 142,179 167,171 192,166 213,154 234,147 252,140 270,139 286,123 302,120 316,112" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="82" cy="200" r="5" fill="#0578e7"/>
+<circle cx="112" cy="183" r="5" fill="#0578e7"/>
+<circle cx="142" cy="179" r="5" fill="#0578e7"/>
+<circle cx="167" cy="171" r="5" fill="#0578e7"/>
+<circle cx="192" cy="166" r="5" fill="#0578e7"/>
+<circle cx="213" cy="154" r="5" fill="#0578e7"/>
+<circle cx="234" cy="147" r="5" fill="#0578e7"/>
+<circle cx="252" cy="140" r="5" fill="#0578e7"/>
+<circle cx="270" cy="139" r="5" fill="#0578e7"/>
+<circle cx="286" cy="123" r="5" fill="#0578e7"/>
+<circle cx="302" cy="120" r="5" fill="#0578e7"/>
+<circle cx="316" cy="112" r="5" fill="#0578e7"/>
+</g>
+<g class="m-openblackfire">
+<polyline points="82,201 112,186 142,181 167,172 192,168 213,155 234,148 252,143 270,138 286,123 302,121 316,113" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round"/>
 <circle cx="82" cy="201" r="5" fill="#0578e7"/>
 <circle cx="112" cy="186" r="5" fill="#0578e7"/>
 <circle cx="142" cy="181" r="5" fill="#0578e7"/>
@@ -62,11 +77,15 @@
 <text x="344" y="20" font-size="12" text-anchor="start" fill="#797979">SliQSim</text>
 </g>
 <g class="m-openblackfire">
-<polyline points="324,113 334,113 340,113" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="344" y="117" font-size="12" text-anchor="start" fill="#797979">open-blackfire 0.8.0</text>
+<polyline points="324,112 334,112 340,112" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="116" font-size="12" text-anchor="start" fill="#797979">open-blackfire 0.9.0</text>
+</g>
+<g class="m-openblackfire">
+<polyline points="324,113 334,127 340,127" fill="none" stroke="#0578e7" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="131" font-size="12" text-anchor="start" fill="#797979">ours, 0.8.0</text>
 </g>
 <g class="m-ddsim">
-<polyline points="310,116 334,128 340,128" fill="none" stroke="#038d25" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="344" y="132" font-size="12" text-anchor="start" fill="#797979">DDSIM</text>
+<polyline points="310,116 334,142 340,142" fill="none" stroke="#038d25" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="344" y="146" font-size="12" text-anchor="start" fill="#797979">DDSIM</text>
 </g>
 </svg>

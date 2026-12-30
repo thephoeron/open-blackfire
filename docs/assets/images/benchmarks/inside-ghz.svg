@@ -2,22 +2,20 @@
 <title>Along the circuit. GHZ states, every CNOT from the first qubit, 10,000 qubits, circuit 1</title>
 <text x="8" y="16" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Time of each tenth of the circuit</text>
 <polyline points="78,116 488,116" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="70" y="120" font-size="12" text-anchor="end" fill="#797979">0.1 ms</text>
-<polyline points="78,73 488,73" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="70" y="77" font-size="12" text-anchor="end" fill="#797979">1 ms</text>
+<text x="70" y="120" font-size="12" text-anchor="end" fill="#797979">1 ms</text>
 <polyline points="78,30 488,30" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="70" y="34" font-size="12" text-anchor="end" fill="#797979">10 ms</text>
-<polyline points="116,58 154,66 190,66 228,55 264,75 302,59 338,61 376,73 412,54 450,66" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="116" cy="58" r="5" fill="#0578e7"/>
-<circle cx="154" cy="66" r="5" fill="#0578e7"/>
-<circle cx="190" cy="66" r="5" fill="#0578e7"/>
-<circle cx="228" cy="55" r="5" fill="#0578e7"/>
-<circle cx="264" cy="75" r="5" fill="#0578e7"/>
-<circle cx="302" cy="59" r="5" fill="#0578e7"/>
-<circle cx="338" cy="61" r="5" fill="#0578e7"/>
-<circle cx="376" cy="73" r="5" fill="#0578e7"/>
-<circle cx="412" cy="54" r="5" fill="#0578e7"/>
-<circle cx="450" cy="66" r="5" fill="#0578e7"/>
+<polyline points="116,99 154,97 190,104 228,97 264,97 302,110 338,95 376,102 412,99 450,99" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="116" cy="99" r="5" fill="#0578e7"/>
+<circle cx="154" cy="97" r="5" fill="#0578e7"/>
+<circle cx="190" cy="104" r="5" fill="#0578e7"/>
+<circle cx="228" cy="97" r="5" fill="#0578e7"/>
+<circle cx="264" cy="97" r="5" fill="#0578e7"/>
+<circle cx="302" cy="110" r="5" fill="#0578e7"/>
+<circle cx="338" cy="95" r="5" fill="#0578e7"/>
+<circle cx="376" cy="102" r="5" fill="#0578e7"/>
+<circle cx="412" cy="99" r="5" fill="#0578e7"/>
+<circle cx="450" cy="99" r="5" fill="#0578e7"/>
 <text x="8" y="142" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Size of the state after it</text>
 <polyline points="78,242 488,242" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="70" y="246" font-size="12" text-anchor="end" fill="#797979">100 kB</text>

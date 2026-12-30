@@ -27,6 +27,7 @@
                              (:file "conditions")
                              (:file "numbers")
                              (:file "gate")
+                             (:file "angles")
                              (:file "gates")
                              (:file "noise")
                              (:file "operations")
@@ -48,7 +49,10 @@
   :mailto "thephoeron@protonmail.com"
   :version (:read-file-form "VERSION")
   :license "MIT"
-  :depends-on ("open-blackfire" "cl-falsify")
+  ;; COMPUTABLE-REALS is a second reference for the tests of angles, on the Lisps where it is known
+  ;; to run. Elsewhere the one test that needs it is skipped.
+  :depends-on ("open-blackfire" "cl-falsify"
+               (:feature (:or :sbcl :ccl :ecl :abcl :clasp :clisp :cmu) "computable-reals"))
   :pathname "tests/"
   :serial t
   :components ((:file "package")
@@ -61,7 +65,8 @@
                (:file "order")
                (:file "encodings")
                (:file "runs")
-               (:file "root-two"))
+               (:file "root-two")
+               (:file "angles"))
   :perform (asdf:test-op (op c)
              (uiop:symbol-call '#:cl-falsify '#:test-system "OPEN-BLACKFIRE-TEST:ALL")))
 

@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="518" viewBox="0 0 500 518" role="img" font-family="Noto Sans, Helvetica, Arial, sans-serif">
+<title>Change from 0.8.0 to 0.9.0: the new time over the old</title>
+<rect x="189" y="8" width="122" height="484" fill="#797979" fill-opacity="0.25"/>
+<polyline points="250,8 250,492" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round"/>
+<text x="30" y="510" font-size="12" text-anchor="middle" fill="#797979">1/10</text>
+<polyline points="30,33 30,47" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="30,77 30,91" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="30,121 30,135" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="30,165 30,179" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="30,209 30,223" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="30,253 30,267" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="30,297 30,311" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="30,341 30,355" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="30,385 30,399" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="30,429 30,443" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="30,473 30,487" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="250" y="510" font-size="12" text-anchor="middle" fill="#797979">1</text>
+<polyline points="250,33 250,47" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="250,77 250,91" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="250,121 250,135" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="250,165 250,179" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="250,209 250,223" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="250,253 250,267" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="250,297 250,311" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="250,341 250,355" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="250,385 250,399" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="250,429 250,443" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="250,473 250,487" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="470" y="510" font-size="12" text-anchor="middle" fill="#797979">10</text>
+<polyline points="470,33 470,47" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="470,77 470,91" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="470,121 470,135" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="470,165 470,179" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="470,209 470,223" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="470,253 470,267" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="470,297 470,311" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="470,341 470,355" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="470,385 470,399" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="470,429 470,443" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<polyline points="470,473 470,487" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
+<text x="8" y="24" font-size="12" text-anchor="start" font-weight="700" fill="#797979">GHZ states, whole circuit</text>
+<circle cx="251" cy="40" r="5" fill="#0578e7"/>
+<circle cx="225" cy="40" r="5" fill="#0578e7"/>
+<circle cx="251" cy="40" r="5" fill="#0578e7"/>
+<circle cx="250" cy="40" r="5" fill="#0578e7"/>
+<circle cx="288" cy="40" r="5" fill="#0578e7"/>
+<circle cx="248" cy="40" r="5" fill="#0578e7"/>
+<circle cx="250" cy="40" r="5" fill="#0578e7"/>
+<circle cx="215" cy="40" r="5" fill="#0578e7"/>
+<circle cx="211" cy="40" r="5" fill="#0578e7"/>
+<circle cx="236" cy="40" r="5" fill="#0578e7"/>
+<circle cx="222" cy="40" r="5" fill="#0578e7"/>
+<circle cx="250" cy="40" r="5" fill="#0578e7"/>
+<circle cx="243" cy="40" r="5" fill="#0578e7"/>
+<circle cx="235" cy="40" r="5" fill="#0578e7"/>
+<circle cx="287" cy="40" r="5" fill="#0578e7"/>
+<text x="8" y="68" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Bernstein-Vazirani</text>
+<circle cx="286" cy="84" r="5" fill="#0578e7"/>
+<circle cx="257" cy="84" r="5" fill="#0578e7"/>
+<circle cx="250" cy="84" r="5" fill="#0578e7"/>
+<circle cx="247" cy="84" r="5" fill="#0578e7"/>
+<circle cx="253" cy="84" r="5" fill="#0578e7"/>
+<circle cx="257" cy="84" r="5" fill="#0578e7"/>
+<circle cx="253" cy="84" r="5" fill="#0578e7"/>
+<circle cx="257" cy="84" r="5" fill="#0578e7"/>
+<circle cx="256" cy="84" r="5" fill="#0578e7"/>
+<circle cx="270" cy="84" r="5" fill="#0578e7"/>
+<circle cx="266" cy="84" r="5" fill="#0578e7"/>
+<circle cx="228" cy="84" r="5" fill="#0578e7"/>
+<circle cx="271" cy="84" r="5" fill="#0578e7"/>
+<circle cx="265" cy="84" r="5" fill="#0578e7"/>
+<circle cx="286" cy="84" r="5" fill="#0578e7"/>
+<circle cx="276" cy="84" r="5" fill="#0578e7"/>
+<circle cx="244" cy="84" r="5" fill="#0578e7"/>
+<text x="8" y="112" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Many runs in one call</text>
+<circle cx="255" cy="128" r="5" fill="#0578e7"/>
+<circle cx="248" cy="128" r="5" fill="#0578e7"/>
+<circle cx="246" cy="128" r="5" fill="#0578e7"/>
+<circle cx="252" cy="128" r="5" fill="#0578e7"/>
+<circle cx="249" cy="128" r="5" fill="#0578e7"/>
+<circle cx="276" cy="128" r="5" fill="#0578e7"/>
+<circle cx="249" cy="128" r="5" fill="#0578e7"/>
+<circle cx="274" cy="128" r="5" fill="#0578e7"/>
+<circle cx="276" cy="128" r="5" fill="#0578e7"/>
+<text x="8" y="156" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Linear networks</text>
+<circle cx="278" cy="172" r="5" fill="#0578e7"/>
+<circle cx="272" cy="172" r="5" fill="#0578e7"/>
+<circle cx="269" cy="172" r="5" fill="#0578e7"/>
+<circle cx="229" cy="172" r="5" fill="#0578e7"/>
+<circle cx="240" cy="172" r="5" fill="#0578e7"/>
+<circle cx="230" cy="172" r="5" fill="#0578e7"/>
+<text x="8" y="200" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Google's random circuits</text>
+<circle cx="261" cy="216" r="5" fill="#0578e7"/>
+<circle cx="252" cy="216" r="5" fill="#0578e7"/>
+<circle cx="250" cy="216" r="5" fill="#0578e7"/>
+<circle cx="267" cy="216" r="5" fill="#0578e7"/>
+<circle cx="258" cy="216" r="5" fill="#0578e7"/>
+<circle cx="250" cy="216" r="5" fill="#0578e7"/>
+<circle cx="256" cy="216" r="5" fill="#0578e7"/>
+<circle cx="263" cy="216" r="5" fill="#0578e7"/>
+<circle cx="259" cy="216" r="5" fill="#0578e7"/>
+<circle cx="250" cy="216" r="5" fill="#0578e7"/>
+<circle cx="260" cy="216" r="5" fill="#0578e7"/>
+<circle cx="258" cy="216" r="5" fill="#0578e7"/>
+<circle cx="255" cy="216" r="5" fill="#0578e7"/>
+<circle cx="255" cy="216" r="5" fill="#0578e7"/>
+<circle cx="269" cy="216" r="5" fill="#0578e7"/>
+<circle cx="235" cy="216" r="5" fill="#0578e7"/>
+<circle cx="248" cy="216" r="5" fill="#0578e7"/>
+<circle cx="250" cy="216" r="5" fill="#0578e7"/>
+<text x="8" y="244" font-size="12" text-anchor="start" font-weight="700" fill="#797979">GHZ, each CNOT from the qubit before</text>
+<circle cx="250" cy="260" r="5" fill="#0578e7"/>
+<circle cx="250" cy="260" r="5" fill="#0578e7"/>
+<circle cx="253" cy="260" r="5" fill="#0578e7"/>
+<text x="8" y="288" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Drawn Clifford circuits</text>
+<circle cx="251" cy="304" r="5" fill="#0578e7"/>
+<circle cx="247" cy="304" r="5" fill="#0578e7"/>
+<circle cx="267" cy="304" r="5" fill="#0578e7"/>
+<circle cx="256" cy="304" r="5" fill="#0578e7"/>
+<circle cx="229" cy="304" r="5" fill="#0578e7"/>
+<circle cx="299" cy="304" r="5" fill="#0578e7"/>
+<circle cx="285" cy="304" r="5" fill="#0578e7"/>
+<circle cx="222" cy="304" r="5" fill="#0578e7"/>
+<circle cx="252" cy="304" r="5" fill="#0578e7"/>
+<circle cx="233" cy="304" r="5" fill="#0578e7"/>
+<circle cx="267" cy="304" r="5" fill="#0578e7"/>
+<circle cx="249" cy="304" r="5" fill="#0578e7"/>
+<circle cx="225" cy="304" r="5" fill="#0578e7"/>
+<circle cx="223" cy="304" r="5" fill="#0578e7"/>
+<text x="8" y="332" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Drawn turns, 6 gates for each qubit</text>
+<circle cx="267" cy="348" r="5" fill="#0578e7"/>
+<circle cx="288" cy="348" r="5" fill="#0578e7"/>
+<circle cx="278" cy="348" r="5" fill="#0578e7"/>
+<circle cx="274" cy="348" r="5" fill="#0578e7"/>
+<circle cx="265" cy="348" r="5" fill="#0578e7"/>
+<circle cx="252" cy="348" r="5" fill="#0578e7"/>
+<circle cx="276" cy="348" r="5" fill="#0578e7"/>
+<circle cx="238" cy="348" r="5" fill="#0578e7"/>
+<circle cx="261" cy="348" r="5" fill="#0578e7"/>
+<circle cx="231" cy="348" r="5" fill="#0578e7"/>
+<circle cx="198" cy="348" r="5" fill="#0578e7"/>
+<circle cx="228" cy="348" r="5" fill="#0578e7"/>
+<circle cx="215" cy="348" r="5" fill="#0578e7"/>
+<circle cx="238" cy="348" r="5" fill="#0578e7"/>
+<text x="8" y="376" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Drawn turns, 20 gates for each qubit</text>
+<circle cx="252" cy="392" r="5" fill="#0578e7"/>
+<circle cx="241" cy="392" r="5" fill="#0578e7"/>
+<circle cx="261" cy="392" r="5" fill="#0578e7"/>
+<circle cx="281" cy="392" r="5" fill="#0578e7"/>
+<circle cx="271" cy="392" r="5" fill="#0578e7"/>
+<circle cx="278" cy="392" r="5" fill="#0578e7"/>
+<circle cx="257" cy="392" r="5" fill="#0578e7"/>
+<text x="8" y="420" font-size="12" text-anchor="start" font-weight="700" fill="#797979">The same, every amplitude kept</text>
+<circle cx="265" cy="436" r="5" fill="#0578e7"/>
+<circle cx="210" cy="436" r="5" fill="#0578e7"/>
+<circle cx="204" cy="436" r="5" fill="#0578e7"/>
+<circle cx="247" cy="436" r="5" fill="#0578e7"/>
+<circle cx="287" cy="436" r="5" fill="#0578e7"/>
+<circle cx="244" cy="436" r="5" fill="#0578e7"/>
+<circle cx="257" cy="436" r="5" fill="#0578e7"/>
+<circle cx="247" cy="436" r="5" fill="#0578e7"/>
+<circle cx="240" cy="436" r="5" fill="#0578e7"/>
+<circle cx="240" cy="436" r="5" fill="#0578e7"/>
+<text x="8" y="464" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Photons</text>
+<circle cx="277" cy="480" r="5" fill="#0578e7"/>
+<circle cx="246" cy="480" r="5" fill="#0578e7"/>
+<circle cx="267" cy="480" r="5" fill="#0578e7"/>
+<circle cx="250" cy="480" r="5" fill="#0578e7"/>
+<circle cx="259" cy="480" r="5" fill="#0578e7"/>
+<circle cx="231" cy="480" r="5" fill="#0578e7"/>
+<circle cx="287" cy="480" r="5" fill="#0578e7"/>
+<circle cx="253" cy="480" r="5" fill="#0578e7"/>
+<circle cx="252" cy="480" r="5" fill="#0578e7"/>
+<circle cx="212" cy="480" r="5" fill="#0578e7"/>
+<circle cx="220" cy="480" r="5" fill="#0578e7"/>
+<circle cx="207" cy="480" r="5" fill="#0578e7"/>
+<circle cx="209" cy="480" r="5" fill="#0578e7"/>
+<circle cx="234" cy="480" r="5" fill="#0578e7"/>
+</svg>

@@ -4,6 +4,41 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.0] - 2026-12-30
+
+### Added
+
+- Turns by any angle, in every gate that takes one: `(:pi R TOLERANCE)`, `(:radians A TOLERANCE)`, or a
+  plain number of radians when `*angle-tolerance*` is set. The angle stands for the simplest exact turn
+  within the tolerance, and what stands for −A undoes it exactly. Such an angle always takes a control.
+- More angles that are exact: `(:pi R)` when 4*R* is a whole number, and `(:half-tangent T)` for a
+  number T with √2.
+- `nearest-turn`, which finds that turn, with a bound on what it changes.
+- `gate-error-bound` and `register-error-bound`: how far off any probability can be, in any state and
+  over a whole run. Both are 0 as long as all is exact. `make-gate` takes an *error-bound* for a matrix
+  that its caller has rounded.
+- π, the cosine and the sine in whole numbers, with bounds on their errors, so every Lisp finds the same
+  turn.
+- The Fourier transform in the benchmark, on 18 to 64 qubits, and samples of its result, both beside
+  published times. The transform takes 2 to 6 times as long as with decision diagrams, and samples are far
+  slower than theirs: 3.7 s and 0.22 s for a million on 16 qubits, 18,000 s and 0.63 s on 48.
+- 18 tests of angles, one of the photonic back end, 3 of the benchmark and 22 deliberate breaks. The
+  tests use COMPUTABLE-REALS as one more reference, on the Lisps where it runs. The library doesn't
+  depend on it.
+
+### Changed
+
+- The reason in an `inexact-operation` for an angle names the new ways to give one.
+- A circuit without such angles gives the states, the probabilities and the draws that it gave.
+
+### Fixed
+
+- The benchmark finds the commit in a linked git worktree. It recorded none there.
+- Rule 6 of [benchmarks/README.md](benchmarks/README.md) said that damping needs a rational root. Since
+  0.8.0 a rational times √2 works too.
+- ROADMAP.md said that each more digit of an angle costs about 7 bits, where it is 3.3, and that errors
+  add at most, which holds for whole runs and not for a state after a rare result.
+
 ## [0.8.0] - 2026-12-26
 
 ### Added

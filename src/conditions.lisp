@@ -22,7 +22,8 @@ register can't use."))
 (define-condition inexact-operation (operation-error)
   ()
   (:documentation "Signalled for a gate that has no multiple with exact entries, which are
-complex rationals and their multiples of the root of 2, such as a turn by an angle in radians."))
+complex rationals and their multiples of the root of 2, such as a turn by an angle in radians without
+a tolerance."))
 
 (defun %refuse (operation control &rest arguments)
   "Signal an OPERATION-ERROR about OPERATION."

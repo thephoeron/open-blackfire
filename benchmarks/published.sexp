@@ -57,6 +57,26 @@
  :threads nil
  :note "Read from the graph, by the positions of its marks, to about 10 %. The number of modes is not given; the axis says matrix size.")
 
+(:source :advanced
+ :title "Advanced Simulation of Quantum Computations"
+ :authors "A. Zulehner and R. Wille"
+ :url "https://arxiv.org/abs/1707.00865"
+ :read "arXiv v3 of 2018-06-06, on 2026-12-27"
+ :published "IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems 38(5), 2019, doi 10.1109/TCAD.2018.2834427; not compared with the arXiv version"
+ :processor "4 cores, 3.8 GHz"
+ :threads nil
+ :note "Each time is that of the whole run, from the start of the program to its end, from a basis state that was drawn. The circuit has a Hadamard for each qubit and a controlled phase for each pair, n(n+1)/2 gates in all, and the paper does not say in which order the qubits stand. The authors' decision diagrams and QuIDDPro use one core, and the others may use more. The decision diagrams have floating-point numbers of 200 binary digits. The table has times of LIQUi|> too, up to 23 qubits, which are longer than those of ProjectQ at every size.")
+
+(:source :weak-simulation
+ :title "Just Like the Real Thing: Fast Weak Simulation of Quantum Computation"
+ :authors "S. Hillmich, I. L. Markov and R. Wille"
+ :url "https://arxiv.org/abs/2007.15285"
+ :read "arXiv v1 of 2020-07-30, on 2026-12-27"
+ :published "DAC 2020, doi 10.1109/DAC18072.2020.9218555; not compared with the arXiv version"
+ :processor "Intel Core i7-7700K, 4.2 GHz"
+ :threads nil
+ :note "Each time is that of drawing a million samples from a state that had been worked out before, in CPU seconds. For vectors it includes the sums of the probabilities. The paper does not say from which state the Fourier transform started. From |0...0> its result would have the same amplitude everywhere, and samples of it would take less time here.")
+
 ;;; GHZ states
 
 (:circuit :ghz :task :amplitude :simulator "SliQSim" :numbers :exact :threads 1
@@ -170,6 +190,32 @@
 (:circuit :google-10 :task :sample :simulator "FeynmanDD" :numbers :exact :threads 1
  :from :feynmandd :place "Table 3"
  :times ((16 4.94) (20 34.66) (25 94.63)))
+
+;;; The Fourier transform
+
+(:circuit :fourier :task :state :simulator "Zulehner and Wille" :numbers :floating-point :threads 1
+ :from :advanced :place "Table I"
+ :times ((18 0.01) (20 0.01) (21 0.01) (22 0.01) (23 0.01) (24 0.01) (26 0.02) (29 0.02) (30 0.02)
+         (31 0.03) (64 0.09)))
+(:circuit :fourier :task :state :simulator "QuIDDPro" :numbers :floating-point :threads 1
+ :from :advanced :place "Table I"
+ :times ((18 24.21) (20 2263.38) (21 10208.06) (22 "out of memory") (23 "out of memory")
+         (24 "out of memory") (26 "out of memory") (29 "out of memory") (30 "out of memory")
+         (31 "out of memory") (64 "out of memory")))
+(:circuit :fourier :task :state :simulator "ProjectQ" :numbers :floating-point :threads nil
+ :from :advanced :place "Table I"
+ :times ((18 0.87) (20 0.50) (21 0.66) (22 1.06) (23 1.55) (24 3.27) (26 12.84) (29 109.19)
+         (30 234.27) (31 "out of memory") (64 "out of memory")))
+(:circuit :fourier :task :state :simulator "QX" :numbers :floating-point :threads nil
+ :from :advanced :place "Table I"
+ :times ((18 0.27) (20 1.59) (21 3.63) (22 8.06) (23 15.06) (24 31.66) (26 139.23) (29 1270.03)
+         (30 "not possible") (31 "not possible") (64 "not possible")))
+(:circuit :fourier :task :million-samples :simulator "Hillmich et al., diagrams"
+ :numbers :floating-point :threads nil :from :weak-simulation :place "Table I"
+ :times ((16 0.22) (32 0.43) (48 0.63)))
+(:circuit :fourier :task :million-samples :simulator "Hillmich et al., vectors"
+ :numbers :floating-point :threads nil :from :weak-simulation :place "Table I"
+ :times ((16 0.12) (32 "out of memory") (48 "out of memory")))
 
 ;;; Tensor trains, with 1,000 samples
 

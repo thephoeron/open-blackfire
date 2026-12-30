@@ -7,20 +7,22 @@
 <polyline points="68,12 330,12" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="16" font-size="12" text-anchor="end" fill="#797979">1 s</text>
 <text x="92" y="200" font-size="12" text-anchor="middle" fill="#797979">0.2.0</text>
-<text x="135" y="200" font-size="12" text-anchor="middle" fill="#797979">0.3.0</text>
-<text x="178" y="200" font-size="12" text-anchor="middle" fill="#797979">0.4.0</text>
-<text x="220" y="200" font-size="12" text-anchor="middle" fill="#797979">0.5.0</text>
-<text x="263" y="200" font-size="12" text-anchor="middle" fill="#797979">0.6.0</text>
-<text x="306" y="200" font-size="12" text-anchor="middle" fill="#797979">0.8.0</text>
+<text x="128" y="200" font-size="12" text-anchor="middle" fill="#797979">0.3.0</text>
+<text x="163" y="200" font-size="12" text-anchor="middle" fill="#797979">0.4.0</text>
+<text x="199" y="200" font-size="12" text-anchor="middle" fill="#797979">0.5.0</text>
+<text x="235" y="200" font-size="12" text-anchor="middle" fill="#797979">0.6.0</text>
+<text x="270" y="200" font-size="12" text-anchor="middle" fill="#797979">0.8.0</text>
+<text x="306" y="200" font-size="12" text-anchor="middle" fill="#797979">0.9.0</text>
 <g class="m-openblackfire">
-<polyline points="92,84 135,94 178,89 220,95 263,155 306,162" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="92,84 128,94 163,89 199,95 235,155 270,162 306,167" fill="none" stroke="#0578e7" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="92" cy="84" r="5" fill="#0578e7"/>
-<circle cx="135" cy="94" r="5" fill="#0578e7"/>
-<circle cx="178" cy="89" r="5" fill="#0578e7"/>
-<circle cx="220" cy="95" r="5" fill="#0578e7"/>
-<circle cx="263" cy="155" r="5" fill="#0578e7"/>
-<circle cx="306" cy="162" r="5" fill="#0578e7"/>
+<circle cx="128" cy="94" r="5" fill="#0578e7"/>
+<circle cx="163" cy="89" r="5" fill="#0578e7"/>
+<circle cx="199" cy="95" r="5" fill="#0578e7"/>
+<circle cx="235" cy="155" r="5" fill="#0578e7"/>
+<circle cx="270" cy="162" r="5" fill="#0578e7"/>
+<circle cx="306" cy="167" r="5" fill="#0578e7"/>
 <text x="92" y="73" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">0.14 s</text>
-<text x="306" y="151" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">17 ms</text>
+<text x="306" y="156" font-size="13" text-anchor="middle" font-weight="700" fill="#797979">14 ms</text>
 </g>
 </svg>

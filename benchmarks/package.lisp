@@ -17,6 +17,7 @@
                 #:sample-circuit
                 #:sample-runs
                 #:measure-qubits
+                #:sample-qubits
                 #:find-operation)
   (:import-from #:hyperlattices
                 #:probability
@@ -37,6 +38,8 @@
            #:ghz-chain
            #:bernstein-vazirani
            #:linear-networks
+           #:fourier
+           #:fouriers
            #:google-circuits
            #:clifford-gate
            #:turn-gate
@@ -46,6 +49,7 @@
            #:register-workload
            #:runs-workload
            #:runs-together-workload
+           #:samples-workload
            #:workload-name
            #:workload-task
            #:workload-sizes

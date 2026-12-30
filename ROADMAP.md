@@ -18,8 +18,9 @@ is a promise of a release date.
 
 **Status.** Milestones 1 to 3 are built, in versions 0.2.0, 0.3.0 and 0.4.0, on the linear
 maps of HYPERLATTICES: see [The register and its gates](docs/register.md) and [Measurement
-and noise](docs/noise.md). Of milestone 4, T and controlled Hadamard are built, in version
-0.8.0. The rest of it and milestone 5 are planned here and not built. Milestones 6 to 9 need plans of their own.
+and noise](docs/noise.md). Milestone 4 is built too: T and controlled Hadamard in version 0.8.0, and
+turns by any angle in 0.9.0. Milestone 5 is planned here and not built. Milestones 6 to 9 need plans of
+their own.
 
 **Speed.** Since 0.5.0 [benchmarks/comparison.md](benchmarks/comparison.md) has the times of
 the register beside published times of other simulators, and those of each later version are
@@ -97,7 +98,7 @@ here. HYPERLATTICES does not depend on OPEN-BLACKFIRE.
 ## What is built first
 
 Each step is one pull request, and starts when the one before it is merged, since the
-tests here load HYPERLATTICES. Steps 1 to 7 are done.
+tests here load HYPERLATTICES. Steps 1 to 8 are done.
 
 1. **HYPERLATTICES, linear maps**: the table above, with tests and documentation. It
    only adds names, so it is a minor release, 2.1.0. It also mends a small fault of
@@ -114,7 +115,8 @@ tests here load HYPERLATTICES. Steps 1 to 7 are done.
 6. **HYPERLATTICES 2.4.0**: numbers, maps and states with the root of 2.
 7. **OPEN-BLACKFIRE, T and controlled Hadamard**, the first part of milestone 4, on HYPERLATTICES
    2.4.0.
-8. The rest, in order.
+8. **OPEN-BLACKFIRE, turns by any angle**, the rest of milestone 4. HYPERLATTICES stays as it is.
+9. The rest, in order.
 
 ## How a gate acts
 
@@ -164,8 +166,8 @@ a matrix, never from a table of where events go.
 ## Which gates are exact
 
 *This section is about complex rationals alone, as HYPERLATTICES had them up to version 2.3.0.
-With the root of 2, T, its inverse and controlled Hadamard are exact too
-([milestone 4](#4-t-controlled-hadamard-and-turns-by-any-angle)).*
+With the root of 2, T, its inverse and controlled Hadamard are exact too, and so is a turn whose
+tan(A/2) is *p* + *q*√2 ([milestone 4](#4-t-controlled-hadamard-and-turns-by-any-angle)).*
 
 HYPERLATTICES computes with rationals and complex rationals. An event does not
 show a factor, so a gate is exact as soon as *some multiple* of its matrix has
@@ -242,7 +244,8 @@ smaller. It finds good orders, not always the best.
 *Built, in version 0.2.0. The system `open-blackfire` depends on `hyperlattices`, and the
 package is `blackfire/register`. [Its documentation](docs/register.md) has the gates by
 name. An exact angle is given by its half-tangent, where the photonic back end takes
-radians, so one circuit runs on both when it has no angles.*
+radians, so one circuit runs on both when it has no angles, or, since 0.9.0, when
+`*angle-tolerance*` says how near its angles have to be.*
 
 - A **`register`** of *n* qubits, made by `make-register`: it holds a
   `projection-quantum-hyperlattice` on *n* factors of dimension 2, whose state starts
@@ -433,7 +436,8 @@ of runs that get to the end against their trace.
 [the root of 2](docs/register.md#the-root-of-2). HYPERLATTICES 2.4.0 has the added qubit inside its
 states with √2, and its functions return the true numbers. The proofs are in
 [its roadmap](https://github.com/thephoeron/hyperlattices/blob/main/ROADMAP.md). Turns by any angle
-are still to come.*
+are built in version 0.9.0: [angles](docs/register.md#angles) and
+[how far off a run can be](docs/register.md#how-far-off-a-run-can-be).*
 
 **T exactly, with one more qubit.** Let ω = e^(iπ/4) and L = [[0, 1], [i, 0]], a
 unitary with L² = i. Replace each matrix M₀ + M₁ω by M₀ ⊗ 1 + M₁ ⊗ L. The result
@@ -465,10 +469,25 @@ began kept a cut of 16 with turns, and came back exactly with the added qubit
 (J).
 
 **Turns by any angle.** The turns with rational tan(A/2) come as near to any
-angle as wanted, and each more digit costs about 7 bits: 12/29 is T to 0.0004,
-and 2378/5741 to 0.00000001 (H). An angle in radians is replaced by the simplest
-such turn within a tolerance. The register adds up the bounds, which is enough,
-since errors of gates add at most. An angle given by tan(A/2) stays exact.
+angle as wanted: 12/29 is T to 0.0004, and 2378/5741 to 0.00000001 (H). Each more digit costs about 3.3
+bits, which is log₂ 10, for both numbers of the fraction together. An angle in radians, or a multiple
+of π, is replaced by the simplest such turn within a tolerance. An angle given by tan(A/2) stays exact,
+and so does a multiple of π/4.
+
+- *A turn back is the opposite turn.* The turn for −A is that for A with its sign changed, so one
+  after the other changes nothing. In a trial where they differed slightly, a Fourier transform on 64
+  qubits and its inverse ran for more than 40 s and not 2, since the cuts that should vanish stayed.
+- *With a control the length shows,* so there it is the simplest turn whose cos(A/2) is rational too.
+- *The turn is found in whole numbers.* π is worked out by F. Bellard's series of 1997, and the cosine and
+  the sine by their own series, each with a proved bound on its error. So every Lisp finds the same turn.
+- *Errors add up at most, for all that a run finds.* A turn that is off by δ changes a probability by
+  sin(δ/2) at most, with controls too, and the register adds this up. A state *after* a result with the
+  probability *P* can be off by twice the sum over *P*, and that is a lot when *P* is small. The proofs are on
+  the page of the register.
+
+*Tests:* π, the cosine and the sine against another series, and against COMPUTABLE-REALS on Lisps where
+that runs; each turn against a search of all denominators; each gate against its true matrix, and
+circuits with noise against true ones, within their bounds.
 
 ## 5. Examples of quantum states
 
@@ -562,7 +581,7 @@ The lists that `run-circuit` takes now, such as `((:h 0) (:cnot 0 1))`, stay as 
 
 *Open:* the syntax itself, which may not stay that of QGAME and is reviewed before this milestone
 starts; whether branches, `halt` and oracles are in the first version; how a program names an
-angle, since the register takes a half-tangent and PROTOCOL-PHI radians; and whether a program
+angle and its tolerance, since PROTOCOL-PHI takes radians alone; and whether a program
 can hold another one.
 
 Sources: L. Spector's QGAME, in [its Common Lisp version](https://github.com/thephoeron/qgame), and
@@ -578,6 +597,14 @@ plan.
 
 The last milestone reviews all of the library, its tests and its documentation,
 to find what the milestones missed.
+
+## Later: linear algebra from EigenLisp
+
+OPEN-BLACKFIRE has matrix code of its own, for gates and noise, and so does HYPERLATTICES. The standard
+libraries of EigenLisp are to have linear algebra in portable Common Lisp, for exact rationals too. Once
+they exist, our own code moves to them, as far as they cover it. Whether they will have numbers
+*p* + *q*√2 is not settled, and what needs those stays here until they do. The code for π, the cosine and
+the sine can move as well, if they have it with bounds on the errors. There is no date for this.
 
 ## About this roadmap
 

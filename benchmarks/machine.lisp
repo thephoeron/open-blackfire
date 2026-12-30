@@ -63,16 +63,33 @@ operating system."
            when (string= name (first-line (subseq line (min (length line) 41))))
              return (subseq line 0 40)))))
 
+(defun folder-at (name folder)
+  "The folder that git calls NAME in a file: a path of its own, or one from FOLDER on."
+  (uiop:ensure-directory-pathname
+   (uiop:merge-pathnames* (uiop:parse-native-namestring name :ensure-directory t) folder)))
+
+(defun git-folders (folder)
+  "The folder where git keeps what is checked out in FOLDER, and the one that holds the branches. They
+are both FOLDER's .git in a clone. In a linked worktree .git is a file that names the first, and that one
+names the second in its file commondir."
+  (let* ((link (file-first-line (merge-pathnames ".git" folder)))
+         (git (if (and link (uiop:string-prefix-p "gitdir: " link))
+                  (folder-at (subseq link 8) folder)
+                  (merge-pathnames ".git/" folder)))
+         (common (file-first-line (merge-pathnames "commondir" git))))
+    (values git (if common (folder-at common git) git))))
+
 (defun commit (folder)
-  "The commit that is checked out in FOLDER, or NIL when it is no clone of a git repository."
-  (let* ((git (merge-pathnames ".git/" folder))
-         (head (file-first-line (merge-pathnames "HEAD" git))))
-    (cond ((null head) nil)
-          ((uiop:string-prefix-p "ref: " head)
-           (let ((name (subseq head 5)))
-             (or (file-first-line (merge-pathnames name git))
-                 (packed-commit git name))))
-          (t head))))
+  "The commit that is checked out in FOLDER, or NIL when it is no clone of a git repository and no
+worktree of one."
+  (multiple-value-bind (git common) (git-folders folder)
+    (let ((head (file-first-line (merge-pathnames "HEAD" git))))
+      (cond ((null head) nil)
+            ((uiop:string-prefix-p "ref: " head)
+             (let ((name (subseq head 5)))
+               (or (file-first-line (merge-pathnames name common))
+                   (packed-commit common name))))
+            (t head)))))
 
 (defun changed-p (folder)
   "True when Lisp code in FOLDER, a clone of a git repository, differs from the commit that is checked
