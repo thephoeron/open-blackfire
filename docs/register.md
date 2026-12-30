@@ -724,7 +724,7 @@ A gate moves events as well as states, by the same map. Order, meet, hyperjoin a
 complement stay as they were, and an event has the probability after the gate that the
 event it came from had before.
 
-![Hasse diagram of events of two qubits, each with its image under CNOT beside it: |00> stays, |+0> and the Bell event P+ change places, so do |-0> and P-, and |10> and |11>, and the event B0 that the second bit is 0 changes places with the event E that both bits are equal](assets/images/hasse/cnot.svg)
+![Hasse diagram of events of two qubits, each with its image under CNOT beside it: 00 stays, +0 and the Bell event P+ change places, so do -0 and P-, and 10 and 11, and the event B0 that the second bit is 0 changes places with the event E that both bits are equal](assets/images/hasse/cnot.svg)
 
 The diagram has the image of each event under CNOT beside it. The four events under B0,
 "the second bit is 0", go to the four under E, "both bits are equal", and |00⟩ is under
@@ -881,7 +881,7 @@ the turns never come back to the start, and the numbers grow:
 ;; => (0 1/5 16/25 121/125 576/625 1681/3125)
 ```
 
-How many turns bring the qubit within 1/1000 of |1⟩?
+How many turns bring the probability of 1 to within 1/1000 of being certain?
 
 **Look at a rare result.** Two small turns, and then qubit 0 is 1 about three times in two million runs.
 This is what the register then says of qubit 1, and of its own error:

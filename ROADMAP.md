@@ -19,8 +19,8 @@ is a promise of a release date.
 **Status.** Milestones 1 to 3 are built, in versions 0.2.0, 0.3.0 and 0.4.0, on the linear
 maps of HYPERLATTICES: see [The register and its gates](docs/register.md) and [Measurement
 and noise](docs/noise.md). Milestone 4 is built too: T and controlled Hadamard in version 0.8.0, and
-turns by any angle in 0.9.0. Milestone 5 is planned here and not built. Milestones 6 to 9 need plans of
-their own.
+turns by any angle in 0.9.0. Milestone 5 is built in version 0.9.1: see [Examples of quantum
+states](docs/states.md). Milestones 6 to 9 need plans of their own.
 
 **Speed.** Since 0.5.0 [benchmarks/comparison.md](benchmarks/comparison.md) has the times of
 the register beside published times of other simulators, and those of each later version are
@@ -98,7 +98,7 @@ here. HYPERLATTICES does not depend on OPEN-BLACKFIRE.
 ## What is built first
 
 Each step is one pull request, and starts when the one before it is merged, since the
-tests here load HYPERLATTICES. Steps 1 to 8 are done.
+tests here load HYPERLATTICES. Steps 1 to 9 are done.
 
 1. **HYPERLATTICES, linear maps**: the table above, with tests and documentation. It
    only adds names, so it is a minor release, 2.1.0. It also mends a small fault of
@@ -116,7 +116,9 @@ tests here load HYPERLATTICES. Steps 1 to 8 are done.
 7. **OPEN-BLACKFIRE, T and controlled Hadamard**, the first part of milestone 4, on HYPERLATTICES
    2.4.0.
 8. **OPEN-BLACKFIRE, turns by any angle**, the rest of milestone 4. HYPERLATTICES stays as it is.
-9. The rest, in order.
+9. **OPEN-BLACKFIRE, examples of quantum states**, milestone 5. It adds no names, so it is a patch
+   release.
+10. The rest, in order.
 
 ## How a gate acts
 
@@ -491,32 +493,33 @@ circuits with noise against true ones, within their bounds.
 
 ## 5. Examples of quantum states
 
-Pages with runnable examples, pure and mixed, that show what a quantum
-hyperlattice does better and worse than other representations of the same state.
-Each is made by a circuit of milestones 1 to 4, and is a test too. Every example
-that favours another representation stays.
+*Built, in version 0.9.1: [Examples of quantum states](docs/states.md), with tests of what the page claims.*
 
-| Example | What it shows | For or against |
+A page with runnable examples, pure and mixed, that show which representation suits which kind of state.
+None suits all of them. Each example is made by a circuit of milestones 1 to 4, and those where a quantum
+hyperlattice does worse stand beside the others.
+
+| Example | What it shows | What suits the state |
 | --- | --- | --- |
-| \|+i⟩, \|−i⟩ and an even mixture | D(0, +) is (1 − i)/4, (1 + i)/4 and 1/4, where the counts along z and x are equal (P) | for |
-| Any qubit | D, a discrete Wigner function, the Bloch vector and the density matrix hold the same (P) | against |
-| \|+i⟩, (2\|0⟩ + \|1⟩)/√5 and T\|+⟩ | For the first D is complex and the Wigner function has no negative value. For the second both have a value of −1/10, and the Wigner function of the third goes down to 1/4 − √2/4. So they don't mark the same states as non-classical (P) | neither |
-| Half \|0⟩ and half \|1⟩, or half \|+⟩ and half \|−⟩ | one state: no representation here keeps how it was made (P) | neither |
-| Bloch vector (1, 0, 1)/√2, and a turn by π/3 | exact since milestone 4 has √2, and not exact, with an error that the register knows | both |
-| Sure of both \|0⟩ and \|+⟩ | refused, as quantum mechanics does; a finite `quantum-lattice` accepts it (P) | for |
-| Bell state, and the mixture with its counts along z | D(00, Φ⁺) is 1/2 and 1/4, and the least sure event has rank 1 and 2 (Q) | for |
-| \|00⟩ + \|11⟩ and \|00⟩ − \|11⟩ | both are in \|00⟩ ∨ \|11⟩: the join says that a state is a superposition, not which (Q) | against |
-| The test of Clauser, Horne, Shimony and Holt | a Bell state gives 2√2, exactly, where what is settled beforehand gives 2 at most. With the noise 3/10 it gives 1.92 and is entangled all the same | for |
-| Two qubits of a W state | the least sure event is a plane with one product vector, so the pair is entangled, by its events alone (S) | for |
-| Two qubits of a GHZ state | a mixture of \|00⟩ and \|11⟩ (S) | neither |
-| Werner states | entangled above 1/3, by the transposed matrix. The least sure event is everything, so order and join say nothing (R) | against |
-| The 18 rays of Cabello, Estebaranz and García-Alcaine | all 18, with their 9 bases, fit in one projection hyperlattice, and no yes-or-no assignment fits them (T) | for |
-| GHZ, W and line cluster states of 64 qubits | 2,147 octets each, where a vector has 2⁶⁴ numbers (U) | for |
-| Cluster states | a stabilizer tableau is smaller: 300 bits against 10,939 octets for 3 by 4 qubits. W states and CCZ have no tableau (U) | both |
-| A sum of two products on 10 qubits | cuts of 2, and 396 octets. A decision diagram has 1,023 nodes, as many as there can be | for |
-| Bell pairs with partners half apart, on 10 qubits | a cut of 32, and 10,935 octets, where a decision diagram has 93 nodes. In a better order it is 183 octets | against |
-| 8 qubits after 8 layers of drawn turns | 233,341 octets, where 256 amplitudes in double floats take 4,096 | against |
-| A bit flip with the chance 1/10 on each qubit of a GHZ state | a mean of the rank 2ⁿ⁻¹, so 512 on 10 qubits. Runs that are drawn stay small | against |
+| \|+i⟩, \|−i⟩ and an even mixture | D(0, +) is (1 − i)/4, (1 + i)/4 and 1/4, where the counts along z and x are equal (P) | D |
+| Any qubit | D, a discrete Wigner function, the Bloch vector and the density matrix hold the same (P) | the Bloch vector, the shortest |
+| \|+i⟩, (2\|0⟩ + \|1⟩)/√5 and T\|+⟩ | For the first D is complex and the Wigner function has no negative value. For the second both have a value of −1/10, and the Wigner function of the third goes down to 1/4 − √2/4. So they don't mark the same states as non-classical (P) | D and a Wigner function |
+| Half \|0⟩ and half \|1⟩, or half \|+⟩ and half \|−⟩ | one state: no representation here keeps how it was made (P) | any |
+| Bloch vector (1, 0, 1)/√2, and a turn by π/3 | exact since milestone 4 has √2, and not exact, with an error that the register knows | the hyperlattice, or floats |
+| Sure of both \|0⟩ and \|+⟩ | refused, as quantum mechanics does; a finite `quantum-lattice` accepts it (P) | any quantum form |
+| Bell state, and the mixture with its counts along z | D(00, Φ⁺) is 1/2 and 1/4, and the least sure event has rank 1 and 2 (Q) | the hyperlattice, or a density matrix |
+| \|00⟩ + \|11⟩ and \|00⟩ − \|11⟩ | both are in \|00⟩ ∨ \|11⟩: the join says that a state is a superposition, not which (Q) | a vector, or D |
+| The test of Clauser, Horne, Shimony and Holt | a Bell state gives 2√2, exactly, where what is settled beforehand gives 2 at most. With the noise 3/10 it gives 1.92 and is entangled all the same | exact numbers with √2 |
+| Two qubits of a W state | the least sure event is a plane with one product vector, so the pair is entangled, by its events alone (S) | the hyperlattice |
+| Two qubits of a GHZ state | a mixture of \|00⟩ and \|11⟩ (S) | any |
+| Werner states | entangled above 1/3, by the transposed matrix. The least sure event is everything, so order and join say nothing (R) | a density matrix |
+| The 18 rays of Cabello, Estebaranz and García-Alcaine | all 18, with their 9 bases, fit in one projection hyperlattice, and no yes-or-no assignment fits them (T) | the hyperlattice |
+| GHZ, W and line cluster states of 64 qubits | 2,147 octets each, where a vector has 2⁶⁴ numbers (U) | a tensor train, or a decision diagram |
+| Cluster states | a stabilizer tableau is smaller: 300 bits against 10,939 octets for 3 by 4 qubits. W states and CCZ have no tableau (U) | a tableau on a grid, a train on a line |
+| A sum of two products on 10 qubits | cuts of 2, and 396 octets. A decision diagram has 1,023 nodes, as many as there can be | a tensor train |
+| Bell pairs with partners half apart, on 10 qubits | a cut of 32, and 10,935 octets, where a decision diagram has 93 nodes. In a better order it is 183 octets | a decision diagram |
+| 8 qubits after 8 layers of turns | 346,289 octets as a train and 36,390 flat, where 256 amplitudes in double floats take 4,096 | a vector of floats |
+| A bit flip with the chance 1/10 on each qubit of a GHZ state | a mean of the rank 2ⁿ⁻¹, so 512 on 10 qubits. Runs that are drawn stay small | single runs |
 
 This milestone was first planned in the ROADMAP of HYPERLATTICES 1.6.0. Sources:
 E. F. Galvão, *Phys. Rev. A* 71 (2005) 042302,

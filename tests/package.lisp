@@ -22,17 +22,25 @@
                 #:exact-sign
                 #:exact-sum
                 #:flat-basis
+                #:horizontal-lattice
                 #:in-join-p
                 #:linear-map-terms
+                #:make-projection-hyperlattice
+                #:make-projection-quantum-hyperlattice
+                #:make-quantum-lattice
                 #:make-root-two-number
+                #:mix-states
                 #:probability
                 #:product-vector
+                #:projection-basis
                 #:projection-onto
+                #:projection-rank
                 #:purity
                 #:reduced-state
                 #:root-two-number
                 #:root-two-quantum-hyperlattice
                 #:schmidt-ranks
+                #:state-support
                 #:tensor-train
                 #:transform
                 #:unitary-factor)
