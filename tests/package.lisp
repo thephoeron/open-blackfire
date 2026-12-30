@@ -14,6 +14,7 @@
                 #:exact-conjugate
                 #:exact-difference
                 #:exact-equal-p
+                #:exact-float
                 #:exact-product
                 #:exact-quotient
                 #:exact-rational-part

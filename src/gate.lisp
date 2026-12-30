@@ -36,7 +36,10 @@ FIND-OPERATION."))
   ((qubits :reader gate-qubits
            :documentation "The number of qubits that the gate acts on.")
    (map :initarg :map :reader gate-map
-        :documentation "The linear map, on that many factors of dimension 2."))
+        :documentation "The linear map, on that many factors of dimension 2.")
+   (error-bound :initarg :error-bound :initform 0 :reader gate-error-bound
+                :documentation "The most that any probability, in any state and with any controls, can
+be off because the gate stands for another one: a rational, 0 for a gate that stands for itself."))
   (:documentation "A quantum gate: a positive multiple of a unitary matrix, with exact entries:
 sums of complex rationals and complex rational multiples of the root of 2. It is the operation
 with one outcome, which is certain. Make instances with MAKE-GATE, or get one by its name with
@@ -73,11 +76,13 @@ takes basis states to basis states without a phase."))
     (format stream "on ~D qubit~:P" (gate-qubits gate))))
 
 (defgeneric gate-adjoint (gate)
-  (:documentation "The gate that undoes GATE, its phase included. It has the class of GATE."))
+  (:documentation "The gate that undoes GATE, its phase included. It has the class and the
+GATE-ERROR-BOUND of GATE."))
 
 (defgeneric controlled-gate (gate &optional controls)
   (:documentation "GATE with CONTROLS controls, 1 by default, on the qubits before its own. It
-acts when all of them are 1, and has the class of GATE. Signals INEXACT-OPERATION when the
+acts when all of them are 1, and has the class and the GATE-ERROR-BOUND of GATE. Signals
+INEXACT-OPERATION when the
 unitary matrix of GATE is not exact, as for a gate with the unitary matrix #2A((1 2) (-2 1))
 over the root of 5."))
 
@@ -189,15 +194,16 @@ where it is a number, and has that number somewhere else."
 
 ;;; Making gates
 
-(defun %gate (class qubits terms matrix)
-  "An instance of CLASS, the gate with TERMS on QUBITS qubits. Refuses MATRIX, from which the
-TERMS come, unless they are a multiple of a unitary matrix."
+(defun %gate (class qubits terms matrix error-bound)
+  "An instance of CLASS, the gate with TERMS on QUBITS qubits and with ERROR-BOUND. Refuses MATRIX,
+from which the TERMS come, unless they are a multiple of a unitary matrix."
   (let* ((map (make-linear-map (make-list qubits :initial-element 2) terms))
          (factor (unitary-factor map)))
     (unless factor
       (%refuse matrix "it is no multiple of a unitary matrix"))
     (make-instance class :qubits qubits
                          :map map
+                         :error-bound error-bound
                          :maps (list (cons (exact-quotient 1 factor) map)))))
 
 (defun %gate-class (matrix)
@@ -240,14 +246,17 @@ number of qubits."
                            "rational numbers, complex ones with rational parts, or those of MAKE-ROOT-TWO-NUMBER")))))
   (1- (integer-length (array-dimension matrix 0))))
 
-(defun make-gate (matrix)
+(defun make-gate (matrix &key (error-bound 0))
   "The gate with MATRIX or a positive multiple of it, as an instance of the most specific
 class of gates. MATRIX has 2 rows and columns for one qubit, 4 for two and so on, qubit 0
 being the leftmost bit of a row's number, and its entries are rational or complex rational, or
-numbers of MAKE-ROOT-TWO-NUMBER of HYPERLATTICES.
-Signals an OPERATION-ERROR when it is no multiple of a unitary matrix."
+numbers of MAKE-ROOT-TWO-NUMBER of HYPERLATTICES. When MATRIX stands for one that is not exact,
+ERROR-BOUND is the most that this changes any probability, a rational: see GATE-ERROR-BOUND.
+Signals an OPERATION-ERROR when MATRIX is no multiple of a unitary matrix."
+  (unless (typep error-bound '(rational 0))
+    (%refuse error-bound "a bound on the error of a gate is a rational, 0 or more"))
   (let ((qubits (%check-matrix matrix)))
-    (%gate (%gate-class matrix) qubits (%product-terms matrix 0) matrix)))
+    (%gate (%gate-class matrix) qubits (%product-terms matrix 0) matrix error-bound)))
 
 ;;; Gates from gates
 ;;;
@@ -261,7 +270,8 @@ Signals an OPERATION-ERROR when it is no multiple of a unitary matrix."
          (loop for term in (linear-map-terms (gate-map gate))
                collect (loop for (qubit . matrix) in term
                              collect (cons qubit (%adjoint matrix))))
-         gate))
+         gate
+         (gate-error-bound gate)))
 
 (defun %terms-matrix (terms qubits)
   "The matrix of TERMS on QUBITS qubits."
@@ -311,4 +321,5 @@ is written out, and is no larger than one that was given to MAKE-GATE."
                        collect (append all-1
                                        (loop for (qubit . matrix) in term
                                              collect (cons (+ controls qubit) matrix)))))
-           gate)))
+           gate
+           (gate-error-bound gate))))

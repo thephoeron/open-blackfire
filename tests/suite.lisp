@@ -50,8 +50,8 @@ non-negative decimal integers with no leading zeros, separated by dots."
                      parts)))))
 
 (defun dependency-names (system)
-  "The names of SYSTEM's direct dependencies, as strings."
-  (mapcar (lambda (d) (string-downcase (if (consp d) (second d) (string d))))
+  "The names of SYSTEM's direct dependencies, as strings, those for some Lisps included."
+  (mapcar (lambda (d) (string-downcase (if (consp d) (first (last d (if (eq :version (first d)) 2 1))) (string d))))
           (asdf:system-depends-on (asdf:find-system system))))
 
 ;;; ------------------------------------------------------------------
@@ -91,10 +91,11 @@ non-negative decimal integers with no leading zeros, separated by dots."
 
 (deftest systems-have-their-dependencies
     (:suite known-answers
-     :claim "OPEN-BLACKFIRE depends only on HYPERLATTICES and CL-ISAAC, BLACKFIRE only on OPEN-BLACKFIRE, and the test system on OPEN-BLACKFIRE and CL-FALSIFY")
+     :claim "OPEN-BLACKFIRE depends only on HYPERLATTICES and CL-ISAAC, BLACKFIRE only on OPEN-BLACKFIRE, and the test system on OPEN-BLACKFIRE and CL-FALSIFY, and on COMPUTABLE-REALS where that runs")
   (expect-equal '("hyperlattices" "cl-isaac") (dependency-names "open-blackfire"))
   (expect-equal '("open-blackfire") (dependency-names "blackfire"))
-  (expect-equal '("open-blackfire" "cl-falsify") (dependency-names "open-blackfire/test")))
+  (expect-equal '("open-blackfire" "cl-falsify" "computable-reals")
+                (dependency-names "open-blackfire/test")))
 
 (deftest semver-check-known-answers
     (:suite known-answers

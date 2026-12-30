@@ -34,7 +34,9 @@ OPERATION."
                (second operation))
     (%refuse operation "a controlled operation is (:controlled (QUBIT...) OPERATION)"))
   (destructuring-bind (controls inner) (rest operation)
-    (multiple-value-bind (gate qubits) (%quantum-operation inner count)
+    (multiple-value-bind (gate qubits)
+        (let ((*controlled-p* t))
+          (%quantum-operation inner count))
       ;; Z half of the time and -Z half of the time do the same, but not with a control.
       (unless (typep gate 'gate)
         (%refuse operation "only a gate can have a control: what noise does to a state does not say what it does with one"))

@@ -64,6 +64,7 @@ system is in BLACKFIRE/REGISTER, and each back end is in a package of its own.")
            #:suggest-order
            #:register-seed
            #:register-success-probability
+           #:register-error-bound
            #:apply-operation
            #:run-circuit
            #:sample-circuit
@@ -87,11 +88,14 @@ system is in BLACKFIRE/REGISTER, and each back end is in a package of its own.")
            #:make-gate
            #:gate-qubits
            #:gate-map
+           #:gate-error-bound
            #:gate-adjoint
            #:controlled-gate
            #:find-gate
            #:gate-angle-count
            #:gate-names
+           #:nearest-turn
+           #:*angle-tolerance*
            #:operation-error
            #:operation-error-operation
            #:operation-error-reason
@@ -99,5 +103,5 @@ system is in BLACKFIRE/REGISTER, and each back end is in a package of its own.")
 
 (setf (documentation (find-package '#:blackfire/register) t)
       "A register of qubits on a projection hyperlattice of HYPERLATTICES, with
-the quantum gates that are exact over the complex rationals and the root of 2, measurement, and
-noise with exact chances.")
+the quantum gates that are exact over the complex rationals and the root of 2, turns by any angle to an
+error that is known, measurement, and noise with exact chances.")

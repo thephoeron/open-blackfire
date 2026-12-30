@@ -271,15 +271,15 @@ rational."
      :claim "BLACKFIRE/REGISTER exports the names its documentation lists, each with a docstring, and none is a name that HYPERLATTICES exports")
   (let ((names '()))
     (do-external-symbols (symbol "BLACKFIRE/REGISTER") (push symbol names))
-    (expect-equal '("APPLY-OPERATION" "CONTROLLED-GATE" "DIAGONAL-GATE" "FIND-GATE"
-                    "FIND-OPERATION" "GATE" "GATE-ADJOINT" "GATE-ANGLE-COUNT" "GATE-MAP"
-                    "GATE-NAMES" "GATE-QUBITS" "IDENTITY-GATE" "INEXACT-OPERATION" "MAKE-GATE"
+    (expect-equal '("*ANGLE-TOLERANCE*" "APPLY-OPERATION" "CONTROLLED-GATE" "DIAGONAL-GATE" "FIND-GATE"
+                    "FIND-OPERATION" "GATE" "GATE-ADJOINT" "GATE-ANGLE-COUNT"
+                    "GATE-ERROR-BOUND" "GATE-MAP" "GATE-NAMES" "GATE-QUBITS" "IDENTITY-GATE" "INEXACT-OPERATION" "MAKE-GATE"
                     "MAKE-QUANTUM-OPERATION" "MAKE-REGISTER" "MEASURE-QUBITS" "MONOMIAL-GATE"
-                    "NOISE-NAMES" "OPERATION-ERROR" "OPERATION-ERROR-OPERATION"
+                    "NEAREST-TURN" "NOISE-NAMES" "OPERATION-ERROR" "OPERATION-ERROR-OPERATION"
                     "OPERATION-ERROR-REASON" "OPERATION-MAPS" "OPERATION-OUTCOMES"
                     "OPERATION-PARAMETER-COUNT" "PERMUTATION-GATE" "QUANTUM-OPERATION"
                     "QUANTUM-OPERATION-MAPS" "QUANTUM-OPERATION-QUBITS" "REGISTER"
-                    "REGISTER-HYPERLATTICE" "REGISTER-ORDER" "REGISTER-QUBITS" "REGISTER-SEED"
+                    "REGISTER-ERROR-BOUND" "REGISTER-HYPERLATTICE" "REGISTER-ORDER" "REGISTER-QUBITS" "REGISTER-SEED"
                     "REGISTER-SUCCESS-PROBABILITY" "RUN-CIRCUIT" "SAMPLE-CIRCUIT"
                     "SAMPLE-QUBITS" "SAMPLE-RUNS" "SUGGEST-ORDER")
                   (sort (mapcar #'symbol-name names) #'string<))
@@ -288,8 +288,10 @@ rational."
                     register-hyperlattice register-qubits run-circuit find-operation
                     make-quantum-operation measure-qubits noise-names operation-outcomes
                     operation-parameter-count register-seed register-success-probability
-                    sample-circuit sample-qubits sample-runs register-order suggest-order))
+                    sample-circuit sample-qubits sample-runs register-order suggest-order
+                    nearest-turn register-error-bound))
       (expect (documentation name 'function) (format nil "~S has a docstring" name)))
+    (expect (documentation '*angle-tolerance* 'variable) "*ANGLE-TOLERANCE* has a docstring")
     (dolist (name '(gate monomial-gate diagonal-gate permutation-gate identity-gate register
                     quantum-operation))
       (expect (documentation name 'type) (format nil "~S has a docstring" name)))
