@@ -25,10 +25,13 @@
 
 (deftest a-derived-function-is-a-function
     (:suite system-checks
-     :claim "An instance of DERIVED-FUNCTION is a function that can be called")
-  (let ((function (make-instance 'blackfire/system::derived-function :base #'phi:hadamard)))
+     :claim "An instance of a class under DERIVED-FUNCTION is a function that can be called, and it knows its base")
+  (let ((function (make-instance 'blackfire/system::adjoint-function :base #'phi:pauli-x))
+        (system (make-virtual-quantum-system 1)))
     (expect (functionp function) "it is a function")
-    (expect (eq #'phi:hadamard (blackfire/system::derived-function-base function)) "it knows its base")))
+    (expect (eq system (funcall function system 0)) "it can be called, and returns the system")
+    (expect-equal '(1 1) (multiple-value-list (phi:measure system 0)))
+    (expect (eq #'phi:pauli-x (blackfire/system::derived-function-base function)) "it knows its base")))
 
 ;;; ------------------------------------------------------------------
 ;;; The reference: the matrices that PROTOCOL-PHI's documentation gives, written out apart from the library
@@ -418,7 +421,8 @@ angles that returns its unitary matrix.")
                                                    (phi:r[x] system 0 1)
                                                    (funcall (phi:controlled #'phi:r[x]) system 0 1 2)))
                                     '((0 2) (1 3))))
-    (expect (search "ADJOINT-FUNCTION" (prin1-to-string (phi:adjoint #'phi:pi/8))) "it prints what it is")))
+    (expect (search "adjoint-function" (prin1-to-string (phi:adjoint #'phi:pi/8)) :test #'char-equal)
+            "it prints what it is")))
 
 (deftest hermitian-is-its-own-inverse
     (:suite system-checks

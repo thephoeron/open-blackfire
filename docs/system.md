@@ -288,7 +288,7 @@ A Hermitian matrix is its own adjoint, and most gates are not Hermitian. With on
 
 > C = [[0, U], [U\*, 0]]
 
-`(hermitian function)` does C. The qubit comes first and is the leftmost bit. So C takes |1⟩|v⟩ to |0⟩U|v⟩, and |0⟩|v⟩ to |1⟩U\*|v⟩:
+`(hermitian function)` does C. The qubit comes first and is the leftmost bit. So C takes \|1⟩\|v⟩ to \|0⟩U\|v⟩, and \|0⟩\|v⟩ to \|1⟩U\*\|v⟩:
 
 ```lisp
 (function-circuit *system* (hermitian #'pi/8) 0 1)
@@ -349,7 +349,7 @@ common phase of U drops out. T between two Hadamard gates shows it:
 ;; => #2A((#<1/2+1/4*sqrt(2)> #<#C(0 1/4)*sqrt(2)>) (#<#C(0 -1/4)*sqrt(2)> #<1/2-1/4*sqrt(2)>)), (#<3/8+1/4*sqrt(2)> 1/8 1/8 #<3/8-1/4*sqrt(2)>)
 ```
 
-*Why.* U|0⟩ = Σ u(*i*)|*i*⟩, and its conjugate gives Σ u(*j*)\*|*j*⟩ on the partners. Together the amplitude at (*i*, *j*) is u(*i*)u(*j*)\* = R(*i*, *j*). ∎
+*Why.* U\|0⟩ = Σ u(*i*)\|*i*⟩, and its conjugate gives Σ u(*j*)\*\|*j*⟩ on the partners. Together the amplitude at (*i*, *j*) is u(*i*)u(*j*)\* = R(*i*, *j*). ∎
 
 **Where it comes from.** PROTOCOL-PHI says only that it returns the doubled variant of a function, so this is a reading too.
 Coecke and Kissinger double each wire of a diagram, and a doubled box is the box together with its conjugate. The
@@ -421,15 +421,15 @@ operations that it returns. Those are the operations of the register, with
 ## What it costs
 
 Each call of a gate is a `run-circuit` of its own, which does its work at once. When the same operations go to it
-together, it can [join them](register.md#run-circuit-register-circuit). Milliseconds, in SBCL 2.7.0 on a
-workspace machine, 2026-12-31, from one run of a sketch with the same methods:
+together, it can [join them](register.md#run-circuit-register-circuit). Milliseconds, the least of several runs, in SBCL 2.7.0 on a
+virtual machine with 4 processors, 2026-12-31:
 
 | Program | Operations | One call at a time | `run-circuit` of its `function-circuit` |
 | --- | ---: | ---: | ---: |
-| GHZ, 1,000 qubits | 1,000 | 38 | 3.4 |
-| Fourier transform, 32 qubits | 451 | 51 | 45 |
-| 10 layers of H and double-controlled Z, 12 qubits | 154 | 196 | 155 |
-| the same, in a [flat state](register.md#a-flat-state-for-deep-circuits) | 154 | 19 | 5.3 |
+| GHZ, 1,000 qubits | 1,000 | 34 | 2.8 |
+| Fourier transform, 32 qubits | 451 | 43 | 34 |
+| 10 layers of H and double-controlled Z, 12 qubits | 154 | 146 | 119 |
+| the same, in a [flat state](register.md#a-flat-state-for-deep-circuits) | 154 | 21 | 4.9 |
 
 A function with a functor always takes the fast way. `hermitian` does *function* twice, with a control, and `doubled` does it on
 twice as many qubits. Between a function and its conjugate nothing is entangled. So with the partners after all other qubits

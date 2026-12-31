@@ -48,8 +48,10 @@ qubits comes before the arguments of the base."))
   "Make FUNCTION one that can be called."
   (c2mop:set-funcallable-instance-function
    function
-   (lambda (system &rest arguments)
-     (run-circuit system (derived-circuit function system arguments)))))
+   ;; CMUCL looks for what a closure closed over in the wrong place when the closure belongs to such an object,
+   ;; unless it is made with its own INSTANCE-LAMBDA.
+   #'(#-cmu lambda #+cmu kernel:instance-lambda (system &rest arguments)
+      (run-circuit system (derived-circuit function system arguments)))))
 
 (defmethod print-object ((function derived-function) stream)
   "Print the function that FUNCTION comes from."
