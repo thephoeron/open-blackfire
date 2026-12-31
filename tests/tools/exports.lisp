@@ -3,9 +3,10 @@
 ;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
-;;;; Checks that docs/register.md documents BLACKFIRE/REGISTER: that every
+;;;; Checks that docs/register.md and docs/noise.md document BLACKFIRE/REGISTER, and
+;;;; docs/samples.md BLACKFIRE/SAMPLES: that every
 ;;;; exported symbol has a heading there, in backquotes, and that every gate is
-;;;; in its tables.  Prints each one that is missing, and exits 1 if any is.
+;;;; in the tables.  Prints each one that is missing, and exits 1 if any is.
 ;;;; From the repository root:
 ;;;;   sbcl --non-interactive --no-userinit --load tests/tools/exports.lisp
 
@@ -18,8 +19,8 @@
 (in-package #:open-blackfire/exports)
 
 (defun lines-starting-with (prefix)
-  "The lines of docs/register.md and docs/noise.md that start with PREFIX."
-  (loop for page in '("docs/register.md" "docs/noise.md")
+  "The lines of docs/register.md, docs/noise.md and docs/samples.md that start with PREFIX."
+  (loop for page in '("docs/register.md" "docs/noise.md" "docs/samples.md")
         append (with-open-file (in (merge-pathnames page (uiop:getcwd)) :external-format :utf-8)
                  (loop for line = (read-line in nil)
                        while line
@@ -39,7 +40,7 @@
       (push (format nil "`~(~A~)`" (symbol-name symbol)) names))
     (sort names #'string<)))
 
-(let* ((names (external-names "BLACKFIRE/REGISTER"))
+(let* ((names (append (external-names "BLACKFIRE/REGISTER") (external-names "BLACKFIRE/SAMPLES")))
        (gates (loop for name in (append (blackfire/register:gate-names)
                                         (blackfire/register:noise-names))
                     collect (format nil "`(~(~S~) " name)))

@@ -279,7 +279,7 @@ rational."
                     "OPERATION-ERROR-REASON" "OPERATION-MAPS" "OPERATION-OUTCOMES"
                     "OPERATION-PARAMETER-COUNT" "PERMUTATION-GATE" "QUANTUM-OPERATION"
                     "QUANTUM-OPERATION-MAPS" "QUANTUM-OPERATION-QUBITS" "REGISTER"
-                    "REGISTER-ERROR-BOUND" "REGISTER-HYPERLATTICE" "REGISTER-ORDER" "REGISTER-QUBITS" "REGISTER-SEED"
+                    "REGISTER-ERROR-BOUND" "REGISTER-HYPERLATTICE" "REGISTER-ORDER" "REGISTER-QUBITS" "REGISTER-SAMPLING-BOUND" "REGISTER-SEED"
                     "REGISTER-SUCCESS-PROBABILITY" "RUN-CIRCUIT" "SAMPLE-CIRCUIT"
                     "SAMPLE-QUBITS" "SAMPLE-RUNS" "SUGGEST-ORDER")
                   (sort (mapcar #'symbol-name names) #'string<))
@@ -289,7 +289,7 @@ rational."
                     make-quantum-operation measure-qubits noise-names operation-outcomes
                     operation-parameter-count register-seed register-success-probability
                     sample-circuit sample-qubits sample-runs register-order suggest-order
-                    nearest-turn register-error-bound))
+                    nearest-turn register-error-bound register-sampling-bound))
       (expect (documentation name 'function) (format nil "~S has a docstring" name)))
     (expect (documentation '*angle-tolerance* 'variable) "*ANGLE-TOLERANCE* has a docstring")
     (dolist (name '(gate monomial-gate diagonal-gate permutation-gate identity-gate register

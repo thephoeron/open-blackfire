@@ -186,4 +186,16 @@ CIRCUITS, as text."
                    :note (lambda (x) (remove-if (lambda (char) (find char "#<>")) (funcall note x)))
                    :spacing 150 :margin 60)
   (format t "~&wrote ~A~%" path))
+
+;;; The confirmation of docs/samples.md
+
+(let ((events (event-index 2 '((1 0 0 1)) '(((1 0 0 0) (0 0 0 1)) ((1 0 0 1) (0 1 1 0)))))
+      (path (merge-pathnames "docs/assets/images/hasse/confirmed-bell.svg" (uiop:getcwd))))
+  (store-element events (top (register-hyperlattice (make-register 2))))
+  (write-hasse-svg events (lambda (x) (nth x '("0" "B" "Z" "X" "1")))
+                   "Hasse diagram of the events Z and X above their meet B, the Bell state, and below the certain event, each with its probability after noise of 1/10: 9/10 for B, 14/15 for Z and for X"
+                   path
+                   :note (probability-note events 2 '((:h 0) (:cnot 0 1) (:depolarize 0 1/10)))
+                   :spacing 110 :margin 30)
+  (format t "~&wrote ~A~%" path))
 (uiop:quit 0)

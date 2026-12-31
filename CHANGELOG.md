@@ -4,6 +4,33 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.0] - 2026-12-31
+
+### Added
+
+- [States from samples](docs/samples.md), in the new package `blackfire/samples`. `make-sample-context` takes counts
+  along an axis for each qubit, as `sample-qubits`, `sample-runs` and the photonic back end return them, and
+  `make-state-samples` the contexts of one state. `axes-circuit` and `all-axes` give the settings.
+- `sampled-register`: a register in the state nearest to samples along all settings of x, y and z, for up to about 6
+  qubits. When settings are missing it signals `undetermined-state`, and `unseen-axes` lists them.
+- `register-sampling-bound`: how far off such a state can be, and the chance that this is wrong. It is 0 for every
+  other register, and stands apart from `register-error-bound`.
+- `agrees-p`: whether a state is among those that samples leave open, for any settings.
+- `confirm-register`: a bound on the distance between the state of a register and the one that samples come from. For GHZ
+  and cluster states of any size two settings are enough. With `:circuit` it confirms the states of shallow circuits
+  with T gates and turns too, from samples along the settings that `confirming-axes` returns.
+- `sampled-register` with `:groups` estimates groups of qubits one by one, on more than 6 qubits, with `:apart` for groups
+  that are known to be independent. `circuit-groups` returns those of a circuit, and `part-samples` the samples of some
+  qubits.
+- `sampled-groups` and `sampled-order`: groups and an order of the qubits that samples suggest. They are guesses.
+- A Hasse diagram of the events that confirm a Bell state, 32 tests, one of them of the photonic back end, and
+  23 deliberate breaks.
+
+### Changed
+
+- The list of what comes next in README.md follows ROADMAP.md, with its numbers.
+- ROADMAP.md has states from neighbors, for later.
+
 ## [0.9.1] - 2026-12-30
 
 ### Added

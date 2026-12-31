@@ -12,22 +12,25 @@ Vendor-agnostic Quantum Computing framework for Common Lisp.
 
 ## Status
 
-Version 0.9.1 has the first parts of a hyperlattice virtual quantum system:
+Version 0.10.0 has the hyperlattice virtual quantum system but for its part in PROTOCOL-PHI:
 [a register of qubits and its gates](#a-register-of-qubits), and [measurement and
-noise](#measurement-and-noise), in the package `blackfire/register`, with
+noise](#measurement-and-noise), in the package `blackfire/register`, and [states from
+samples](#states-from-samples) in `blackfire/samples`, with
 [examples of quantum states](./docs/states.md) and [a benchmark](#benchmarks). Version 0.1.0 was a clean slate, which removed everything
 version 0.0.1 held (see [CHANGELOG.md](./CHANGELOG.md)). The `blackfire` package
 itself exports nothing yet.
 
-What comes next, in this order, with the plan in [ROADMAP.md](./ROADMAP.md):
+What comes next, in the order of [ROADMAP.md](./ROADMAP.md) and with its numbers. The first six
+milestones are built.
 
-1. A specialization of [PROTOCOL-PHI][] on hyperlattice virtual quantum
+7. A specialization of [PROTOCOL-PHI][] on hyperlattice virtual quantum
    systems.
-2. A small language for circuits, which runs on such a system and on any other that has methods
+8. A small language for circuits, which runs on such a system and on any other that has methods
    for PROTOCOL-PHI. Its syntax is open.
-3. The `back-ends` module grows: the photonic back end becomes a full
+9. The `back-ends` module grows: the photonic back end becomes a full
    gate-model back end, and an adapter to a proposed stand-alone library for
    IBM's quantum cloud joins it.
+10. A full review of the code, its tests and its documentation.
 
 [HYPERLATTICES]: https://github.com/thephoeron/hyperlattices/
 [PROTOCOL-PHI]: https://github.com/thephoeron/protocol-phi/
@@ -109,6 +112,36 @@ seed gives one run on every Lisp, by ISAAC-32 of [CL-ISAAC][].
 vector, a stabilizer tableau, a decision diagram and others. None of them suits every state.
 
 [CL-ISAAC]: https://github.com/thephoeron/cl-isaac/
+
+## States from samples
+
+The package `blackfire/samples` goes the other way, from counts to a state. Samples along every setting of the axes
+x, y and z give a register in the state nearest to them, with a proved bound on how far off it is and the chance
+that the bound is wrong:
+
+```lisp
+(use-package '#:blackfire/samples)
+
+(defun samples-along (axes)
+  "1,000 samples of a Bell state along AXES."
+  (let ((register (run-circuit (make-register 2 :seed 1) '((:h 0) (:cnot 0 1)))))
+    (run-circuit register (axes-circuit axes))
+    (make-sample-context axes (sample-qubits register '(0 1) 1000))))
+
+(defparameter *sampled*
+  (sampled-register (make-state-samples (mapcar #'samples-along (all-axes 2)))))
+(register-sampling-bound *sampled*)  ; => 9929/62500, 1/1000
+```
+
+That is for about 6 qubits at most, since it takes 3ⁿ settings. Two things do with far fewer:
+
+- **A state that is known already** is confirmed instead: a GHZ state of 64 qubits by two settings, and the state of a
+  shallow circuit with T gates and turns by the settings that `confirming-axes` gives.
+- **Groups of qubits** are estimated one by one, and nine settings do for any number of pairs. The groups come from a
+  circuit, or are guessed from samples and then proved with others.
+
+The samples can come from a register or from the photonic back end. [States from samples](./docs/samples.md) documents
+every name, with examples and the proofs.
 
 ## The photonic back end
 
@@ -232,7 +265,8 @@ with its own gate matrices, and compare sampled groups with exact
 distributions by binomial tails. Noise is compared with what it does to a density
 matrix, by whole matrices and partial traces, and drawn runs with the mean by binomial
 tails too. The tests of the benchmark check its circuits, its noise, its charts and its pages, and
-judge no times. The claims about the example states are tested for drawn states too. A pass means the predictions
+judge no times. The claims about the example states are tested for drawn states too. The bounds on states from samples
+are compared with the trace distance from the true state, for drawn circuits with noise. A pass means the predictions
 survived the trials run: they are corroborated, not proven.
 
 These tools live in `tests/tools/`:
@@ -276,19 +310,19 @@ on Windows. The tests run only when Lisp source (`*.lisp`, `*.asd`) or the CI it
 commit on the branch whose run passed with the tests of SBCL on Linux run;
 otherwise every job finishes as skipped, which GitHub counts as passed. A
 newer commit on a pull request cancels the run still going for an older
-one. Results of version 0.9.1 (2026-12-30), where no other is named:
+one. Results of version 0.10.0 (2026-12-31), where no other is named:
 
 | Implementation | Version | Result |
 |----------------|---------|--------|
-| SBCL | 2.6.11 (sbcl.org binary release) | passes: core 128 tests, 12554 trials; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
-| Clozure CL | 1.14 (binary release) | passes: core 128 tests, 12553 trials, one of the tests skipped; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
-| ECL | 21.2.1 (Ubuntu's package; ECL publishes no Linux binaries) | passes: core 128 tests, 12553 trials, one of the tests skipped; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
-| ABCL | 1.9.2 (abcl.org binary release) | passes: core 128 tests, 12554 trials; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
-| Clasp | 3.0.1-432-g90f0ff882 (the developers' nightly Ubuntu 24.04 package) | passes: core 128 tests, 12553 trials, one of the tests skipped; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
-| CLISP | 2.49.93+ (Ubuntu's package 1:2.49.20210628.gitde01f0f-3.1build3) | passes: core 128 tests, 12553 trials, one of the tests skipped; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
-| CMUCL | 21f (common-lisp.net binary release) | passes: core 128 tests, 12553 trials, one of the tests skipped; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
-| SBCL on macOS | 2.6.11 (Homebrew), macOS 26.7.3 arm64 | passes: core 128 tests, 12554 trials; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
-| SBCL on Windows | 2.6.11 (sbcl.org installer), Windows Server 2025 x86-64, files with CR LF | passes: core 128 tests, 12554 trials; photonic 18 tests, 1571 trials; benchmark 43 tests, 1561 trials |
+| SBCL | 2.6.11 (sbcl.org binary release) | passes: core 159 tests, 14296 trials; photonic 19 tests, 1572 trials; benchmark 43 tests, 1561 trials |
+| Clozure CL | 1.14 (binary release) | passes: core 159 tests, 14295 trials, one of the tests skipped; photonic 19 tests, 1572 trials; benchmark 43 tests, 1561 trials |
+| ECL | 21.2.1 (Ubuntu's package; ECL publishes no Linux binaries) | passes: core 159 tests, 14295 trials, one of the tests skipped; photonic 19 tests, 1572 trials; benchmark 43 tests, 1561 trials |
+| ABCL | 1.9.2 (abcl.org binary release) | passes: core 159 tests, 14296 trials; photonic 19 tests, 1572 trials; benchmark 43 tests, 1561 trials |
+| Clasp | 3.0.1-432-g90f0ff882 (the developers' nightly Ubuntu 24.04 package) | passes: core 159 tests, 14295 trials, one of the tests skipped; photonic 19 tests, 1572 trials; benchmark 43 tests, 1561 trials |
+| CLISP | 2.49.93+ (Ubuntu's package 1:2.49.20210628.gitde01f0f-3.1build3) | passes: core 159 tests, 14295 trials, one of the tests skipped; photonic 19 tests, 1572 trials; benchmark 43 tests, 1561 trials |
+| CMUCL | 21f (common-lisp.net binary release) | passes: core 159 tests, 14295 trials, one of the tests skipped; photonic 19 tests, 1572 trials; benchmark 43 tests, 1561 trials |
+| SBCL on macOS | 2.6.11 (Homebrew), macOS 26.7.3 arm64 | passes: core 159 tests, 14296 trials; photonic 19 tests, 1572 trials; benchmark 43 tests, 1561 trials |
+| SBCL on Windows | 2.6.11 (sbcl.org installer), Windows Server 2025 x86-64, files with CR LF | passes: core 159 tests, 14296 trials; photonic 19 tests, 1572 trials; benchmark 43 tests, 1561 trials |
 | LispWorks on Windows | 8.1.2 | version 0.4.0 passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials (2026-12-23); later versions have not been run with it; not in CI, run by the maintainer with `tests/tools/run-tests-lispworks.ps1` |
 
 The test that some skip gives the register an infinite float, which those Lisps don't make.
@@ -303,8 +337,8 @@ the tests with it on Windows, by hand.
 
 ## About this release
 
-Versions 0.8.0, with the gate T, 0.9.0, with turns by any angle, and 0.9.1, with the example states, were
-prepared by Claude (Anthropic), orchestrated by "the Phoeron" Colin J.E. Lupton, who wrote OPEN-BLACKFIRE and
+Versions 0.8.0, with the gate T, 0.9.0, with turns by any angle, 0.9.1, with the example states, and 0.10.0, with
+states from samples, were prepared by Claude (Anthropic), orchestrated by "the Phoeron" Colin J.E. Lupton, who wrote OPEN-BLACKFIRE and
 maintains it.
 
 ## License

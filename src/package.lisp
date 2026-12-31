@@ -7,8 +7,8 @@
 ;;;; (version 0.1.0 removed everything 0.0.1 held, see CHANGELOG.md).
 ;;;; BLACKFIRE/REGISTER is the first part of the hyperlattice virtual quantum
 ;;;; system: a register of qubits with its exact gates, measurement and noise.
-;;;; The rest of it, and its
-;;;; PROTOCOL-PHI specialisation, come in later releases.
+;;;; BLACKFIRE/SAMPLES is the second: states from samples.  Its PROTOCOL-PHI
+;;;; specialisation comes in a later release.
 ;;;;
 ;;;; The docstrings come from SETF DOCUMENTATION rather than DEFPACKAGE's
 ;;;; :DOCUMENTATION option, which ABCL 1.9.2 drops.
@@ -65,6 +65,7 @@ system is in BLACKFIRE/REGISTER, and each back end is in a package of its own.")
            #:register-seed
            #:register-success-probability
            #:register-error-bound
+           #:register-sampling-bound
            #:apply-operation
            #:run-circuit
            #:sample-circuit

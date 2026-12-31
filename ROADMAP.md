@@ -20,7 +20,8 @@ is a promise of a release date.
 maps of HYPERLATTICES: see [The register and its gates](docs/register.md) and [Measurement
 and noise](docs/noise.md). Milestone 4 is built too: T and controlled Hadamard in version 0.8.0, and
 turns by any angle in 0.9.0. Milestone 5 is built in version 0.9.1: see [Examples of quantum
-states](docs/states.md). Milestones 6 to 9 need plans of their own.
+states](docs/states.md). Milestone 6 is built in version 0.10.0: see [States from samples](docs/samples.md). Milestones
+7 to 9 need plans of their own.
 
 **Speed.** Since 0.5.0 [benchmarks/comparison.md](benchmarks/comparison.md) has the times of
 the register beside published times of other simulators, and those of each later version are
@@ -98,7 +99,7 @@ here. HYPERLATTICES does not depend on OPEN-BLACKFIRE.
 ## What is built first
 
 Each step is one pull request, and starts when the one before it is merged, since the
-tests here load HYPERLATTICES. Steps 1 to 9 are done.
+tests here load HYPERLATTICES. Steps 1 to 10 are done.
 
 1. **HYPERLATTICES, linear maps**: the table above, with tests and documentation. It
    only adds names, so it is a minor release, 2.1.0. It also mends a small fault of
@@ -118,7 +119,8 @@ tests here load HYPERLATTICES. Steps 1 to 9 are done.
 8. **OPEN-BLACKFIRE, turns by any angle**, the rest of milestone 4. HYPERLATTICES stays as it is.
 9. **OPEN-BLACKFIRE, examples of quantum states**, milestone 5. It adds no names, so it is a patch
    release.
-10. The rest, in order.
+10. **OPEN-BLACKFIRE, states from samples**, milestone 6, on HYPERLATTICES 2.4.0 as it is.
+11. The rest, in order.
 
 ## How a gate acts
 
@@ -537,9 +539,32 @@ has not been determined.
 
 ## 6. States from samples
 
+*Built, in version 0.10.0: [States from samples](docs/samples.md), with the proofs of its bounds.*
+
 A state built from groups of samples, such as those of the photonic back end, in
 place of a circuit. Counts along one axis give no phase (D), so it needs samples
-along several axes, or a set of states in place of one. Needs its own plan.
+along several axes, or a set of states in place of one. There is a third way: a state that is known beforehand can
+be confirmed by far fewer samples.
+
+- **All 3ⁿ settings of x, y and z fix a state, and each of them is needed.** The register gets the nearest state, with a
+  bound on the trace distance from the true one. The bound can be wrong, with a chance that the caller chooses, and
+  stays apart from the bound on inexact gates.
+- **That is for about 6 qubits at most, when nothing is known about the state.** Each more takes three to ten times
+  the samples. It is a limit of measuring single qubits along x, y and z, so no encoding changes it.
+- **Some settings leave a set of states.** `sampled-register` then signals an error that names what is missing, and
+  `agrees-p` says whether a state is in the set.
+- **A GHZ or cluster state of any size is confirmed by two settings,** by parities that are certain in it. States with T
+  gates or turns seldom have enough of these. `confirm-register` then goes by the circuit, as long as that is shallow.
+- **Groups of qubits that are entangled only among themselves are estimated one by one.** When they are known to be
+  independent the bounds add up. Without knowing it there is still a bound, for groups that are nearly pure.
+- **Which qubits those are, samples can suggest.** `sampled-groups` and `sampled-order` place the qubits by how much they
+  depend on each other. Their results are guesses, and other samples can prove the groups.
+
+**For later: states from neighbors.** In a state such as that of a short circuit on a line, where all neighbors are
+entangled but only with those nearby, samples of a few neighbors at a time could give the state of any number of
+qubits (Cramer and others, [arXiv 1101.4366](https://arxiv.org/abs/1101.4366); Landau and Liu, [arXiv
+2410.23618](https://arxiv.org/abs/2410.23618)). It isn't built, because there is no proved bound yet for what it would
+return here. It can't work for every state: the parts of a GHZ state are the same as those of a mixture.
 
 ## 7. PROTOCOL-PHI on the virtual quantum system
 
@@ -610,7 +635,7 @@ to find what the milestones missed.
 
 ## Later: linear algebra from EigenLisp
 
-OPEN-BLACKFIRE has matrix code of its own, for gates and noise, and so does HYPERLATTICES. The standard
+OPEN-BLACKFIRE has matrix code of its own, for gates, noise and the eigenvectors of states from samples, and so does HYPERLATTICES. The standard
 libraries of EigenLisp are to have linear algebra in portable Common Lisp, for exact rationals too. Once
 they exist, our own code moves to them, as far as they cover it. Whether they will have numbers
 *p* + *q*√2 is not settled, and what needs those stays here until they do. The code for π, the cosine and

@@ -796,7 +796,104 @@ is the old one."
          '(registers-are-as-near-as-their-bounds-say bounds-of-registers-add-up)))
   "Breaks of turns by any angle and of what they say about their errors.")
 
-(setf *breaks* (append *breaks* *register-breaks* *angle-breaks* *noise-breaks* *circuit-breaks*
+(defun sample-wrapped (name lambda-list form)
+  "A form that makes the function NAME of BLACKFIRE/SAMPLES that of FORM, in which ORIGINAL is the old one."
+  (let ((symbol (find-symbol (symbol-name name) "BLACKFIRE/SAMPLES")))
+    `(let ((original (fdefinition ',symbol)))
+       (declare (ignorable original))
+       (setf (fdefinition ',symbol) (lambda ,lambda-list (declare (ignorable ,@lambda-list)) ,form)))))
+
+(defparameter *sample-breaks*
+  (list
+   (list "y is measured as x"
+         (sample-wrapped '#:axes-circuit '(axes) '(remove :sdg (funcall original axes) :key #'first))
+         '(means-are-those-of-pauli-matrices confirmations-are-within-their-bound))
+   (list "a product with Y has the other sign"
+         (sample-wrapped '#:%product-phase '(x z) '(conjugate (funcall original x z)))
+         '(means-are-those-of-pauli-matrices))
+   (list "samples along the same axes stay apart"
+         (sample-wrapped '#:%joined-contexts '(contexts) 'contexts)
+         '(settings-are-all-of-them-once))
+   (list "the counts of a context can be changed from outside"
+         '(defmethod context-counts ((context blackfire/samples:sample-context))
+           (blackfire/samples::%context-counts context))
+         '(contexts-keep-what-was-found))
+   (list "the bound on the means leaves out the chance to be unlucky"
+         (sample-wrapped '#:%statistical-square '(spread chance) '(/ spread 2))
+         '(true-states-agree-and-others-are-refuted))
+   (list "the order of the qubits is forgotten"
+         (sample-wrapped '#:%chosen '(samples qubits) 'samples)
+         '(true-states-agree-and-others-are-refuted))
+   (list "negative eigenvalues are left out and the rest stay as they are"
+         (sample-wrapped '#:%kept-values '(values)
+                         '(loop for value in values
+                                while (plusp value) collect (/ value blackfire/samples::+unit+)))
+         '(kept-values-are-those-of-the-nearest-state))
+   (list "eigenvalues are taken for exact"
+         (sample-wrapped '#:%eigenvalues-within '(matrix vectors)
+                         '(let ((values (mapcar #'car (blackfire/samples::%eigenpairs matrix))))
+                           (values (/ (+ (first (last values)) (ash 1 30)) blackfire/samples::+unit+)
+                                   (/ (first values) blackfire/samples::+unit+))))
+         '(eigenvalues-are-found-and-bounded))
+   (list "the bound of an estimate is a twentieth of what it should be"
+         (sample-wrapped '#:%distance-bound '(mixture matrix vectors square threshold)
+                         '(/ (funcall original mixture matrix vectors square threshold) 20))
+         '(estimates-are-within-their-bound))
+   (list "missing settings are not noticed"
+         (sample-wrapped '#:%check-determined '(samples) 'nil)
+         '(missing-settings-are-named))
+   (list "the register forgets the bound of its samples"
+         '(defmethod register-sampling-bound ((register register)) (values 0 0))
+         '(sampled-registers-are-registers estimates-are-within-their-bound))
+   (list "the share of failures is taken for their chance"
+         (sample-wrapped '#:%failure-bound '(failures size chance) '(/ failures size))
+         '(rates-of-failures-are-bounded-by-the-binomial-tail confirmations-are-wrong-as-often-as-they-may-be))
+   (list "parities are guessed and not proved"
+         (sample-wrapped '#:%certain-p '(turned set) 't)
+         '(confirmations-that-fail-say-why))
+   (list "a mixed state is taken for a pure one"
+         '(setf (fdefinition 'hyperlattices:purity) (constantly 1))
+         '(confirmations-that-fail-say-why))
+   (list "a confirmation changes the register"
+         (sample-wrapped '#:%copied-register '(register) 'register)
+         '(known-states-are-confirmed-by-two-settings))
+   (list "a part has its qubits in the order of their numbers"
+         '(defmethod part-samples :around (samples qubits)
+           (call-next-method samples (sort (copy-list qubits) (function <))))
+         '(parts-have-the-samples-of-their-qubits))
+   (list "groups are always taken for independent"
+         (sample-wrapped '#:%grouped-register '(samples groups apart chance seed)
+                         '(funcall original samples groups t chance seed))
+         '(groups-are-within-their-bounds groups-reach-many-qubits))
+   (list "only the last operation joins its qubits"
+         (sample-wrapped '#:%joined-groups '(links count) '(funcall original (last links) count))
+         '(groups-are-what-operations-join))
+   (list "the image of a product loses its signs"
+         (sample-wrapped '#:%product-image '(matrix factor x z)
+                         '(loop for (coefficient . product) in (funcall original matrix factor x z)
+                                collect (cons (if (realp coefficient) (abs coefficient) coefficient) product)))
+         '(images-are-those-of-whole-matrices))
+   (list "the last of the confirming settings is left out"
+         (sample-wrapped '#:%covering-axes '(products count) '(butlast (funcall original products count)))
+         '(images-are-those-of-whole-matrices))
+   (list "a circuit is taken for one that makes the state of the register"
+         '(setf (fdefinition 'hyperlattices:equal-states-p) (constantly t))
+         '(circuits-confirm-what-parities-do-not))
+   (list "the bound by a circuit is a tenth of what it should be"
+         (sample-wrapped '#:%missed-by-circuit '(contexts products chance count)
+                         '(multiple-value-bind (missed missing) (funcall original contexts products chance count)
+                           (values (and missed (/ missed 10)) missing)))
+         '(circuits-confirm-their-states))
+   (list "the layout goes by pairs of qubits alone"
+         (sample-wrapped '#:%map-dependences '(function samples)
+                         '(funcall original
+                           (lambda (qubits part size)
+                             (unless (rest (rest qubits)) (funcall function qubits part size)))
+                           samples))
+         '(lines-are-found-from-samples)))
+  "Breaks of states from samples.")
+
+(setf *breaks* (append *breaks* *sample-breaks* *register-breaks* *angle-breaks* *noise-breaks* *circuit-breaks*
                        *order-breaks* *encoding-breaks* *root-two-breaks* *run-breaks*))
 
 (in-package #:open-blackfire-photonic-test)
