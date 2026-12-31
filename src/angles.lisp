@@ -7,11 +7,11 @@
 ;;;; exact when these are in the proportion C : S of two exact numbers. Any other angle stands for
 ;;;; the simplest exact one within a tolerance.
 ;;;;
-;;;; That one is found by whole numbers alone, so a circuit has the same gates on every Lisp. Here
-;;;; the whole number N at BITS binary digits stands for N / 2^BITS, and a UNIT is 1 / 2^BITS.
-;;;; Each function says how many units its results can be off.
+;;;; That one is found by whole numbers alone, so a quantum circuit has the same gates on every
+;;;; Lisp. Here the whole number N at BITS binary digits stands for N / 2^BITS, and a UNIT is 1
+;;;; / 2^BITS. Each function says how many units its results can be off.
 
-(in-package #:blackfire/register)
+(in-package #:blackfire/quantum-register)
 
 (defvar *angle-tolerance* nil
   "How far off, in radians, the turn may be that stands for an angle without a tolerance of its own:

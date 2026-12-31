@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="206" viewBox="0 0 500 206" role="img" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Progress. Drawn circuits with turns, 20 gates for each qubit, 7 qubits: the final state</title>
+<title>Progress. Drawn quantum circuits with turns, 20 gates for each qubit, 7 qubits: the final state</title>
 <polyline points="68,180 330,180" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="184" font-size="12" text-anchor="end" fill="#797979">0.1 s</text>
 <polyline points="68,124 330,124" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>

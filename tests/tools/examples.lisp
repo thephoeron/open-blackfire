@@ -166,7 +166,7 @@ WANT, the result the page shows, starts with that variable's name and
 (defun check-page (file)
   "Run every example of FILE; print each difference.  The number of
 differences."
-  (let ((*package* (make-package (gensym "EXAMPLES") :use '(#:cl #:hyperlattices #:blackfire/register)))
+  (let ((*package* (make-package (gensym "EXAMPLES") :use '(#:cl #:hyperlattices #:blackfire/quantum-register)))
         (*print-pretty* nil)
         (checked 0) (differences 0))
     (dolist (block (lisp-blocks file))

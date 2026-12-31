@@ -10,11 +10,11 @@
 
 (defpackage #:blackfire/benchmarks
   (:use #:cl)
-  (:import-from #:blackfire/register
-                #:make-register
-                #:register-hyperlattice
-                #:run-circuit
-                #:sample-circuit
+  (:import-from #:blackfire/quantum-register
+                #:make-quantum-register
+                #:quantum-register-hyperlattice
+                #:run-quantum-circuit
+                #:sample-quantum-circuit
                 #:sample-runs
                 #:measure-qubits
                 #:sample-qubits
@@ -40,13 +40,13 @@
            #:linear-networks
            #:fourier
            #:fouriers
-           #:google-circuits
+           #:google-quantum-circuits
            #:clifford-gate
            #:turn-gate
-           #:drawn-circuits
+           #:drawn-quantum-circuits
            #:with-noise
            #:workload
-           #:register-workload
+           #:quantum-register-workload
            #:runs-workload
            #:runs-together-workload
            #:samples-workload

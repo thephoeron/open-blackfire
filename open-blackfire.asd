@@ -9,6 +9,7 @@
 ;;; https://github.com/thephoeron/hyperlattices into ~/quicklisp/local-projects/.
 ;;; The same goes for cl-isaac 2.0.0, from https://github.com/thephoeron/cl-isaac:
 ;;; version 1.0.8 of Quicklisp signals an error on SBCL after 256 numbers.
+;;; And for protocol-phi 2.0.0, from https://github.com/thephoeron/protocol-phi.
 
 (asdf:defsystem "open-blackfire"
   :name "OPEN-BLACKFIRE"
@@ -20,7 +21,9 @@
   :version (:read-file-form "VERSION")
   :license "MIT"
   :depends-on ((:version "hyperlattices" "2.4.0")
-               (:version "cl-isaac" "2.0.0"))
+               (:version "cl-isaac" "2.0.0")
+               (:version "protocol-phi" "2.0.0")
+               "closer-mop")
   :components ((:module "src"
                 :serial t
                 :components ((:file "package")
@@ -32,7 +35,7 @@
                              (:file "noise")
                              (:file "operations")
                              (:file "chance")
-                             (:file "register")
+                             (:file "quantum-register")
                              (:file "runs")
                              (:file "order")
                              (:module "samples"
@@ -45,7 +48,13 @@
                                            (:file "parts")
                                            (:file "layout")
                                            (:file "confirm")
-                                           (:file "images"))))))
+                                           (:file "images")))
+                             (:module "system"
+                              :serial t
+                              :components ((:file "package")
+                                           (:file "system")
+                                           (:file "gates")
+                                           (:file "functors"))))))
   :perform (asdf:load-op :after (op c)
              (provide :blackfire)
              (pushnew :blackfire *features*))
@@ -69,17 +78,18 @@
   :components ((:file "package")
                (:file "suite")
                (:file "binomial")
-               (:file "register")
+               (:file "quantum-register")
                (:file "gates")
                (:file "noise")
-               (:file "whole-circuits")
+               (:file "whole-quantum-circuits")
                (:file "order")
                (:file "encodings")
                (:file "runs")
                (:file "root-two")
                (:file "angles")
                (:file "states")
-               (:file "samples"))
+               (:file "samples")
+               (:file "system"))
   :perform (asdf:test-op (op c)
              (uiop:symbol-call '#:cl-falsify '#:test-system "OPEN-BLACKFIRE-TEST:ALL")))
 
@@ -127,7 +137,7 @@
   :serial t
   :components ((:file "package")
                (:file "files")
-               (:file "circuits")
+               (:file "quantum-circuits")
                (:file "machine")
                (:file "timing")
                (:file "workloads")

@@ -4,6 +4,61 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.0] - 2026-12-31
+
+### Added
+
+- [The virtual quantum system](docs/system.md), in the new package `blackfire/system`: a quantum register that programs for
+  PROTOCOL-PHI 2.0.0 run on. `make-virtual-quantum-system` makes one from a number of qubits or from a quantum register,
+  and all that works on a quantum register works on it.
+- Methods for all 36 gates of PROTOCOL-PHI, so that its 26 other names work too, and for `measure` and
+  `non-demolition-measurement`. `u-theta` and `u2` are the gates of QGAME, and `u[0]` that of the header of OpenQASM 2.0.
+- Methods for the functors `adjoint`, `controlled`, `double-controlled` and `controlled-adjoint`, for any function of a system, with
+  controls one by one or as a list.
+- A method for `hermitian`, which makes a function Hermitian with one more qubit, as Harrow, Hassidim and Lloyd do with a
+  matrix, and one for `doubled`, which does a function together with its complex conjugate on as many other
+  qubits, as Coecke and Kissinger do with a box. PROTOCOL-PHI defines neither.
+- `function-quantum-circuit`: the operations that a function would do to a system, as a quantum circuit.
+- The operations `(:adjoint OPERATION)` and `(:conjugate OPERATION)`, `gate-conjugate`, and the gates `:u-theta` and `:u2`.
+- A Hasse diagram of the class, 25 tests and 24 deliberate breaks.
+
+### Changed
+
+- **Every name that refers to a register now says `quantum-register`, and every one that refers to a circuit
+  `quantum-circuit`.** The pages, docstrings and messages say so too. The old names are gone, so code that uses one of
+  them has to change:
+
+  | Before | Now |
+  | --- | --- |
+  | the package `blackfire/register` | `blackfire/quantum-register` |
+  | the class `register` | `quantum-register` |
+  | `make-register` | `make-quantum-register` |
+  | `register-qubits` | `quantum-register-qubits` |
+  | `register-hyperlattice` | `quantum-register-hyperlattice` |
+  | `register-order` | `quantum-register-order` |
+  | `register-seed` | `quantum-register-seed` |
+  | `register-success-probability` | `quantum-register-success-probability` |
+  | `register-error-bound` | `quantum-register-error-bound` |
+  | `register-sampling-bound` | `quantum-register-sampling-bound` |
+  | `sampled-register`, in `blackfire/samples` | `sampled-quantum-register` |
+  | `confirm-register`, in `blackfire/samples` | `confirm-quantum-register` |
+  | `run-circuit` | `run-quantum-circuit` |
+  | `sample-circuit` | `sample-quantum-circuit` |
+  | `axes-circuit`, in `blackfire/samples` | `axes-quantum-circuit` |
+  | `circuit-groups`, in `blackfire/samples` | `quantum-circuit-groups` |
+  | the argument `:circuit` of `confirm-register` | `:quantum-circuit` |
+  | `register-workload`, in `blackfire/benchmarks` | `quantum-register-workload` |
+  | `google-circuits`, in `blackfire/benchmarks` | `google-quantum-circuits` |
+  | `drawn-circuits`, in `blackfire/benchmarks` | `drawn-quantum-circuits` |
+  | the argument `:circuits` of a workload, in `blackfire/benchmarks` | `:quantum-circuits` |
+
+  The files are renamed too: `docs/quantum-register.md` was `docs/register.md`, `src/` and `tests/` have a
+  `quantum-register.lisp` in place of `register.lisp`, `benchmarks/` and `tests/tools/` a `quantum-circuits.lisp` in place of
+  `circuits.lisp`, and `tests/whole-quantum-circuits.lisp` was `tests/whole-circuits.lisp`. In
+  `benchmarks/published.sexp` the key `:circuit` is `:quantum-circuit`.
+- `open-blackfire` depends on PROTOCOL-PHI 2.0.0 and closer-mop.
+- The refusal of an unknown gate names `:adjoint` and `:conjugate` beside `:controlled`.
+
 ## [0.10.0] - 2026-12-31
 
 ### Added

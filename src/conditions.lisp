@@ -3,9 +3,9 @@
 ;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
-;;;; What the register and its gates signal when they refuse an argument.
+;;;; What the quantum register and its gates signal when they refuse an argument.
 
-(in-package #:blackfire/register)
+(in-package #:blackfire/quantum-register)
 
 (define-condition operation-error (error)
   ((operation :initarg :operation :reader operation-error-operation
@@ -13,11 +13,11 @@
    (reason :initarg :reason :reader operation-error-reason
            :documentation "Why, as a string."))
   (:report (lambda (condition stream)
-             (format stream "The register refused ~S: ~A"
+             (format stream "The quantum register refused ~S: ~A"
                      (operation-error-operation condition)
                      (operation-error-reason condition))))
-  (:documentation "Signalled for an operation, a circuit or a number of qubits that a
-register can't use."))
+  (:documentation "Signalled for an operation, a quantum circuit or a number of qubits that a
+quantum register can't use."))
 
 (define-condition inexact-operation (operation-error)
   ()

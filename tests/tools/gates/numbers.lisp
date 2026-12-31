@@ -184,7 +184,7 @@ with the additional qubit EXTRA."
   (loop for q below n collect (if (logbitp (- n 1 q) k) '(0 1) '(1 0))))
 
 (dolist (n '(2 3 4))
-  (report "~D qubits, 12 drawn circuits of 30 steps, all ~D outcomes: r + s sqrt 2 agrees: ~A"
+  (report "~D qubits, 12 drawn quantum circuits of 30 steps, all ~D outcomes: r + s sqrt 2 agrees: ~A"
           n (expt 2 n)
           (every-sample-p 12
             (lambda ()
@@ -197,7 +197,7 @@ with the additional qubit EXTRA."
                              space (run steps (product-train (append (basis-bits 0 n) '((1 0)))) n))))
                 (dotimes (k (expt 2 n) t)
                   (flet ((p (&rest lasts)
-                           ;; the event K of the register, with an event of the extra qubit
+                           ;; the event K of the quantum register, with an event of the extra qubit
                            (probability state
                                         (projection-onto
                                          space (mapcar (lambda (last)
@@ -207,7 +207,7 @@ with the additional qubit EXTRA."
                       (unless (equal (cons r s) (squared-modulus (svref truth k)))
                         (return nil))))))))))
 
-(section "J. Three ways to have T, on one circuit whose answer is known")
+(section "J. Three ways to have T, on one quantum circuit whose answer is known")
 
 ;;; On n qubits in |+>, for each k < n/2 the phase gadget CNOT, T, CNOT on qubits k
 ;;; and k + n/2, eight times over. T^8 = 1, so the state should come back.
@@ -265,13 +265,13 @@ EXTRA-VECTOR true there is one more qubit, which is not looked at."
 (let ((n 3) (tan 12/29))
   (report "turn with tan 12/29 for each T, or that turn once, in the extra qubit; error of one: ~,2E"
           (gate-error tan (/ pi 4)))
-  (report "distance from the true probabilities, the mean and the largest of 10 drawn circuits on ~D qubits" n)
+  (report "distance from the true probabilities, the mean and the largest of 10 drawn quantum circuits on ~D qubits" n)
   (dolist (count '(4 16 64))
-    (let* ((circuits (loop repeat 10
-                           collect (loop repeat count
-                                         nconc (append (drawn-steps n 3 '(:h :s :cnot))
-                                                       (list (list :t (random n *random*)))))))
-           (pairs (loop for steps in circuits
+    (let* ((quantum-circuits (loop repeat 10
+                                   collect (loop repeat count
+                                                 nconc (append (drawn-steps n 3 '(:h :s :cnot))
+                                                               (list (list :t (random n *random*)))))))
+           (pairs (loop for steps in quantum-circuits
                         for truth = (exact-table steps n)
                         for turned = (outcome-table (run-turned steps (product-train (basis-bits 0 n)) tan) n)
                         ;; (1, w) is the vector that L multiplies by w

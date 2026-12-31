@@ -4,7 +4,7 @@
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
 ;;;; Quantum gates as objects. A gate holds a linear map on qubits 0, 1 ... of its
-;;;; own, made and checked once, and an operation puts that map on qubits of a register.
+;;;; own, made and checked once, and an operation puts that map on qubits of a quantum register.
 ;;;;
 ;;;; An event does not show a factor, so a gate is exact as soon as some multiple of
 ;;;; its matrix has entries p + q r, for the root r of 2 and complex rationals p and q. Then its
@@ -15,7 +15,7 @@
 ;;;; A map is a list of terms, each a list of conses (QUBIT . MATRIX) with 2 by 2
 ;;;; matrices, and 1 on the qubits that it leaves out. The empty term is 1.
 
-(in-package #:blackfire/register)
+(in-package #:blackfire/quantum-register)
 
 ;;; An operation and its outcomes
 
@@ -79,6 +79,11 @@ takes basis states to basis states without a phase."))
   (:documentation "The gate that undoes GATE, its phase included. It has the class and the
 GATE-ERROR-BOUND of GATE."))
 
+(defgeneric gate-conjugate (gate)
+  (:documentation "The gate whose matrix has the complex conjugate of each entry of that of GATE, in
+the same place. It is GATE-ADJOINT with rows and columns exchanged, so it undoes GATE only when the
+matrix is symmetric. It has the class and the GATE-ERROR-BOUND of GATE."))
+
 (defgeneric controlled-gate (gate &optional controls)
   (:documentation "GATE with CONTROLS controls, 1 by default, on the qubits before its own. It
 acts when all of them are 1, and has the class and the GATE-ERROR-BOUND of GATE. Signals
@@ -118,6 +123,11 @@ INEXACT-OPERATION when the unitary matrix of GATE is not exact, as for a gate wi
   "The conjugate transpose of MATRIX."
   (%tabulated (array-dimension matrix 1) (array-dimension matrix 0)
               (lambda (i j) (exact-conjugate (aref matrix j i)))))
+
+(defun %conjugate (matrix)
+  "MATRIX with the complex conjugate of each entry."
+  (%tabulated (array-dimension matrix 0) (array-dimension matrix 1)
+              (lambda (i j) (exact-conjugate (aref matrix i j)))))
 
 (defun %zero-matrix-p (matrix)
   "True if every entry of MATRIX is 0."
@@ -259,18 +269,26 @@ Signals an OPERATION-ERROR when MATRIX is no multiple of a unitary matrix."
 
 ;;; Gates from gates
 ;;;
-;;; The adjoint of a matrix with one entry in each row and column has the same form, and
-;;; so for the other classes. With controls the matrix has the block of the gate and 1 on
+;;; The adjoint of a matrix with one entry in each row and column has the same form, and so has
+;;; its conjugate, and likewise for the other classes. With controls the matrix has the block of the gate and 1 on
 ;;; the rest of the diagonal. So neither changes the class.
 
-(defmethod gate-adjoint ((gate gate))
-  "Take the adjoint of each matrix."
+(defun %gate-by-parts (gate function)
+  "The gate whose map has FUNCTION of each matrix in the terms of GATE."
   (%gate (class-of gate) (gate-qubits gate)
          (loop for term in (linear-map-terms (gate-map gate))
                collect (loop for (qubit . matrix) in term
-                             collect (cons qubit (%adjoint matrix))))
+                             collect (cons qubit (funcall function matrix))))
          gate
          (gate-error-bound gate)))
+
+(defmethod gate-adjoint ((gate gate))
+  "Take the adjoint of each matrix."
+  (%gate-by-parts gate #'%adjoint))
+
+(defmethod gate-conjugate ((gate gate))
+  "Take the conjugate of each matrix."
+  (%gate-by-parts gate #'%conjugate))
 
 (defun %terms-matrix (terms qubits)
   "The matrix of TERMS on QUBITS qubits."

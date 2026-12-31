@@ -3,7 +3,7 @@
 ;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
-;;;; Some of the qubits of a register, and states that are products of groups of qubits. The samples of some
+;;;; Some of the qubits of a quantum register, and states that are products of groups of qubits. The samples of some
 ;;;; qubits are those of all, with the other bits left out. So the bounds for few qubits hold for any few of many, and
 ;;;; the settings needed are those of the few.
 ;;;;
@@ -38,12 +38,12 @@ different qubits of SAMPLES, one at least."))
           (setf groups (cons (reduce #'append touched) (set-difference groups touched))))))
     (sort (loop for group in groups collect (sort (copy-list group) #'<)) #'< :key #'first)))
 
-(defun circuit-groups (circuit qubits)
-  "The groups of QUBITS qubits that CIRCUIT keeps apart, a fresh list of lists of qubits: no operation, noise
+(defun quantum-circuit-groups (quantum-circuit qubits)
+  "The groups of QUBITS qubits that QUANTUM-CIRCUIT keeps apart, a fresh list of lists of qubits: no operation, noise
 included, is on qubits of two groups. After it their states are independent, as long as a device does no more than the
-circuit says."
+quantum circuit says."
   (%check-count qubits)
-  (%joined-groups (mapcar #'step-qubits (%circuit-steps circuit qubits)) qubits))
+  (%joined-groups (mapcar #'step-qubits (%quantum-circuit-steps quantum-circuit qubits)) qubits))
 
 (defun %check-groups (groups count)
   "Signal an error unless the lists GROUPS have each of COUNT qubits once."
@@ -64,9 +64,10 @@ circuit says."
         while (<= (expt (1+ parts) (length groups)) +most-parts+)
         finally (return parts)))
 
-(defun %grouped-register (samples groups apart chance seed)
-  "A register in the product of the states of GROUPS, each found from its own part of SAMPLES. APART is true when they are
-known to be independent. The CHANCE is shared among the groups."
+(defun %grouped-quantum-register (samples groups apart chance seed)
+  "A quantum register in the product of the states of GROUPS, each found from its own part of
+SAMPLES. APART is true when they are known to be independent. The CHANCE is shared among the
+groups."
   (let ((most (cond ((null apart) 1)
                     ;; Fewer parts are a matter of size. The bound holds for any number.
                     ((rest groups) (%parts-for-each groups))))
@@ -80,7 +81,7 @@ known to be independent. The CHANCE is shared among the groups."
         (let ((next (%hyperlattice-of mixture (%samples-qubits part))))
           (setf state (if state (tensor-product state next) next))
           (incf sum bound))))
-    (%register-in (make-register (%samples-qubits samples) :seed seed :order (reduce #'append groups))
-                  state
-                  (%as-shown (if apart sum (%root-above (min 1 sum))))
-                  chance)))
+    (%quantum-register-in (make-quantum-register (%samples-qubits samples) :seed seed :order (reduce #'append groups))
+                          state
+                          (%as-shown (if apart sum (%root-above (min 1 sum))))
+                          chance)))

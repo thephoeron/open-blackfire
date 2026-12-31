@@ -16,9 +16,9 @@
 ;;; ------------------------------------------------------------------
 ;;; States, events and exact numbers
 
-(defun state-from (count circuit)
-  "The hyperlattice with the state of COUNT qubits after CIRCUIT."
-  (register-hyperlattice (run-circuit (make-register count) circuit)))
+(defun state-from (count quantum-circuit)
+  "The hyperlattice with the state of COUNT qubits after QUANTUM-CIRCUIT."
+  (quantum-register-hyperlattice (run-quantum-circuit (make-quantum-register count) quantum-circuit)))
 
 (defun event-of (&rest vectors)
   "The event of qubits that the VECTORS span."
@@ -34,9 +34,9 @@
   "The entry of the density matrix of STATE at ROW and COLUMN."
   (aref (density-matrix state) row column))
 
-(defun qubit-circuits (names)
-  "A generator of circuits on one qubit, of gates with NAMES, turns by exact angles if NAMES has :TURN, and
-noise if it has :NOISE."
+(defun qubit-quantum-circuits (names)
+  "A generator of quantum circuits on one qubit, of gates with NAMES, turns by exact angles if NAMES
+has :TURN, and noise if it has :NOISE."
   (make-generator
    (lambda (prng)
      (loop repeat (draw (integers 0 7) prng)
@@ -48,7 +48,7 @@ noise if it has :NOISE."
                        (:noise (list (draw (one-of '(:bit-flip :phase-flip :depolarize)) prng) 0
                                      (/ (draw (integers 0 6) prng) 6)))
                        (t (list name 0))))))
-   "drawn circuits on one qubit"))
+   "drawn quantum circuits on one qubit"))
 
 (defun axis-means (state)
   "The means of the qubit STATE along x, y and z, from its density matrix."
@@ -76,8 +76,8 @@ signs a and b."
 (deftest one-qubit-forms-hold-the-same
     (:suite state-checks :trials 150
      :claim "For any qubit, pure or mixed, the means along the axes are those of the probabilities, the density matrix follows from D alone, and pairs of the values of the Wigner function are the probabilities along each axis")
-  (with-factors ((circuit (qubit-circuits '(:h :t :s :turn :turn :noise))))
-    (let* ((state (state-from 1 circuit))
+  (with-factors ((quantum-circuit (qubit-quantum-circuits '(:h :t :s :turn :turn :noise))))
+    (let* ((state (state-from 1 quantum-circuit))
            (means (axis-means state))
            (values (wigner-values state))
            (zero (event-of '(1 0)))
@@ -96,18 +96,18 @@ signs a and b."
 (deftest negative-wigner-values-mark-more-than-stabilizer-states
     (:suite state-checks :trials 150
      :claim "Clifford gates and flips never take a qubit to a state with a negative value of the Wigner function, and T does, down to 1/4 - 2^(1/2)/4")
-  (with-factors ((circuit (qubit-circuits '(:h :s :sdg :x :y :z :noise))))
-    (expect (notany #'negative-exact-p (wigner-values (state-from 1 circuit)))))
+  (with-factors ((quantum-circuit (qubit-quantum-circuits '(:h :s :sdg :x :y :z :noise))))
+    (expect (notany #'negative-exact-p (wigner-values (state-from 1 quantum-circuit)))))
   (expect (exact-equal-p (make-root-two-number 1/4 -1/4)
                          (second (wigner-values (state-from 1 '((:h 0) (:t 0))))))))
 
 (deftest d-and-wigner-mark-different-states
     (:suite state-checks
      :claim "D between |0> and |+> is complex for the two states along y and not for their mixture, though all have the same counts along z and x, and no Wigner value of the three is negative")
-  (loop for (circuit value) in '((((:h 0) (:s 0)) #C(1/4 -1/4))
-                                 (((:h 0) (:sdg 0)) #C(1/4 1/4))
-                                 (((:h 0) (:s 0) (:phase-flip 0 1/2)) 1/4))
-        for state = (state-from 1 circuit)
+  (loop for (quantum-circuit value) in '((((:h 0) (:s 0)) #C(1/4 -1/4))
+                                         (((:h 0) (:sdg 0)) #C(1/4 1/4))
+                                         (((:h 0) (:s 0) (:phase-flip 0 1/2)) 1/4))
+        for state = (state-from 1 quantum-circuit)
         do (expect-equal value (decoherence state (event-of '(1 0)) (event-of '(1 1))))
            (expect-equal '(1/2 1/2) (list (probability state (event-of '(1 0)))
                                           (probability state (event-of '(1 1)))))
@@ -115,7 +115,7 @@ signs a and b."
 
 (deftest no-state-is-sure-of-two-directions
     (:suite state-checks
-     :claim "A finite lattice with the events |0>, |1>, |+> and |-> has a state that is sure of |0> and of |+>, and the register gives |+> the probability 1/2 when it is sure of |0>")
+     :claim "A finite lattice with the events |0>, |1>, |+> and |-> has a state that is sure of |0> and of |+>, and the quantum register gives |+> the probability 1/2 when it is sure of |0>")
   (let ((finite (make-quantum-lattice
                  (horizontal-lattice 2)
                  '((:bottom . 0) (1 . 1) (-1 . 0) (2 . 1) (-2 . 0) (:top . 1))))
@@ -128,7 +128,7 @@ signs a and b."
 ;;; Two qubits
 
 (defparameter *bell-pair* '((:h 0) (:cnot 0 1))
-  "The circuit of the Bell state |00> + |11>.")
+  "The quantum circuit of the Bell state |00> + |11>.")
 
 (deftest bell-states-and-their-mixture
     (:suite state-checks
@@ -142,7 +142,7 @@ signs a and b."
            (expect (in-join-p state (state-support state) e00 e11))))
 
 (defun noisy-pair (p)
-  "The circuit of a Bell pair that one of the 15 pairs of errors strikes with the chance P."
+  "The quantum circuit of a Bell pair that one of the 15 pairs of errors strikes with the chance P."
   (append *bell-pair* `((:depolarize 0 1 ,p))))
 
 (defun partly-transposed-mean (state)
@@ -178,18 +178,18 @@ signs a and b."
                                   (mix-states *six-products* (state-from 2 (noisy-pair 15/16))
                                               weight))))))))
 
-(defun mean-of-products (circuit first second)
-  "The mean of the product of the results +1 and -1 of two qubits after CIRCUIT, along the directions FIRST
-and SECOND times pi from z to x."
-  (let ((state (state-from 2 (append circuit `((:ry 0 (:pi ,(- first))) (:ry 1 (:pi ,(- second))))))))
+(defun mean-of-products (quantum-circuit first second)
+  "The mean of the product of the results +1 and -1 of two qubits after QUANTUM-CIRCUIT, along the
+directions FIRST and SECOND times pi from z to x."
+  (let ((state (state-from 2 (append quantum-circuit `((:ry 0 (:pi ,(- first))) (:ry 1 (:pi ,(- second))))))))
     (exact-total (loop for sign in '(1 -1 -1 1)
                        for k from 0
                        collect (exact-product sign (entry state k k))))))
 
-(defun sum-of-four (circuit)
-  "The sum of the test of Clauser, Horne, Shimony and Holt for two qubits after CIRCUIT."
+(defun sum-of-four (quantum-circuit)
+  "The sum of the test of Clauser, Horne, Shimony and Holt for two qubits after QUANTUM-CIRCUIT."
   (exact-total (loop for (first second sign) in '((0 1/4 1) (0 -1/4 1) (1/2 1/4 1) (1/2 -1/4 -1))
-                     collect (exact-product sign (mean-of-products circuit first second)))))
+                     collect (exact-product sign (mean-of-products quantum-circuit first second)))))
 
 (deftest a-bell-pair-does-more-than-a-plan
     (:suite state-checks :trials 40
@@ -200,8 +200,8 @@ and SECOND times pi from z to x."
                                          (* (sign 1) (sign 2)))
                                       (* (sign 1) (sign 3))))))
   (with-factors ((p (rationals-to 15/16))
-                 (first (qubit-circuits '(:h :t :turn :noise)))
-                 (second (qubit-circuits '(:h :t :turn :noise))))
+                 (first (qubit-quantum-circuits '(:h :t :turn :noise)))
+                 (second (qubit-quantum-circuits '(:h :t :turn :noise))))
     (expect (exact-equal-p (make-root-two-number 0 (* 2 (- 1 (* 16/15 p))))
                            (sum-of-four (noisy-pair p))))
     (let ((apart (sum-of-four (append first
@@ -243,8 +243,8 @@ and SECOND times pi from z to x."
                  (expect-equal 0 (reduce #'+ (mapcar #'* vector other)))))
       (expect (one-yes-in-each-p (remove basis *nine-bases*))))
     (expect (not (one-yes-in-each-p *nine-bases*))))
-  (with-factors ((circuit (root-two-circuits :max-qubits 2 :max-length 6 :lossless t)))
-    (destructuring-bind (count steps) circuit
+  (with-factors ((quantum-circuit (root-two-quantum-circuits :max-qubits 2 :max-length 6 :lossless t)))
+    (destructuring-bind (count steps) quantum-circuit
       (let ((state (state-from 2 (append (mapcar #'first steps) (when (= 1 count) '((:h 1)))))))
         (dolist (basis *nine-bases*)
           (expect (exact-equal-p 1 (exact-total (loop for vector in basis
@@ -253,12 +253,12 @@ and SECOND times pi from z to x."
 ;;; ------------------------------------------------------------------
 ;;; Many qubits
 
-(defun ghz-circuit (count)
-  "The circuit of a GHZ state on COUNT qubits."
+(defun ghz-quantum-circuit (count)
+  "The quantum circuit of a GHZ state on COUNT qubits."
   (cons '(:h 0) (loop for q from 1 below count collect (list :cnot (1- q) q))))
 
-(defun w-circuit (count)
-  "The circuit of a W state on COUNT qubits, a power of 2."
+(defun w-quantum-circuit (count)
+  "The quantum circuit of a W state on COUNT qubits, a power of 2."
   (labels ((share (low high)
              (let ((middle (floor (+ low high) 2)))
                (when (< low middle)
@@ -267,8 +267,8 @@ and SECOND times pi from z to x."
                          (share middle high))))))
     (cons '(:x 0) (share 0 count))))
 
-(defun grid-circuit (rows columns)
-  "The circuit of a cluster state on a grid of ROWS by COLUMNS qubits."
+(defun grid-quantum-circuit (rows columns)
+  "The quantum circuit of a cluster state on a grid of ROWS by COLUMNS qubits."
   (append (loop for q below (* rows columns) collect (list :h q))
           (loop for row below rows
                 nconc (loop for column below columns
@@ -280,8 +280,8 @@ and SECOND times pi from z to x."
     (:suite state-checks
      :claim "Any two qubits of a W state have the span of |00> and |01> + |10> as their least certain event, whose only product is |00>, and two of a GHZ state are an even mixture of |00> and |11>")
   (let ((three `((:ry 0 (:half-tangent ,*root*)) (:ch 0 1) (:cnot 1 2) (:cnot 0 1) (:x 0))))
-    (loop for (count circuit) in (list (list 3 three) (list 4 (w-circuit 4)) (list 8 (w-circuit 8)))
-          for state = (state-from count circuit)
+    (loop for (count quantum-circuit) in (list (list 3 three) (list 4 (w-quantum-circuit 4)) (list 8 (w-quantum-circuit 8)))
+          for state = (state-from count quantum-circuit)
           ;; All of the vector is on the lists of bits with a single 1.
           do (expect (exact-equal-p 1 (probability state
                                                    (event-of (loop for bits below (expt 2 count)
@@ -295,19 +295,19 @@ and SECOND times pi from z to x."
   (let ((mixture (state-from 2 (append *bell-pair* '((:phase-flip 0 1/2))))))
     (loop for count from 3 to 5
           do (expect (equal-states-p mixture
-                                     (reduced-state (state-from count (ghz-circuit count))
+                                     (reduced-state (state-from count (ghz-quantum-circuit count))
                                                     (list 0 (1- count))))))))
 
 (deftest cuts-of-the-example-states
     (:suite state-checks
      :claim "GHZ, W and line cluster states have cuts of 2 on 4 to 64 qubits, and a cluster state on a grid of 2 rows or more has a largest cut of 2 to the number of its columns")
   (dolist (count '(4 16 64))
-    (dolist (circuit (list (ghz-circuit count) (w-circuit count) (grid-circuit 1 count)))
-      (expect (every (lambda (cut) (= 2 cut)) (schmidt-ranks (state-from count circuit))))))
+    (dolist (quantum-circuit (list (ghz-quantum-circuit count) (w-quantum-circuit count) (grid-quantum-circuit 1 count)))
+      (expect (every (lambda (cut) (= 2 cut)) (schmidt-ranks (state-from count quantum-circuit))))))
   (loop for (rows columns) in '((2 2) (2 3) (2 4) (3 2) (3 3) (4 2) (3 4))
         do (expect-equal (expt 2 columns)
                          (reduce #'max (schmidt-ranks (state-from (* rows columns)
-                                                                  (grid-circuit rows columns)))))))
+                                                                  (grid-quantum-circuit rows columns)))))))
 
 (defun nodes-by-qubit (vector)
   "How many nodes the decision diagram of VECTOR, a list of exact numbers, has for each qubit. Two parts
@@ -338,9 +338,9 @@ share a node when one is a multiple of the other."
 
 (deftest cuts-are-never-above-the-nodes
     (:suite state-checks :trials 60
-     :claim "After a drawn circuit with T, no cut of the state is above the number of nodes of its decision diagram at the same place")
-  (with-factors ((circuit (root-two-circuits :max-qubits 4 :max-length 12 :noise 0)))
-    (destructuring-bind (count steps) circuit
+     :claim "After a drawn quantum circuit with T, no cut of the state is above the number of nodes of its decision diagram at the same place")
+  (with-factors ((quantum-circuit (root-two-quantum-circuits :max-qubits 4 :max-length 12 :noise 0)))
+    (destructuring-bind (count steps) quantum-circuit
       ;; One qubit has no cut, so it gets another one beside it.
       (let* ((state (state-from (max 2 count) (mapcar #'first steps)))
              (cuts (schmidt-ranks state))
@@ -349,8 +349,8 @@ share a node when one is a multiple of the other."
         (expect-equal (length cuts) (length nodes))
         (expect (every #'<= cuts nodes))))))
 
-(defun two-products-circuit (count)
-  "The circuit of |0>(a + b) + |1>(a - b) for two products a and b of COUNT - 1 qubits."
+(defun two-products-quantum-circuit (count)
+  "The quantum circuit of |0>(a + b) + |1>(a - b) for two products a and b of COUNT - 1 qubits."
   (append '((:h 0))
           (loop for q from 1 below count
                 for tangent in '(1/2 1/3 2/3 1/4 3/4)
@@ -364,33 +364,33 @@ share a node when one is a multiple of the other."
     (:suite state-checks :trials 25
      :claim "The sum and the difference of two products have cuts of 2, and a decision diagram with every node that there can be, in any drawn order of the qubits")
   (with-factors ((count (integers 3 6)) (seed (integers 0 (1- (expt 2 62)))))
-    (let ((state (register-hyperlattice
-                  (run-circuit (make-register count
-                                              :order (draw-qubits count count (make-prng seed)))
-                               (two-products-circuit count)))))
+    (let ((state (quantum-register-hyperlattice
+                  (run-quantum-circuit (make-quantum-register count
+                                                              :order (draw-qubits count count (make-prng seed)))
+                                       (two-products-quantum-circuit count)))))
       (expect (every (lambda (cut) (= 2 cut)) (schmidt-ranks state)))
       (expect-equal (loop for k below count collect (expt 2 k))
                     (nodes-by-qubit (vector-of state))))))
 
 (deftest pairs-far-apart-and-in-order
     (:suite state-checks
-     :claim "Bell pairs with the partners half the register apart have a middle cut of 2 to the number of pairs, with as many nodes there, and in the order of the pairs every cut is 2 or 1. SUGGEST-ORDER finds such an order for 5 pairs")
+     :claim "Bell pairs with the partners half the quantum register apart have a middle cut of 2 to the number of pairs, with as many nodes there, and in the order of the pairs every cut is 2 or 1. SUGGEST-ORDER finds such an order for 5 pairs")
   (loop for count from 1 to 5
-        for circuit = (loop for q below count
-                            collect (list :h q)
-                            collect (list :cnot q (+ q count)))
-        for state = (state-from (* 2 count) circuit)
+        for quantum-circuit = (loop for q below count
+                                    collect (list :h q)
+                                    collect (list :cnot q (+ q count)))
+        for state = (state-from (* 2 count) quantum-circuit)
         do (expect-equal (expt 2 count) (nth (1- count) (schmidt-ranks state)))
            (expect-equal (expt 2 count) (nth count (nodes-by-qubit (vector-of state))))
            (loop for order in (list (loop for q below count collect q collect (+ q count))
                                     ;; Fewer pairs promise too little for it to leave the usual order.
-                                    (when (= 5 count) (suggest-order circuit 10)))
+                                    (when (= 5 count) (suggest-order quantum-circuit 10)))
                  when order
                    do (expect (every (lambda (cut) (<= cut 2))
                                      (schmidt-ranks
-                                      (register-hyperlattice
-                                       (run-circuit (make-register (* 2 count) :order order)
-                                                    circuit))))))))
+                                      (quantum-register-hyperlattice
+                                       (run-quantum-circuit (make-quantum-register (* 2 count) :order order)
+                                                            quantum-circuit))))))))
 
 (deftest noise-on-every-qubit-of-ghz
     (:suite state-checks :trials 30
@@ -400,6 +400,6 @@ share a node when one is a multiple of the other."
       (expect-equal (expt 2 (1- count))
                     (projection-rank
                      (state-support
-                      (state-from count (append (ghz-circuit count)
+                      (state-from count (append (ghz-quantum-circuit count)
                                                 (loop for q below count
                                                       collect (list :bit-flip q chance))))))))))

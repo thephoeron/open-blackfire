@@ -53,7 +53,7 @@
               (if (> k 4) -1 (ms (lambda () (exported-transform c v))))))))
 (report "   (-1: not run, to keep this script short)")
 
-(section "M. Drawn circuits without structure: the cut doubles for each two qubits")
+(section "M. Drawn quantum circuits without structure: the cut doubles for each two qubits")
 
 (defun drawn-gates (n count)
   "COUNT gates on N qubits: H, S, CNOT and Toffoli."
@@ -83,7 +83,7 @@
             (map-into sum #'+ sum w)))
         (setf v sum)))))
 
-(report "five circuits each; the least and the greatest value")
+(report "five quantum circuits each; the least and the greatest value")
 (report "qubits  gates  largest cut, possible        octets  2^n numbers        seconds  as without trains")
 (dolist (n '(4 6 8 10))
   (let ((rows (loop repeat 5
@@ -101,7 +101,7 @@
               (expt 2 (floor n 2)) (least #'second) (greatest #'second) (expt 2 n)
               (least #'third) (greatest #'third) (every #'fourth rows)))))
 
-(section "N. Circuits with structure, on many qubits")
+(section "N. Quantum circuits with structure, on many qubits")
 
 (flet ((show (name n gates &optional check)
          (multiple-value-bind (time result) (seconds (lambda () (multiple-value-list (run-gates gates (zeros n)))))

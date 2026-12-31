@@ -77,8 +77,8 @@ jobs:
         uses: actions/checkout@v4
 
       # cl-falsify and cl-photonic are not in Quicklisp, and Quicklisp's
-      # hyperlattices and cl-isaac are older than the versions needed here, so
-      # the four are checked out from GitHub into Quicklisp's local-projects, where
+      # hyperlattices, cl-isaac and protocol-phi are missing or older than the versions
+      # needed here, so the five are checked out from GitHub into its local-projects, where
       # QUICKLOAD finds them first.
       - name: Check out cl-falsify
         if: needs.changes.outputs.test != 'false'
@@ -108,6 +108,13 @@ jobs:
           repository: thephoeron/cl-isaac
           path: cl-isaac
 
+      - name: Check out protocol-phi
+        if: needs.changes.outputs.test != 'false'
+        uses: actions/checkout@v4
+        with:
+          repository: thephoeron/protocol-phi
+          path: protocol-phi
+
       - name: Install ${{ matrix.lisp }}
         if: needs.changes.outputs.test != 'false'
         # A stalled download or package mirror fails the job here rather
@@ -125,7 +132,7 @@ jobs:
           run-lisp .github/ci/install-quicklisp.lisp 2>&1 | tee quicklisp.log
           grep -qx 'QUICKLISP-INSTALLED' quicklisp.log
           mkdir -p ~/quicklisp/local-projects
-          mv cl-falsify cl-photonic hyperlattices cl-isaac ~/quicklisp/local-projects/
+          mv cl-falsify cl-photonic hyperlattices cl-isaac protocol-phi ~/quicklisp/local-projects/
 
       - name: Run the tests
         if: needs.changes.outputs.test != 'false'

@@ -1,30 +1,30 @@
 # OPEN-BLACKFIRE Roadmap
 
-What comes next, in order. The first six milestones build the hyperlattice
+What comes next, in order. The first seven milestones build the hyperlattice
 virtual quantum system, with quantum gates and worked examples of quantum
 states, on the projection hyperlattices of [HYPERLATTICES][]. Nothing here
 is a promise of a release date.
 
-1. [A register and its exact gates](#1-a-register-and-its-exact-gates)
+1. [A quantum register and its exact gates](#1-a-quantum-register-and-its-exact-gates)
 2. [Gates as objects](#2-gates-as-objects)
 3. [Operations with several outcomes](#3-operations-with-several-outcomes)
 4. [T, controlled Hadamard and turns by any angle](#4-t-controlled-hadamard-and-turns-by-any-angle)
 5. [Examples of quantum states](#5-examples-of-quantum-states)
 6. [States from samples](#6-states-from-samples)
 7. [PROTOCOL-PHI on the virtual quantum system](#7-protocol-phi-on-the-virtual-quantum-system)
-8. [A language for circuits](#8-a-language-for-circuits)
+8. [A language for quantum circuits](#8-a-language-for-quantum-circuits)
 9. [The back ends](#9-the-back-ends)
 10. [Full review of the code](#10-full-review-of-the-code)
 
 **Status.** Milestones 1 to 3 are built, in versions 0.2.0, 0.3.0 and 0.4.0, on the linear
-maps of HYPERLATTICES: see [The register and its gates](docs/register.md) and [Measurement
+maps of HYPERLATTICES: see [The quantum register and its gates](docs/quantum-register.md) and [Measurement
 and noise](docs/noise.md). Milestone 4 is built too: T and controlled Hadamard in version 0.8.0, and
 turns by any angle in 0.9.0. Milestone 5 is built in version 0.9.1: see [Examples of quantum
-states](docs/states.md). Milestone 6 is built in version 0.10.0: see [States from samples](docs/samples.md). Milestones
-7 to 9 need plans of their own.
+states](docs/states.md). Milestone 6 is built in version 0.10.0: see [States from samples](docs/samples.md). Milestone 7
+is built in version 0.11.0: see [The virtual quantum system](docs/system.md). Milestones 8 and 9 need plans of their own.
 
 **Speed.** Since 0.5.0 [benchmarks/comparison.md](benchmarks/comparison.md) has the times of
-the register beside published times of other simulators, and those of each later version are
+the quantum register beside published times of other simulators, and those of each later version are
 added to it. Since 0.7.0 [docs/benchmarks.md](docs/benchmarks.md) has charts of them.
 
 **Evidence.** Letters such as (A) are sections of
@@ -47,12 +47,12 @@ and the same for `numbers`, `cost`, `states` and `hierarchy`.
 
 | HYPERLATTICES: algebra on spaces | OPEN-BLACKFIRE: quantum computing |
 | --- | --- |
-| Events, order, meet, span, complement, hyperjoin | Registers, qubits by number, circuits |
+| Events, order, meet, span, complement, hyperjoin | Quantum registers, qubits by number, quantum circuits |
 | States, D, conditioning, composites, reduced states | Gates by name, measurement, noise |
 | Encodings of vectors | T, angles and error bounds |
 | Linear maps, and the image of a vector, an event or a state under one (since 2.1.0) | Examples of states |
 
-**A register's hyperlattice is now a type of the hierarchy.** In 2.0.0 a
+**A quantum register's hyperlattice is now a type of the hierarchy.** In 2.0.0 a
 `projection-quantum-hyperlattice` is a `strong-hyperlattice`, an
 `orthomodular-hyperlattice` and a `decoherence-quantum-hyperlattice`. What speaks of
 given events answers: order, meet, hyperjoin, s, D and the conditional D. What goes
@@ -88,7 +88,7 @@ and the lattice of the span (Y).
   the whole matrix, which agrees with the whole matrix on 200 drawn operators, and
   takes 1 ms for X with 63 controls (X).
 - *`homomorphism-p` does not tell a gate.* It goes through every event, so it signals
-  `not-enumerable` for a register. It also asks less: it looks at join and meet and
+  `not-enumerable` for a quantum register. It also asks less: it looks at join and meet and
   not at the complement. [[1, 1], [0, 1]] keeps the meet and the hyperjoin, since it is
   linear and invertible, and is no gate, since it does not keep |0⟩ and |1⟩ orthogonal
   (W). The test is `unitary-factor`.
@@ -120,11 +120,12 @@ tests here load HYPERLATTICES. Steps 1 to 10 are done.
 9. **OPEN-BLACKFIRE, examples of quantum states**, milestone 5. It adds no names, so it is a patch
    release.
 10. **OPEN-BLACKFIRE, states from samples**, milestone 6, on HYPERLATTICES 2.4.0 as it is.
-11. The rest, in order.
+11. **OPEN-BLACKFIRE, PROTOCOL-PHI**, milestone 7, on PROTOCOL-PHI 2.0.0 as it is.
+12. The rest, in order.
 
 ## How a gate acts
 
-**A gate is one map on the projections of the whole register,** *x* ↦ U*x*, and
+**A gate is one map on the projections of the whole quantum register,** *x* ↦ U*x*, and
 takes a density matrix R to U R U\*. It keeps order, meet, span, complement and
 hyperjoin, and *s* and D of the moved state at moved events are the old values.
 For a unitary U this is immediate: U is a linear bijection that keeps inner
@@ -135,7 +136,7 @@ Toffoli and the root of SWAP among them, and against whole matrices (A).
 
 | Description of the gate | Is it right? | Witness |
 | --- | --- | --- |
-| One map on the projections of the register | yes | (A) |
+| One map on the projections of the quantum register | yes | (A) |
 | One map on the states of the qubits, taken one by one | no | \|00⟩ + \|11⟩, \|00⟩ − \|11⟩ and half of each have the same parts, and after CNOT different ones (B) |
 | The images of the basis states, extended by the hyperjoin | holds the right answer, and wrong ones | CNOT\|+0⟩ is in \|00⟩ ∨ \|11⟩, with \|00⟩ − \|11⟩, which gives \|00⟩ + \|11⟩ the probability 0 instead of 1 (C) |
 | The table of probabilities \|Uᵢⱼ\|², with one product | no | H H, H Z H and H S H have equal tables at each step and end with 1, 0 and 1/2 for \|0⟩ (D) |
@@ -188,9 +189,10 @@ of two rational squares, no multiple of it is unitary with such entries (G).
 | `rotation`, `r[x]`, `r[y]`, `r[z]`, `u[1]`, `controlled-phase`, `ising`, for an angle A | exactly when tan(A/2) is rational or A is a half turn |
 | `u`, `u[2]`, `u[3]`, `d-theta`, `b[3]` | when that holds for each angle |
 | `pi/8` (T), `t-dagger`, `controlled-hadamard` | no; with one more qubit, yes (milestone 4) |
-| `u-theta`, `u2`, `u[0]` | PROTOCOL-PHI does not define them |
+| `u-theta`, `u2` | when that holds for each angle; the definitions are those of QGAME |
+| `u[0]` | yes; the definition is that of the header of OpenQASM 2.0 |
 
-**Universal computation is in the exact part.** The circuits over X, CNOT,
+**Universal computation is in the exact part.** The quantum circuits over X, CNOT,
 Toffoli, S and e^(iπ/4)H, with one spare qubit, are exactly the unitary matrices
 with entries in ℤ[1/2, i], and the set is reported as universal: M. Amy, A. N.
 Glaudell and N. J. Ross, "Number-Theoretic Characterizations of Some Restricted
@@ -205,13 +207,13 @@ A state is kept as a tensor train, whose size is set by its largest *cut*. For
 *n* qubits a cut can reach 2^(*n*/2).
 
 - *Structure helps.* On 64 qubits the GHZ state, a line cluster state and the
-  Bernstein-Vazirani circuit never pass a cut of 2, and each run takes about
+  Bernstein-Vazirani quantum circuit never pass a cut of 2, and each run takes about
   0.01 s (N).
-- *Without it, nothing is saved.* Drawn circuits of 70 gates on 10 qubits reach
+- *Without it, nothing is saved.* Drawn quantum circuits of 70 gates on 10 qubits reach
   cuts of 12 to 32, where 32 is the most possible, take up to 2.3 s, and need
   up to 25,356 octets for a state of 1,024 numbers (M).
 - *The order of the qubits matters.* Six Bell pairs need a cut of 2 with partners
-  side by side, and 64 with partners half the register apart: 218 octets against
+  side by side, and 64 with partners half the quantum register apart: 218 octets against
   43,706 (N).
 
 So the virtual quantum system agrees with quantum mechanics and does not make it
@@ -219,7 +221,7 @@ fast. No exact encoding is small for every state.
 
 ### Choosing the order
 
-*Built, in version 0.6.0: [`suggest-order`](docs/register.md#the-order-of-the-qubits) looks for an
+*Built, in version 0.6.0: [`suggest-order`](docs/quantum-register.md#the-order-of-the-qubits) looks for an
 order before any gate is done.*
 
 It compares orders by a bound on their cuts. Let a linear map be a sum of *t* products of
@@ -238,49 +240,49 @@ matrices, one on each qubit.
 - So the product of these numbers over all the gates across a cut bounds it, as do 2^*m* and
   2^(*n*−*m*), for *m* of the *n* qubits to its left.
 
-The bound is for a pure state. A test takes 200 drawn circuits in drawn orders, and no cut is above
-it. The search starts from each qubit in turn, goes on with the one that leaves the least across
-the cut, and then moves qubits in the ten best orders while that makes the sum of the bounds
+The bound is for a pure state. A test takes 200 drawn quantum circuits in drawn orders, and no cut
+is above it. The search starts from each qubit in turn, goes on with the one that leaves the least
+across the cut, and then moves qubits in the ten best orders while that makes the sum of the bounds
 smaller. It finds good orders, not always the best.
 
-## 1. A register and its exact gates
+## 1. A quantum register and its exact gates
 
 *Built, in version 0.2.0. The system `open-blackfire` depends on `hyperlattices`, and the
-package is `blackfire/register`. [Its documentation](docs/register.md) has the gates by
+package is `blackfire/quantum-register`. [Its documentation](docs/quantum-register.md) has the gates by
 name. An exact angle is given by its half-tangent, where the photonic back end takes
-radians, so one circuit runs on both when it has no angles, or, since 0.9.0, when
+radians, so one quantum circuit runs on both when it has no angles, or, since 0.9.0, when
 `*angle-tolerance*` says how near its angles have to be.*
 
-- A **`register`** of *n* qubits, made by `make-register`: it holds a
+- A **`quantum-register`** of *n* qubits, made by `make-quantum-register`: it holds a
   `projection-quantum-hyperlattice` on *n* factors of dimension 2, whose state starts
-  as |0…0⟩. `register-qubits` and `register-hyperlattice` read it. It holds the
+  as |0…0⟩. `quantum-register-qubits` and `quantum-register-hyperlattice` read it. It holds the
   hyperlattice and does not inherit from it: a gate gives a new hyperlattice, with the
-  new state in its encoding, and leaves the old one as it was (V), while the register
+  new state in its encoding, and leaves the old one as it was (V), while the quantum register
   stays the same object.
 - The **exact gates** of the table above. Each is a sum of products of 2 × 2
   matrices, a `linear-map`. Two terms are enough for any number of controls:
   1 + P ⊗ (U − 1), for the event P that all controls are 1. `operation-maps`, on an
   operation such as `(:cnot 0 1)` and the number of qubits, returns the list of its
   linear maps with their weights (milestone 3), which for a gate has one member.
-- **Circuits** as the lists of operations that the photonic back end already
-  takes, such as `((:h 0) (:cnot 0 1))`, so one circuit runs on both.
-  `apply-operation` does one of them on a register, and `run-circuit` a list. With at
-  most one CZ or CNOT the accepted samples of the back end must agree with the
-  register, which is a test of both.
-- Events, states, D and the hyperjoin of the register are those of
+- **Quantum circuits** as the lists of operations that the photonic back end already
+  takes, such as `((:h 0) (:cnot 0 1))`, so one quantum circuit runs on both.
+  `apply-operation` does one of them on a quantum register, and `run-quantum-circuit` a list. With
+  at most one CZ or CNOT the accepted samples of the back end must agree with the
+  quantum register, which is a test of both.
+- Events, states, D and the hyperjoin of the quantum register are those of
   HYPERLATTICES. Nothing is wrapped.
 
 *Tests:* against whole matrices up to 4 qubits, as in (A) and (M); U and then
-U\* gives the start back; the photonic back end; circuits of 64 qubits.
+U\* gives the start back; the photonic back end; quantum circuits of 64 qubits.
 
 ## 2. Gates as objects
 
 *Built, in version 0.3.0, on HYPERLATTICES 2.2.0. [Its
-documentation](docs/register.md#gates-as-objects) has every name with examples.*
+documentation](docs/quantum-register.md#gates-as-objects) has every name with examples.*
 
 In 0.2.0 each operation made the matrices of its gate, and their linear map on the whole
-register, every time it was applied. Here a gate is an object, made from its matrix once, and
-checked once.
+quantum register, every time it was applied. Here a gate is an object, made from its matrix once,
+and checked once.
 
 | Name | What it is |
 | --- | --- |
@@ -315,16 +317,16 @@ half turn is monomial.
   phase. A `permutation-gate` also takes the state |+…+⟩ to itself, and a `diagonal-gate`
   leaves the probability of every basis state as it was.
 - *One method adds a gate.* `find-gate` specializes on the name with `eql`, so a method in
-  any package gives a gate that works in circuits, under controls and on any register. A
-  gate with angles needs a method on `gate-angle-count` too, since in `(:rx 0 0)` only the
-  name says which 0 is a qubit. An operation can also begin with a gate itself.
+  any package gives a gate that works in quantum circuits, under controls and on any quantum
+  register. A gate with angles needs a method on `gate-angle-count` too, since in `(:rx 0 0)` only
+  the name says which 0 is a qubit. An operation can also begin with a gate itself.
 
 **Speed is no reason for the classes.** No method of `transform` asks for one: it sees by
 itself which factors a map touches, and whether its matrix is diagonal. What a gate made once
-saves is making it again and checking it. Whole circuits in milliseconds, by
-`tests/tools/circuits.lisp` in SBCL 2.6.11 on Linux, where two runs differ by up to half:
+saves is making it again and checking it. Whole quantum circuits in milliseconds, by
+`tests/tools/quantum-circuits.lisp` in SBCL 2.6.11 on Linux, where two runs differ by up to half:
 
-| Circuit | Gates | 0.2.0 on HYPERLATTICES 2.1.0 | 0.2.0 on 2.2.0 | 0.3.0 on 2.2.0 |
+| Quantum circuit | Gates | 0.2.0 on HYPERLATTICES 2.1.0 | 0.2.0 on 2.2.0 | 0.3.0 on 2.2.0 |
 | --- | ---: | ---: | ---: | ---: |
 | Bell pair | 2 | 0.02 | 0.07 | 0.01 |
 | One turn of one qubit | 1 | 0.01 | 0.03 | 0.02 |
@@ -342,7 +344,7 @@ saves that.
 
 *Tests:* every gate against its textbook matrix for every angle, by 167 exact comparisons;
 the classes of drawn matrices, and of products, adjoints and controls, against the
-definitions written out; a gate added by a method. 1,500 drawn circuits, with 7,580
+definitions written out; a gate added by a method. 1,500 drawn quantum circuits, with 7,580
 operations, end in the same states in 0.2.0 and here, and each operation has the same matrix
 up to a positive factor.
 
@@ -371,17 +373,17 @@ and for a gate that value is *c* (Y).
 
 Gates are the operations with one outcome of weight 1. The mean of several
 outcomes is no single event: for the flip it has purity 337/625 (E). When nobody
-reads the outcome, the mean is a mixed state of the register.
+reads the outcome, the mean is a mixed state of the quantum register.
 
-So there are three ways to go on. `operation-outcomes` returns the set, `run-circuit` goes on
-with the mean, and `sample-circuit` with one outcome that is drawn. The mean can double in
+So there are three ways to go on. `operation-outcomes` returns the set, `run-quantum-circuit` goes on
+with the mean, and `sample-quantum-circuit` with one outcome that is drawn. The mean can double in
 rank with every noisy operation: 8 flips on a GHZ state of 10 qubits take it to 256, and the
 eighth takes 0.07 s, where a whole run that is drawn takes a third of a millisecond.
 
 [`sample-runs`](#many-noisy-runs) draws many runs at once.
 
 - **Measurement** of chosen qubits, `measure-qubits`, along z, or along any axis by a
-  gate first. It returns the outcome and leaves the register in the state that belongs
+  gate first. It returns the outcome and leaves the quantum register in the state that belongs
   to it, which is the `conditional-state` of HYPERLATTICES (E). The outcome is drawn
   exactly: a probability is a fraction, and a random integer below its
   denominator decides. The generator is ISAAC-32 of CL-ISAAC, 2.0.0 or later, and a test
@@ -389,7 +391,7 @@ eighth takes 0.07 s, where a whole run that is drawn takes a third of a millisec
 - **Noise**, as operations with several outcomes: flips, dephasing, depolarizing
   and loss, with any rational chance. A chance *p* of depolarizing is the chance that an
   error happens. A run with a lost qubit does not count, as in the photonic back end, and
-  `register-success-probability` is the chance of a run that does. Amplitude damping with the rate *g* has √(1 − *g*)
+  `quantum-register-success-probability` is the chance of a run that does. Amplitude damping with the rate *g* has √(1 − *g*)
   among the numbers of the mean itself, so it is exact only when that is rational.
 
 *Not claimed:* different lists of matrices can give the same mean, so two
@@ -404,7 +406,7 @@ tails.
 ### Many noisy runs
 
 *Built, in version 0.6.0:
-[`sample-runs`](docs/noise.md#sample-runs-register-circuit-qubits-number) counts what many runs find.*
+[`sample-runs`](docs/noise.md#sample-runs-quantum-register-quantum-circuit-qubits-number) counts what many runs find.*
 
 Runs in one state are a group, and one run stands for all of them until they part. A group at an
 operation with the outcomes *K*₁, *K*₂ … of weights *w*₁, *w*₂ … has to be split with the
@@ -430,18 +432,18 @@ to 0: that would need its *p* to be 0, so the others to have *p*ᵢ = *b*ᵢ wit
 every run would have left. ∎ Any other operation is done as it stands: the state goes through each
 outcome.
 
-*Tests:* the counts of 1,000 runs of drawn circuits, with operations of all these kinds, against
-density matrices that are multiplied out apart from the library, by binomial tails, and the number
-of runs that get to the end against their trace.
+*Tests:* the counts of 1,000 runs of drawn quantum circuits, with operations of all these kinds,
+against density matrices that are multiplied out apart from the library, by binomial tails, and the
+number of runs that get to the end against their trace.
 
 ## 4. T, controlled Hadamard and turns by any angle
 
 *T, its inverse and controlled Hadamard are built, in version 0.8.0:
-[the root of 2](docs/register.md#the-root-of-2). HYPERLATTICES 2.4.0 has the added qubit inside its
+[the root of 2](docs/quantum-register.md#the-root-of-2). HYPERLATTICES 2.4.0 has the added qubit inside its
 states with √2, and its functions return the true numbers. The proofs are in
 [its roadmap](https://github.com/thephoeron/hyperlattices/blob/main/ROADMAP.md). Turns by any angle
-are built in version 0.9.0: [angles](docs/register.md#angles) and
-[how far off a run can be](docs/register.md#how-far-off-a-run-can-be).*
+are built in version 0.9.0: [angles](docs/quantum-register.md#angles) and
+[how far off a run can be](docs/quantum-register.md#how-far-off-a-run-can-be).*
 
 **T exactly, with one more qubit.** Let ω = e^(iπ/4) and L = [[0, 1], [i, 0]], a
 unitary with L² = i. Replace each matrix M₀ + M₁ω by M₀ ⊗ 1 + M₁ ⊗ L. The result
@@ -453,10 +455,10 @@ S. S. Mendelson and N. J. Ross, "Catalytic Embeddings of Quantum Circuits",
 one version and names no journal.
 
 *Reading a probability.* With the added qubit at |0⟩ at first, a true probability
-is *r* + *s*√2 with rational *r* and *s*. For an event *x* of the register, *r*
+is *r* + *s*√2 with rational *r* and *s*. For an event *x* of the quantum register, *r*
 is the probability of *x* ⊗ 1, and *s* is that of *x* ⊗ |+⟩ plus that of
 *x* ⊗ |+i⟩ minus *r*. This was derived for this roadmap, and agrees with exact
-arithmetic in ℚ(ω) on 36 drawn circuits of 30 gates on 2 to 4 qubits (I).
+arithmetic in ℚ(ω) on 36 drawn quantum circuits of 30 gates on 2 to 4 qubits (I).
 
 **Three ways to have T:**
 
@@ -466,9 +468,9 @@ arithmetic in ℚ(ω) on 36 drawn circuits of 30 gates on 2 to 4 qubits (I).
 | One more qubit, starting near an eigenvector of L | the same for any number of T gates | the same | rational |
 | A turn near T, each time | grows with the number of T gates | cuts that should vanish don't | rational |
 
-With a turn that differs from T by 0.0004, drawn circuits of 64 T gates on three
+With a turn that differs from T by 0.0004, drawn quantum circuits of 64 T gates on three
 qubits were off by up to 0.003 with a turn each time, and by at most 0.0000001
-with the added qubit (K). A circuit of 32 T gates on 8 qubits that ends where it
+with the added qubit (K). A quantum circuit of 32 T gates on 8 qubits that ends where it
 began kept a cut of 16 with turns, and came back exactly with the added qubit
 (J).
 
@@ -485,21 +487,21 @@ and so does a multiple of π/4.
 - *The turn is found in whole numbers.* π is worked out by F. Bellard's series of 1997, and the cosine and
   the sine by their own series, each with a proved bound on its error. So every Lisp finds the same turn.
 - *Errors add up at most, for all that a run finds.* A turn that is off by δ changes a probability by
-  sin(δ/2) at most, with controls too, and the register adds this up. A state *after* a result with the
-  probability *P* can be off by twice the sum over *P*, and that is a lot when *P* is small. The proofs are on
-  the page of the register.
+  sin(δ/2) at most, with controls too, and the quantum register adds this up. A state *after* a result with
+  the probability *P* can be off by twice the sum over *P*, and that is a lot when *P* is small. The
+  proofs are on the page of the quantum register.
 
 *Tests:* π, the cosine and the sine against another series, and against COMPUTABLE-REALS on Lisps where
 that runs; each turn against a search of all denominators; each gate against its true matrix, and
-circuits with noise against true ones, within their bounds.
+quantum circuits with noise against true ones, within their bounds.
 
 ## 5. Examples of quantum states
 
 *Built, in version 0.9.1: [Examples of quantum states](docs/states.md), with tests of what the page claims.*
 
 A page with runnable examples, pure and mixed, that show which representation suits which kind of state.
-None suits all of them. Each example is made by a circuit of milestones 1 to 4, and those where a quantum
-hyperlattice does worse stand beside the others.
+None suits all of them. Each example is made by a quantum circuit of milestones 1 to 4, and those where
+a quantum hyperlattice does worse stand beside the others.
 
 | Example | What it shows | What suits the state |
 | --- | --- | --- |
@@ -507,7 +509,7 @@ hyperlattice does worse stand beside the others.
 | Any qubit | D, a discrete Wigner function, the Bloch vector and the density matrix hold the same (P) | the Bloch vector, the shortest |
 | \|+i⟩, (2\|0⟩ + \|1⟩)/√5 and T\|+⟩ | For the first D is complex and the Wigner function has no negative value. For the second both have a value of −1/10, and the Wigner function of the third goes down to 1/4 − √2/4. So they don't mark the same states as non-classical (P) | D and a Wigner function |
 | Half \|0⟩ and half \|1⟩, or half \|+⟩ and half \|−⟩ | one state: no representation here keeps how it was made (P) | any |
-| Bloch vector (1, 0, 1)/√2, and a turn by π/3 | exact since milestone 4 has √2, and not exact, with an error that the register knows | the hyperlattice, or floats |
+| Bloch vector (1, 0, 1)/√2, and a turn by π/3 | exact since milestone 4 has √2, and not exact, with an error that the quantum register knows | the hyperlattice, or floats |
 | Sure of both \|0⟩ and \|+⟩ | refused, as quantum mechanics does; a finite `quantum-lattice` accepts it (P) | any quantum form |
 | Bell state, and the mixture with its counts along z | D(00, Φ⁺) is 1/2 and 1/4, and the least sure event has rank 1 and 2 (Q) | the hyperlattice, or a density matrix |
 | \|00⟩ + \|11⟩ and \|00⟩ − \|11⟩ | both are in \|00⟩ ∨ \|11⟩: the join says that a state is a superposition, not which (Q) | a vector, or D |
@@ -542,54 +544,52 @@ has not been determined.
 *Built, in version 0.10.0: [States from samples](docs/samples.md), with the proofs of its bounds.*
 
 A state built from groups of samples, such as those of the photonic back end, in
-place of a circuit. Counts along one axis give no phase (D), so it needs samples
+place of a quantum circuit. Counts along one axis give no phase (D), so it needs samples
 along several axes, or a set of states in place of one. There is a third way: a state that is known beforehand can
 be confirmed by far fewer samples.
 
-- **All 3ⁿ settings of x, y and z fix a state, and each of them is needed.** The register gets the nearest state, with a
-  bound on the trace distance from the true one. The bound can be wrong, with a chance that the caller chooses, and
-  stays apart from the bound on inexact gates.
+- **All 3ⁿ settings of x, y and z fix a state, and each of them is needed.** The quantum register gets the nearest
+  state, with a bound on the trace distance from the true one. The bound can be wrong, with a chance that the caller
+  chooses, and stays apart from the bound on inexact gates.
 - **That is for about 6 qubits at most, when nothing is known about the state.** Each more takes three to ten times
   the samples. It is a limit of measuring single qubits along x, y and z, so no encoding changes it.
-- **Some settings leave a set of states.** `sampled-register` then signals an error that names what is missing, and
+- **Some settings leave a set of states.** `sampled-quantum-register` then signals an error that names what is missing, and
   `agrees-p` says whether a state is in the set.
 - **A GHZ or cluster state of any size is confirmed by two settings,** by parities that are certain in it. States with T
-  gates or turns seldom have enough of these. `confirm-register` then goes by the circuit, as long as that is shallow.
+  gates or turns seldom have enough of these. `confirm-quantum-register` then goes by the quantum circuit, as long as
+  that is shallow.
 - **Groups of qubits that are entangled only among themselves are estimated one by one.** When they are known to be
   independent the bounds add up. Without knowing it there is still a bound, for groups that are nearly pure.
 - **Which qubits those are, samples can suggest.** `sampled-groups` and `sampled-order` place the qubits by how much they
   depend on each other. Their results are guesses, and other samples can prove the groups.
 
-**For later: states from neighbors.** In a state such as that of a short circuit on a line, where all neighbors are
-entangled but only with those nearby, samples of a few neighbors at a time could give the state of any number of
-qubits (Cramer and others, [arXiv 1101.4366](https://arxiv.org/abs/1101.4366); Landau and Liu, [arXiv
+**For later: states from neighbors.** In a state such as that of a short quantum circuit on a line, where all
+neighbors are entangled but only with those nearby, samples of a few neighbors at a time could give the state of any
+number of qubits (Cramer and others, [arXiv 1101.4366](https://arxiv.org/abs/1101.4366); Landau and Liu, [arXiv
 2410.23618](https://arxiv.org/abs/2410.23618)). It isn't built, because there is no proved bound yet for what it would
 return here. It can't work for every state: the parts of a GHZ state are the same as those of a mixture.
 
 ## 7. PROTOCOL-PHI on the virtual quantum system
 
-A subclass of `phi:quantum-system` that holds a register, with methods on the
-main names of the gates in the table above, `measure`,
-`non-demolition-measurement` and the functors `adjoint`, `controlled`,
-`double-controlled` and `controlled-adjoint`. Known already:
+*Built in version 0.11.0.* The package `blackfire/system` has the class `virtual-quantum-system`, which is a quantum
+register and a `phi:quantum-system` at once. PROTOCOL-PHI 2.0.0 has 71 generic functions, and 70 of them
+have a method for it: the 36 gates and the 26 other names, `measure`, `non-demolition-measurement`, and the functors
+`adjoint`, `controlled`, `double-controlled`, `controlled-adjoint`, `hermitian` and `doubled`. See [The virtual
+quantum system](docs/system.md).
 
-- PROTOCOL-PHI 2.0.0 exports 79 symbols. None is among the 202 of HYPERLATTICES
-  2.0.0 or the names planned here, compared by a search of both lists.
-- The classes of PROTOCOL-PHI have the metaclass `blackfire-class`, and those of
-  HYPERLATTICES have `standard-class` (V). The subclass holds a register in a slot, so
-  the two never meet in one class.
-- PROTOCOL-PHI leaves open what `measure` returns, and its docstring calls it a
-  Bell measurement. Here it is to be the measurement of milestone 3, with the
-  outcome as its value.
-- `u-theta`, `u2`, `u[0]`, `hermitian`, `doubled` and `quantum-chaotic` have no
-  definition to implement.
+- **A functor takes any function of a system,** not only a gate. The function is called once to write its operations down, and the
+  functor changes those. So `(adjoint #'program)` undoes a whole program.
+- **`u-theta`, `u2` and `u[0]`** have the definitions of sources with the same names and arguments, QGAME and the header of OpenQASM 2.0,
+  since PROTOCOL-PHI doesn't define them.
+- **`hermitian` and `doubled`** are readings of names that PROTOCOL-PHI doesn't define either, each with its source in the literature.
 
-Needs its own plan.
+*Left:* `quantum-chaotic` has no method. It needs a definition first, and a plan of its own. A change to
+PROTOCOL-PHI's documentation, to say what is read into it here, is for its own repository.
 
-## 8. A language for circuits
+## 8. A language for quantum circuits
 
-A small language for circuits, in the style of QGAME and BLACK-STONE. A program names no
-quantum system and no register: both are assumed, and are given when it is run. Each gate is
+A small language for quantum circuits, in the style of QGAME and BLACK-STONE. A program names no
+quantum system and no quantum register: both are assumed, and are given when it is run. Each gate is
 an instruction, and instructions stand in the order in which they are applied:
 
 ```lisp
@@ -599,20 +599,20 @@ an instruction, and instructions stand in the order in which they are applied:
 ```
 
 - **A program is a list.** It is read as data and checked whole before anything is run, as
-  `run-circuit` checks a circuit now. An instruction that the language does not have is refused,
-  and never called as a function. No macro is needed to write one.
+  `run-quantum-circuit` checks a quantum circuit now. An instruction that the language does not have is
+  refused, and never called as a function. No macro is needed to write one.
 - **On PROTOCOL-PHI**, `(cnot 0 1)` stands for `(cnot system 0 1)`. So one program runs on any
   `phi:quantum-system` with methods for its instructions, which are those of PROTOCOL-PHI's generic
   interface, with its functors.
 - **On hyperlattices**, all gates between two operations with several outcomes go into one
-  operation on the state. `run-circuit` does this since 0.6.0, by one call of `transform-in-turn`.
+  operation on the state. `run-quantum-circuit` does this since 0.6.0, by one call of `transform-in-turn`.
   Inside that call gates are joined where the joined map has no more terms than each of them. They
   are not multiplied out into one matrix, which would have 4^*n* entries for *n* qubits.
 - **Measurement ends such a run of gates.** QGAME's `measure` has a branch for each outcome, up to
   an `end`. Its gate compression too leaves out `measure`, `oracle`, `limited-oracle`, `end` and
   `halt`.
 
-The lists that `run-circuit` takes now, such as `((:h 0) (:cnot 0 1))`, stay as they are.
+The lists that `run-quantum-circuit` takes now, such as `((:h 0) (:cnot 0 1))`, stay as they are.
 
 *Open:* the syntax itself, which may not stay that of QGAME and is reviewed before this milestone
 starts; whether branches, `halt` and oracles are in the first version; how a program names an

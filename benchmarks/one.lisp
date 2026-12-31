@@ -28,8 +28,11 @@
                          :key (lambda (workload)
                                 (format nil "~A/~A" (call "WORKLOAD-NAME" workload)
                                         (call "WORKLOAD-TASK" workload))))))
-          ;; The photonic back end takes a while to load, so it is loaded only when needed.
-          (let ((workloads (or (asked-for (call "REGISTER-WORKLOADS"))
+          ;; The photonic back end takes a while to load, so it is loaded only when needed. Before version
+          ;; 0.11.0 the function was REGISTER-WORKLOADS.
+          (let ((workloads (or (asked-for (call (if (find-symbol "QUANTUM-REGISTER-WORKLOADS" "BLACKFIRE/BENCHMARKS")
+                                                    "QUANTUM-REGISTER-WORKLOADS"
+                                                    "REGISTER-WORKLOADS")))
                                (asked-for (call "WORKLOADS")))))
             (when workloads
               (call "RUN-BENCHMARK" :workloads workloads

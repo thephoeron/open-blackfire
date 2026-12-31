@@ -4,8 +4,8 @@
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
 ;;;; Times version 0.2.0, 0.3.0 or 0.4.0, which came before the benchmark, with the benchmark that
-;;;; version 0.5.0 has. It times what those versions can all do: the state of a circuit and one
-;;;; probability. Two environment variables name folders, each ending in a slash:
+;;;; version 0.5.0 has. It times what those versions can all do: the state of a quantum circuit and
+;;;; one probability. Two environment variables name folders, each ending in a slash:
 ;;;;   BLACKFIRE_OLDER    checkouts of the earlier version and of the HYPERLATTICES it needs (2.2.0
 ;;;;                      serves all three), with a colon between them, or a semicolon on Windows
 ;;;;   BLACKFIRE_HARNESS  a checkout of version 0.5.0

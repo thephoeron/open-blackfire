@@ -15,7 +15,7 @@
 ;;; What changed
 
 (defun size-key (record)
-  "The circuit, the task and the number of qubits of RECORD, a list."
+  "The quantum circuit, the task and the number of qubits of RECORD, a list."
   (list (getf record :workload) (getf record :task) (getf record :qubits)))
 
 (defun run-keys (run)
@@ -25,14 +25,14 @@
                      :test #'equal :from-end t))
 
 (defun changes (old new)
-  "What became of each time from the run OLD to the run NEW: a list of lists of a circuit, a task,
-a number of qubits, and the new time over the old. Sizes that one of them did not finish are left
-out."
-  (loop for (circuit task qubits) in (run-keys new)
-        for before = (run-time old circuit task qubits)
-        for after = (run-time new circuit task qubits)
+  "What became of each time from the run OLD to the run NEW: a list of lists of a quantum circuit, a
+task, a number of qubits, and the new time over the old. Sizes that one of them did not finish are
+left out."
+  (loop for (quantum-circuit task qubits) in (run-keys new)
+        for before = (run-time old quantum-circuit task qubits)
+        for after = (run-time new quantum-circuit task qubits)
         when (and (realp before) (realp after))
-          collect (list circuit task qubits (/ after before))))
+          collect (list quantum-circuit task qubits (/ after before))))
 
 (defun band (new again)
   "The factor B such that every time of the same version in the runs NEW and AGAIN is between 1/B
@@ -56,7 +56,8 @@ BAND."
 
 (defun read-pair (folder)
   "The runs of the pair in FOLDER: a property list with :OLD, :NEW, :AGAIN, and, when some work was
-timed a second time, :OLD-2 and :NEW-2. Records of circuits that have changed since are left out."
+timed a second time, :OLD-2 and :NEW-2. Records of quantum circuits that have changed since are left
+out."
   (loop for key in '(:old :new :again :old-2 :new-2)
         for file = (merge-pathnames (format nil "~(~A~).sexp" key) folder)
         when (probe-file file)
@@ -153,8 +154,8 @@ timed in turn once more. Returns the folder of the pair, in the folder pairs/ of
     (let* ((pair (read-pair folder))
            (band (band (getf pair :new) (getf pair :again)))
            (slower (slower (getf pair :old) (getf pair :new) band)))
-      (dolist (work (remove-duplicates (loop for (circuit task) in slower
-                                             collect (format nil "~A/~A" circuit task))
+      (dolist (work (remove-duplicates (loop for (quantum-circuit task) in slower
+                                             collect (format nil "~A/~A" quantum-circuit task))
                                        :test #'string= :from-end t))
         (time-in-turn work (list (cons :old-2 old) (cons :new-2 new)) folder))
       (format t "~&~%Unchanged code moved by up to ~,2F. Slower by more than that, both times:~%~:[none~;~:*~{~{~A/~A on ~D qubits, ~,2F times as long~}~^~%~}~]~%"

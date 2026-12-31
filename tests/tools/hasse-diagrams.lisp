@@ -15,7 +15,7 @@
 (ql:quickload "open-blackfire" :silent t)
 
 (defpackage #:open-blackfire/hasse-diagrams
-  (:use #:common-lisp #:hyperlattices #:blackfire/register))
+  (:use #:common-lisp #:hyperlattices #:blackfire/quantum-register))
 (in-package #:open-blackfire/hasse-diagrams)
 
 (defun heights (lattice)
@@ -97,7 +97,7 @@ two nodes side by side, and MARGIN the space that the notes get at the right."
 |00> - |11>, B0 says that the second bit is 0, and E that both bits are equal.")
 
 (defparameter *events*
-  (let* ((space (register-hyperlattice (make-register 2)))
+  (let* ((space (quantum-register-hyperlattice (make-quantum-register 2)))
          (index (make-projection-index space)))
     (store-element index (bottom space))
     (dolist (vectors '(((0 0 1 0)) ((1 0 1 0)) ((1 0 -1 0)) ((1 0 0 0))
@@ -143,24 +143,32 @@ two nodes side by side, and MARGIN the space that the notes get at the right."
                    path :note #'string-downcase :spacing 150 :margin 60)
   (format t "~&wrote ~A~%" path))
 
+(let ((classes (make-poset '(blackfire/system:virtual-quantum-system quantum-register phi:quantum-system standard-object)
+                           (lambda (a b) (and (subtypep a b) t))))
+      (path (merge-pathnames "docs/assets/images/hasse/system.svg" (uiop:getcwd))))
+  (write-hasse-svg classes (constantly "")
+                   "Hasse diagram of four classes: VIRTUAL-QUANTUM-SYSTEM is under QUANTUM-SYSTEM of PROTOCOL-PHI and under QUANTUM-REGISTER, and both are under STANDARD-OBJECT"
+                   path :note #'string-downcase :spacing 190 :margin 100)
+  (format t "~&wrote ~A~%" path))
+
 ;;; The example states of docs/states.md
 
 (defun event-index (qubits rays planes)
   "An index of events of QUBITS qubits: nothing, the RAYS, each a vector, and the PLANES, each a list of two
 vectors, in this order."
-  (let* ((space (register-hyperlattice (make-register qubits)))
+  (let* ((space (quantum-register-hyperlattice (make-quantum-register qubits)))
          (index (make-projection-index space)))
     (store-element index (bottom space))
     (dolist (vector rays) (store-element index (projection-onto space (list vector))))
     (dolist (vectors planes) (store-element index (projection-onto space vectors)))
     index))
 
-(defun probability-note (index qubits &rest circuits)
+(defun probability-note (index qubits &rest quantum-circuits)
   "A function that gives the probability of the event at a place of INDEX, on QUBITS qubits, after each of
-CIRCUITS, as text."
-  (let ((states (loop for circuit in circuits
-                      collect (register-hyperlattice
-                               (run-circuit (make-register qubits) circuit)))))
+QUANTUM-CIRCUITS, as text."
+  (let ((states (loop for quantum-circuit in quantum-circuits
+                      collect (quantum-register-hyperlattice
+                               (run-quantum-circuit (make-quantum-register qubits) quantum-circuit)))))
     (lambda (x)
       (format nil "~{~A~^, ~}"
               (loop for state in states
@@ -191,7 +199,7 @@ CIRCUITS, as text."
 
 (let ((events (event-index 2 '((1 0 0 1)) '(((1 0 0 0) (0 0 0 1)) ((1 0 0 1) (0 1 1 0)))))
       (path (merge-pathnames "docs/assets/images/hasse/confirmed-bell.svg" (uiop:getcwd))))
-  (store-element events (top (register-hyperlattice (make-register 2))))
+  (store-element events (top (quantum-register-hyperlattice (make-quantum-register 2))))
   (write-hasse-svg events (lambda (x) (nth x '("0" "B" "Z" "X" "1")))
                    "Hasse diagram of the events Z and X above their meet B, the Bell state, and below the certain event, each with its probability after noise of 1/10: 9/10 for B, 14/15 for Z and for X"
                    path

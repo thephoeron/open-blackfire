@@ -146,13 +146,13 @@ exact. A tolerance is from 1/20 to 1/50000."
     (:suite angle-checks
      :claim "The library's pi at 1 to 200 binary digits is less than 1 unit off, and at 500, 1000 and 3000 digits it goes on as at fewer")
   (loop for bits from 1 to 200
-        do (expect (< (abs (- (* (blackfire/register::%pi bits) (/ +unit+ (expt 2 bits))) *pi*))
+        do (expect (< (abs (- (* (blackfire/quantum-register::%pi bits) (/ +unit+ (expt 2 bits))) *pi*))
                       (+ (/ +unit+ (expt 2 bits)) +slack+))
                    (format nil "at ~D digits" bits)))
   (loop for (bits more) on '(200 500 1000 3000)
         while more
-        do (expect (<= (abs (- (ash (blackfire/register::%pi more) (- bits more))
-                               (blackfire/register::%pi bits)))
+        do (expect (<= (abs (- (ash (blackfire/quantum-register::%pi more) (- bits more))
+                               (blackfire/quantum-register::%pi bits)))
                        1)
                    (format nil "at ~D digits" more))))
 
@@ -162,7 +162,7 @@ exact. A tolerance is from 1/20 to 1/50000."
   (with-factors ((bits (integers 20 180)) (part (integers 0 100000)))
     (let ((x (floor (* 2 part (expt 2 bits)) 100000))
           (scale (/ +unit+ (expt 2 bits))))
-      (multiple-value-bind (cosine sine error) (blackfire/register::%cosine-and-sine x bits)
+      (multiple-value-bind (cosine sine error) (blackfire/quantum-register::%cosine-and-sine x bits)
         (destructuring-bind (c . s) (cosine-and-sine-near (* x scale))
           (observe :error error)
           (expect (<= (abs (- (* cosine scale) c)) (+ (* error scale) +slack+)))
@@ -241,9 +241,9 @@ denominator."
   (with-factors ((angle (integers 0 31415)) (bits (integers 4 40)) (rational-p (one-of '(t nil)))
                  (tolerance (one-of '(1/3 1/10 1/100 1/1000))))
     (let* ((angle (/ angle 10000))
-           (turn (blackfire/register::%turn-within (round (* angle (expt 2 bits)))
-                                                   (floor (* tolerance (expt 2 bits)))
-                                                   rational-p bits)))
+           (turn (blackfire/quantum-register::%turn-within (round (* angle (expt 2 bits)))
+                                                           (floor (* tolerance (expt 2 bits)))
+                                                           rational-p bits)))
       (observe :found (not (null turn)))
       (when turn
         (destructuring-bind (c s) turn
@@ -339,7 +339,7 @@ unitary matrix in double floats. About half have a control, when there is a qubi
      :claim "In a drawn state of 4 qubits, a gate by angles of any form, with a control or none, changes no probability by more than its GATE-ERROR-BOUND from what the true gate gives; for pure states the largest change is the root of 1 less the square of their inner product")
   (with-factors ((drawn (any-turns 4)) (seed (integers 0 (1- (expt 2 62)))))
     (destructuring-bind (operation places matrix) drawn
-      (multiple-value-bind (gate qubits) (blackfire/register::%quantum-operation operation 4)
+      (multiple-value-bind (gate qubits) (blackfire/quantum-register::%quantum-operation operation 4)
         (expect-equal places qubits)
         (let* ((bound (gate-error-bound gate))
                (whole (map-matrix (gate-map gate) (gate-qubits gate)))
@@ -355,7 +355,7 @@ unitary matrix in double floats. About half have a control, when there is a qubi
 
 (deftest bounds-of-gates-are-those-of-their-angles
     (:suite angle-checks :trials 200
-     :claim "GATE-ERROR-BOUND is the sum of the bounds of the angles, those of the first and the last of :BARENCO and that of :DEUTSCH twice; GATE-ADJOINT and CONTROLLED-GATE keep it, and it is 0 for each gate without angles")
+     :claim "GATE-ERROR-BOUND is the sum of the bounds of the angles, those of the first and the last of :BARENCO, those of :U2 but for the last, and those of :DEUTSCH and :U-THETA twice; GATE-ADJOINT, GATE-CONJUGATE and CONTROLLED-GATE keep it, and it is 0 for each gate without angles")
   (with-factors ((signature (one-of (remove 0 *signatures* :key #'third)))
                  (seed (integers 0 (1- (expt 2 62)))))
     (destructuring-bind (name arity number) signature
@@ -368,11 +368,13 @@ unitary matrix in double floats. About half have a control, when there is a qubi
         (expect-equal arity (gate-qubits gate))
         (expect-equal (reduce #'+ (mapcar #'* bounds (case name
                                                        (:barenco '(2 1 2))
-                                                       (:deutsch '(2))
+                                                       ((:deutsch :u-theta) '(2))
+                                                       (:u2 '(2 2 2 1))
                                                        (t '(1 1 1)))))
                       (gate-error-bound gate))
         (expect-equal (gate-error-bound gate) (gate-error-bound (gate-adjoint gate)))
-        (when (member name '(:phase :barenco :deutsch))
+        (expect-equal (gate-error-bound gate) (gate-error-bound (gate-conjugate gate)))
+        (when (member name '(:phase :u-theta :u2 :barenco :deutsch))
           (expect-equal (gate-error-bound gate) (gate-error-bound (controlled-gate gate 2)))))))
   (loop for (name nil number) in *signatures*
         when (zerop number)
@@ -380,12 +382,14 @@ unitary matrix in double floats. About half have a control, when there is a qubi
 
 (deftest largest-changes-reach-the-bounds
     (:suite angle-checks
-     :claim "For each gate with one angle, or with all but one 0, some state has a probability that the gate changes by its bound, to 1 part in 1000, so no smaller factor would do")
+     :claim "For each gate with one angle, or with all but one 0, some state has a probability that the gate changes by its bound, to 1 part in 1000, so no smaller factor would do. The last angle of :U2 is not there, since only a control shows it")
   (loop with angle = '(:radians 1 1/50)
         for (name angles qubits state)
           in `((:rx (,angle) 1 (1 0)) (:ry (,angle) 1 (1 0)) (:rz (,angle) 1 (1 1))
                (:phase (,angle) 1 (1 1)) (:ising (,angle) 2 (1 0 0 0))
                (:u3 (,angle 0 0) 1 (1 0)) (:u3 (0 ,angle 0) 1 (1 1)) (:u3 (0 0 ,angle) 1 (1 1))
+               (:u-theta (,angle) 1 (1 0)) (:u2 (,angle 0 0 0) 1 (1 1)) (:u2 (0 ,angle 0 0) 1 (1 0))
+               (:u2 (0 0 ,angle 0) 1 (1 1))
                (:barenco (0 ,angle 0) 2 (1 0 1 0)) (:barenco (0 0 ,angle) 2 (0 0 1 0))
                (:barenco (,angle 0 (:pi 1/2)) 2 (0 0 1 1))
                (:deutsch (,angle) 3 (0 0 0 0 0 0 1 0)))
@@ -415,6 +419,7 @@ unitary matrix in double floats. About half have a control, when there is a qubi
            (undone (append (list (first inner)) qubits
                            (case (first inner)
                              (:u3 (list (first angles) (third angles) (second angles)))
+                             (:u2 (list (third angles) (second angles) (first angles) (fourth angles)))
                              ;; The first angle of :BARENCO says around which axis it turns.
                              (:barenco (cons (back (first angles)) (rest angles)))
                              (t angles)))))
@@ -427,6 +432,21 @@ unitary matrix in double floats. About half have a control, when there is a qubi
                                 (operation-matrix operation 3))))
           (expect (same-matrices-p both (poly-scaled (aref both 0 0) (unit-matrix 8)))
                   (format nil "~S" operation)))))))
+
+(deftest adjoints-undo-turns-with-a-tolerance
+    (:suite angle-checks :trials 200
+     :claim "A gate by angles of any form, then (:ADJOINT OPERATION), is the identity exactly, phase included, with a control or none, and the bound on the error is the same")
+  (with-factors ((drawn (any-turns 3)))
+    (let* ((operation (first drawn))
+           (undone (list :adjoint operation))
+           (both (poly-times (operation-matrix undone 3) (operation-matrix operation 3)))
+           (quantum-register (run-quantum-circuit (make-quantum-register 3) (list operation undone))))
+      (expect (same-matrices-p both (poly-scaled (aref both 0 0) (unit-matrix 8)))
+              (format nil "~S" operation))
+      (let ((left (near-polynomial (aref both 0 0))))
+        (expect (and (zerop (imagpart left)) (plusp (realpart left))) "no phase is left"))
+      (expect-equal (* 2 (quantum-register-error-bound (run-quantum-circuit (make-quantum-register 3) (list operation))))
+                    (quantum-register-error-bound quantum-register)))))
 
 (deftest whole-turns-show-with-a-control
     (:suite angle-checks
@@ -445,9 +465,9 @@ unitary matrix in double floats. About half have a control, when there is a qubi
     (expect (not (same '(:controlled (0) (:ry 1 (:radians 1 1/100)))
                        '(:controlled (0) (:ry 1 (:radians 7.283185307179586d0 1/100)))))))
   (expect (equal-states-p
-           (register-hyperlattice (run-circuit (make-register 2) '((:h 0) (:rx 0 (:pi 1/7 1/100)))))
-           (register-hyperlattice (run-circuit (make-register 2)
-                                               '((:h 0) (:rx 0 (:pi 15/7 1/100))))))))
+           (quantum-register-hyperlattice (run-quantum-circuit (make-quantum-register 2) '((:h 0) (:rx 0 (:pi 1/7 1/100)))))
+           (quantum-register-hyperlattice (run-quantum-circuit (make-quantum-register 2)
+                                                               '((:h 0) (:rx 0 (:pi 15/7 1/100))))))))
 
 (deftest what-an-angle-can-be
     (:suite angle-checks
@@ -498,11 +518,11 @@ unitary matrix in double floats. About half have a control, when there is a qubi
     (expect-signals operation-error (nearest-turn 1 infinity))))
 
 ;;; ------------------------------------------------------------------
-;;; Registers
+;;; Quantum registers
 
 (defun near-steps (count prng)
-  "A drawn list of steps on COUNT qubits, as those of NOISY-CIRCUITS, 1 in 4 of them noise and the
-others gates by any angle or gates without one."
+  "A drawn list of steps on COUNT qubits, as those of NOISY-QUANTUM-CIRCUITS, 1 in 4 of them noise
+and the others gates by any angle or gates without one."
   (loop repeat (draw (integers 1 8) prng)
         collect (if (zerop (draw (integers 0 3) prng))
                     (destructuring-bind (operation name qubits number) (draw-noise count prng)
@@ -524,22 +544,22 @@ others gates by any angle or gates without one."
           :initial-value (table (expt 2 count) (expt 2 count)
                                 (lambda (i j) (if (= 0 i j) 1d0 0d0)))))
 
-(defun near-circuits ()
+(defun near-quantum-circuits ()
   "A generator of lists of a number of qubits and steps by any angle, with noise."
   (make-generator (lambda (prng)
                     (let ((count (draw (integers 1 3) prng)))
                       (list count (near-steps count prng))))
-                  "noisy circuits by any angle"))
+                  "noisy quantum circuits by any angle"))
 
-(deftest registers-are-as-near-as-their-bounds-say
+(deftest quantum-registers-are-as-near-as-their-bounds-say
     (:suite angle-checks :trials 250
-     :claim "After a drawn noisy circuit with gates by any angle on 1 to 3 qubits, no event along the axes has a probability, and no pure state a weight, that is off by more than REGISTER-ERROR-BOUND, counting the runs that are lost; and the bound is the sum of those of the gates")
-  (with-factors ((circuit (near-circuits)) (seed (integers 0 (1- (expt 2 62)))))
-    (destructuring-bind (count steps) circuit
-      (let* ((register (drawn-register count steps))
-             (bound (register-error-bound register))
-             (success (exact-float (register-success-probability register)))
-             (matrix (state-of register))
+     :claim "After a drawn noisy quantum circuit with gates by any angle on 1 to 3 qubits, no event along the axes has a probability, and no pure state a weight, that is off by more than QUANTUM-REGISTER-ERROR-BOUND, counting the runs that are lost; and the bound is the sum of those of the gates")
+  (with-factors ((quantum-circuit (near-quantum-circuits)) (seed (integers 0 (1- (expt 2 62)))))
+    (destructuring-bind (count steps) quantum-circuit
+      (let* ((quantum-register (drawn-quantum-register count steps))
+             (bound (quantum-register-error-bound quantum-register))
+             (success (exact-float (quantum-register-success-probability quantum-register)))
+             (matrix (state-of quantum-register))
              (state (table (expt 2 count) (expt 2 count)
                            (lambda (i j) (* success (exact-float (aref matrix i j))))))
              (change (plus state (scaled -1 (near-reference count steps))))
@@ -548,7 +568,7 @@ others gates by any angle or gates without one."
              (length (realpart (aref (times (dagger vector) vector) 0 0))))
         (observe :bound (float bound 1d0))
         (expect-equal (loop for (operation) in steps
-                            for found = (blackfire/register::%quantum-operation operation count)
+                            for found = (blackfire/quantum-register::%quantum-operation operation count)
                             when (typep found 'gate) sum (gate-error-bound found))
                       bound)
         ;; The events with the largest change are those of all states that gain, or that lose.
@@ -559,47 +579,47 @@ others gates by any angle or gates without one."
                               length))
                       (+ bound 1d-12))))))))
 
-(deftest bounds-of-registers-add-up
+(deftest bounds-of-quantum-registers-add-up
     (:suite angle-checks
-     :claim "The bound of a new register is 0, that of a circuit is added to it at once or one by one, by a mean or a drawn run, a measurement and samples leave it, a refused circuit does too, and an order and either encoding make no difference")
-  (let* ((circuit '((:h 0) (:rx 1 (:radians 1 1/100)) (:damp 1 3/4) (:cnot 0 1)
-                    (:controlled (1) (:ry 0 (:pi 1/7 1/100))) (:t 0)))
-         (bounds (loop for operation in circuit
-                       for found = (blackfire/register::%quantum-operation operation 2)
+     :claim "The bound of a new quantum register is 0, that of a quantum circuit is added to it at once or one by one, by a mean or a drawn run, a measurement and samples leave it, a refused quantum circuit does too, and an order and either encoding make no difference")
+  (let* ((quantum-circuit '((:h 0) (:rx 1 (:radians 1 1/100)) (:damp 1 3/4) (:cnot 0 1)
+                            (:controlled (1) (:ry 0 (:pi 1/7 1/100))) (:t 0)))
+         (bounds (loop for operation in quantum-circuit
+                       for found = (blackfire/quantum-register::%quantum-operation operation 2)
                        when (typep found 'gate) collect (gate-error-bound found)))
          (sum (reduce #'+ bounds)))
     (expect (< 0 sum 1/100))
     (dolist (arguments '(() (:order (1 0)) (:encoding flat-basis)))
-      (let ((register (apply #'make-register 2 :seed 7 arguments)))
-        (expect-equal 0 (register-error-bound register))
-        (run-circuit register circuit)
-        (expect-equal sum (register-error-bound register))
-        (dolist (operation circuit)
-          (apply-operation register operation))
-        (expect-equal (* 2 sum) (register-error-bound register))
-        (sample-circuit register circuit)
-        (expect-equal (* 3 sum) (register-error-bound register))
-        (sample-qubits register '(0 1) 10)
-        (measure-qubits register '(0))
-        (operation-outcomes register (second circuit))
-        (expect-equal (* 3 sum) (register-error-bound register))
-        (expect-signals operation-error (run-circuit register (append circuit '((:x 9)))))
-        (expect-signals operation-error (run-circuit register (append circuit '((:lose 0 1)))))
-        (expect-equal (* 3 sum) (register-error-bound register))))))
+      (let ((quantum-register (apply #'make-quantum-register 2 :seed 7 arguments)))
+        (expect-equal 0 (quantum-register-error-bound quantum-register))
+        (run-quantum-circuit quantum-register quantum-circuit)
+        (expect-equal sum (quantum-register-error-bound quantum-register))
+        (dolist (operation quantum-circuit)
+          (apply-operation quantum-register operation))
+        (expect-equal (* 2 sum) (quantum-register-error-bound quantum-register))
+        (sample-quantum-circuit quantum-register quantum-circuit)
+        (expect-equal (* 3 sum) (quantum-register-error-bound quantum-register))
+        (sample-qubits quantum-register '(0 1) 10)
+        (measure-qubits quantum-register '(0))
+        (operation-outcomes quantum-register (second quantum-circuit))
+        (expect-equal (* 3 sum) (quantum-register-error-bound quantum-register))
+        (expect-signals operation-error (run-quantum-circuit quantum-register (append quantum-circuit '((:x 9)))))
+        (expect-signals operation-error (run-quantum-circuit quantum-register (append quantum-circuit '((:lose 0 1)))))
+        (expect-equal (* 3 sum) (quantum-register-error-bound quantum-register))))))
 
 (deftest states-after-a-rare-result-can-be-farther-off
     (:suite angle-checks
      :claim "In the example of the documentation the bound is below 1/1000, the state after a rare result is off by about 1/10, and yet by no more than twice the bound over the probability of that result, while the probability of both results is within the bound")
-  (let* ((circuit '((:ising 0 1 (:radians 22/10000 1/1000)) (:rx 0 (:radians 11/10000 1/1000))))
-         (register (run-circuit (make-register 2) circuit))
-         (bound (register-error-bound register))
-         (reference (near-reference 2 (loop for (name . arguments) in circuit
+  (let* ((quantum-circuit '((:ising 0 1 (:radians 22/10000 1/1000)) (:rx 0 (:radians 11/10000 1/1000))))
+         (quantum-register (run-quantum-circuit (make-quantum-register 2) quantum-circuit))
+         (bound (quantum-register-error-bound quantum-register))
+         (reference (near-reference 2 (loop for (name . arguments) in quantum-circuit
                                             for qubits = (butlast arguments)
                                             for matrix = (near-matrix name (last arguments))
                                             collect (let ((whole (embedded matrix qubits 2)))
                                                       (list nil (lambda (state)
                                                                   (conjugated-by whole state)))))))
-         (state (state-of register)))
+         (state (state-of quantum-register)))
     (flet ((after (state) (/ (realpart (marginal state '(0 1) '(1 1) 2))
                              (realpart (marginal state '(0) '(1) 2)))))
       (let ((change (abs (- (after state) (after reference)))))
@@ -612,7 +632,7 @@ others gates by any angle or gates without one."
 
 (deftest a-fourier-transform-and-back
     (:suite angle-checks
-     :claim "The Fourier transform of 12 qubits with turns to 1/1000000, from a basis state, gives every qubit the odds 1/2 to within the bound, and its inverse takes the register back to that basis state exactly")
+     :claim "The Fourier transform of 12 qubits with turns to 1/1000000, from a basis state, gives every qubit the odds 1/2 to within the bound, and its inverse takes the quantum register back to that basis state exactly")
   (let* ((count 12)
          (there (loop for i below count
                       append (cons (list :h i)
@@ -624,12 +644,12 @@ others gates by any angle or gates without one."
                                  operation
                                  (destructuring-bind (controls (name qubit angle)) (rest operation)
                                    `(:controlled ,controls (,name ,qubit ,(back angle)))))))
-         (register (run-circuit (make-register count) '((:x 1) (:x 4) (:x 11))))
-         (start (register-hyperlattice register)))
-    (run-circuit register there)
-    (expect (< 0 (register-error-bound register) (* 66 1/2 1/1000000)))
+         (quantum-register (run-quantum-circuit (make-quantum-register count) '((:x 1) (:x 4) (:x 11))))
+         (start (quantum-register-hyperlattice quantum-register)))
+    (run-quantum-circuit quantum-register there)
+    (expect (< 0 (quantum-register-error-bound quantum-register) (* 66 1/2 1/1000000)))
     (dotimes (qubit count)
-      (loop for (probability) in (operation-outcomes register (list :reset qubit 1))
-            do (expect (<= (abs (- (exact-float probability) 1/2)) (register-error-bound register)))))
-    (run-circuit register back)
-    (expect (equal-states-p start (register-hyperlattice register)))))
+      (loop for (probability) in (operation-outcomes quantum-register (list :reset qubit 1))
+            do (expect (<= (abs (- (exact-float probability) 1/2)) (quantum-register-error-bound quantum-register)))))
+    (run-quantum-circuit quantum-register back)
+    (expect (equal-states-p start (quantum-register-hyperlattice quantum-register)))))

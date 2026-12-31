@@ -21,7 +21,7 @@
   (handler-case (apply function arguments)
     (error (condition) (type-of condition))))
 
-(section "V. The types of a register, and what they answer")
+(section "V. The types of a quantum register, and what they answer")
 
 (dolist (structure (list *pair* *bell* (meet-lattice *bell*)))
   (report "~(~A~)" (type-of structure))

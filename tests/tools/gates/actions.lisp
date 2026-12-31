@@ -43,7 +43,7 @@
     (make-projection-quantum-hyperlattice
      space (list (cons w (random-vector (expt 2 n))) (cons (- 1 w) (random-vector (expt 2 n)))))))
 
-(section "A. One map on the projections of the whole register")
+(section "A. One map on the projections of the whole quantum register")
 
 (dolist (n '(1 2 3 4))
   (let* ((space (make-projection-hyperlattice (make-list n :initial-element 2)))

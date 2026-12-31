@@ -6,7 +6,7 @@
 (in-package #:open-blackfire-test)
 
 ;;; Tests of the gates as objects. The whole matrices and the textbook's gates are those of
-;;; register.lisp, and the definitions of the classes are written out here again.
+;;; quantum-register.lisp, and the definitions of the classes are written out here again.
 
 (defsuite gate-checks :parent all
   :documentation "Gates as objects, their classes, and gates that a user adds.")
@@ -167,7 +167,7 @@ the number of points minus 1."
 
 (deftest gates-equal-the-textbook-for-every-angle
     (:suite gate-checks
-     :claim "Each of the 23 gates with complex rational entries has its textbook matrix times a known positive number, for 3 values of each half-tangent and the half turn. In each half-tangent T the entries are polynomials of degree 1 or less for a turn, and become polynomials of degree 2 or less when multiplied by 1 + T^2 for every other angle, so this settles every angle")
+     :claim "Each of the 25 gates with complex rational entries has its textbook matrix times a known positive number, for 3 values of each half-tangent and the half turn. In each half-tangent T the entries are polynomials of degree 1 or less for a turn, and become polynomials of degree 2 or less when multiplied by 1 + T^2 for every other angle, so this settles every angle")
   (let ((compared 0))
     (loop for (name qubits number) in *signatures*
           do (dolist (angles (tuples number *grid*))
@@ -177,7 +177,7 @@ the number of points minus 1."
                  (expect (equalp (gate-matrix gate)
                                  (scaled (library-factor name angles) (textbook-matrix name angles)))
                          (format nil "~S ~S" name angles)))))
-    (expect-equal 167 compared)))
+    (expect-equal 427 compared)))
 
 (deftest gates-have-their-classes
     (:suite gate-checks
@@ -191,10 +191,11 @@ the number of points minus 1."
              (expect-equal class (class-name-of (find-gate name)))))
   (let ((turn '(:half-tangent 1/3)))
     (loop for (class . calls) in `((gate (:rx ,turn) (:ry ,turn) (:u3 ,turn 0 0) (:ising ,turn)
+                                    (:u-theta ,turn) (:u2 0 ,turn 0 0)
                                     (:barenco 0 0 ,turn) (:deutsch ,turn))
                                    (monomial-gate (:rx :half-turn) (:ry :half-turn) (:ising :half-turn)
                                     (:u3 :half-turn 0 0) (:barenco 0 0 (:half-tangent 1)))
-                                   (diagonal-gate (:phase ,turn) (:rz ,turn) (:u3 0 ,turn 0)
+                                   (diagonal-gate (:phase ,turn) (:rz ,turn) (:u3 0 ,turn 0) (:u2 ,turn 0 ,turn 0)
                                     (:barenco 0 ,turn 0) (:deutsch 0))
                                    (permutation-gate (:deutsch (:half-tangent 1)))
                                    (identity-gate (:phase 0) (:rx 0) (:rz 0) (:ising 0)))
@@ -260,13 +261,18 @@ the number of points minus 1."
 
 (deftest adjoints-undo-gates-and-keep-the-class
     (:suite gate-checks :trials 200 :evidence (:max-failure-rate 1/50)
-     :claim "GATE-ADJOINT has the adjoint matrix and the class of the gate, for drawn gates")
+     :claim "GATE-ADJOINT has the adjoint matrix, GATE-CONJUGATE has the conjugate one, and both have the class of the gate, for drawn gates")
   (with-factors ((drawn (matrices)))
     (let* ((matrix (second drawn))
            (gate (make-gate matrix))
-           (adjoint (gate-adjoint gate)))
+           (adjoint (gate-adjoint gate))
+           (conjugate (gate-conjugate gate)))
       (expect (equalp (dagger matrix) (gate-matrix adjoint)))
       (expect-equal (class-name-of gate) (class-name-of adjoint))
+      (expect (equalp (table (array-dimension matrix 0) (array-dimension matrix 1)
+                             (lambda (i j) (conjugate (aref matrix i j))))
+                      (gate-matrix conjugate)))
+      (expect-equal (class-name-of gate) (class-name-of conjugate))
       (expect-equal 'identity-gate (class-name-of (make-gate (times (gate-matrix adjoint) matrix)))))))
 
 (deftest controls-keep-the-class
@@ -308,24 +314,24 @@ the number of points minus 1."
 
 (deftest classes-say-what-a-gate-does-to-states
     (:suite gate-checks :trials 200 :evidence (:max-failure-rate 1/50)
-     :claim "After a drawn circuit, a DIAGONAL-GATE leaves the probability of every basis state as it was. A MONOMIAL-GATE, and no other gate, takes every basis state to a basis state, and a PERMUTATION-GATE takes |+...+> to itself, as another MONOMIAL-GATE does only when the rows of its matrix have one sum")
+     :claim "After a drawn quantum circuit, a DIAGONAL-GATE leaves the probability of every basis state as it was. A MONOMIAL-GATE, and no other gate, takes every basis state to a basis state, and a PERMUTATION-GATE takes |+...+> to itself, as another MONOMIAL-GATE does only when the rows of its matrix have one sum")
   (with-factors ((drawn (matrices)) (seed (integers 0 100000)))
     (destructuring-bind (qubits matrix) drawn
       (let* ((gate (make-gate matrix))
              (operation (cons gate (loop for q below qubits collect q)))
              (prng (make-prng seed))
-             (circuit (loop repeat 4 collect (first (draw-operation qubits prng))))
+             (quantum-circuit (loop repeat 4 collect (first (draw-operation qubits prng))))
              (basis (tuples qubits '(0 1))))
-        (flet ((counts (register)
+        (flet ((counts (quantum-register)
                  (loop for bits in basis
-                       collect (probability (register-hyperlattice register)
-                                            (basis-event register bits))))
-               (after (circuit)
-                 (run-circuit (make-register qubits) circuit)))
+                       collect (probability (quantum-register-hyperlattice quantum-register)
+                                            (basis-event quantum-register bits))))
+               (after (quantum-circuit)
+                 (run-quantum-circuit (make-quantum-register qubits) quantum-circuit)))
           (observe :class (class-name-of gate))
           (when (typep gate 'diagonal-gate)
-            (expect-equal (counts (after circuit))
-                          (counts (after (append circuit (list operation))))))
+            (expect-equal (counts (after quantum-circuit))
+                          (counts (after (append quantum-circuit (list operation))))))
           (expect-equal (typep gate 'monomial-gate)
                         (loop for bits in basis
                               for flips = (loop for q below qubits
@@ -365,7 +371,7 @@ the number of points minus 1."
 
 (deftest one-method-adds-a-gate
     (:suite gate-checks
-     :claim "A gate that a method on FIND-GATE adds works in a circuit, under controls and as an object, on any qubits of a register, and so does one with a number of its own")
+     :claim "A gate that a method on FIND-GATE adds works in a quantum circuit, under controls and as an object, on any qubits of a quantum register, and so does one with a number of its own")
   (let ((unitary (rows '(3/5 #C(0 4/5)) '(#C(0 4/5) 3/5))))
     (flet ((matrix (operation count)
              (whole-matrix (cdr (first (operation-maps operation count))) count)))
@@ -378,11 +384,11 @@ the number of points minus 1."
       (expect (equalp (embedded (moves 3 0 1 2) '(2 0) 3) (matrix '(shift 2 0 3) 3)))
       (expect (equalp (embedded (controlled (moves 1 2 3 0)) '(1 2 0) 3)
                       (matrix '(:controlled (1) (shift 2 0 1)) 3)))
-      (let ((register (run-circuit (make-register 3) (list '(shift 0 2 3) (list *mixer* 1)))))
+      (let ((quantum-register (run-quantum-circuit (make-quantum-register 3) (list '(shift 0 2 3) (list *mixer* 1)))))
         (expect-equal '(9/25 16/25)
                       (loop for bits in '((1 0 1) (1 1 1))
-                            collect (probability (register-hyperlattice register)
-                                                 (basis-event register bits)))))))
+                            collect (probability (quantum-register-hyperlattice quantum-register)
+                                                 (basis-event quantum-register bits)))))))
   (expect-equal 'permutation-gate (class-name-of (find-gate 'shift 1)))
   (expect (not (member 'mixer (gate-names))) "GATE-NAMES lists the gates of the library"))
 

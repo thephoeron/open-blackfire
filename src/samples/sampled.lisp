@@ -3,10 +3,10 @@
 ;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
-;;;; A register in a state that is found from samples along all settings of x, y and z. Let L be the matrix with the
-;;;; means that were seen, R the true density matrix, S the one that is chosen, D the dimension and |M| the root of the sum
-;;;; of the squared entries of M. The matrix L has the trace 1, but seldom is a state. S is the state nearest to it, or
-;;;; its largest parts. How far S is from R in the trace distance is bounded in two ways, each with half of the
+;;;; A quantum register in a state that is found from samples along all settings of x, y and z. Let L be the matrix with
+;;;; the means that were seen, R the true density matrix, S the one that is chosen, D the dimension and |M| the root of
+;;;; the sum of the squared entries of M. The matrix L has the trace 1, but seldom is a state. S is the state nearest to
+;;;; it, or its largest parts. How far S is from R in the trace distance is bounded in two ways, each with half of the
 ;;;; chance to be wrong, and the lesser bound counts:
 ;;;;
 ;;;;   |S - R|^2 <= E^2 - |L - S|^2 + 2 (the largest eigenvalue of L - S, less tr((L - S) S)),
@@ -118,8 +118,8 @@ units of 2^-48, tell. THRESHOLD is T, or NIL when there is none."
        vector))
 
 (defun %mixture (weights vectors)
-  "A mixture as MAKE-PROJECTION-QUANTUM-HYPERLATTICE takes it, a list of conses of a weight and a list, for WEIGHTS and
-VECTORS, both rounded."
+  "A mixture as MAKE-PROJECTION-QUANTUM-HYPERLATTICE takes it, a list of conses of a weight and a
+list, for WEIGHTS and VECTORS, both rounded."
   (let ((parts (loop for weight in weights
                      for vector in vectors
                      for whole = (round (* weight (expt 2 20)))
@@ -205,32 +205,33 @@ its trace distance from the true one is not above, but with the CHANCE. It has M
    (make-projection-hyperlattice (make-list qubits :initial-element 2))
    mixture))
 
-(defgeneric sampled-register (samples &key chance seed groups apart)
-  (:documentation "A new register in the state that SAMPLES, along every setting of x, y and z, are nearest to. Small parts of
-it are left out where that makes the bound smaller. REGISTER-SAMPLING-BOUND is a bound on its trace distance from the true
-state, which is the most that the probability of anything differs. It is wrong with the CHANCE at most, a rational between 0 and
-1. SEED is that of MAKE-REGISTER. The state is exact, so the register goes on like any other. Signals an UNDETERMINED-STATE
-error when a setting is missing. It takes 3^N settings for N qubits, and up to ten times as many samples for each qubit more, so
-this is for about 6 qubits at most, or for groups of so many.
+(defgeneric sampled-quantum-register (samples &key chance seed groups apart)
+  (:documentation "A new quantum register in the state that SAMPLES, along every setting of x, y and z, are nearest to.
+Small parts of it are left out where that makes the bound smaller. QUANTUM-REGISTER-SAMPLING-BOUND is a bound on its
+trace distance from the true state, which is the most that the probability of anything differs. It is wrong with the
+CHANCE at most, a rational between 0 and 1. SEED is that of MAKE-QUANTUM-REGISTER. The state is exact, so the quantum
+register goes on like any other. Signals an UNDETERMINED-STATE error when a setting is missing. It takes 3^N settings
+for N qubits, and up to ten times as many samples for each qubit more, so this is for about 6 qubits at most, or for
+groups of so many.
 GROUPS is a list of lists that have each qubit once. The state is then the product of those of the groups, and takes the settings
 of each group alone, which can be measured at the same time. When APART is true, the caller knows that the groups are independent,
-as CIRCUIT-GROUPS says, and the bound is the sum of theirs. Otherwise the product is of pure states, and the bound is the root of
-that sum. It then proves that the groups are nearly independent, if it is small. The samples that gave the idea
-of the groups can't be used for that."))
+as QUANTUM-CIRCUIT-GROUPS says, and the bound is the sum of theirs. Otherwise the product is of pure states, and the
+bound is the root of that sum. It then proves that the groups are nearly independent, if it is small. The samples that
+gave the idea of the groups can't be used for that."))
 
-(defmethod sampled-register ((samples state-samples) &key (chance 1/1000) seed groups apart)
+(defmethod sampled-quantum-register ((samples state-samples) &key (chance 1/1000) seed groups apart)
   "Put the estimate, or those of GROUPS, on a hyperlattice."
   (%check-chance chance)
   (cond (groups
          (%check-groups groups (%samples-qubits samples))
-         (%grouped-register samples groups apart chance seed))
+         (%grouped-quantum-register samples groups apart chance seed))
         (apart
          (%refuse samples "only groups can be apart, and none are given"))
         (t
          (%check-determined samples)
          (multiple-value-bind (mixture bound) (%estimate samples chance)
            (let ((qubits (%samples-qubits samples)))
-             (%register-in (make-register qubits :seed seed)
-                           (%hyperlattice-of mixture qubits)
-                           bound
-                           chance))))))
+             (%quantum-register-in (make-quantum-register qubits :seed seed)
+                                   (%hyperlattice-of mixture qubits)
+                                   bound
+                                   chance))))))

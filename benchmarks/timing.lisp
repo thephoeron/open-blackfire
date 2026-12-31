@@ -8,7 +8,7 @@
 (in-package #:blackfire/benchmarks)
 
 (defparameter *memory-limit* 2000000000
-  "The largest heap, in bytes, that a circuit may go on with.")
+  "The largest heap, in bytes, that a quantum circuit may go on with.")
 
 (defparameter *call-limit* 20
   "The longest that one call may take, in seconds. Each workload binds it to its own.")
@@ -23,7 +23,7 @@ slow.")
 (define-condition out-of-bounds (error)
   ((reason :initarg :reason :reader out-of-bounds-reason
            :documentation "What ran out: :TIME or :MEMORY."))
-  (:documentation "Signaled between two parts of a circuit when a call is over a limit.")
+  (:documentation "Signaled between two parts of a quantum circuit when a call is over a limit.")
   (:report (lambda (condition stream)
              (format stream "out of ~(~A~)" (out-of-bounds-reason condition)))))
 

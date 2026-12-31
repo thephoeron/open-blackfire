@@ -6,15 +6,15 @@
 (in-package #:cl-user)
 
 (defpackage #:open-blackfire-test
-  (:use #:cl #:cl-falsify #:blackfire/register)
+  (:use #:cl #:cl-falsify #:blackfire/quantum-register)
   ;; AGREES-P is not here, since the tests have a function of that name.
   (:import-from #:blackfire/samples
                 #:add-context
                 #:all-axes
-                #:axes-circuit
-                #:circuit-groups
+                #:axes-quantum-circuit
+                #:quantum-circuit-groups
                 #:confirming-axes
-                #:confirm-register
+                #:confirm-quantum-register
                 #:context-axes
                 #:context-counts
                 #:context-size
@@ -23,9 +23,14 @@
                 #:part-samples
                 #:sampled-groups
                 #:sampled-order
-                #:sampled-register
+                #:sampled-quantum-register
                 #:undetermined-state
                 #:unseen-axes)
+  (:import-from #:blackfire/system
+                #:function-quantum-circuit
+                #:make-virtual-quantum-system
+                #:system-angle-tolerance
+                #:virtual-quantum-system)
   (:import-from #:hyperlattices
                 #:commutes-p
                 #:decoherence

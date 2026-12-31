@@ -3,9 +3,9 @@
 ;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
-;;;; Asks SBCL's profiler which functions take the time of the largest circuit of each kind that the
-;;;; last run on this version finished, writes them to benchmarks/results/profiles/, and then writes
-;;;; the pages anew. It takes about two minutes. From the top of the checkout:
+;;;; Asks SBCL's profiler which functions take the time of the largest quantum circuit of each kind
+;;;; that the last run on this version finished, writes them to benchmarks/results/profiles/, and
+;;;; then writes the pages anew. It takes about two minutes. From the top of the checkout:
 ;;;;   sbcl --dynamic-space-size 4GB --non-interactive --no-userinit --load benchmarks/profile.lisp
 
 (load (merge-pathnames "quicklisp/setup.lisp" (user-homedir-pathname)))

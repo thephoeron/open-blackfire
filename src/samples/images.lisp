@@ -3,20 +3,22 @@
 ;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
-;;;; Confirming the state of a circuit by what the circuit does to the matrix Z of each qubit. For a circuit U let A(q) be
-;;;; U Z(q) U*. These matrices commute, each has the eigenvalues 1 and -1, and the state U|0...0> is the only one in which all
-;;;; have the value 1, since |0...0> is the only one in which all Z(q) have. The projection onto the states where A(q) isn't
-;;;; 1 is (1 - A(q))/2, and all of them commute. So the state is missed with at most the sum of (1 - <A(q)>)/2, in any state.
+;;;; Confirming the state of a quantum circuit by what the quantum circuit does to the matrix Z of each qubit. For a
+;;;; quantum circuit U let A(q) be U Z(q) U*. These matrices commute, each has the eigenvalues 1 and -1, and the state
+;;;; U|0...0> is the only one in which all have the value 1, since |0...0> is the only one in which all Z(q) have. The
+;;;; projection onto the states where A(q) isn't 1 is (1 - A(q))/2, and all of them commute. So the state is missed with
+;;;; at most the sum of (1 - <A(q)>)/2, in any state.
 ;;;;
-;;;; A(q) is a sum of products of Pauli matrices, on the qubits that q can reach through the circuit. A shallow circuit has
-;;;; few of them, and then few settings show all. Gates such as T and turns by any angle are no different from others here.
+;;;; A(q) is a sum of products of Pauli matrices, on the qubits that q can reach through the quantum circuit. A shallow
+;;;; quantum circuit has few of them, and then few settings show all. Gates such as T and turns by
+;;;; any angle are no different from others here.
 ;;;;
 ;;;; A product is an integer: the number X of its matrices, as in contexts.lisp, times 2^N, and the number Z.
 
 (in-package #:blackfire/samples)
 
 (defconstant +most-products+ 20000
-  "The most products of Pauli matrices that the images of a circuit may have.")
+  "The most products of Pauli matrices that the images of a quantum circuit may have.")
 
 (defun %conjugated-entry (matrix i j x z)
   "The entry at I and J of K P K*, for the MATRIX K and the product P of X and Z, but for the phase of P."
@@ -61,9 +63,10 @@ product P of X and Z."
            :documentation "The images that were worked out, by the products on the qubits of the gate."))
   (:documentation "What a gate does to products of Pauli matrices."))
 
-(defun %conjugations (circuit count)
-  "The CONJUGATIONs of the gates of CIRCUIT on COUNT qubits. Signal an error for an operation that is no gate."
-  (loop for step in (%circuit-steps circuit count)
+(defun %conjugations (quantum-circuit count)
+  "The CONJUGATIONs of the gates of QUANTUM-CIRCUIT on COUNT qubits. Signal an error for an
+operation that is no gate."
+  (loop for step in (%quantum-circuit-steps quantum-circuit count)
         for ((weight . map) . others) = (step-maps step)
         for factor = (unitary-factor map)
         for bits = (loop for qubit in (step-qubits step) collect (ash 1 (- count qubit 1)))
@@ -120,8 +123,8 @@ CONJUGATION."
     new))
 
 (defun %image-of-z (qubit conjugations count)
-  "The products and coefficients of U Z U* for Z on QUBIT, one of COUNT, and the circuit U of CONJUGATIONS, as a hash table, or
-NIL when there are more than +MOST-PRODUCTS+ on the way."
+  "The products and coefficients of U Z U* for Z on QUBIT, one of COUNT, and the quantum circuit U
+of CONJUGATIONS, as a hash table, or NIL when there are more than +MOST-PRODUCTS+ on the way."
   (let ((terms (make-hash-table)))
     (setf (gethash (ash 1 (- count qubit 1)) terms) 1)
     (dolist (conjugation conjugations terms)
@@ -129,19 +132,19 @@ NIL when there are more than +MOST-PRODUCTS+ on the way."
       (when (> (hash-table-count terms) +most-products+)
         (return nil)))))
 
-(defun %circuit-products (circuit count)
-  "Conses (PRODUCT . COEFFICIENT) of the sum of U Z U* over all of COUNT qubits, for the circuit U, in increasing order, or NIL
-when there are too many."
-  (let ((conjugations (%conjugations circuit count))
+(defun %quantum-circuit-products (quantum-circuit count)
+  "Conses (PRODUCT . COEFFICIENT) of the sum of U Z U* over all of COUNT qubits, for the quantum
+circuit U, in increasing order, or NIL when there are too many."
+  (let ((conjugations (%conjugations quantum-circuit count))
         (sums (make-hash-table)))
     (dotimes (qubit count)
       (let ((image (%image-of-z qubit conjugations count)))
         (unless image
-          (return-from %circuit-products nil))
+          (return-from %quantum-circuit-products nil))
         (loop for product being the hash-keys of image using (hash-value coefficient)
               do (setf (gethash product sums) (exact-sum coefficient (gethash product sums 0)))))
       (when (> (hash-table-count sums) +most-products+)
-        (return-from %circuit-products nil)))
+        (return-from %quantum-circuit-products nil)))
     (sort (loop for product being the hash-keys of sums using (hash-value coefficient)
                 unless (exact-equal-p 0 coefficient) collect (cons product coefficient))
           #'< :key #'car)))
@@ -173,14 +176,15 @@ when there are too many."
            (setf left (reverse others))))
     (reverse settings)))
 
-(defun confirming-axes (circuit qubits)
-  "Settings whose samples CONFIRM-REGISTER can confirm the state after CIRCUIT on QUBITS qubits with, given the circuit: a
-fresh list of lists of axes. There are few for a shallow circuit, whatever its gates. Signals an OPERATION-ERROR for an
-operation that is no gate, and for a circuit that needs too many products of Pauli matrices."
+(defun confirming-axes (quantum-circuit qubits)
+  "Settings whose samples CONFIRM-QUANTUM-REGISTER can confirm the state after QUANTUM-CIRCUIT on
+QUBITS qubits with, given the quantum circuit: a fresh list of lists of axes. There are few for a
+shallow quantum circuit, whatever its gates. Signals an OPERATION-ERROR for an operation that is no
+gate, and for a quantum circuit that needs too many products of Pauli matrices."
   (%check-count qubits)
-  (let ((products (%circuit-products circuit qubits)))
+  (let ((products (%quantum-circuit-products quantum-circuit qubits)))
     (unless products
-      (%refuse circuit "its images have more than ~D products of Pauli matrices" +most-products+))
+      (%refuse quantum-circuit "its images have more than ~D products of Pauli matrices" +most-products+))
     (%covering-axes (mapcar #'car products) qubits)))
 
 ;;; The bound
@@ -216,7 +220,7 @@ those whose mask has an odd number of ones of the sample."
         finally (return (values (/ sum size)
                                 (/ (- (* size squares) (* sum sum)) (* size size (1- size)))))))
 
-(defun %missed-by-circuit (contexts products chance count)
+(defun %missed-by-quantum-circuit (contexts products chance count)
   "A rational that the sum of (1 - <A(q)>)/2 over all of COUNT qubits is not above in the state that CONTEXTS come from, but with
 the CHANCE. PRODUCTS, conses (PRODUCT . COEFFICIENT), add up to the sum of the A(q). Each is taken from all of CONTEXTS that show
 it. The second value is NIL, or how many of PRODUCTS none shows, and then the first is NIL."
@@ -233,7 +237,7 @@ it. The second value is NIL, or how many of PRODUCTS none shows, and then the fi
          (step 0)
          (least nil))
     (when (plusp missing)
-      (return-from %missed-by-circuit (values nil missing)))
+      (return-from %missed-by-quantum-circuit (values nil missing)))
     (loop for context in contexts
           for bits in shown
           for number = (context-size context)
@@ -245,7 +249,7 @@ it. The second value is NIL, or how many of PRODUCTS none shows, and then the fi
                                             (floor (* number (%units-below coefficient)) size)))
           when parts
             do (when (= 1 number)
-                 (return-from %missed-by-circuit (values count nil)))
+                 (return-from %missed-by-quantum-circuit (values count nil)))
                (multiple-value-bind (part-mean part-variance) (%spread (%context-counts context) parts)
                  (incf mean part-mean)
                  (incf variance part-variance))
@@ -263,18 +267,20 @@ it. The second value is NIL, or how many of PRODUCTS none shows, and then the fi
                         (+ 1/3 (* 2 (%root-above (/ least (1- least)))))))))
       (values (max 0 (/ (+ (- count (/ (- mean off) +unit+)) slack) 2)) nil))))
 
-(defun %confirmed-by-circuit (register samples circuit chance)
-  "The values of CONFIRM-REGISTER for REGISTER, which has to be in the state after CIRCUIT."
-  (let* ((count (register-qubits register))
-         (products (%circuit-products circuit count)))
-    (unless (equal-states-p (register-hyperlattice (run-circuit (%started-register register) circuit))
-                            (register-hyperlattice register))
-      (%refuse circuit "the register is not in the state that this circuit makes"))
+(defun %confirmed-by-quantum-circuit (quantum-register samples quantum-circuit chance)
+  "The values of CONFIRM-QUANTUM-REGISTER for QUANTUM-REGISTER, which has to be in the state after
+QUANTUM-CIRCUIT."
+  (let* ((count (quantum-register-qubits quantum-register))
+         (products (%quantum-circuit-products quantum-circuit count)))
+    (unless (equal-states-p (quantum-register-hyperlattice
+                             (run-quantum-circuit (%started-quantum-register quantum-register) quantum-circuit))
+                            (quantum-register-hyperlattice quantum-register))
+      (%refuse quantum-circuit "the quantum register is not in the state that this quantum circuit makes"))
     (if (null products)
-        (values nil (format nil "The circuit needs more than ~D products of Pauli matrices." +most-products+))
+        (values nil (format nil "The quantum circuit needs more than ~D products of Pauli matrices." +most-products+))
         (multiple-value-bind (missed missing)
-            (%missed-by-circuit (%samples-contexts samples) products chance count)
+            (%missed-by-quantum-circuit (%samples-contexts samples) products chance count)
           (if missing
-              (values nil (format nil "The settings leave out ~D of the ~D products of Pauli matrices that the circuit needs."
+              (values nil (format nil "The settings leave out ~D of the ~D products of Pauli matrices that the quantum circuit needs."
                                   missing (length products)))
               (values (%as-shown (%root-above (min 1 missed))) (%as-shown missed)))))))

@@ -3,13 +3,13 @@
 ;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
-;;;; An order of the qubits for a circuit. The state of a register is a tensor train, and only
-;;;; an operation that reaches across a cut makes the cut larger, by no more than the terms that
-;;;; its linear map has. So the product of the terms of all the operations across a cut bounds
-;;;; the cut, as does the number of basis states on either side of it. The order here is
+;;;; An order of the qubits for a quantum circuit. The state of a quantum register is a tensor
+;;;; train, and only an operation that reaches across a cut makes the cut larger, by no more than
+;;;; the terms that its linear map has. So the product of the terms of all the operations across a
+;;;; cut bounds the cut, as does the number of basis states on either side of it. The order here is
 ;;;; searched for by that bound alone, before any operation is done.
 
-(in-package #:blackfire/register)
+(in-package #:blackfire/quantum-register)
 
 (defclass link ()
   ((qubits :initarg :qubits :reader link-qubits
@@ -25,7 +25,7 @@ one of them to another qubit. They are as good as one operation."))
         maximize (integer-length (1- (length (linear-map-terms map))))))
 
 (defun %links (steps count)
-  "The LINKs of STEPS, a list of CIRCUIT-STEPs on COUNT qubits."
+  "The LINKs of STEPS, a list of QUANTUM-CIRCUIT-STEPs on COUNT qubits."
   (let ((last (make-array count :initial-element nil))
         (links '()))
     (dolist (step steps links)
@@ -153,12 +153,13 @@ cuts. The search ends when that is ENOUGH or less."
                            least cost)))
               finally (return (values best least))))))
 
-(defun suggest-order (circuit qubits)
-  "An order for MAKE-REGISTER that keeps the state small in CIRCUIT, on QUBITS qubits: a fresh list
-of their numbers. It is the order 0, 1, 2 and so on when no other was found that promises to be at
-least 4 times smaller. The promise is a bound, worked out from the operations alone."
+(defun suggest-order (quantum-circuit qubits)
+  "An order for MAKE-QUANTUM-REGISTER that keeps the state small in QUANTUM-CIRCUIT, on QUBITS
+qubits: a fresh list of their numbers. It is the order 0, 1, 2 and so on when no other was found
+that promises to be at least 4 times smaller. The promise is a bound, worked out from the operations
+alone."
   (%check-count qubits)
-  (let* ((links (%links (%circuit-steps circuit qubits) qubits))
+  (let* ((links (%links (%quantum-circuit-steps quantum-circuit qubits) qubits))
          (present (loop for qubit below qubits collect qubit))
          (cost (reduce #'+ (%cut-bounds present links)))
          (enough (* 4 qubits)))
