@@ -17,8 +17,8 @@
 (defgeneric sampled-order (samples)
   (:documentation "An order for MAKE-REGISTER that SAMPLES suggest: a fresh list of all qubits, with those near each other that
 seem to depend on each other. It is a guess. For a circuit that is known, SUGGEST-ORDER is the better source.
-SAMPLES should have settings in which any three qubits have different axes and the same, some tens of drawn ones. Not all
-are needed."))
+SAMPLES should have settings in which any three qubits have all 27 choices of their axes. Some hundreds of drawn settings, with
+few samples along each, have nearly all."))
 
 (defgeneric sampled-groups (samples &key chance)
   (:documentation "The groups of qubits that seem to be independent of each other, a fresh list of lists: qubits are joined

@@ -856,7 +856,41 @@ is the old one."
          '(confirmations-that-fail-say-why))
    (list "a confirmation changes the register"
          (sample-wrapped '#:%copied-register '(register) 'register)
-         '(known-states-are-confirmed-by-two-settings)))
+         '(known-states-are-confirmed-by-two-settings))
+   (list "a part has its qubits in the order of their numbers"
+         '(defmethod part-samples :around (samples qubits)
+           (call-next-method samples (sort (copy-list qubits) (function <))))
+         '(parts-have-the-samples-of-their-qubits))
+   (list "groups are always taken for independent"
+         (sample-wrapped '#:%grouped-register '(samples groups apart chance seed)
+                         '(funcall original samples groups t chance seed))
+         '(groups-are-within-their-bounds groups-reach-many-qubits))
+   (list "only the last operation joins its qubits"
+         (sample-wrapped '#:%joined-groups '(links count) '(funcall original (last links) count))
+         '(groups-are-what-operations-join))
+   (list "the image of a product loses its signs"
+         (sample-wrapped '#:%product-image '(matrix factor x z)
+                         '(loop for (coefficient . product) in (funcall original matrix factor x z)
+                                collect (cons (if (realp coefficient) (abs coefficient) coefficient) product)))
+         '(images-are-those-of-whole-matrices))
+   (list "the last of the confirming settings is left out"
+         (sample-wrapped '#:%covering-axes '(products count) '(butlast (funcall original products count)))
+         '(images-are-those-of-whole-matrices))
+   (list "a circuit is taken for one that makes the state of the register"
+         '(setf (fdefinition 'hyperlattices:equal-states-p) (constantly t))
+         '(circuits-confirm-what-parities-do-not))
+   (list "the bound by a circuit is a tenth of what it should be"
+         (sample-wrapped '#:%missed-by-circuit '(contexts products chance count)
+                         '(multiple-value-bind (missed missing) (funcall original contexts products chance count)
+                           (values (and missed (/ missed 10)) missing)))
+         '(circuits-confirm-their-states))
+   (list "the layout goes by pairs of qubits alone"
+         (sample-wrapped '#:%map-dependences '(function samples)
+                         '(funcall original
+                           (lambda (qubits part size)
+                             (unless (rest (rest qubits)) (funcall function qubits part size)))
+                           samples))
+         '(lines-are-found-from-samples)))
   "Breaks of states from samples.")
 
 (setf *breaks* (append *breaks* *sample-breaks* *register-breaks* *angle-breaks* *noise-breaks* *circuit-breaks*

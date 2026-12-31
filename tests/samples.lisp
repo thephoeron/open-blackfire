@@ -664,7 +664,10 @@ CIRCUIT, one of a single qubit."
       (expect-equal 1 (projection-rank (state-support state))))
     (expect (< (register-sampling-bound (sampled-register samples :groups pairs :apart t)) 1/5))
     (expect (< (register-sampling-bound (sampled-register samples :groups pairs)) 2/5))
-    ;; Each half of the pairs is a mixture, so nothing is proved for groups that cut them.
+    ;; The halves of a pair look like independent coins, but nothing is proved for groups that cut it.
+    (let ((pair (part-samples samples '(0 6))))
+      (expect-equal 1 (register-sampling-bound (sampled-register pair :groups '((0) (1)))))
+      (expect (< (register-sampling-bound (sampled-register pair :groups '((0) (1)) :apart t)) 1/10)))
     (expect-equal 1 (register-sampling-bound
                      (sampled-register samples :groups (loop for qubit below 12 collect (list qubit)))))))
 
