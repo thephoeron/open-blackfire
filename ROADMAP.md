@@ -21,7 +21,8 @@ maps of HYPERLATTICES: see [The quantum register and its gates](docs/quantum-reg
 and noise](docs/noise.md). Milestone 4 is built too: T and controlled Hadamard in version 0.8.0, and
 turns by any angle in 0.9.0. Milestone 5 is built in version 0.9.1: see [Examples of quantum
 states](docs/states.md). Milestone 6 is built in version 0.10.0: see [States from samples](docs/samples.md). Milestone 7
-is built in version 0.11.0: see [The virtual quantum system](docs/system.md). Milestones 8 and 9 need plans of their own.
+is built in version 0.11.0: see [The virtual quantum system](docs/system.md). Its second part, measured noise, is being built for
+version 0.12.0. Milestones 8 and 9 need plans of their own.
 
 **Speed.** Since 0.5.0 [benchmarks/comparison.md](benchmarks/comparison.md) has the times of
 the quantum register beside published times of other simulators, and those of each later version are
@@ -583,8 +584,28 @@ quantum system](docs/system.md).
   since PROTOCOL-PHI doesn't define them.
 - **`hermitian` and `doubled`** are readings of names that PROTOCOL-PHI doesn't define either, each with its source in the literature.
 
-*Left:* `quantum-chaotic` has no method. It needs a definition first, and a plan of its own. A change to
+*Left:* `quantum-chaotic` has no method, and gets one in the second part. A change to
 PROTOCOL-PHI's documentation, to say what is read into it here, is for its own repository.
+
+### Second part: measured noise
+
+*Planned for version 0.12.0.* The functor `quantum-chaotic` takes a function and returns one that applies the noise model of the
+system to it. The noise is measured: it comes from samples of a machine, or from a name.
+
+- **On its own qubits, or on the whole system.** Without a signature the functor returns a noisy operator, with noise on the qubits of each
+  gate. With one, such as `virtual-quantum-system`, all qubits have noise after each step, those that wait included. A step is a set of gates
+  that share no qubit. The documentation has a note on when the two differ, with exact examples.
+- **Noise in one matrix.** Outcomes with the weights *w* and matrices K make Σ *w* K ⊗ K̄ (C. J. Wood, J. D. Biamonte and
+  D. G. Cory, [arXiv 1111.6950v3](https://arxiv.org/abs/1111.6950v3), equation 4.5). Two lists of outcomes are the same noise
+  exactly when they have the same matrix, and elimination gives outcomes back without a root.
+- **Noise of a system in parts,** on one to three qubits each, since the matrix has 16ⁿ entries. Samples of all qubits give the parts on one and
+  two. A check says when the samples show noise that the parts don't have.
+- **From samples.** Prepared states take the place of Bell pairs. The estimate keeps its small parts, and is repaired to be exactly
+  noise. The proved bound T covers the repair, and holds when no noise fits the samples. A program of *s* steps is off by about *s* times the
+  sum of *d* T over the parts at most, for the dimension *d* of each. Parts that neighbors share have no proved bound yet.
+- **Errors of preparing and reading** are divided out by samples of an empty circuit. What is left of them can't be told from noise.
+- **Another machine** can have the noise of this one when the program, its layout and its steps move along.
+- **Not in it:** noise with memory, for which there is only a test.
 
 ## 8. A language for quantum circuits
 
