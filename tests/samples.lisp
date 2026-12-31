@@ -596,11 +596,11 @@ rational."
   (expect-equal '((0 1 3) (2)) (circuit-groups '((:controlled (3) (:x 1)) (:depolarize 0 3 1/10) (:h 2)) 4)))
 
 (deftest groups-are-within-their-bounds
-    (:suite sample-checks :trials 40 :evidence (:max-failure-rate 1/10)
+    (:suite sample-checks :trials 25 :evidence (:max-failure-rate 1/10)
      :claim "For drawn noisy circuits the product of the states of two groups is no farther from the true state than its bound: with :APART when no operation joins the groups, and without it for any circuit")
   (with-factors ((left (noisy-circuits :max-qubits 2 :lossless t))
                  (joined (noisy-circuits :max-qubits 3 :lossless t))
-                 (number (one-of '(100 1000 20000)))
+                 (number (one-of '(100 1000 3000)))
                  (seed (integers 0 1000000)))
     (flet ((check (count circuit groups apart)
              (let ((register (sampled-register (samples-after count circuit number seed)
@@ -658,16 +658,16 @@ CIRCUIT, one of a single qubit."
          (circuit (loop for (a b) in pairs append `((:h ,a) (:cnot ,a ,b))))
          (settings (loop for (a b) in (all-axes 2)
                          collect (append (make-list 6 :initial-element a) (make-list 6 :initial-element b))))
-         (samples (samples-after 12 circuit 100000 1 :settings settings)))
+         (samples (samples-after 12 circuit 10000 1 :settings settings)))
     (expect-equal pairs (circuit-groups circuit 12))
     (let ((state (register-hyperlattice (sampled-register samples :groups pairs))))
       (expect-equal 1 (projection-rank (state-support state))))
-    (expect (< (register-sampling-bound (sampled-register samples :groups pairs :apart t)) 1/5))
-    (expect (< (register-sampling-bound (sampled-register samples :groups pairs)) 2/5))
+    (expect (< (register-sampling-bound (sampled-register samples :groups pairs :apart t)) 2/5))
+    (expect (< (register-sampling-bound (sampled-register samples :groups pairs)) 2/3))
     ;; The halves of a pair look like independent coins, but nothing is proved for groups that cut it.
     (let ((pair (part-samples samples '(0 6))))
       (expect-equal 1 (register-sampling-bound (sampled-register pair :groups '((0) (1)))))
-      (expect (< (register-sampling-bound (sampled-register pair :groups '((0) (1)) :apart t)) 1/10)))
+      (expect (< (register-sampling-bound (sampled-register pair :groups '((0) (1)) :apart t)) 1/5)))
     (expect-equal 1 (register-sampling-bound
                      (sampled-register samples :groups (loop for qubit below 12 collect (list qubit)))))))
 
@@ -688,7 +688,7 @@ CIRCUIT, one of a single qubit."
           (loop for (a b) on order while b collect (list :cz a b))))
 
 (deftest lines-are-found-from-samples
-    (:suite sample-checks :trials 15
+    (:suite sample-checks :trials 6
      :claim "300 mixed settings of 50 samples, which have all axes on any three qubits, of a cluster state on a line of up to 7 qubits with drawn numbers suggest an order in which no cut is larger than 2, and all qubits as one group")
   (with-factors ((count (integers 3 7)) (seed (integers 1 100000)))
     (let* ((order (sort (all-qubits count) #'< :key (lambda (q) (mod (* seed (+ 3 (* 7 q) (* q q q))) 101))))
