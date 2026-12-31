@@ -511,6 +511,26 @@ nine products of two Pauli matrices, such as X on both, each coming by itself, a
 
 In each setting every prepared state should have as many runs as any other, or be drawn with the same chance.
 
+The second value is how far the model is from what the samples show of one qubit or of one of *pairs*, where that is most, in the measure of [`sampled-noise`](#sampled-noise-samples-key-chance-empty-gate-digits), and the third is the list of
+these qubits. Chance alone makes some of it. **When more samples don't make it small, the pair shares noise of another form.**
+
+**The more noise a pair shares, the more samples it takes.** Shared noise hides what each qubit has by itself. These are models from simulated samples along all 81 settings, for two qubits that flip together with this chance beside damping of one by 79/1600. Each row is 12 models:
+
+| Chance of both flips | Runs of each prepared state | True distance | The second value |
+| ---: | ---: | ---: | ---: |
+| 1/20 | 1,000 | 0.024 to 0.038 | 0.073 to 0.089 |
+| | 10,000 | 0.007 to 0.011 | 0.023 to 0.028 |
+| 1/5 | 1,000 | 0.028 to 0.044 | 0.072 to 0.092 |
+| | 10,000 | 0.007 to 0.013 | 0.023 to 0.028 |
+| 3/10 | 1,000 | 0.035 to 0.055 | 0.085 to 0.094 |
+| | 10,000 | 0.009 to 0.017 | 0.025 to 0.032 |
+| 2/5 | 1,000 | 0.058 to 0.104 | 0.096 to 0.127 |
+| | 10,000 | 0.014 to 0.033 | 0.029 to 0.042 |
+| 9/20 | 1,000 | refused | |
+| | 10,000 | 0.024 to 0.062 | 0.036 to 0.067 |
+
+When so little is left of a qubit that chance would make more than a tenth of what is found for it, the samples are refused with an `operation-error`. At 1/2 nothing is left, and no number of samples is enough.
+
 **Every part of such a model has the bound 1.** So `quantum-register-sampling-bound` is 1 after its noise, and that says nothing, which is the truth. If you know that no qubits share noise, make a model of the
 [`sampled-noise`](#sampled-noise-samples-key-chance-empty-gate-digits) of each qubit, or of separate pairs. These parts have proved bounds, and the bound of the quantum register is right as long as nothing else is shared.
 
@@ -546,20 +566,23 @@ Here two qubits that aren't neighbors flip together. The model was given the pai
 (defparameter *same-axis*
   (system-samples 3 *step* 1000 (loop for axis in '(:x :y :z) collect (make-list 6 :initial-element axis)) 5000))
 
-(noise-model-excess *model* *same-axis*)  ; => 1522763/250000, (0 2)
+(noise-model-excess *model* *same-axis*)  ; => 1640959/250000, (0 2)
 (noise-model-excess (sampled-noise-model (system-samples 3 *step* 1000 (system-settings 3)) :pairs '((0 1) (1 2) (0 2)))
                     *same-axis*)
-;; => 224049/500000, (0 2)
+;; => 52337/200000, (0 2)
 ```
 
 **A model from samples is never quite the noise,** since it has their errors of chance, and the check doesn't allow for these. So give the check no more runs in a setting than the model was made from. With
-ten times as many it refutes the second model here too, by 1.7, and rightly: more samples would make a better one.
+ten times as many it refutes the second model here too, by a little, 1.07, and rightly: more samples would make a better one.
+
+Even with as many runs the excess can be above 1 for a model of the right form, when a pair shares strong noise. For the models of the table above it was up to 0.73 with the chance 1/20, 1.02 with 1/5, 1.31 with 3/10, 2.44 with 2/5 and 3.75 with 9/20. So
+look at how it changes: with ten times the samples for both, an error of chance stays about as large in this measure, and noise of another form grows by a factor of 3.
 
 **What parts miss.**
 
 - *Noise of three qubits at once.* Some of it shows in no pair: when an even number of three qubits always flips, every two of them look like two coins. With *most* 3 the check sees it.
 - *Shared noise of another form,* such as a CNOT that happens sometimes.
-- *What is of second order.* Errors that a pair shares are found at any strength. But turns, and noise that moves the even mixture, are right to first order: with noise K times smaller the error fell nearly by K². With very many runs the check sees that too.
+- *What is of second order.* A turn that a pair shares also turns one qubit when the other isn't in the even mixture after noise such as a reset, and that is taken for the qubit's own. With a reset by 1/5, phase flips by 1/5 and a turn with the half-tangent 1/5 the model was off by 0.084 from exact shares, with half of each by 0.024 and with a quarter by 0.007. With very many runs the check sees that too.
 - *Pairs that nobody named.* Look at all pairs. Harper and others found shared errors between distant qubits of a machine with 14.
 
 ## Noise of another machine
@@ -587,14 +610,14 @@ Noise from samples has longer numbers than noise by name. This is a GHZ program 
 
 | Damping by 79/1600 | The mean on 3 qubits | on 4 qubits | 1,000 runs on 10 qubits |
 | --- | ---: | ---: | ---: |
-| by name | 0.4 | 0.9 | 4 |
-| as `sampled-noise` returns it, from 50,000 runs of each prepared state | 25 | 270 | 67 |
-| with 10 digits | 33 | 350 | 1,090 |
-| with 12 digits | 58 | 1,200 | 1,330 |
-| with 24 digits | 67 | 3,990 | 3,730 |
+| by name | 0.3 | 0.9 | 4 |
+| as `sampled-noise` returns it, from 50,000 runs of each prepared state | 24 | 270 | 66 |
+| with 10 digits | 32 | 340 | 1,070 |
+| with 12 digits | 41 | 960 | 1,200 |
+| with 24 digits | 66 | 3,700 | 3,630 |
 
-Finding noise is quick. `sampled-noise` took 1 to 3 ms for one qubit, 46 to 70 ms for two and 2 seconds for three. `quantum-circuit-noise-map` took 1.3 ms for the GHZ program on 3 qubits. For qubits in a row, with noise that
-neighbors share, `sampled-noise-model` took 0.3 seconds for 3 qubits, 0.7 for 5 and 2 for 10. `noise-model-excess` took 0.03 seconds, 0.5 and 78.
+Finding noise is quick. `sampled-noise` took 1 to 3 ms for one qubit, 45 to 69 ms for two and 2 seconds for three. `quantum-circuit-noise-map` took 1.3 ms for the GHZ program on 3 qubits. For qubits in a row, with noise that
+neighbors share, `sampled-noise-model` took 0.2 seconds for 3 qubits, 0.8 for 5 and 1.6 for 10. `noise-model-excess` took 0.03 seconds, 0.5 and 84.
 
 - **For 10 qubits check pairs first,** with `:most 2`: that took 4 seconds.
 - **For more than 3 qubits use `sample-runs`,** and few digits. The mean grows by a factor of 10 with each qubit.
@@ -634,10 +657,12 @@ Let F and N be what was found, X = N⁻¹F, and *b* the most that N⁻¹ stretch
 **The check.** Each mean is a sum over independent runs of numbers between −*c* and *c*. For the sum *v* of the *c*² the inequality of Hoeffding says that it is off by more than √(2*v* ln(2/δ)) with the chance δ at most. With *m* means
 to compare, δ/*m* for each is δ for all. ∎ What the model says about a mean is worked out by taking the product back through the parts, the last one first. What samples of the empty quantum circuit leave open is added to what is allowed.
 
-**The shared noise of a pair.** Divide the table of two qubits by those of each alone, and let Q be what is left. Errors by the product A that come with the rate *h*, each by itself, keep the products B that commute with A and take the others
-times e^(−2*h*). So in the logarithms rates add up, and what each qubit has by itself adds nothing to the mean of ±ln Q(B, B) over the 16 products B, with − where A and B don't commute. *That mean is the rate of A,* exactly, when all shared noise is of this kind and what each qubit has comes first. ∎
-The angle of a small turn about A is the mean over the eight products B that don't commute with A of the entry of Q that takes B to −*i*AB. A turn also makes the numbers smaller, as errors do. So rates and angles are moved until noise that is made of them shows the same numbers.
-Nothing bounds what other forms of shared noise do to them, and that is why there is no bound.
+**The shared noise of a pair.** Let F be the table of two qubits, and F₁ and F₂ those of each alone. The shared noise S has nine rates and nine angles. Errors by the product A with the rate *h*, each by itself, keep the products that commute with A and take the others
+times e^(−2*h*), and a turn about A mixes each of these others with one more. Let S₁ and S₂ be what S does to one qubit when the other is in the even mixture. The model says S (S₁⁻¹F₁ ⊗ S₂⁻¹F₂) for the pair: what is left of each qubit when S is divided out comes first, and then S.
+The rates and angles are those for which this is nearest to F, by least squares, from no shared noise on. Each step solves the linear problem, a little damped as Levenberg and Marquardt do, and is taken only when it brings the model nearer to F. *So this is never farther from F than no shared noise at all is.* ∎ What is left of each qubit is then made to be noise exactly, as above.
+Nothing says that no other rates and angles are nearer still, or bounds what other forms of shared noise do to them. That is why there is no bound.
+
+The division makes errors of chance larger, by 1/(1 − 2*p*) for a qubit that flips together with another with the chance *p*. When the factor is above 2, and times √*s* for one qubit it is above 1/10, the samples are refused. They are refused too when nothing of a qubit can be told from chance and the model is farther from F than chance allows.
 
 ## Experiments
 

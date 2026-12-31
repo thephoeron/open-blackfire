@@ -67,14 +67,15 @@ those along which they are measured. Every two qubits have each of the 81 choice
       (%refuse samples "the samples show too little of what was prepared")))
 
 (defun %places-table (samples empty places)
-  "The table that SAMPLES of a whole system show for the qubits in the list PLACES, divided by what the samples EMPTY show for them, if these are not NIL."
+  "The table that SAMPLES of a whole system show for the qubits in the list PLACES, divided by what the samples EMPTY show for them, if these are not NIL. The second
+value is a bound on the sum of the variances of the entries that SAMPLES show."
   (flet ((seen (samples)
            (let ((qubits (floor (%samples-qubits samples) 2)))
              (%seen-table (part-samples samples (append places (loop for place in places collect (+ qubits place))))
                           (length places)))))
-    (if empty
-        (%divide-tables (seen samples) (seen empty) samples)
-        (values (seen samples)))))
+    (multiple-value-bind (table spread) (seen samples)
+      (values (if empty (%divide-tables table (seen empty) samples) table)
+              spread))))
 
 ;;; What two qubits share
 
@@ -103,12 +104,6 @@ those along which they are measured. Every two qubits have each of the 81 choice
                         (logcount (logand x z)))
                      4))))))
 
-(defun %natural-logarithm (number)
-  "Nearly the natural logarithm of the rational NUMBER above 0."
-  (if (< number 1)
-      (- (%logarithm-above (/ number)))
-      (%logarithm-above number)))
-
 (defun %decay (number)
   "Nearly e to the power of -NUMBER, for a rational NUMBER from 0 to 100, in units of 2^-48."
   (flet ((short (x) (/ (round (* x +unit+ +unit+)) (* +unit+ +unit+))))
@@ -118,28 +113,6 @@ those along which they are measured. Every two qubits have each of the 81 choice
                         sum term)))
       (loop repeat 8 do (setf power (short (* power power))))
       (values (round (* power +unit+))))))
-
-(defun %shared-numbers (table)
-  "For the noise of TABLE on two qubits, two lists for the *SHARED-PRODUCTS*: the rate of errors by each, and the angle of a small turn about each, in units of 2^-48.
-Errors by A with the rate H keep the products that commute with A, and take the others times e to the power of -2 H. So rates add up in the logarithms, and what each qubit has by itself adds nothing here.
-A turn by the angle W about A takes a product B of the others to cos(W) B + sin(W) C, for C = -i A B."
-  (loop with logarithms = (let ((logarithms (make-array 16)))
-                            ;; An entry that isn't above 0 is chance, or noise that is no small noise.
-                            (dotimes (b 16 logarithms)
-                              (setf (svref logarithms b) (%natural-logarithm (max 1/1024 (/ (aref table b b) +unit+))))))
-        for a in *shared-products*
-        collect (let ((sum 0))
-                  (dotimes (b 16 (* +unit+ (/ sum 16)))
-                    (if (%commute-p a b 4) (incf sum (svref logarithms b)) (decf sum (svref logarithms b)))))
-          into rates
-        collect (let ((sum 0))
-                  (dotimes (b 16 (/ sum 8))
-                    (unless (%commute-p a b 4)
-                      (multiple-value-bind (c power) (%product-of-products a b 4)
-                        ;; -i times i^POWER is 1 or -1.
-                        (if (= 1 power) (incf sum (aref table c b)) (decf sum (aref table c b)))))))
-          into angles
-        finally (return (values rates angles))))
 
 (defun %product-matrix (number)
   "The matrix of the product with NUMBER in a table of two qubits."
@@ -170,15 +143,19 @@ A turn by the angle W about A takes a product B of the others to cos(W) B + sin(
                    sum (%combined 1 sum 1 term)))
     sum))
 
-(defun %error-chances (rates)
-  "The chance of an error by each of the 16 products of two Pauli matrices, in units of 2^-48, when errors by the *SHARED-PRODUCTS* come with RATES, each by itself."
-  (let ((kept (make-array 16))
-        (chances (make-array 16)))
-    (dotimes (b 16)
+(defun %kept-products (rates)
+  "A vector of what errors by the *SHARED-PRODUCTS* with RATES, each by itself, leave of each of the 16 products of two Pauli matrices, in units of 2^-48."
+  (let ((kept (make-array 16)))
+    (dotimes (b 16 kept)
       (setf (svref kept b) (%decay (/ (* 2 (loop for rate in rates
                                                  for a in *shared-products*
                                                  unless (%commute-p a b 4) sum rate))
-                                      +unit+))))
+                                      +unit+))))))
+
+(defun %error-chances (rates)
+  "The chance of an error by each of the 16 products of two Pauli matrices, in units of 2^-48, when errors by the *SHARED-PRODUCTS* come with RATES, each by itself."
+  (let ((kept (%kept-products rates))
+        (chances (make-array 16)))
     (dotimes (a 16)
       (setf (svref chances a)
             (max 0 (round (loop for b below 16 sum (if (%commute-p a b 4) (svref kept b) (- (svref kept b)))) 16))))
@@ -209,31 +186,132 @@ A turn by the angle W about A takes a product B of the others to cos(W) B + sin(
                  (incf (aref state i j) (* weight (svref vector i) (conjugate (svref vector j)))))))
     (%table-of-choi (%times (/ (* +unit+ +unit+)) state))))
 
-(defun %without-own (table first second samples)
-  "What is left of the TABLE of two qubits when the noise that comes before, with the table FIRST on the first and SECOND on the other, is divided out."
-  (%transposed (%divide-tables (%transposed table) (%transposed (%side-by-side first second)) samples)))
+;;; Rates and angles are found by least squares, after K. Levenberg and D. W. Marquardt. A step is taken only when it brings noise with these numbers nearer to what the samples show. So
+;;; what is found is never farther from that than no shared noise at all is.
 
-(defun %shared-noise (table first second samples)
-  "Conses (W . V) of the noise that two qubits share, for the TABLE of both, and FIRST and SECOND of each by itself."
-  (multiple-value-bind (wanted-rates wanted-angles) (%shared-numbers (%without-own table first second samples))
-    (let ((rates (loop for rate in wanted-rates collect (max 0 rate)))
-          (angles wanted-angles))
-      ;; Rates alone would be right at once. But a turn also makes the numbers smaller, as errors do. So both are moved until noise that is made of them shows the wanted ones.
-      (loop repeat 12
-            for made = (%table-of-pairs (%shared-pairs rates angles))
-            do (multiple-value-bind (found-rates found-angles)
-                   (%shared-numbers (%without-own made (%part-table made 0) (%part-table made 1) samples))
-                 (flet ((moved (numbers wanted found)
-                          (loop for number in numbers for x in wanted for y in found collect (round (+ number (- x y))))))
-                   (let ((new-rates (loop for rate in (moved rates wanted-rates found-rates) collect (max 0 rate)))
-                         (new-angles (moved angles wanted-angles found-angles)))
-                     (when (loop for new in (append new-rates new-angles)
-                                 for old in (append rates angles)
-                                 always (< (abs (- new old)) (expt 2 20)))
-                       (return))
-                     (setf rates new-rates
-                           angles new-angles)))))
-      (%shared-pairs rates angles))))
+(defun %sum-of-squares (table)
+  "The sum of the squares of the entries of TABLE."
+  (loop for k below (array-total-size table) sum (expt (row-major-aref table k) 2)))
+
+(defun %shared-fit (numbers table first second)
+  "What noise with NUMBERS, 9 rates and 9 angles that two qubits share, is off by from the TABLE of both, when FIRST and SECOND are the tables of each by itself: a table. The second value is
+what its turns make of what each qubit has by itself, and the third the vector of %KEPT-PRODUCTS. NIL when the numbers leave nothing of a qubit."
+  (let* ((rates (subseq numbers 0 9))
+         (angles (nthcdr 9 numbers))
+         (shared (%table-of-pairs (%shared-pairs rates angles)))
+         (own (loop for single in (list first second)
+                    for place from 0
+                    collect (or (%quotient-table single (%part-table shared place))
+                                (return-from %shared-fit nil))))
+         (kept (%kept-products rates))
+         (turned (%table-times (%table-of-pairs (%shared-pairs (make-list 9 :initial-element 0) angles))
+                               (%side-by-side (first own) (second own)))))
+    (values (%tabulated 16 16 (lambda (a b)
+                                (- (round (* (svref kept a) (aref turned a b)) +unit+) (aref table a b))))
+            turned
+            kept)))
+
+(defun %shared-slopes (turned kept)
+  "How much the table of noise changes with each of 9 rates and then of 9 angles, nearly, as a list of tables. TURNED and KEPT are as %SHARED-FIT returns them."
+  (flet ((entry (a b)
+           (values (round (* (svref kept a) (aref turned a b)) +unit+)))
+         (on-both-p (a b)
+           ;; True if A and B don't commute on either of the two qubits.
+           (loop for place from 0 to 1
+                 never (flet ((digit (number) (+ (* 2 (ldb (byte 1 (+ 2 place)) number)) (ldb (byte 1 place) number))))
+                         (%commute-p (digit a) (digit b) 2)))))
+    (append
+     ;; What each qubit shows by itself is given. So errors by A leave the products that don't commute with it on one qubit as they are, and what they take from each qubit
+     ;; is given back twice to those that don't on either.
+     (loop for product in *shared-products*
+           collect (let ((product product))
+                     (%tabulated 16 16 (lambda (a b) (if (on-both-p product a) (* 4 (entry a b)) 0)))))
+     ;; A small turn takes a product B to -i A B, which is C or -C.
+     (loop for product in *shared-products*
+           collect (let ((slope (%tabulated 16 16 (constantly 0))))
+                     (dotimes (b 16 slope)
+                       (unless (%commute-p product b 4)
+                         (multiple-value-bind (c power) (%product-of-products product b 4)
+                           (dotimes (column 16)
+                             (setf (aref slope c column)
+                                   (* (if (= 1 power) 1 -1)
+                                      (round (* (svref kept c) (aref turned b column)) +unit+))))))))))))
+
+(defun %shared-step (numbers off slopes damping)
+  "NUMBERS moved to where the squares of the table OFF have the least sum, if it changed with SLOPES alone. The larger the rational DAMPING is, the shorter the step. NIL when there is no such place."
+  (flet ((product (first second)
+           (values (round (loop for k below 256 sum (* (row-major-aref first k) (row-major-aref second k))) +unit+))))
+    (let* ((slopes (coerce slopes 'simple-vector))
+           (down (map 'simple-vector (lambda (slope) (- (product slope off))) slopes))
+           ;; A rate of 0 that would go below it stays.
+           (stays (coerce (loop for number in numbers
+                                for k from 0
+                                collect (and (< k 9) (zerop number) (<= (svref down k) 0)))
+                          'simple-vector))
+           (squares (%tabulated 18 18
+                                (lambda (i j)
+                                  (cond ((or (svref stays i) (svref stays j)) (if (= i j) +unit+ 0))
+                                        ((> i j) 0)
+                                        (t (product (svref slopes i) (svref slopes j))))))))
+      (dotimes (i 18)
+        (dotimes (j i) (setf (aref squares i j) (aref squares j i)))
+        ;; and a little more, so that there is always a pivot
+        (incf (aref squares i i) (+ 1024 (round (* damping (aref squares i i))))))
+      (let ((moves (%quotient-table (%tabulated 18 18 (lambda (i j) (if (and (zerop j) (not (svref stays i))) (svref down i) 0)))
+                                    squares)))
+        (when moves
+          (loop for number in numbers
+                for k from 0
+                for new = (+ number (aref moves k 0))
+                collect (if (< k 9) (max 0 new) new)))))))
+
+(defun %shared-numbers-found (table first second)
+  "The 9 rates and 9 angles of shared noise that is nearest to the TABLE of two qubits, as far as this finds them, with FIRST and SECOND of each by itself.
+The second value is the sum of the squares of what it is off by."
+  (let ((none (make-list 9 :initial-element 0))
+        (damping 1/1000)
+        (best nil)                      ; the numbers, and what %SHARED-FIT says of them
+        (least nil))                    ; the sum of squares that they leave
+    (flet ((nearer-p (numbers)
+             ;; Rates and angles above 20 aren't noise any more, and would take long.
+             (when (every (lambda (number) (< (abs number) (* 20 +unit+))) numbers)
+               (multiple-value-bind (off turned kept) (%shared-fit numbers table first second)
+                 (when off
+                   (let ((squares (%sum-of-squares off)))
+                     (when (or (null least) (< squares least))
+                       (setf least squares
+                             best (list numbers off turned kept)))))))))
+      (nearer-p (append none none))
+      (loop repeat 24
+            for before = least
+            while (< damping 1000)
+            do (destructuring-bind (numbers off turned kept) best
+                 (let ((new (%shared-step numbers off (%shared-slopes turned kept) damping)))
+                   (cond ((not (and new (nearer-p new))) (setf damping (max 1/100 (* 8 damping))))
+                         ((< (* 10000 (- before least)) before) (return))
+                         (t (setf damping (/ damping 4))))))))
+    (values (first best) least)))
+
+(defun %shared-noise (table spread singles single-spread pair samples)
+  "Conses (W . V) of the noise that the qubits of the list PAIR share, for the TABLE of both and the list SINGLES of the table of each by itself. SPREAD and SINGLE-SPREAD bound the sum of the variances of the
+entries of these. Signals an OPERATION-ERROR about SAMPLES when they don't show which noise is shared, and which a qubit has by itself."
+  (multiple-value-bind (numbers squares) (%shared-numbers-found table (first singles) (second singles))
+    (let* ((pairs (%shared-pairs (subseq numbers 0 9) (nthcdr 9 numbers)))
+           (made (%table-of-pairs pairs))
+           ;; What a qubit has by itself is found by a division. When less than this is left to divide by, chance makes more than a tenth of what is found.
+           (least (min 1/2 (* 10 (%root-above single-spread))))
+           ;; More than chance leaves
+           (off-p (> squares (* +unit+ +unit+ (%statistical-square spread 1/1000)))))
+      (flet ((gone-p (table)
+               (loop for k from 1 below 4 thereis (< (abs (aref table k k)) (* least +unit+)))))
+        (loop for place from 0
+              for single in singles
+              for qubit in pair
+              when (or (gone-p (%part-table made place))
+                       ;; When nothing is left of a qubit at all, the noise that did that may not have been found.
+                       (and off-p (gone-p single)))
+                do (%refuse samples "the qubits ~{~D and ~D~} share so much noise that these samples don't show what qubit ~D has by itself" pair qubit)))
+      pairs)))
 
 ;;; The model
 
@@ -262,6 +340,8 @@ state should have as many runs as the others in its setting, or be drawn with th
 two qubits, has shared noise: small turns about products of two Pauli matrices, and errors by them that come independently.
 EMPTY is samples of the same kind without the step. The errors of preparing and measuring are then divided out, which takes them to be those of each qubit, and none that qubits share. DIGITS is the number of binary digits
 after the point in the numbers of the noise, from 1 to 40.
+The second value is how far the model is from what the samples show of a qubit or of one of PAIRS, for the one where that is most, as half of |M| for the difference M of the tables. The third
+value is the list of these qubits. A distance that more samples don't make small says that the pair shares noise of another kind.
 There is no proved bound: noise that three qubits share, or that a pair shares which isn't in PAIRS, is left out. So the NOISE-MAP-BOUND of every part is 1, which says nothing. Check the model with NOISE-MODEL-EXCESS and
 other samples."))
 
@@ -273,10 +353,17 @@ other samples."))
     (%check-pairs pairs qubits)
     (unless (or (null empty) (= qubits (%check-system-samples empty)))
       (%refuse empty "the samples of the empty quantum circuit are of another number of qubits"))
-    (let* ((single (coerce (loop for qubit below qubits collect (%places-table samples empty (list qubit))) 'simple-vector))
+    (let* ((spread 0)
+           (single (coerce (loop for qubit below qubits
+                                 collect (multiple-value-bind (table own-spread) (%places-table samples empty (list qubit))
+                                           (setf spread (max spread own-spread))
+                                           table))
+                           'simple-vector))
            (own (copy-seq single))
-           (shared (loop for (a b) in pairs
-                         collect (%shared-noise (%places-table samples empty (list a b)) (svref single a) (svref single b) samples))))
+           (tables (loop for pair in pairs collect (multiple-value-list (%places-table samples empty pair))))
+           (shared (loop for pair in pairs
+                         for (table pair-spread) in tables
+                         collect (%shared-noise table pair-spread (loop for qubit in pair collect (svref single qubit)) spread pair samples))))
       (loop for pair in pairs
             for noise in shared
             for table = (%table-of-pairs noise)
@@ -285,13 +372,18 @@ other samples."))
                      do (setf (svref own qubit) (%divide-tables (svref own qubit) (%part-table table place) samples))))
       (flet ((part (pairs qubits)
                (%noise-of-outcomes (%short-noise pairs (expt 2 qubits) digits) qubits :bound 1)))
-        (make-noise-model
-         :parts (append (loop for table across own
-                              for qubit from 0
-                              collect (list (part (%nearest-outcomes (%state-of-table table)) 1) qubit))
-                        (loop for pair in pairs
-                              for noise in shared
-                              collect (cons (part noise 2) pair))))))))
+        (let ((model (make-noise-model
+                      :parts (append (loop for table across own
+                                           for qubit from 0
+                                           collect (list (part (%nearest-outcomes (%state-of-table table)) 1) qubit))
+                                     (loop for pair in pairs
+                                           for noise in shared
+                                           collect (cons (part noise 2) pair))))))
+          (multiple-value-call #'values model
+            (%way-to-model model
+                           (append (loop for table across single for qubit from 0 collect (cons table (list qubit)))
+                                   (loop for (table) in tables for pair in pairs collect (cons table pair)))
+                           qubits)))))))
 
 ;;; The check
 ;;;
@@ -387,6 +479,28 @@ or the other, but A not 1. V is the sum of the squares of the weights that the r
         sum (+ (ash (ldb (byte 1 k) number) bit)
                (ash (ldb (byte 1 (+ width k)) number) (+ bit qubits)))))
 
+(defun %model-rows (model qubits)
+  "The parts of MODEL on QUBITS qubits as conses (ROWS . PLACES), as %BEFORE-PARTS takes them."
+  (loop for (noise . places) in (noise-model-parts model qubits)
+        collect (cons (%rows-of (%table-of-noise noise)) places)))
+
+(defun %way-to-model (model tables qubits)
+  "How far MODEL is from TABLES, conses (TABLE . PLACES) of what samples show of some of QUBITS qubits: the largest |M|/2 for the difference M, rounded up to a millionth, and the places where it is."
+  (let ((parts (%model-rows model qubits))
+        (most -1)
+        (worst '()))
+    (loop for (table . places) in tables
+          do (let ((squares 0)
+                   (size (array-dimension table 0)))
+               (dotimes (a size)
+                 (let ((sum (first (%before-parts (%spread-product a places qubits) parts nil qubits))))
+                   (dotimes (b size)
+                     (incf squares (expt (- (gethash (%spread-product b places qubits) sum 0) (aref table a b)) 2)))))
+               (when (> squares most)
+                 (setf most squares
+                       worst places))))
+    (values (%millionths (/ (%root-above most) (* 2 +unit+))) worst)))
+
 (defgeneric noise-model-excess (model samples &key chance empty most)
   (:documentation "How far SAMPLES of a whole system are from what MODEL says, over what chance allows. When the noise of a step is MODEL, this is above 1 with a probability of CHANCE at most, a rational between 0 and 1. So more than 1
 refutes the model, and less proves nothing. A model from samples is never quite the noise, since it has their errors of chance. So with many more runs than it was made from it is refuted too. The second value is the list of the qubits where it is largest.
@@ -399,8 +513,7 @@ mean is compared. Settings with one axis for all, before and after, show what ma
   (unless (typep most '(integer 1))
     (%refuse most "the products are on 1 qubit or more"))
   (let* ((qubits (%check-system-samples samples))
-         (parts (loop for (noise . places) in (noise-model-parts model qubits)
-                      collect (cons (%rows-of (%table-of-noise noise)) places)))
+         (parts (%model-rows model qubits))
          (sets (loop for places in (%sets-of qubits most) collect (cons places (%shown-entries samples places))))
          (tests (reduce #'+ sets :key (lambda (set) (length (rest set)))))
          (share (if empty (/ chance 2) chance))

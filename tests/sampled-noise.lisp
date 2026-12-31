@@ -302,7 +302,7 @@ Each qubit has the noise BEFORE at first and AFTER at last, and GATE-NOISE after
 
 (deftest shared-noise-is-found
     (:suite measured-noise-checks
-     :claim "From samples of two qubits with exact shares, SAMPLED-NOISE-MODEL finds damping of each qubit, and an error or a turn that both share, to 1 part in 100, and to 1 in 500 for the error alone, where a model without the pair is off by more than 1 in 20 and 1 in 50. Errors that are not small, 1 in 5, are found as well. Every part keeps the trace exactly, and its bound says nothing. A CNOT that happens sometimes is no shared noise of this kind, and stays off")
+     :claim "From samples of two qubits with exact shares, SAMPLED-NOISE-MODEL finds damping of each qubit, and an error or a turn that both share, to 1 part in 100, and to 1 in 500 for the error alone, where a model without the pair is off by more than 1 in 20 and 1 in 50. Errors that are not small, 1 in 5, are found as well. Every part keeps the trace exactly, and its bound says nothing. A CNOT that happens sometimes is no shared noise of this kind, and stays off, as the second value says")
   (flet ((gap (parts samples &rest options)
            (let* ((model (apply #'sampled-noise-model samples options))
                   (found (noise-model-parts model 2)))
@@ -320,7 +320,41 @@ Each qubit has the noise BEFORE at first and AFTER at last, and GATE-NOISE after
                (expect (>= without far) (format nil "~F" without))
                (expect (<= (gap parts samples :pairs '((0 1))) (* 2 near)) "with 12 digits")))
     (let ((samples (noise-samples 2 (list (list (make-noise-map (list (cons 19/20 (unit-matrix 4)) (cons 1/20 (moves 0 1 3 2)))) 0 1)))))
-      (expect (> (noise-model-excess (sampled-noise-model samples :pairs '((0 1))) samples) 1) "the check finds that"))))
+      (multiple-value-bind (model way places) (sampled-noise-model samples :pairs '((0 1)))
+        (expect-equal '(0 1) places)
+        (expect (< 1/20 way 1/5) (format nil "~F" way))
+        (expect (> (noise-model-excess model samples) 1) "the check finds that")))))
+
+(deftest the-search-for-shared-noise-leads-to-the-samples
+    (:suite measured-noise-checks
+     :claim "With errors that two qubits share 2 times in 5, beside damping, and only 100 drawn runs of each prepared state, the rates and angles that are found show a table that is nearer to that of the samples than the one without shared noise, by more than a third, for 3 seeds. The distance is worked out here")
+  (loop for seed in '(1000 2000 3000)
+        for samples = (drawn-noise-samples 2 (list '(:damp 0 9/25) (list (both-at-once 2/5 :x :x) 0 1)) 100 seed)
+        do (flet ((table (&rest places)
+                    (values (blackfire/noise::%places-table samples nil places))))
+             (let ((both (table 0 1))
+                   (first (table 0))
+                   (second (table 1)))
+               (flet ((far (numbers)
+                        (let ((off (blackfire/noise::%shared-fit numbers both first second)))
+                          (sqrt (loop for k below 256 sum (expt (scale-float (float (row-major-aref off k) 1d0) -48) 2))))))
+                 (let ((found (far (blackfire/noise::%shared-numbers-found both first second)))
+                       (none (far (make-list 18 :initial-element 0))))
+                   (expect (<= found (* 2/3 none)) (format nil "~F and ~F" found none))))))))
+
+(deftest strong-shared-noise-is-found-from-drawn-samples
+    (:suite measured-noise-checks
+     :claim "From 81 settings with 2,000 drawn runs of each prepared state, SAMPLED-NOISE-MODEL finds errors that two qubits share 1 time in 4, 3 in 10 and 2 in 5, beside damping, flips of one qubit and a turn that both share, to 1 part in 10. Its second value isn't far from what it is off by. With errors 1 time in 2 it refuses the samples: nothing is left of what a qubit has by itself")
+  (flet ((samples (parts seed)
+           (drawn-noise-samples 2 parts 2000 seed)))
+    (loop for (parts seed) in (list (list (list '(:damp 0 9/25) '(:damp 1 79/1600) (list (both-at-once 1/4 :x :x) 0 1)) 1000000)
+                                    (list (list '(:phase-flip 0 1/5) (list (both-at-once 3/10 :x :z) 0 1)) 2000000)
+                                    (list (list (list (turn-of-both 1/20 :z :y) 0 1) (list (both-at-once 2/5 :x :x) 0 1)) 3000000))
+          do (multiple-value-bind (model way) (sampled-noise-model (samples parts seed) :pairs '((0 1)))
+               (let ((gap (noise-map-distance (quantum-circuit-noise-map parts 2) (quantum-circuit-noise-map (noise-model-parts model 2) 2))))
+                 (expect (<= gap 1/10) (format nil "~F" gap))
+                 (expect (<= way 3/20) (format nil "~F" way)))))
+    (expect-signals operation-error (sampled-noise-model (samples (list (list (both-at-once 1/2 :x :x) 0 1)) 4000000) :pairs '((0 1))))))
 
 (deftest models-are-checked
     (:suite measured-noise-checks

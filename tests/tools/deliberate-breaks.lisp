@@ -1174,12 +1174,22 @@ them.")
          (around-break 'blackfire/noise::%part-table '(table place) '(blackfire/noise::%unit-table 4))
          '(shared-noise-is-found))
    (list "turns that two qubits share are not looked for"
-         (around-break 'blackfire/noise::%shared-numbers '(table)
-                       '(values (funcall original table) (make-list 9 :initial-element 0)))
+         (around-break 'blackfire/noise::%shared-step '(numbers off slopes damping)
+                       '(let ((new (funcall original numbers off slopes damping)))
+                          (and new (append (subseq new 0 9) (make-list 9 :initial-element 0)))))
          '(shared-noise-is-found))
-   (list "many errors that two qubits share are taken for few"
-         (around-break 'blackfire/noise::%natural-logarithm '(number) '(progn (funcall original number) (1- number)))
-         '(shared-noise-is-found))
+   (list "the search for shared noise takes steps that lead away"
+         (around-break 'blackfire/noise::%sum-of-squares '(table)
+                       '(progn (funcall original table) (decf (get 'steps 'left 0))))
+         '(the-search-for-shared-noise-leads-to-the-samples))
+   (list "it doesn't matter how little shared noise leaves of a qubit"
+         (around-break 'blackfire/noise::%shared-noise '(table spread singles single-spread pair samples)
+                       '(progn single-spread (funcall original table spread singles 0 pair samples)))
+         '(strong-shared-noise-is-found-from-drawn-samples))
+   (list "the search for shared noise ends after one step"
+         (around-break 'blackfire/noise::%shared-step '(numbers off slopes damping)
+                       '(and (every #'zerop numbers) (funcall original numbers off slopes damping)))
+         '(shared-noise-is-found strong-shared-noise-is-found-from-drawn-samples))
    (list "the check looks at neighbors alone"
          (around-break 'blackfire/noise::%sets-of '(qubits most)
                        '(remove-if (lambda (places) (> (- (first (last places)) (first places)) 1)) (funcall original qubits most)))

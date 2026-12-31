@@ -18,10 +18,10 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
   `system-noise`, which a class of your own can have a method for. `make-virtual-quantum-system` takes a model as `:noise`.
 - `quantum-circuit-steps`: a quantum circuit as steps of gates that share no qubit.
 - Noise from samples. `sampled-noise` finds that of 1 to 3 qubits, with a proved bound, and divides out errors of preparing and measuring.
-  `sampled-noise-model` finds that of a whole system, with noise that pairs share, and has no proved bound. `noise-model-excess` can refute a
+  `sampled-noise-model` finds that of a whole system, with noise that pairs share, says how far it is from the samples, and has no proved bound. `noise-model-excess` can refute a
   model. `system-settings` and `prepared-quantum-circuit` say what to run.
 - `quantum-register-sampling-bound` counts the use of noise that was found from samples.
-- A Hasse diagram, 36 tests and 35 deliberate breaks. Another system, `open-blackfire/test/cl-oqs`, compares noise maps with those of
+- A Hasse diagram, 38 tests and 37 deliberate breaks. Another system, `open-blackfire/test/cl-oqs`, compares noise maps with those of
   [CL-OQS](https://github.com/thephoeron/cl-oqs), and isn't part of the other tests.
 
 ### Changed
