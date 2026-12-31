@@ -17,6 +17,7 @@ is near enough. Then the register says how far off its probabilities can be.
 - [Angles](#angles)
 - [How far off a run can be](#how-far-off-a-run-can-be)
 - [Controls](#controls)
+- [Undoing and conjugating an operation](#undoing-and-conjugating-an-operation)
 - [Gates as objects](#gates-as-objects)
 - [What a gate does to events](#what-a-gate-does-to-events)
 - [Linear maps](#linear-maps)
@@ -246,7 +247,7 @@ do.
 
 ```lisp
 (gate-names)
-;; => (:ID :X :Y :Z :H :S :SDG :T :TDG :SQRT-X :PHASE :RX :RY :RZ :U3 :SWAP :SQRT-SWAP :ISING :CNOT :CZ :CH :BARENCO :TOFFOLI :FREDKIN :NAND :DEUTSCH)
+;; => (:ID :X :Y :Z :H :S :SDG :T :TDG :SQRT-X :PHASE :RX :RY :RZ :U3 :U-THETA :U2 :SWAP :SQRT-SWAP :ISING :CNOT :CZ :CH :BARENCO :TOFFOLI :FREDKIN :NAND :DEUTSCH)
 ```
 
 ## The gates
@@ -272,6 +273,11 @@ On one qubit:
 | `(:ry q A)` | [[cos(A/2), −sin(A/2)], [sin(A/2), cos(A/2)]] |
 | `(:rz q A)` | [[e^(−iA/2), 0], [0, e^(iA/2)]] |
 | `(:u3 q θ φ λ)` | [[cos(θ/2), −e^(iλ) sin(θ/2)], [e^(iφ) sin(θ/2), e^(i(φ+λ)) cos(θ/2)]] |
+| `(:u-theta q θ)` | [[cos θ, sin θ], [−sin θ, cos θ]], which is `(:ry q −2θ)` |
+| `(:u2 q φ θ ψ α)` | e^(iα) D(φ) [[cos θ, −sin θ], [sin θ, cos θ]] D(ψ), with D(A) = [[e^(−iA), 0], [0, e^(iA)]] |
+
+The last two are the gates `u-theta` and `u2` of L. Spector's
+[QGAME](https://github.com/thephoeron/qgame/blob/master/qgame.lisp).
 
 On two:
 
@@ -578,6 +584,32 @@ operation `:controlled` takes it.
 **And a whole turn is not nothing.** A turn by 2π about X, Y or Z is −1, which a control shows as a
 Z on itself. `(:controlled (0) (:rx 1 (:pi 7/3 1/1000)))` is the one by π/3 with that Z.
 
+## Undoing and conjugating an operation
+
+`(:adjoint operation)` undoes *operation*, its phase included. `(:conjugate operation)` is the gate whose matrix has the
+complex conjugate of each entry, in the same place. It is another gate unless the matrix is symmetric:
+
+```lisp
+(defun matrix-of (operation)
+  "The matrix of OPERATION, a gate on one qubit, or a positive multiple of it, as a term of its map."
+  (linear-map-terms (cdr (first (operation-maps operation 1)))))
+
+(matrix-of '(:y 0))               ; => (((0 . #2A((0 #C(0 -1)) (#C(0 1) 0)))))
+(matrix-of '(:adjoint (:y 0)))    ; => (((0 . #2A((0 #C(0 -1)) (#C(0 1) 0)))))
+(matrix-of '(:conjugate (:y 0)))  ; => (((0 . #2A((0 #C(0 1)) (#C(0 -1) 0)))))
+```
+
+The operation inside can have controls or be one of these itself, and they can stand inside controls. All of that gives the
+same: the controls inside or outside, and in any order. Noise can't be undone, and is refused.
+
+```lisp
+(run-circuit (make-register 1) '((:adjoint (:reset 0 1/2))))
+;; signals OPERATION-ERROR: The register refused (:ADJOINT (:RESET 0 1/2)): only a gate has an adjoint or a conjugate: what noise did to a state can't be undone
+```
+
+The gate inside is chosen when the register knows of all controls around it. That matters for a turn with a tolerance,
+which [can be another one](#controls) with a control, and is still undone exactly.
+
 ## Gates as objects
 
 An operation finds its gate by the name, and puts it on the qubits. The gate itself is an
@@ -591,7 +623,7 @@ noise. A gate is the quantum operation with one outcome, which is certain.
 ### `gate`
 
 The class of all gates, and of those that have none of the forms below: `:h`, `:sqrt-x`,
-`:rx`, `:ry`, `:u3`, `:sqrt-swap`, `:ising`, `:ch`, `:barenco` and `:deutsch`, for most angles.
+`:rx`, `:ry`, `:u3`, `:u-theta`, `:u2`, `:sqrt-swap`, `:ising`, `:ch`, `:barenco` and `:deutsch`, for most angles.
 
 ### `monomial-gate`
 
@@ -678,6 +710,11 @@ more. In `(:rx 0 0)`, only the name says which 0 is a qubit.
 The gate that undoes *gate*, its phase included. It has the class and the
 [error bound](#gate-error-bound-gate) of *gate*.
 
+### `gate-conjugate` *gate*
+
+The gate whose matrix has the complex conjugate of each entry of that of *gate*. It has the class and the error bound of
+*gate* too.
+
 ### `controlled-gate` *gate* `&optional` *controls*
 
 *gate* with *controls* controls, 1 by default, on the qubits before its own. It has the class
@@ -693,7 +730,7 @@ and the error bound of *gate*, and [needs a root](#controls) as `:controlled` do
 **Why the class stays.** The adjoint of a matrix has its entries in the mirrored places, and
 the adjoint of a permutation is its inverse. With controls the matrix has the block of the
 gate, scaled to be unitary, and 1 on the rest of the diagonal. So each form stays, and comes
-only from a gate that has it. Products stay in a class for the same reason, and can also fall
+only from a gate that has it. A conjugate has its entries where they were. Products stay in a class for the same reason, and can also fall
 into one under it: Y after Y is 1.
 
 ### Adding a gate
@@ -800,31 +837,12 @@ radians without a tolerance, a float in a matrix, a control on a gate with anoth
 
 ## The names of PROTOCOL-PHI
 
-[PROTOCOL-PHI](https://github.com/thephoeron/protocol-phi/) names its gates as generic
-functions. Its documentation gives their matrices, and these are the operations with those
-matrices. The methods themselves are milestone 7 of the roadmap.
+[PROTOCOL-PHI](https://github.com/thephoeron/protocol-phi/) names gates, measurements and functors as generic functions.
+A [virtual quantum system](system.md) is a register that has methods for them, and its page has [the table of
+the gates](system.md#the-gates).
 
-| PROTOCOL-PHI 2.0.0 | Operation |
-| --- | --- |
-| `id`, `pauli-x`, `qnot`, `pauli-y`, `pauli-z`, `hadamard` | `:id`, `:x`, `:x`, `:y`, `:z`, `:h` |
-| `square-root-of-not`, `pi/4`, `sdg` | `:sqrt-x`, `:s`, `:sdg` |
-| `pi/8`, `t-dagger` | `:t`, `:tdg` |
-| `rotation`, `u[1]` | `:phase` |
-| `r[x]`, `r[y]`, `r[z]` | `:rx`, `:ry`, `:rz` |
-| `u`, `u[3]` | `:u3` |
-| `u[2]` with φ and λ | `:u3` with `(:half-tangent 1)`, φ and λ |
-| `swap`, `sqrt-swap`, `ising` | `:swap`, `:sqrt-swap`, `:ising` |
-| `cnot`, `controlled-pauli-x`, `controlled-pauli-z` | `:cnot`, `:cnot`, `:cz` |
-| `controlled-hadamard` | `:ch` |
-| `controlled-pauli-y` | `(:controlled (a) (:y b))` |
-| `controlled-phase` | `(:controlled (a) (:phase b A))` |
-| `b[3]`, `d-theta` | `:barenco`, `:deutsch` |
-| `toffoli`, `fredkin`, `nand` | `:toffoli`, `:fredkin`, `:nand` |
-| `u-theta`, `u2`, `u[0]` | none: PROTOCOL-PHI does not define them |
-
-PROTOCOL-PHI does not say which qubit of `nand` holds the result, and here it is the third.
-OpenQASM defines `u[1]`, `u[2]` and `u[3]` with another phase, which only a control would
-show.
+One of its names, `quantum-operation`, is also one of this package, for another thing. The [quick
+start](system.md#quick-start) of that page shows the line that settles it.
 
 ## What it costs
 

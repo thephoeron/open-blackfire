@@ -12,19 +12,18 @@ Vendor-agnostic Quantum Computing framework for Common Lisp.
 
 ## Status
 
-Version 0.10.0 has the hyperlattice virtual quantum system but for its part in PROTOCOL-PHI:
+Version 0.11.0 has the hyperlattice virtual quantum system:
 [a register of qubits and its gates](#a-register-of-qubits), and [measurement and
 noise](#measurement-and-noise), in the package `blackfire/register`, and [states from
-samples](#states-from-samples) in `blackfire/samples`, with
+samples](#states-from-samples) in `blackfire/samples`, and [PROTOCOL-PHI on such a
+register](#the-virtual-quantum-system) in `blackfire/system`, with
 [examples of quantum states](./docs/states.md) and [a benchmark](#benchmarks). Version 0.1.0 was a clean slate, which removed everything
 version 0.0.1 held (see [CHANGELOG.md](./CHANGELOG.md)). The `blackfire` package
 itself exports nothing yet.
 
-What comes next, in the order of [ROADMAP.md](./ROADMAP.md) and with its numbers. The first six
+What comes next, in the order of [ROADMAP.md](./ROADMAP.md) and with its numbers. The first seven
 milestones are built.
 
-7. A specialization of [PROTOCOL-PHI][] on hyperlattice virtual quantum
-   systems.
 8. A small language for circuits, which runs on such a system and on any other that has methods
    for PROTOCOL-PHI. Its syntax is open.
 9. The `back-ends` module grows: the photonic back end becomes a full
@@ -56,7 +55,7 @@ rationals and √2:
 (probability *space* (projection-onto *space* '((1 0 0 1))))  ; => 1
 ```
 
-There are 26 gates on one to three qubits, and `(:controlled (0 1) (:y 2))` adds any
+There are 28 gates on one to three qubits, and `(:controlled (0 1) (:y 2))` adds any
 number of controls to one. A gate is an object, made from its matrix by `make-gate`, and one
 method on `find-gate` adds a gate of your own. A turn is exact when it is given by the tangent of half
 its angle, as in `(:rx 0 (:half-tangent 1/3))`, or is a multiple of π/4. After the gate T a probability
@@ -143,6 +142,36 @@ That is for about 6 qubits at most, since it takes 3ⁿ settings. Two things do 
 The samples can come from a register or from the photonic back end. [States from samples](./docs/samples.md) documents
 every name, with examples and the proofs.
 
+## The virtual quantum system
+
+The package `blackfire/system` has a register that programs for [PROTOCOL-PHI][] run on. A program is a function of
+the system, in the names of that generic interface, and the functors take a gate or a whole program:
+
+```lisp
+(defpackage #:my-programs
+  (:use #:cl #:protocol-phi #:blackfire/system))
+(in-package #:my-programs)
+
+(defun pair (system a b)
+  "Bring the qubits A and B, both 0, to a Bell state."
+  (h system a)
+  (cnot system a b))
+
+(defparameter *system* (make-virtual-quantum-system 3 :seed 42))
+(pair *system* 0 1)
+(measure *system* '(0 1))  ; => #*11, 1/2
+
+(defparameter *system* (make-virtual-quantum-system 3))
+(pair *system* 0 1)
+(funcall (adjoint #'pair) *system* 0 1)
+(measure *system* '(0 1))  ; => #*00, 1
+(function-circuit *system* (controlled #'pair) '(2) 0 1)
+;; => ((:CONTROLLED (2) (:H 0)) (:CONTROLLED (2) (:CNOT 0 1)))
+```
+
+`hermitian` makes any gate or program Hermitian with one more qubit, and `doubled` does it together with its complex conjugate
+on as many others. [The virtual quantum system](./docs/system.md) documents every name, with examples.
+
 ## The photonic back end
 
 The system `open-blackfire/back-ends/photonic` (package
@@ -182,15 +211,16 @@ The operations are `:id :x :y :z :h :s :sdg :t :tdg`, `(:rx q angle)`,
 Every sample keeps its raw detector pattern, bunched and invalid ones included, its
 decoded basis state (or NIL) and the device's sample record. By default each run gets a
 lossless simulated device; pass `:device` for any other cl-photonic device,
-such as the QuiX preset or a live driver. Gate-model control through
+such as the QuiX preset or a live driver. Gate-model control of it through
 PROTOCOL-PHI comes later.
 
 ## Installation
 
-Clone this repository, [HYPERLATTICES][] and [CL-ISAAC][] into
+Clone this repository, [HYPERLATTICES][], [CL-ISAAC][] and [PROTOCOL-PHI][] into
 `~/quicklisp/local-projects/`. HYPERLATTICES has to be version 2.4.0 or later and CL-ISAAC
 2.0.0 or later, and Quicklisp has older ones: its CL-ISAAC 1.0.8 signals an error on SBCL
-after 256 random numbers. The photonic back end also needs [cl-photonic][], which is not in Quicklisp yet: clone it
+after 256 random numbers. PROTOCOL-PHI has to be version 2.0.0 or later, and Quicklisp doesn't have it. It
+needs closer-mop, which Quicklisp fetches. The photonic back end also needs [cl-photonic][], which is not in Quicklisp yet: clone it
 there too. Then:
 
 ```lisp
@@ -266,7 +296,8 @@ distributions by binomial tails. Noise is compared with what it does to a densit
 matrix, by whole matrices and partial traces, and drawn runs with the mean by binomial
 tails too. The tests of the benchmark check its circuits, its noise, its charts and its pages, and
 judge no times. The claims about the example states are tested for drawn states too. The bounds on states from samples
-are compared with the trace distance from the true state, for drawn circuits with noise. A pass means the predictions
+are compared with the trace distance from the true state, for drawn circuits with noise. The gates and functors of
+PROTOCOL-PHI are compared with the matrices that define them, phase included, in any mix of up to three functors. A pass means the predictions
 survived the trials run: they are corroborated, not proven.
 
 These tools live in `tests/tools/`:
@@ -285,7 +316,7 @@ With LispWorks on Windows, `tests/tools/run-tests-lispworks.ps1` runs all
 three suites from the top of the checkout, the way CI runs them with the other
 Lisps. It starts `lw81.exe` from the `PATH` (`-Program` names another),
 which needs Quicklisp in `quicklisp\` under the folder that LispWorks'
-`user-homedir-pathname` names, with cl-falsify, cl-photonic, HYPERLATTICES and CL-ISAAC in
+`user-homedir-pathname` names, with cl-falsify, cl-photonic, HYPERLATTICES, CL-ISAAC and PROTOCOL-PHI in
 `quicklisp\local-projects\`:
 
 ```powershell

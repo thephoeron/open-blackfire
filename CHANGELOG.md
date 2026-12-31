@@ -4,6 +4,29 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.0] - 2026-12-31
+
+### Added
+
+- [The virtual quantum system](docs/system.md), in the new package `blackfire/system`: a register that programs for PROTOCOL-PHI
+  2.0.0 run on. `make-virtual-quantum-system` makes one from a number of qubits or from a register, and all that works
+  on a register works on it.
+- Methods for all 36 gates of PROTOCOL-PHI, so that its 26 other names work too, and for `measure` and
+  `non-demolition-measurement`. `u-theta` and `u2` are the gates of QGAME, and `u[0]` that of the header of OpenQASM 2.0.
+- Methods for the functors `adjoint`, `controlled`, `double-controlled` and `controlled-adjoint`, for any function of a system, with
+  controls one by one or as a list.
+- A method for `hermitian`, which makes a function Hermitian with one more qubit, as Harrow, Hassidim and Lloyd do with a
+  matrix, and one for `doubled`, which does a function together with its complex conjugate on as many other
+  qubits, as Coecke and Kissinger do with a box. PROTOCOL-PHI defines neither.
+- `function-circuit`: the operations that a function would do to a system, as a circuit.
+- The operations `(:adjoint OPERATION)` and `(:conjugate OPERATION)`, `gate-conjugate`, and the gates `:u-theta` and `:u2`.
+- A Hasse diagram of the class, 25 tests and 24 deliberate breaks.
+
+### Changed
+
+- `open-blackfire` depends on PROTOCOL-PHI 2.0.0 and closer-mop.
+- The refusal of an unknown gate names `:adjoint` and `:conjugate` beside `:controlled`.
+
 ## [0.10.0] - 2026-12-31
 
 ### Added

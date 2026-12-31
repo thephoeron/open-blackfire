@@ -20,8 +20,9 @@
 
 (setf (documentation (find-package '#:blackfire) t)
       "OPEN-BLACKFIRE, a vendor-agnostic quantum computing framework for
-Common Lisp.  It exports nothing yet: the register of its virtual quantum
-system is in BLACKFIRE/REGISTER, and each back end is in a package of its own.")
+Common Lisp.  It exports nothing yet: its virtual quantum system is in
+BLACKFIRE/SYSTEM, the register under it in BLACKFIRE/REGISTER, states from samples in
+BLACKFIRE/SAMPLES, and each back end in a package of its own.")
 
 (defpackage #:blackfire/register
   (:use #:cl)

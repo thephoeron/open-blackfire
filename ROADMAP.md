@@ -1,6 +1,6 @@
 # OPEN-BLACKFIRE Roadmap
 
-What comes next, in order. The first six milestones build the hyperlattice
+What comes next, in order. The first seven milestones build the hyperlattice
 virtual quantum system, with quantum gates and worked examples of quantum
 states, on the projection hyperlattices of [HYPERLATTICES][]. Nothing here
 is a promise of a release date.
@@ -20,8 +20,8 @@ is a promise of a release date.
 maps of HYPERLATTICES: see [The register and its gates](docs/register.md) and [Measurement
 and noise](docs/noise.md). Milestone 4 is built too: T and controlled Hadamard in version 0.8.0, and
 turns by any angle in 0.9.0. Milestone 5 is built in version 0.9.1: see [Examples of quantum
-states](docs/states.md). Milestone 6 is built in version 0.10.0: see [States from samples](docs/samples.md). Milestones
-7 to 9 need plans of their own.
+states](docs/states.md). Milestone 6 is built in version 0.10.0: see [States from samples](docs/samples.md). Milestone 7
+is built in version 0.11.0: see [The virtual quantum system](docs/system.md). Milestones 8 and 9 need plans of their own.
 
 **Speed.** Since 0.5.0 [benchmarks/comparison.md](benchmarks/comparison.md) has the times of
 the register beside published times of other simulators, and those of each later version are
@@ -120,7 +120,8 @@ tests here load HYPERLATTICES. Steps 1 to 10 are done.
 9. **OPEN-BLACKFIRE, examples of quantum states**, milestone 5. It adds no names, so it is a patch
    release.
 10. **OPEN-BLACKFIRE, states from samples**, milestone 6, on HYPERLATTICES 2.4.0 as it is.
-11. The rest, in order.
+11. **OPEN-BLACKFIRE, PROTOCOL-PHI**, milestone 7, on PROTOCOL-PHI 2.0.0 as it is.
+12. The rest, in order.
 
 ## How a gate acts
 
@@ -188,7 +189,8 @@ of two rational squares, no multiple of it is unitary with such entries (G).
 | `rotation`, `r[x]`, `r[y]`, `r[z]`, `u[1]`, `controlled-phase`, `ising`, for an angle A | exactly when tan(A/2) is rational or A is a half turn |
 | `u`, `u[2]`, `u[3]`, `d-theta`, `b[3]` | when that holds for each angle |
 | `pi/8` (T), `t-dagger`, `controlled-hadamard` | no; with one more qubit, yes (milestone 4) |
-| `u-theta`, `u2`, `u[0]` | PROTOCOL-PHI does not define them |
+| `u-theta`, `u2` | when that holds for each angle; the definitions are those of QGAME |
+| `u[0]` | yes; the definition is that of the header of OpenQASM 2.0 |
 
 **Universal computation is in the exact part.** The circuits over X, CNOT,
 Toffoli, S and e^(iπ/4)H, with one spare qubit, are exactly the unitary matrices
@@ -568,27 +570,20 @@ return here. It can't work for every state: the parts of a GHZ state are the sam
 
 ## 7. PROTOCOL-PHI on the virtual quantum system
 
-A subclass of `phi:quantum-system` that holds a register, with methods on the
-main names of the gates in the table above, `measure`,
-`non-demolition-measurement` and the functors `adjoint`, `controlled`,
-`double-controlled` and `controlled-adjoint`. Known already:
+*Built in version 0.11.0.* The package `blackfire/system` has the class `virtual-quantum-system`, which is a register and a
+`phi:quantum-system` at once. PROTOCOL-PHI 2.0.0 has 71 generic functions, and 70 of them have a method for it: the 36
+gates and the 26 other names, `measure`, `non-demolition-measurement`, and the functors `adjoint`,
+`controlled`, `double-controlled`, `controlled-adjoint`, `hermitian` and `doubled`. See [The virtual quantum
+system](docs/system.md).
 
-- PROTOCOL-PHI 2.0.0 exports 79 symbols. One of them, `quantum-operation`, is also a name of
-  `blackfire/register`, for another thing: there it is an operator with its arguments, and here
-  what can happen to some qubits. A package that uses both gets a conflict. None is among the 229
-  symbols of HYPERLATTICES 2.4.0 or the 20 of `blackfire/samples`.
-- The classes of PROTOCOL-PHI have the metaclass `blackfire-class`, and those of
-  HYPERLATTICES have `standard-class` (V). `blackfire-class` accepts a superclass of either kind.
-- PROTOCOL-PHI leaves open what `measure` returns, and its docstring calls it a
-  Bell measurement. Here it is to be the measurement of milestone 3, with the
-  outcome as its value.
-- PROTOCOL-PHI does not say what `u-theta`, `u2` and `u[0]` do, but sources with the same names and
-  arguments do. L. Spector's [QGAME](https://github.com/thephoeron/qgame) has `u-theta` and `u2`, and the
-  header of OpenQASM 2.0, [qelib1.inc](https://github.com/Qiskit/qiskit/blob/main/qiskit/qasm/libs/qelib1.inc),
-  has `u0(gamma)`, an identity that ignores its angle.
-- `hermitian`, `doubled` and `quantum-chaotic` have no definition to implement.
+- **A functor takes any function of a system,** not only a gate. The function is called once to write its operations down, and the
+  functor changes those. So `(adjoint #'program)` undoes a whole program.
+- **`u-theta`, `u2` and `u[0]`** have the definitions of sources with the same names and arguments, QGAME and the header of OpenQASM 2.0,
+  since PROTOCOL-PHI doesn't define them.
+- **`hermitian` and `doubled`** are readings of names that PROTOCOL-PHI doesn't define either, each with its source in the literature.
 
-The plan is being written.
+*Left:* `quantum-chaotic` has no method. It needs a definition first, and a plan of its own. A change to
+PROTOCOL-PHI's documentation, to say what is read into it here, is for its own repository.
 
 ## 8. A language for circuits
 
