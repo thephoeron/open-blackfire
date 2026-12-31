@@ -12,11 +12,11 @@ Vendor-agnostic Quantum Computing framework for Common Lisp.
 
 ## Status
 
-Version 0.11.0 has the hyperlattice virtual quantum system:
+Version 0.12.0 has the hyperlattice virtual quantum system:
 [a quantum register and its gates](#a-quantum-register), and [measurement and
 noise](#measurement-and-noise), in the package `blackfire/quantum-register`, and [states from
 samples](#states-from-samples) in `blackfire/samples`, and [PROTOCOL-PHI on such a
-quantum register](#the-virtual-quantum-system) in `blackfire/system`, with
+quantum register](#the-virtual-quantum-system) in `blackfire/system`, and [measured noise](#measured-noise) in `blackfire/noise`, with
 [examples of quantum states](./docs/states.md) and [a benchmark](#benchmarks). Version 0.1.0 was a clean slate, which removed everything
 version 0.0.1 held (see [CHANGELOG.md](./CHANGELOG.md)). The `blackfire` package
 itself exports nothing yet.
@@ -174,6 +174,23 @@ gate or a whole program:
 `hermitian` makes any gate or program Hermitian with one more qubit, and `doubled` does it together with its complex conjugate
 on as many others. [The virtual quantum system](./docs/system.md) documents every name, with examples.
 
+## Measured noise
+
+The functor `quantum-chaotic` returns a function with the noise of its system in it. By itself, a gate gets noise on its own qubits.
+With the class of the system as a signature, all qubits have noise after each step, those that wait included:
+
+```lisp
+(use-package '#:blackfire/noise)
+
+(defparameter *system* (make-virtual-quantum-system 3 :noise (make-noise-model :each '(:damp 9/25))))
+(length (function-quantum-circuit *system* (quantum-chaotic #'pair) 0 1))                          ; => 5
+(length (function-quantum-circuit *system* (quantum-chaotic #'pair 'virtual-quantum-system) 0 1))  ; => 8
+```
+
+A model of the noise is made by name, or from samples of a machine: on up to 3 qubits with a proved bound, and on a whole system
+with none, but with a check that can refute it. The evidence so far is from simulated samples. [Measured noise](./docs/measured-noise.md) documents every name, with
+examples and the proofs.
+
 ## The photonic back end
 
 The system `open-blackfire/back-ends/photonic` (package
@@ -300,7 +317,8 @@ matrix, by whole matrices and partial traces, and drawn runs with the mean by bi
 tails too. The tests of the benchmark check its quantum circuits, its noise, its charts and its pages, and
 judge no times. The claims about the example states are tested for drawn states too. The bounds on states from samples
 are compared with the trace distance from the true state, for drawn quantum circuits with noise. The gates and functors
-of PROTOCOL-PHI are compared with the matrices that define them, phase included, in any mix of up to three functors. A
+of PROTOCOL-PHI are compared with the matrices that define them, phase included, in any mix of up to three functors. Noise from samples
+is compared with the noise that the samples came from, by matrices worked out in the test file. A
 pass means the predictions survived the trials run: they are corroborated, not proven.
 
 These tools live in `tests/tools/`:
@@ -372,7 +390,7 @@ the tests with it on Windows, by hand.
 ## About this release
 
 Versions 0.8.0, with the gate T, 0.9.0, with turns by any angle, 0.9.1, with the example states, 0.10.0, with
-states from samples, and 0.11.0, with programs for PROTOCOL-PHI, were prepared by Claude (Anthropic), orchestrated by "the Phoeron" Colin J.E. Lupton, who wrote OPEN-BLACKFIRE and
+states from samples, 0.11.0, with programs for PROTOCOL-PHI, and 0.12.0, with measured noise, were prepared by Claude (Anthropic), orchestrated by "the Phoeron" Colin J.E. Lupton, who wrote OPEN-BLACKFIRE and
 maintains it.
 
 ## License

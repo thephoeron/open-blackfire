@@ -8,7 +8,8 @@
 ;;;; BLACKFIRE/QUANTUM-REGISTER is the first part of the hyperlattice virtual quantum
 ;;;; system: a quantum register of qubits with its exact gates, measurement and noise.
 ;;;; BLACKFIRE/SAMPLES is the second: states from samples.  BLACKFIRE/SYSTEM is the third: a quantum
-;;;; register that also answers to the generic interface of PROTOCOL-PHI.
+;;;; register that also answers to the generic interface of PROTOCOL-PHI. BLACKFIRE/NOISE, the noise of
+;;;; such a system, by name or from samples, has a package file of its own, as BLACKFIRE/SYSTEM has.
 ;;;;
 ;;;; The docstrings come from SETF DOCUMENTATION rather than DEFPACKAGE's
 ;;;; :DOCUMENTATION option, which ABCL 1.9.2 drops.
@@ -22,7 +23,7 @@
       "OPEN-BLACKFIRE, a vendor-agnostic quantum computing framework for
 Common Lisp.  It exports nothing yet: its virtual quantum system is in
 BLACKFIRE/SYSTEM, the quantum register under it in BLACKFIRE/QUANTUM-REGISTER, states from samples
-in BLACKFIRE/SAMPLES, and each back end in a package of its own.")
+in BLACKFIRE/SAMPLES, noise from samples in BLACKFIRE/NOISE, and each back end in a package of its own.")
 
 (defpackage #:blackfire/quantum-register
   (:use #:cl)

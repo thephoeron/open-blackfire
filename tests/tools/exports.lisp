@@ -4,7 +4,7 @@
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
 ;;;; Checks that docs/quantum-register.md and docs/noise.md document BLACKFIRE/QUANTUM-REGISTER, and
-;;;; docs/samples.md BLACKFIRE/SAMPLES, and docs/system.md BLACKFIRE/SYSTEM: that every
+;;;; docs/samples.md BLACKFIRE/SAMPLES, docs/system.md BLACKFIRE/SYSTEM, and docs/measured-noise.md BLACKFIRE/NOISE: that every
 ;;;; exported symbol has a heading there, in backquotes, and that every gate is
 ;;;; in the tables.  Prints each one that is missing, and exits 1 if any is.
 ;;;; From the repository root:
@@ -19,8 +19,8 @@
 (in-package #:open-blackfire/exports)
 
 (defun lines-starting-with (prefix)
-  "The lines of docs/quantum-register.md, docs/noise.md, docs/samples.md and docs/system.md that start with PREFIX."
-  (loop for page in '("docs/quantum-register.md" "docs/noise.md" "docs/samples.md" "docs/system.md")
+  "The lines of the pages in docs/ on the packages that start with PREFIX."
+  (loop for page in '("docs/quantum-register.md" "docs/noise.md" "docs/samples.md" "docs/system.md" "docs/measured-noise.md")
         append (with-open-file (in (merge-pathnames page (uiop:getcwd)) :external-format :utf-8)
                  (loop for line = (read-line in nil)
                        while line
@@ -41,7 +41,7 @@
     (sort names #'string<)))
 
 (let* ((names (append (external-names "BLACKFIRE/QUANTUM-REGISTER") (external-names "BLACKFIRE/SAMPLES")
-                      (external-names "BLACKFIRE/SYSTEM")))
+                      (external-names "BLACKFIRE/SYSTEM") (external-names "BLACKFIRE/NOISE")))
        (gates (loop for name in (append (blackfire/quantum-register:gate-names)
                                         (blackfire/quantum-register:noise-names))
                     collect (format nil "`(~(~S~) " name)))

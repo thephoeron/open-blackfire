@@ -151,6 +151,13 @@ two nodes side by side, and MARGIN the space that the notes get at the right."
                    path :note #'string-downcase :spacing 190 :margin 100)
   (format t "~&wrote ~A~%" path))
 
+(let ((classes (make-poset '(blackfire/noise:noise-map gate quantum-operation) (lambda (a b) (and (subtypep a b) t))))
+      (path (merge-pathnames "docs/assets/images/hasse/noise.svg" (uiop:getcwd))))
+  (write-hasse-svg classes (constantly "")
+                   "Hasse diagram of three classes: NOISE-MAP and GATE are both under QUANTUM-OPERATION"
+                   path :note #'string-downcase :spacing 150 :margin 60)
+  (format t "~&wrote ~A~%" path))
+
 ;;; The example states of docs/states.md
 
 (defun event-index (qubits rays planes)
