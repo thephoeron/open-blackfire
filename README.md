@@ -133,9 +133,15 @@ that the bound is wrong:
 (register-sampling-bound *sampled*)  ; => 9929/62500, 1/1000
 ```
 
-That is for about 6 qubits at most, since it takes 3ⁿ settings. A state that is known already can be confirmed by far
-fewer: for a GHZ state of 64 qubits two settings are enough. The samples can come from a register or from the
-photonic back end. [States from samples](./docs/samples.md) documents every name, with examples and the proofs.
+That is for about 6 qubits at most, since it takes 3ⁿ settings. Two things do with far fewer:
+
+- **A state that is known already** is confirmed instead: a GHZ state of 64 qubits by two settings, and the state of a
+  shallow circuit with T gates and turns by the settings that `confirming-axes` gives.
+- **Groups of qubits** are estimated one by one, and nine settings do for any number of pairs. The groups come from a
+  circuit, or are guessed from samples and then proved with others.
+
+The samples can come from a register or from the photonic back end. [States from samples](./docs/samples.md) documents
+every name, with examples and the proofs.
 
 ## The photonic back end
 

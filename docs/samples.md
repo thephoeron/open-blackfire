@@ -9,8 +9,12 @@ bound on how far off it can be:
 - **[Estimate the state](#estimate-a-state)** when nothing is known about it. It takes samples along all
   3ⁿ settings of the axes x, y and z, so it is for about 6 qubits at most.
 - **[Confirm the state](#confirm-a-state)** when a register has the one that the samples should come
-  from. For a GHZ or a cluster state two settings are enough, for any number of qubits. Most states with
-  T gates or turns have no such confirmation.
+  from. For a GHZ or a cluster state two settings are enough, for any number of qubits. With T gates or
+  turns it takes the circuit too, and that has to be a shallow one.
+
+**How the qubits are entangled makes both cheaper.** Qubits that are entangled in small
+[groups](#groups-of-qubits) are estimated group by group, on many more than 6 qubits. When nobody knows the
+groups, samples can [suggest them](#find-the-layout-from-samples), and other samples can prove them.
 
 Samples along some of the settings leave a *set* of states, and
 [`agrees-p`](#agrees-p-state-samples-chance) says whether a state is in it.
@@ -20,6 +24,8 @@ Samples along some of the settings leave a *set* of states, and
 - [What samples leave open](#what-samples-leave-open)
 - [Estimate a state](#estimate-a-state)
 - [Confirm a state](#confirm-a-state)
+- [Groups of qubits](#groups-of-qubits)
+- [Find the layout from samples](#find-the-layout-from-samples)
 - [Samples of the photonic back end](#samples-of-the-photonic-back-end)
 - [Why the bounds hold](#why-the-bounds-hold)
 - [Experiments](#experiments)
@@ -187,12 +193,13 @@ have √2 in it. The test looks at all entries of the density matrix, so it take
 
 ## Estimate a state
 
-### `sampled-register` *samples* `&key` *chance seed*
+### `sampled-register` *samples* `&key` *chance seed groups apart*
 
 A new register in the state that *samples* are nearest to. Its bound,
 [`register-sampling-bound`](register.md#register-sampling-bound-register), is wrong with the *chance* at
 most, 1/1000 without it. The *seed* is that of
-[`make-register`](register.md#make-register-qubits-key-seed-order-encoding).
+[`make-register`](register.md#make-register-qubits-key-seed-order-encoding). With *groups*, it estimates
+[groups of qubits](#groups-of-qubits) one by one.
 
 The matrix with exactly the means that were seen is seldom a state, because it has negative eigenvalues.
 The register gets the state nearest to it in the squares of the entries, or that without its smallest
@@ -239,7 +246,7 @@ The error of `sampled-register` when a setting is missing. It is an `operation-e
 
 ## Confirm a state
 
-### `confirm-register` *register contexts* `&key` *chance*
+### `confirm-register` *register contexts* `&key` *chance circuit*
 
 A bound on the trace distance between the state of *register* and the one that *contexts*, a list of
 contexts or a `state-samples`, come from. It is wrong with the *chance* at most, 1/1000 without it. The
@@ -295,7 +302,7 @@ one qubit of which was depolarized with the chance 1/10:
 X and Z commute, and so the probability of B is at least the sum of theirs, less 1.
 
 **Where it stops.** When the settings don't show enough, it returns NIL and the reason. That is so for
-most states with T gates or turns, whatever the settings, and for every mixed state:
+every mixed state, and without its circuit for most states with T gates or turns, whatever the settings:
 
 ```lisp
 (confirm-register (run-circuit (make-register 1) '((:h 0) (:t 0)))
@@ -310,6 +317,185 @@ confirmed to 0.13 with 2,000 of the 9,000 samples that give the estimate a bound
 (confirm-register (run-circuit (make-register 2) *bell*)
                   (samples-of 2 *bell* (along 2 :x :z) 1000))  ; => 61531/500000, 3029/200000
 ```
+
+**With a circuit** of gates that takes a new register to the state, `confirm-register` can go by what the
+circuit does to each qubit, and then T gates and turns by any angle are no harder than others. It takes
+samples along the settings of `confirming-axes`.
+
+### `confirming-axes` *circuit qubits*
+
+Settings for `confirm-register` with this circuit on so many qubits: a list of lists of axes.
+
+```lisp
+(defun shallow (qubits)
+  "A turn, a T gate and H on each of QUBITS qubits, and CZ along a line."
+  (append (loop for q below qubits
+                append (list (list :ry q '(:half-tangent 1/3)) (list :t q) (list :h q)))
+          (loop for q below (1- qubits) collect (list :cz q (1+ q)))))
+
+(confirming-axes (shallow 3) 3)                ; => ((:Z :X :Z) (:Z :Y :Z) (:X :Z :X) (:Y :Z :Y))
+(length (confirming-axes (shallow 100) 100))   ; => 4
+
+(defparameter *shallow* (run-circuit (make-register 16) (shallow 16)))
+(defparameter *few* (samples-of 16 (shallow 16) (confirming-axes (shallow 16) 16) 10000))
+
+(confirm-register *shallow* *few*)
+;; => NIL, "The settings show 0 of the 16 certain products of Pauli matrices that it takes."
+(confirm-register *shallow* *few* :circuit (shallow 16))  ; => 49313/250000, 38909/1000000
+```
+
+So 16 qubits after T gates and turns are at most 0.2 off, from 40,000 samples. With the samples of any
+other state the bound is still right. With 1/1000 of noise on each qubit it is 0.26:
+
+```lisp
+(confirm-register *shallow*
+                  (noisy-samples 16 (shallow 16) 1/1000 (confirming-axes (shallow 16) 16) 10000)
+                  :circuit (shallow 16))  ; => 12947/50000, 1341/20000
+```
+
+It signals an [`operation-error`](register.md#operation-error) when the circuit makes another state than
+that of the register, or has noise or measurements in it.
+
+**It takes more samples than parities do.** Nothing is certain about a single sample here, so the bound
+comes from means, and for a given bound the samples grow with the number of qubits. When both ways work,
+leave out the circuit.
+
+**It is for shallow circuits.** Each layer of gates can make the matrices larger. After two layers of T
+gates and CZ on a line of 8 qubits it takes 13 settings in place of 2. `confirming-axes` refuses a
+circuit that needs more than 20,000 products of Pauli matrices.
+
+## Groups of qubits
+
+Many circuits entangle qubits in small groups. A state on two groups that are independent is a product,
+and each factor can be found from the samples of its own qubits. Nine settings are then enough for any
+number of pairs, since all pairs are measured at the same time.
+
+### `circuit-groups` *circuit qubits*
+
+The groups that no operation of *circuit* joins, on so many qubits.
+
+```lisp
+(defun turned-pairs (qubits)
+  "A state with T for each two of QUBITS qubits, an even number."
+  (loop for q below qubits by 2
+        append (list (list :ry q '(:half-tangent 1/2)) (list :cnot q (1+ q)) (list :t (1+ q)))))
+
+(defparameter *pairs* (circuit-groups (turned-pairs 12) 12))
+
+*pairs*  ; => ((0 1) (2 3) (4 5) (6 7) (8 9) (10 11))
+```
+
+The groups of a circuit are what it says. A device can do more than that, such as disturb the neighbors
+of the qubits that a gate is on.
+
+### `sampled-register` *samples* `:groups` *groups* `:apart` *apart*
+
+A register in the product of the states of *groups*, a list of lists in which each qubit is once. Each
+group needs all settings of its own qubits. The qubits of the register are in the
+[order](register.md#make-register-qubits-key-seed-order-encoding) of the groups.
+
+```lisp
+(defparameter *nine*
+  (samples-of 12 (turned-pairs 12)
+              (loop for axes in (all-axes 2) collect (loop repeat 6 append axes))
+              10000))
+
+(register-sampling-bound (sampled-register *nine* :groups *pairs* :apart t))  ; => 179771/500000, 1/1000
+(register-sampling-bound (sampled-register *nine* :groups *pairs*))           ; => 599619/1000000, 1/1000
+```
+
+- **With** `:apart t` you say that the groups are independent, and the bound rests on that. It is the sum
+  of the bounds of the groups.
+- **Without it nothing is assumed.** The bound is the root of that sum. It is good when each group is
+  nearly in a pure state, because nothing else can be entangled with it then. When the groups cut an
+  entangled pair, the bound is 1:
+
+```lisp
+(register-sampling-bound
+ (sampled-register (samples-of 2 *bell* (all-axes 2) 10000) :groups '((0) (1))))  ; => 1, 1/1000
+```
+
+A GHZ state has no groups, and so no estimate of this kind, on more than about 6 qubits. The product is
+kept to 1,024 vectors, so of many mixed groups only the largest parts are kept, and the bound says what
+that costs. For 12 mixed qubits it is 1, even when they are independent.
+
+### `part-samples` *samples qubits*
+
+The samples of the qubits in the list *qubits*, in that order, with all others left out.
+
+```lisp
+(part-samples *nine* '(3 2))  ; => #<STATE-SAMPLES of 2 qubits, 90000 along 9 settings>
+```
+
+## Find the layout from samples
+
+When the circuit is unknown, samples show which qubits depend on each other. **What the two functions
+here return is a guess.** They can miss a link that is weak, or one that settings don't show. Four qubits
+can also depend on each other when no three of them do, and then they look independent. No bound of this
+page rests on a guess: a wrong one makes the bound of `sampled-register` large, as long as `:apart` is
+left out.
+
+### `sampled-groups` *samples* `&key` *chance*
+
+The groups of qubits that seem to be independent. Two qubits are joined when the means of products of two
+or three bits differ more from what smaller products explain than chance would, with about the *chance*,
+1/1000 without it, that any are joined that are independent.
+
+Take a hidden line of four qubits, 0, 3, 1 and 5, and a pair, 2 and 4, and few samples along each of many
+mixed settings:
+
+```lisp
+(defparameter *hidden*
+  '((:h 0) (:h 3) (:h 1) (:h 5) (:cz 0 3) (:cz 3 1) (:cz 1 5)
+    (:h 2) (:cnot 2 4) (:t 4)))
+
+(defun mixed-axes (qubits number)
+  "NUMBER settings of QUBITS qubits that look drawn, the same ones each time."
+  (loop with x = 1
+        repeat number
+        collect (loop repeat qubits
+                      do (setf x (mod (* 48271 x) 2147483647))
+                      collect (nth (mod (floor x 1000) 3) '(:x :y :z)))))
+
+(defparameter *guess* (samples-of 6 *hidden* (mixed-axes 6 300) 50))
+
+(sampled-groups *guess*)  ; => ((0 1 3 5) (2 4))
+```
+
+**Prove them with other samples.** Those that suggested the groups were not drawn for these groups, and
+the bound wouldn't hold for them. 81 settings show all of both groups, where all six qubits would take 729:
+
+```lisp
+(defparameter *others*
+  (samples-of 6 *hidden* (loop for (a b c d) in (all-axes 4) collect (list a b a c b d)) 1000))
+
+(register-sampling-bound
+ (sampled-register *others* :groups '((0 1 3 5) (2 4))))  ; => 518467/1000000, 1/1000
+```
+
+This holds whatever made the samples.
+
+### `sampled-order` *samples*
+
+An order of the qubits, in which those that depend on each other are near. It is for the `:order` of
+[`make-register`](register.md#make-register-qubits-key-seed-order-encoding), where a good order makes the
+hyperlattice smaller. When the circuit is known,
+[`suggest-order`](register.md#suggest-order-circuit-qubits) is the better source.
+
+```lisp
+(sampled-order *guess*)  ; => (0 3 1 5 4 2)
+
+(loop for order in (list '(0 1 2 3 4 5) (sampled-order *guess*))
+      collect (schmidt-ranks (register-hyperlattice
+                              (run-circuit (make-register 6 :order order) *hidden*))))
+;; => ((2 4 8 4 2) (2 2 2 1 2))
+```
+
+It is an *embedding*: the dependences are the weights of a graph, and the qubits get places on a line, by
+the second eigenvector of the Laplacian of the graph, so that heavy links are short. Then single qubits
+are moved as long as that makes the links shorter. Pairs alone don't do, since in a cluster state nearly
+all pairs look independent. So any three qubits should be measured along all 27 choices of their axes. A
+few hundred mixed settings have nearly all of these.
 
 ## Samples of the photonic back end
 
@@ -377,6 +563,29 @@ binomial tail is a rational that is rounded up.
 of a failure, each bounded by the exact binomial tail. For a pure state |*t*⟩ the trace distance from R
 is at most √(1 − ⟨*t*|R|*t*⟩) = √*m*. ∎
 
+**The confirmation by a circuit.** Let U be the circuit, and A(*q*) = U Z(*q*) U* for each qubit *q*.
+
+6. The state is missed with a chance *m* that is at most the sum of (1 − ⟨A(*q*)⟩)/2 over all qubits.
+   *Why:* the A(*q*) commute, since the Z(*q*) do, and U|0…0⟩ is the only state in which all are 1. The
+   chance that a certain one isn't 1 is (1 − ⟨A(*q*)⟩)/2. ∎ This is from Hangleiter and others.
+7. The sum of the A(*q*) is a sum of products of Pauli matrices, and each product is taken from all
+   settings that show it. That gives each sample a value *x*, and an estimate that is the sum over the
+   settings of the mean of *x*. Let *V* be the sum of the variances of these means, each found from the
+   *N* samples of its setting, and *B* the most that one sample can move the estimate by. With λ = ln(2/δ)
+   the true sum is less than the estimate by at most √(2λ*V*) + λ*B*(1/3 + 2√(*N*/(*N* − 1))), for the
+   smallest *N*, but with the chance δ. *Why:* Bennett's inequality gives √(2λ*W*) + λ*B*/3 for the true
+   variance *W*, with the chance δ/2. *V*/*B*² is a sum over the settings of self-bounding functions, each
+   times 1 at most, and so it is one, and theorem 7 of Maurer and Pontil gives √*W* ≤ √*V* + *B*√(2λ*N*/(*N*
+   − 1)), with the other δ/2. ∎ Their theorem 4 is the case of one setting.
+
+**Groups.** Let *Tᵢ* be the bound for the state *Sᵢ* of group *i*, each with its share of the chance.
+
+8. When the groups are independent, the product is at most Σ *Tᵢ* off. *Why:* replace one factor after
+   another. ∎
+9. When every *Sᵢ* is pure, the product is at most √(Σ *Tᵢ*) off, whatever the groups have to do with each
+   other. *Why:* group *i* is found outside *Sᵢ* with the chance *Tᵢ* at most. These events commute, and
+   their meet is the product, as in the confirmation. ∎ So without `:apart` every *Sᵢ* is chosen pure.
+
 **Afterwards.** Gates, noise and measurements never make a trace distance larger, so the bound stays as
 it is while a circuit runs. After a result that had the probability *p*, the state that belongs to it
 can be off by twice the bound over *p*.
@@ -390,6 +599,9 @@ can be off by twice the bound over *p*.
   states.
 - Estimate the state of 3|00⟩ + |11⟩, which `confirm-register` refuses, and see how many samples a bound
   of 1/10 takes.
+- Give `sampled-groups` the samples of the GHZ state on 4 qubits, and then those of the even mixture of all
+  bits with an even number of ones, which `(:h q)` and `(:phase-flip q 1/2)` on three qubits and three
+  CNOT to the fourth make. Which one looks like four single qubits, and why?
 - Let the noise be the same on all runs, such as a small turn `(:rz 0 (:half-tangent 1/20))`, and
   confirm the state without it. The bound still holds, since the samples need not come from a noise that
   is known.
@@ -411,4 +623,12 @@ These were read as arXiv texts, and not compared with a published version.
   qubits.
 - J. Haah and others, *IEEE Trans. Inf. Theory* 63 (2017) 5628, [arXiv
   1508.01797](https://arxiv.org/abs/1508.01797), equation 1: the distance from a pure state.
+- D. Hangleiter, M. Kliesch, M. Schwarz and J. Eisert, *Quantum Sci. Technol.* 2 (2017) 015004, [arXiv
+  1602.00703](https://arxiv.org/abs/1602.00703), version 4, which corrects two equations: step 6, for the
+  output of a circuit.
+- A. Maurer and M. Pontil, [arXiv 0907.3740](https://arxiv.org/abs/0907.3740): step 7, theorems 3, 7 and
+  10.
+- J. Cotler and F. Wilczek, *Phys. Rev. Lett.* 124 (2020) 100401, [arXiv
+  1908.02754](https://arxiv.org/abs/1908.02754): the states of all small groups of qubits from few
+  settings. Only the abstract was read.
 - C. McDiarmid, "On the method of bounded differences" (1989), as Yu cites it. Not read.

@@ -498,7 +498,7 @@ go on after something rare, or that count only runs with a rare result.
 ### `register-sampling-bound` *register*
 
 How far off the state can be that a register began with, because it was
-[found from samples](samples.md#sampled-register-samples-key-chance-seed), and as the second value the chance that this
+[found from samples](samples.md#sampled-register-samples-key-chance-seed-groups-apart), and as the second value the chance that this
 is wrong. Both are 0 for a register that `make-register` made. Operations leave them as they are, for the same reason.
 
 ```lisp

@@ -13,7 +13,7 @@ version 0.10.0.
 | --- | --- | --- |
 | [The register and its gates](register.md) | `blackfire/register` | A register of qubits on a projection hyperlattice, the gates, exact or as near as you ask for, as objects with their classes, how far off a run can be, circuits, the order of the qubits, and what they cost. |
 | [Measurement and noise](noise.md) | `blackfire/register` | Operations with several outcomes: measuring qubits, flips, dephasing, depolarizing, damping, resets and loss with exact chances, the set of outcomes, their mean, and runs from a seed. |
-| [States from samples](samples.md) | `blackfire/samples` | From counts to states: groups of samples from a register or a back end, the states that agree with them, a register in the nearest state with a proved bound on its error, and few samples that confirm a state that is known. |
+| [States from samples](samples.md) | `blackfire/samples` | From counts to states: groups of samples from a register or a back end, the states that agree with them, a register in the nearest state with a proved bound on its error, for groups of qubits too, few samples that confirm a state or a circuit that is known, and guesses at how the qubits are entangled. |
 | [Examples of quantum states](states.md) | `blackfire/register` | 19 states, pure and mixed, each made by a circuit, and which representation suits each: a hyperlattice, a vector, a density matrix, a Bloch vector, a Wigner function, a stabilizer tableau or a decision diagram. |
 | [Benchmarks](benchmarks.md), and [the same with a value for every mark](benchmarks-interactive.html) | `blackfire/benchmarks` | Charts of the times of each version beside published times of other simulators: progress, growth, strengths and weaknesses, and where the time goes. |
 

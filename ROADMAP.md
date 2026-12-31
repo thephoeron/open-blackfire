@@ -554,7 +554,17 @@ be confirmed by far fewer samples.
 - **Some settings leave a set of states.** `sampled-register` then signals an error that names what is missing, and
   `agrees-p` says whether a state is in the set.
 - **A GHZ or cluster state of any size is confirmed by two settings,** by parities that are certain in it. States with T
-  gates or turns seldom have enough of these.
+  gates or turns seldom have enough of these. `confirm-register` then goes by the circuit, as long as that is shallow.
+- **Groups of qubits that are entangled only among themselves are estimated one by one.** When they are known to be
+  independent the bounds add up. Without knowing it there is still a bound, for groups that are nearly pure.
+- **Which qubits those are, samples can suggest.** `sampled-groups` and `sampled-order` place the qubits by how much they
+  depend on each other. Their results are guesses, and other samples can prove the groups.
+
+**For later: states from neighbors.** In a state such as that of a short circuit on a line, where all neighbors are
+entangled but only with those nearby, samples of a few neighbors at a time could give the state of any number of
+qubits (Cramer and others, [arXiv 1101.4366](https://arxiv.org/abs/1101.4366); Landau and Liu, [arXiv
+2410.23618](https://arxiv.org/abs/2410.23618)). It isn't built, because there is no proved bound yet for what it would
+return here. It can't work for every state: the parts of a GHZ state are the same as those of a mixture.
 
 ## 7. PROTOCOL-PHI on the virtual quantum system
 

@@ -4,7 +4,7 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.10.0] - 2026-12-30
+## [0.10.0] - 2026-12-31
 
 ### Added
 
@@ -17,13 +17,19 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
   other register, and stands apart from `register-error-bound`.
 - `agrees-p`: whether a state is among those that samples leave open, for any settings.
 - `confirm-register`: a bound on the distance between the state of a register and the one that samples come from. For GHZ
-  and cluster states of any size two settings are enough.
-- A Hasse diagram of the events that confirm a Bell state, 22 tests, one of them of the photonic back end, and
-  15 deliberate breaks.
+  and cluster states of any size two settings are enough. With `:circuit` it confirms the states of shallow circuits
+  with T gates and turns too, from samples along the settings that `confirming-axes` returns.
+- `sampled-register` with `:groups` estimates groups of qubits one by one, on more than 6 qubits, with `:apart` for groups
+  that are known to be independent. `circuit-groups` returns those of a circuit, and `part-samples` the samples of some
+  qubits.
+- `sampled-groups` and `sampled-order`: groups and an order of the qubits that samples suggest. They are guesses.
+- A Hasse diagram of the events that confirm a Bell state, 32 tests, one of them of the photonic back end, and
+  23 deliberate breaks.
 
 ### Changed
 
 - The list of what comes next in README.md follows ROADMAP.md, with its numbers.
+- ROADMAP.md has states from neighbors, for later.
 
 ## [0.9.1] - 2026-12-30
 
