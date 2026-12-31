@@ -302,7 +302,7 @@ Each qubit has the noise BEFORE at first and AFTER at last, and GATE-NOISE after
 
 (deftest shared-noise-is-found
     (:suite measured-noise-checks
-     :claim "From samples of two qubits with exact shares, SAMPLED-NOISE-MODEL finds damping of each qubit, and an error or a turn that both share, to 1 part in 100, and to 1 in 500 for the error alone, where a model without the pair is off by more than 1 in 20 and 1 in 50. Every part keeps the trace exactly, and its bound says nothing. A CNOT that happens sometimes is no shared noise of this kind, and stays off")
+     :claim "From samples of two qubits with exact shares, SAMPLED-NOISE-MODEL finds damping of each qubit, and an error or a turn that both share, to 1 part in 100, and to 1 in 500 for the error alone, where a model without the pair is off by more than 1 in 20 and 1 in 50. Errors that are not small, 1 in 5, are found as well. Every part keeps the trace exactly, and its bound says nothing. A CNOT that happens sometimes is no shared noise of this kind, and stays off")
   (flet ((gap (parts samples &rest options)
            (let* ((model (apply #'sampled-noise-model samples options))
                   (found (noise-model-parts model 2)))
@@ -311,7 +311,7 @@ Each qubit has the noise BEFORE at first and AFTER at last, and GATE-NOISE after
                (expect (keeps-the-trace-p (noise-map-matrix (first part)))))
              (noise-map-distance (quantum-circuit-noise-map parts 2) (quantum-circuit-noise-map found 2)))))
     (loop with own = '((:damp 0 79/1600) (:phase-flip 1 1/50))
-          for (shared near far) in (list (list (both-at-once 1/50 :x :x) 1/500 1/50) (list (turn-of-both 1/20 :z :y) 1/100 1/20))
+          for (shared near far) in (list (list (both-at-once 1/50 :x :x) 1/500 1/50) (list (turn-of-both 1/20 :z :y) 1/100 1/20) (list (both-at-once 1/5 :y :x) 1/500 1/5))
           for parts = (append own (list (list shared 0 1)))
           for samples = (noise-samples 2 parts)
           do (let ((with (gap parts samples :pairs '((1 0)) :digits 20))

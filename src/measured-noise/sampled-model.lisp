@@ -6,7 +6,7 @@
 ;;;; The noise of a whole system from samples. What the noise does to one qubit or two, with the others in the even mixture, is a part of the
 ;;;; table for the whole system, and samples along 81 settings show it for all pairs of up to 10 qubits. Noise that a pair shares is what is left of
 ;;;; the table of the pair when what each qubit has by itself is divided out. It is put together from turns about the nine products of two Pauli
-;;;; matrices and errors by these products.
+;;;; matrices and errors by these products, each with a rate of its own.
 ;;;;
 ;;;; There is no proved bound for this. Three qubits can share noise that no pair shows, and a pair can have shared noise of other kinds.
 ;;;; NOISE-MODEL-EXCESS compares a model with samples, and can refute it.
@@ -103,14 +103,35 @@ those along which they are measured. Every two qubits have each of the 81 choice
                         (logcount (logand x z)))
                      4))))))
 
+(defun %natural-logarithm (number)
+  "Nearly the natural logarithm of the rational NUMBER above 0."
+  (if (< number 1)
+      (- (%logarithm-above (/ number)))
+      (%logarithm-above number)))
+
+(defun %decay (number)
+  "Nearly e to the power of -NUMBER, for a rational NUMBER from 0 to 100, in units of 2^-48."
+  (flet ((short (x) (/ (round (* x +unit+ +unit+)) (* +unit+ +unit+))))
+    (let* ((x (short (/ number 256)))
+           (power (loop for k from 0 to 16
+                        for term = 1 then (short (/ (* term (- x)) k))
+                        sum term)))
+      (loop repeat 8 do (setf power (short (* power power))))
+      (values (round (* power +unit+))))))
+
 (defun %shared-numbers (table)
-  "For the noise of TABLE on two qubits, two lists for the *SHARED-PRODUCTS*: the chances of an error by each, and the angle of a small turn about each, in units of 2^-48.
-An error by A keeps the products that commute with A, and gives the others another sign. A turn by the angle W about A takes a product B of the others to cos(W) B + sin(W) C, for C = -i A B."
-  (loop for a in *shared-products*
+  "For the noise of TABLE on two qubits, two lists for the *SHARED-PRODUCTS*: the rate of errors by each, and the angle of a small turn about each, in units of 2^-48.
+Errors by A with the rate H keep the products that commute with A, and take the others times e to the power of -2 H. So rates add up in the logarithms, and what each qubit has by itself adds nothing here.
+A turn by the angle W about A takes a product B of the others to cos(W) B + sin(W) C, for C = -i A B."
+  (loop with logarithms = (let ((logarithms (make-array 16)))
+                            ;; An entry that isn't above 0 is chance, or noise that is no small noise.
+                            (dotimes (b 16 logarithms)
+                              (setf (svref logarithms b) (%natural-logarithm (max 1/1024 (/ (aref table b b) +unit+))))))
+        for a in *shared-products*
         collect (let ((sum 0))
-                  (dotimes (b 16 (/ sum 16))
-                    (if (%commute-p a b 4) (incf sum (aref table b b)) (decf sum (aref table b b)))))
-          into chances
+                  (dotimes (b 16 (* +unit+ (/ sum 16)))
+                    (if (%commute-p a b 4) (incf sum (svref logarithms b)) (decf sum (svref logarithms b)))))
+          into rates
         collect (let ((sum 0))
                   (dotimes (b 16 (/ sum 8))
                     (unless (%commute-p a b 4)
@@ -118,7 +139,7 @@ An error by A keeps the products that commute with A, and gives the others anoth
                         ;; -i times i^POWER is 1 or -1.
                         (if (= 1 power) (incf sum (aref table c b)) (decf sum (aref table c b)))))))
           into angles
-        finally (return (values chances angles))))
+        finally (return (values rates angles))))
 
 (defun %product-matrix (number)
   "The matrix of the product with NUMBER in a table of two qubits."
@@ -149,23 +170,35 @@ An error by A keeps the products that commute with A, and gives the others anoth
                    sum (%combined 1 sum 1 term)))
     sum))
 
-(defun %shared-pairs (chances angles)
-  "The turns by ANGLES and then the errors with CHANCES, both in units of 2^-48, as conses (W . V) as %NEAREST-OUTCOMES returns them."
-  (let* ((turn (%turn-matrix angles))
-         (all (reduce #'+ chances)))
-    (flet ((outcome (chance matrix)
-             (cons (/ chance +unit+)
-                   (let ((entries (make-array 16)))
-                     (dotimes (k 4 entries)
-                       (dotimes (i 4)
-                         (setf (svref entries (+ (* 4 k) i)) (%fixed (/ (aref matrix i k) +unit+)))))))))
-      (cons (outcome (- +unit+ all) turn)
-            (loop for chance in chances
-                  for product in *shared-products*
-                  when (plusp chance)
-                    collect (outcome chance (let ((matrix (%product-matrix product)))
-                                              (%tabulated 4 4 (lambda (i k)
-                                                                (loop for j below 4 sum (* (aref matrix i j) (aref turn j k))))))))))))
+(defun %error-chances (rates)
+  "The chance of an error by each of the 16 products of two Pauli matrices, in units of 2^-48, when errors by the *SHARED-PRODUCTS* come with RATES, each by itself."
+  (let ((kept (make-array 16))
+        (chances (make-array 16)))
+    (dotimes (b 16)
+      (setf (svref kept b) (%decay (/ (* 2 (loop for rate in rates
+                                                 for a in *shared-products*
+                                                 unless (%commute-p a b 4) sum rate))
+                                      +unit+))))
+    (dotimes (a 16)
+      (setf (svref chances a)
+            (max 0 (round (loop for b below 16 sum (if (%commute-p a b 4) (svref kept b) (- (svref kept b)))) 16))))
+    ;; No error has what is left, so that they add up to 1.
+    (setf (svref chances 0) (- +unit+ (loop for a from 1 below 16 sum (svref chances a))))
+    chances))
+
+(defun %shared-pairs (rates angles)
+  "The turns by ANGLES and then the errors with RATES, both in units of 2^-48, as conses (W . V) as %NEAREST-OUTCOMES returns them."
+  (let ((turn (%turn-matrix angles)))
+    (loop for chance across (%error-chances rates)
+          for a from 0
+          when (plusp chance)
+            collect (cons (/ chance +unit+)
+                          (let ((product (%product-matrix a))
+                                (entries (make-array 16)))
+                            (dotimes (k 4 entries)
+                              (dotimes (i 4)
+                                (setf (svref entries (+ (* 4 k) i))
+                                      (%fixed (/ (loop for j below 4 sum (* (aref product i j) (aref turn j k))) +unit+))))))))))
 
 (defun %table-of-pairs (pairs)
   "The table of noise with PAIRS, conses (W . V), on two qubits."
@@ -182,26 +215,25 @@ An error by A keeps the products that commute with A, and gives the others anoth
 
 (defun %shared-noise (table first second samples)
   "Conses (W . V) of the noise that two qubits share, for the TABLE of both, and FIRST and SECOND of each by itself."
-  (multiple-value-bind (wanted-chances wanted-angles) (%shared-numbers (%without-own table first second samples))
-    (let ((chances (make-list 9 :initial-element 0))
-          (angles (make-list 9 :initial-element 0)))
-      (flet ((moved (numbers wanted found)
-               (loop for number in numbers for x in wanted for y in found collect (round (+ number (- x y)))))
-             (possible (chances)
-               ;; No chance is below 0, and all of them are 1/2 at most.
-               (let* ((chances (loop for chance in chances collect (max 0 chance)))
-                      (all (reduce #'+ chances)))
-                 (if (> (* 2 all) +unit+)
-                     (loop for chance in chances collect (floor (* chance +unit+) (* 2 all)))
-                     chances))))
-        ;; What a qubit has of the shared noise is in what it shows by itself. So the numbers are moved until noise that is made of them shows the wanted ones.
-        (loop repeat 4
-              do (let ((made (%table-of-pairs (%shared-pairs chances angles))))
-                   (multiple-value-bind (found-chances found-angles)
-                       (%shared-numbers (%without-own made (%part-table made 0) (%part-table made 1) samples))
-                     (setf chances (possible (moved chances wanted-chances found-chances))
-                           angles (moved angles wanted-angles found-angles))))))
-      (%shared-pairs chances angles))))
+  (multiple-value-bind (wanted-rates wanted-angles) (%shared-numbers (%without-own table first second samples))
+    (let ((rates (loop for rate in wanted-rates collect (max 0 rate)))
+          (angles wanted-angles))
+      ;; Rates alone would be right at once. But a turn also makes the numbers smaller, as errors do. So both are moved until noise that is made of them shows the wanted ones.
+      (loop repeat 12
+            for made = (%table-of-pairs (%shared-pairs rates angles))
+            do (multiple-value-bind (found-rates found-angles)
+                   (%shared-numbers (%without-own made (%part-table made 0) (%part-table made 1) samples))
+                 (flet ((moved (numbers wanted found)
+                          (loop for number in numbers for x in wanted for y in found collect (round (+ number (- x y))))))
+                   (let ((new-rates (loop for rate in (moved rates wanted-rates found-rates) collect (max 0 rate)))
+                         (new-angles (moved angles wanted-angles found-angles)))
+                     (when (loop for new in (append new-rates new-angles)
+                                 for old in (append rates angles)
+                                 always (< (abs (- new old)) (expt 2 20)))
+                       (return))
+                     (setf rates new-rates
+                           angles new-angles)))))
+      (%shared-pairs rates angles))))
 
 ;;; The model
 
@@ -227,7 +259,7 @@ An error by A keeps the products that commute with A, and gives the others anoth
 (defgeneric sampled-noise-model (samples &key pairs empty digits)
   (:documentation "A NOISE-MODEL from SAMPLES of what a whole system of N qubits does in one step. They have 2 N qubits, as for SAMPLED-NOISE, along the SYSTEM-SETTINGS at least, and each prepared
 state should have as many runs as the others in its setting, or be drawn with the same chance. Each qubit has noise of its own, and then each of PAIRS, a list of lists of
-two qubits, has shared noise: small turns about products of two Pauli matrices and errors by them.
+two qubits, has shared noise: small turns about products of two Pauli matrices, and errors by them that come independently.
 EMPTY is samples of the same kind without the step. The errors of preparing and measuring are then divided out, which takes them to be those of each qubit, and none that qubits share. DIGITS is the number of binary digits
 after the point in the numbers of the noise, from 1 to 40.
 There is no proved bound: noise that three qubits share, or that a pair shares which isn't in PAIRS, is left out. So the NOISE-MAP-BOUND of every part is 1, which says nothing. Check the model with NOISE-MODEL-EXCESS and
@@ -357,7 +389,7 @@ or the other, but A not 1. V is the sum of the squares of the weights that the r
 
 (defgeneric noise-model-excess (model samples &key chance empty most)
   (:documentation "How far SAMPLES of a whole system are from what MODEL says, over what chance allows. When the noise of a step is MODEL, this is above 1 with a probability of CHANCE at most, a rational between 0 and 1. So more than 1
-refutes the model, and less proves nothing. The second value is the list of the qubits where it is largest.
+refutes the model, and less proves nothing. A model from samples is never quite the noise, since it has their errors of chance. So with many more runs than it was made from it is refuted too. The second value is the list of the qubits where it is largest.
 SAMPLES are as for SAMPLED-NOISE-MODEL, along any settings, but not those that MODEL was made from. For all products of Pauli matrices before and after the step that are on MOST qubits together at most, and that a setting shows, the
 mean is compared. Settings with one axis for all, before and after, show what many qubits share with the fewest runs. EMPTY is samples without the step, as for SAMPLED-NOISE-MODEL. What they leave open is allowed for."))
 

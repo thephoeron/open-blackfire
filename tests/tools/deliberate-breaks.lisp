@@ -1177,6 +1177,9 @@ them.")
          (around-break 'blackfire/noise::%shared-numbers '(table)
                        '(values (funcall original table) (make-list 9 :initial-element 0)))
          '(shared-noise-is-found))
+   (list "many errors that two qubits share are taken for few"
+         (around-break 'blackfire/noise::%natural-logarithm '(number) '(progn (funcall original number) (1- number)))
+         '(shared-noise-is-found))
    (list "the check looks at neighbors alone"
          (around-break 'blackfire/noise::%sets-of '(qubits most)
                        '(remove-if (lambda (places) (> (- (first (last places)) (first places)) 1)) (funcall original qubits most)))
