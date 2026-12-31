@@ -20,6 +20,7 @@
                 #:gate-error-bound
                 #:%bound-after
                 #:%check-count
+                #:%check-exact-entries
                 #:%combined
                 #:%no-negative-eigenvalue-p
                 #:%operation-of
@@ -29,7 +30,6 @@
                 #:%proper-list-p
                 #:%quantum-operation
                 #:%refuse
-                #:%refuse-inexact
                 #:%same-matrix-p
                 #:%sum
                 #:%tabulated
@@ -77,8 +77,7 @@
                 #:exact-root-part
                 #:exact-sign
                 #:exact-sum
-                #:linear-map-terms
-                #:root-two-number)
+                #:linear-map-terms)
   (:export #:noise-map
            #:make-noise-map
            #:noise-map-matrix

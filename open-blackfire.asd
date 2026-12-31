@@ -103,6 +103,21 @@
   :perform (asdf:test-op (op c)
              (uiop:symbol-call '#:cl-falsify '#:test-system "OPEN-BLACKFIRE-TEST:ALL")))
 
+;;; A second opinion on the matrix of noise. CL-OQS is not in Quicklisp: clone https://github.com/thephoeron/cl-oqs
+;;; into ~/quicklisp/local-projects/ first. CI doesn't run it.
+(asdf:defsystem "open-blackfire/test/cl-oqs"
+  :name "OPEN-BLACKFIRE/TEST/CL-OQS"
+  :description "Tests that compare the noise maps of OPEN-BLACKFIRE with the quantum channels of CL-OQS."
+  :author "Claude (Anthropic)"
+  :maintainer "\"the Phoeron\" Colin J.E. Lupton <thephoeron@protonmail.com>"
+  :version (:read-file-form "VERSION")
+  :license "MIT"
+  :depends-on ("open-blackfire/test" "cl-oqs")
+  :pathname "tests/"
+  :components ((:file "cl-oqs"))
+  :perform (asdf:test-op (op c)
+             (uiop:symbol-call '#:cl-falsify '#:test-system "OPEN-BLACKFIRE-OQS-TEST:ALL")))
+
 ;;; The back ends, each its own system, so that OPEN-BLACKFIRE itself pulls
 ;;; in no hardware library.  cl-photonic is not in Quicklisp: clone
 ;;; https://github.com/thephoeron/cl-photonic into ~/quicklisp/local-projects/.

@@ -235,6 +235,18 @@ matrix."
           (monomial 'monomial-gate)
           (t 'gate))))
 
+(defun %check-exact-entries (matrix)
+  "Signal an error unless every entry of the array MATRIX is an exact number."
+  (dotimes (k (array-total-size matrix))
+    (let ((entry (row-major-aref matrix k)))
+      (unless (typep entry 'root-two-number)
+        (unless (numberp entry)
+          (%refuse matrix "its entry ~S is no number" entry))
+        ;; Clasp takes a complex float for a (COMPLEX RATIONAL), so ask for each part.
+        (unless (and (rationalp (realpart entry)) (rationalp (imagpart entry)))
+          (%refuse-inexact matrix "its entry ~S is not exact: give ~A" entry
+                           "rational numbers, complex ones with rational parts, or those of MAKE-ROOT-TWO-NUMBER"))))))
+
 (defun %check-matrix (matrix)
   "Signal an error unless MATRIX is a square matrix of exact numbers for some qubits. Return the
 number of qubits."
@@ -244,15 +256,7 @@ number of qubits."
                (< 1 (array-dimension matrix 0))
                (= 1 (logcount (array-dimension matrix 0))))
     (%refuse matrix "a matrix has 2 rows and columns for one qubit, 4 for two, and so on"))
-  (dotimes (k (array-total-size matrix))
-    (let ((entry (row-major-aref matrix k)))
-      (unless (typep entry 'root-two-number)
-        (unless (numberp entry)
-          (%refuse matrix "its entry ~S is no number" entry))
-        ;; Clasp takes a complex float for a (COMPLEX RATIONAL), so ask for each part.
-        (unless (and (rationalp (realpart entry)) (rationalp (imagpart entry)))
-          (%refuse-inexact matrix "its entry ~S is not exact: give ~A" entry
-                           "rational numbers, complex ones with rational parts, or those of MAKE-ROOT-TWO-NUMBER")))))
+  (%check-exact-entries matrix)
   (1- (integer-length (array-dimension matrix 0))))
 
 (defun make-gate (matrix &key (error-bound 0))
