@@ -167,7 +167,7 @@ the number of points minus 1."
 
 (deftest gates-equal-the-textbook-for-every-angle
     (:suite gate-checks
-     :claim "Each of the 23 gates with complex rational entries has its textbook matrix times a known positive number, for 3 values of each half-tangent and the half turn. In each half-tangent T the entries are polynomials of degree 1 or less for a turn, and become polynomials of degree 2 or less when multiplied by 1 + T^2 for every other angle, so this settles every angle")
+     :claim "Each of the 25 gates with complex rational entries has its textbook matrix times a known positive number, for 3 values of each half-tangent and the half turn. In each half-tangent T the entries are polynomials of degree 1 or less for a turn, and become polynomials of degree 2 or less when multiplied by 1 + T^2 for every other angle, so this settles every angle")
   (let ((compared 0))
     (loop for (name qubits number) in *signatures*
           do (dolist (angles (tuples number *grid*))
@@ -177,7 +177,7 @@ the number of points minus 1."
                  (expect (equalp (gate-matrix gate)
                                  (scaled (library-factor name angles) (textbook-matrix name angles)))
                          (format nil "~S ~S" name angles)))))
-    (expect-equal 167 compared)))
+    (expect-equal 427 compared)))
 
 (deftest gates-have-their-classes
     (:suite gate-checks
@@ -191,10 +191,11 @@ the number of points minus 1."
              (expect-equal class (class-name-of (find-gate name)))))
   (let ((turn '(:half-tangent 1/3)))
     (loop for (class . calls) in `((gate (:rx ,turn) (:ry ,turn) (:u3 ,turn 0 0) (:ising ,turn)
+                                    (:u-theta ,turn) (:u2 0 ,turn 0 0)
                                     (:barenco 0 0 ,turn) (:deutsch ,turn))
                                    (monomial-gate (:rx :half-turn) (:ry :half-turn) (:ising :half-turn)
                                     (:u3 :half-turn 0 0) (:barenco 0 0 (:half-tangent 1)))
-                                   (diagonal-gate (:phase ,turn) (:rz ,turn) (:u3 0 ,turn 0)
+                                   (diagonal-gate (:phase ,turn) (:rz ,turn) (:u3 0 ,turn 0) (:u2 ,turn 0 ,turn 0)
                                     (:barenco 0 ,turn 0) (:deutsch 0))
                                    (permutation-gate (:deutsch (:half-tangent 1)))
                                    (identity-gate (:phase 0) (:rx 0) (:rz 0) (:ising 0)))
@@ -260,13 +261,18 @@ the number of points minus 1."
 
 (deftest adjoints-undo-gates-and-keep-the-class
     (:suite gate-checks :trials 200 :evidence (:max-failure-rate 1/50)
-     :claim "GATE-ADJOINT has the adjoint matrix and the class of the gate, for drawn gates")
+     :claim "GATE-ADJOINT has the adjoint matrix, GATE-CONJUGATE has the conjugate one, and both have the class of the gate, for drawn gates")
   (with-factors ((drawn (matrices)))
     (let* ((matrix (second drawn))
            (gate (make-gate matrix))
-           (adjoint (gate-adjoint gate)))
+           (adjoint (gate-adjoint gate))
+           (conjugate (gate-conjugate gate)))
       (expect (equalp (dagger matrix) (gate-matrix adjoint)))
       (expect-equal (class-name-of gate) (class-name-of adjoint))
+      (expect (equalp (table (array-dimension matrix 0) (array-dimension matrix 1)
+                             (lambda (i j) (conjugate (aref matrix i j))))
+                      (gate-matrix conjugate)))
+      (expect-equal (class-name-of gate) (class-name-of conjugate))
       (expect-equal 'identity-gate (class-name-of (make-gate (times (gate-matrix adjoint) matrix)))))))
 
 (deftest controls-keep-the-class

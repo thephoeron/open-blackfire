@@ -23,7 +23,7 @@ operation needs it to tell its angles from its qubits.")
     0))
 
 (defparameter *gate-names*
-  '(:id :x :y :z :h :s :sdg :t :tdg :sqrt-x :phase :rx :ry :rz :u3 :swap :sqrt-swap :ising
+  '(:id :x :y :z :h :s :sdg :t :tdg :sqrt-x :phase :rx :ry :rz :u3 :u-theta :u2 :swap :sqrt-swap :ising
     :cnot :cz :ch :barenco :toffoli :fredkin :nand :deutsch)
   "The names of the gates in this file.")
 
@@ -33,8 +33,8 @@ operation needs it to tell its angles from its qubits.")
 
 (defun gate-names ()
   "The names of the gates of this library, as a fresh list. A gate that a method on
-FIND-GATE added elsewhere is not among them, nor is :CONTROLLED, which adds controls to a
-gate."
+FIND-GATE added elsewhere is not among them, nor are :CONTROLLED, which adds controls to a
+gate, :ADJOINT, which undoes one, and :CONJUGATE, which takes the complex conjugate of one."
   (copy-list *gate-names*))
 
 (defun noise-names ()
@@ -94,7 +94,7 @@ times an angle is what turns, the sine of K times half its error is at most K ti
 (defmethod find-gate (name &rest angles)
   "Refuse NAME."
   (%refuse (cons name angles) "there is no gate of that name: this library has ~{~S~^ ~}, and ~A~{ ~S~}"
-           *gate-names* ":controlled adds controls to a gate. The noise, for FIND-OPERATION, is"
+           *gate-names* ":controlled, :adjoint and :conjugate make a gate from another. The noise, for FIND-OPERATION, is"
            *noise-names*))
 
 (defmethod find-gate ((name gate) &rest angles)
@@ -203,6 +203,42 @@ first entry real."
                             (list (exact-product phi s)
                                   (exact-product (exact-product phi lam) c)))
                    :error-bound (%error-sum half-angles))))))
+
+(defmethod gate-angle-count ((name (eql :u-theta)))
+  "One angle."
+  1)
+
+(defmethod find-gate ((name (eql :u-theta)) &rest angles)
+  "The turn of QGAME: cos A on the diagonal, sin A above it and -sin A below. It is :RY by -2 A."
+  (let* ((half-angles (%half-angles name angles))
+         (cosine (%cosine (first half-angles)))
+         (sine (%sine (first half-angles))))
+    (make-gate (%matrix (list cosine sine) (list (exact-product -1 sine) cosine))
+               :error-bound (%error-sum half-angles 2))))
+
+(defmethod gate-angle-count ((name (eql :u2)))
+  "Four angles."
+  4)
+
+(defmethod find-gate ((name (eql :u2)) &rest angles)
+  "The general gate of QGAME, for the angles PHI, THETA, PSI and ALPHA: diag(exp(-i PHI), exp(i PHI)),
+times a turn with cos THETA on the diagonal and sin THETA below it, times diag(exp(-i PSI), exp(i PSI)),
+times exp(i ALPHA)."
+  (let ((half-angles (%half-angles name angles)))
+    (destructuring-bind (phi theta psi alpha) half-angles
+      (let ((phi (%unit phi))
+            (psi (%unit psi))
+            (alpha (%unit alpha))
+            (cosine (%cosine theta))
+            (sine (%sine theta)))
+        (flet ((entry (number left right)
+                 (exact-product number (exact-product alpha (exact-product left right)))))
+          (make-gate (%matrix (list (entry cosine (exact-conjugate phi) (exact-conjugate psi))
+                                    (entry (exact-product -1 sine) (exact-conjugate phi) psi))
+                              (list (entry sine phi (exact-conjugate psi))
+                                    (entry cosine phi psi)))
+                     ;; PHI, THETA and PSI are turns by twice the angle.
+                     :error-bound (%error-sum half-angles 2 2 2 1)))))))
 
 ;;; Two qubits
 

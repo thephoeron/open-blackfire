@@ -137,6 +137,16 @@ half of each. For :H it is the root of 2 times the unitary matrix."
       (:u3 (let ((phi (phase-of (second angles)))
                  (lam (phase-of (third angles))))
              (rows (list c (* -1 lam s)) (list (* phi s) (* phi lam c)))))
+      (:u-theta (rows (list (cosine-of angle) (sine-of angle))
+                      (list (- (sine-of angle)) (cosine-of angle))))
+      (:u2 (let ((phi (phase-of angle))
+                 (cos (cosine-of (second angles)))
+                 (sin (sine-of (second angles)))
+                 (psi (phase-of (third angles))))
+             (scaled (phase-of (fourth angles))
+                     (times (rows (list (/ phi) 0) (list 0 phi))
+                            (times (rows (list cos (- sin)) (list sin cos))
+                                   (rows (list (/ psi) 0) (list 0 psi)))))))
       (:swap (moves 0 2 1 3))
       (:sqrt-swap (rows '(1 0 0 0)
                         (list 0 (/ (+ 1 i) 2) (/ (- 1 i) 2) 0)
@@ -163,6 +173,7 @@ half of each. For :H it is the root of 2 times the unitary matrix."
 (defparameter *signatures*
   '((:id 1 0) (:x 1 0) (:y 1 0) (:z 1 0) (:h 1 0) (:s 1 0) (:sdg 1 0) (:sqrt-x 1 0)
     (:phase 1 1) (:rx 1 1) (:ry 1 1) (:rz 1 1) (:u3 1 3)
+    (:u-theta 1 1) (:u2 1 4)
     (:swap 2 0) (:sqrt-swap 2 0) (:ising 2 1) (:cnot 2 0) (:cz 2 0) (:barenco 2 3)
     (:toffoli 3 0) (:fredkin 3 0) (:nand 3 0) (:deutsch 3 1))
   "Each gate with complex rational entries, with its number of qubits and of angles, as the
@@ -272,7 +283,7 @@ rational."
   (let ((names '()))
     (do-external-symbols (symbol "BLACKFIRE/REGISTER") (push symbol names))
     (expect-equal '("*ANGLE-TOLERANCE*" "APPLY-OPERATION" "CONTROLLED-GATE" "DIAGONAL-GATE" "FIND-GATE"
-                    "FIND-OPERATION" "GATE" "GATE-ADJOINT" "GATE-ANGLE-COUNT"
+                    "FIND-OPERATION" "GATE" "GATE-ADJOINT" "GATE-ANGLE-COUNT" "GATE-CONJUGATE"
                     "GATE-ERROR-BOUND" "GATE-MAP" "GATE-NAMES" "GATE-QUBITS" "IDENTITY-GATE" "INEXACT-OPERATION" "MAKE-GATE"
                     "MAKE-QUANTUM-OPERATION" "MAKE-REGISTER" "MEASURE-QUBITS" "MONOMIAL-GATE"
                     "NEAREST-TURN" "NOISE-NAMES" "OPERATION-ERROR" "OPERATION-ERROR-OPERATION"
@@ -283,7 +294,7 @@ rational."
                     "REGISTER-SUCCESS-PROBABILITY" "RUN-CIRCUIT" "SAMPLE-CIRCUIT"
                     "SAMPLE-QUBITS" "SAMPLE-RUNS" "SUGGEST-ORDER")
                   (sort (mapcar #'symbol-name names) #'string<))
-    (dolist (name '(apply-operation controlled-gate find-gate gate-adjoint gate-angle-count
+    (dolist (name '(apply-operation controlled-gate find-gate gate-adjoint gate-conjugate gate-angle-count
                     gate-names make-gate make-register operation-maps
                     register-hyperlattice register-qubits run-circuit find-operation
                     make-quantum-operation measure-qubits noise-names operation-outcomes
@@ -316,15 +327,17 @@ rational."
 (deftest gates-have-textbook-matrices
     (:suite register-checks
      :claim "Every gate, for angles 0, a quarter turn, a half turn and two others, has a positive multiple of its textbook matrix, phase included, and the names are those documented")
-  (expect-equal '(:id :x :y :z :h :s :sdg :t :tdg :sqrt-x :phase :rx :ry :rz :u3 :swap :sqrt-swap
-                  :ising :cnot :cz :ch :barenco :toffoli :fredkin :nand :deutsch)
+  (expect-equal '(:id :x :y :z :h :s :sdg :t :tdg :sqrt-x :phase :rx :ry :rz :u3 :u-theta :u2
+                  :swap :sqrt-swap :ising :cnot :cz :ch :barenco :toffoli :fredkin :nand :deutsch)
                 (gate-names))
   (expect-equal '(:t :tdg :ch) (remove-if (lambda (name) (assoc name *signatures*)) (gate-names)))
   (loop for (name arity number) in *signatures*
         do (dolist (angles (if (zerop number)
                                '(())
-                               '(((1 . 0) (1 . 0) (1 . 0)) ((3/5 . 4/5) (5/13 . -12/13) (1 . 0))
-                                 ((0 . 1) (3/5 . 4/5) (0 . 1)) ((4/5 . -3/5) (0 . 1) (5/13 . 12/13)))))
+                               '(((1 . 0) (1 . 0) (1 . 0) (1 . 0))
+                                 ((3/5 . 4/5) (5/13 . -12/13) (1 . 0) (4/5 . 3/5))
+                                 ((0 . 1) (3/5 . 4/5) (0 . 1) (1 . 0))
+                                 ((4/5 . -3/5) (0 . 1) (5/13 . 12/13) (0 . 1)))))
              (let* ((angles (subseq angles 0 number))
                     (qubits (loop for qubit below arity collect qubit))
                     (operation (append (list name) qubits (mapcar #'angle-argument angles)))
@@ -451,13 +464,22 @@ rational."
     ((:controlled (1) (:x 1)) "a control that is the target")
     ((:controlled (0 0) (:x 1)) "one control twice")
     ((:controlled (7) (:x 1)) "a control past the last")
-    ((:controlled (0) (:frob 1)) "no gate under the control"))
+    ((:controlled (0) (:frob 1)) "no gate under the control")
+    ((:adjoint) "nothing to undo")
+    ((:adjoint (:x 0) (:x 1)) "two operations to undo")
+    ((:adjoint :x) "no operation to undo")
+    ((:adjoint (:x 3)) "a qubit past the last, to undo")
+    ((:adjoint (:reset 0 1/2)) "noise to undo")
+    ((:conjugate (:reset 0 1/2)) "noise to conjugate")
+    ((:conjugate) "nothing to conjugate")
+    ((:adjoint (:controlled (0) (:x 0))) "a control that is the target, to undo"))
   "Malformed operations on 3 qubits, with what is wrong.")
 
 (defparameter *inexact*
   '((:rx 0 1) (:ry 0 0.5) (:rz 0 1/3) (:phase 0 -2d0)
     (:controlled (0) (:ry 1 (:half-tangent 2))) (:controlled (0 2) (:rx 1 (:half-tangent 1/2)))
-    (:controlled (0) (:rx 1 1)))
+    (:controlled (0) (:rx 1 1)) (:adjoint (:rx 0 1))
+    (:adjoint (:controlled (0) (:ry 1 (:half-tangent 2)))))
   "Operations on 3 qubits that no exact matrix gives.")
 
 (deftest malformed-operations-are-refused
@@ -514,6 +536,42 @@ rational."
         (expect-equal 1 weight)
         (expect (equalp (whole-matrix map 4) (embedded matrix qubits 4))
                 (format nil "~S" operation))))))
+
+(deftest adjoint-operations-undo-exactly
+    (:suite register-checks :trials 250 :evidence (:max-failure-rate 1/50)
+     :claim "The map of (:ADJOINT OPERATION) is the conjugate transpose of the textbook matrix, for a drawn gate with 1 to 3 controls on 4 qubits. It is the same map with the controls outside, and twice it is that of OPERATION")
+  (with-factors ((drawn (operations-on 4 :controlled t)))
+    (destructuring-bind ((name controls inner) qubits matrix) drawn
+      (flet ((whole (operation)
+               (whole-matrix (cdr (first (operation-maps operation 4))) 4)))
+        (let ((operation (list name controls inner)))
+          (expect (equalp (embedded (dagger matrix) qubits 4) (whole (list :adjoint operation)))
+                  (format nil "~S" operation))
+          (expect (equalp (whole (list :adjoint operation))
+                          (whole (list :controlled controls (list :adjoint inner))))
+                  "the controls can stand inside or outside")
+          (expect (equalp (whole operation) (whole (list :adjoint (list :adjoint operation))))
+                  "undone twice"))))))
+
+(deftest conjugate-operations-are-conjugate
+    (:suite register-checks :trials 250 :evidence (:max-failure-rate 1/50)
+     :claim "The map of (:CONJUGATE OPERATION) has the complex conjugate of each entry of the textbook matrix, for a drawn gate with 1 to 3 controls on 4 qubits, with the controls inside or outside. It is that of (:ADJOINT OPERATION) only when the matrix is symmetric")
+  (with-factors ((drawn (operations-on 4 :controlled t)))
+    (destructuring-bind ((name controls inner) qubits matrix) drawn
+      (flet ((whole (operation)
+               (whole-matrix (cdr (first (operation-maps operation 4))) 4)))
+        (let* ((operation (list name controls inner))
+               (size (array-dimension matrix 0))
+               (symmetric (equalp matrix (table size size (lambda (i j) (aref matrix j i)))))
+               (found (whole (list :conjugate operation))))
+          (observe :symmetric symmetric)
+          (expect (equalp (embedded (table size size (lambda (i j) (conjugate (aref matrix i j))))
+                                    qubits 4)
+                          found)
+                  (format nil "~S" operation))
+          (expect (equalp found (whole (list :controlled controls (list :conjugate inner))))
+                  "the controls can stand inside or outside")
+          (expect-equal symmetric (equalp found (whole (list :adjoint operation)))))))))
 
 (deftest controls-need-an-exact-root
     (:suite register-checks :trials 200 :evidence (:max-failure-rate 1/50)
@@ -572,6 +630,9 @@ rational."
       ((:sqrt-x :sqrt-swap) (list operation operation operation))
       (:u3 (destructuring-bind (qubit theta phi lam) arguments
              (list (list :u3 qubit theta (supplement lam) (supplement phi)))))
+      (:u-theta (list (list :u-theta (first arguments) (opposite (second arguments)))))
+      (:u2 (destructuring-bind (qubit phi theta psi alpha) arguments
+             (list (list* :u2 qubit (mapcar #'opposite (list psi theta phi alpha))))))
       (:barenco (destructuring-bind (control target phi alpha theta) arguments
                   (list (list :barenco control target phi (opposite alpha) (opposite theta)))))
       (:deutsch (list (append (butlast operation)

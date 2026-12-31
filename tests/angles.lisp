@@ -355,7 +355,7 @@ unitary matrix in double floats. About half have a control, when there is a qubi
 
 (deftest bounds-of-gates-are-those-of-their-angles
     (:suite angle-checks :trials 200
-     :claim "GATE-ERROR-BOUND is the sum of the bounds of the angles, those of the first and the last of :BARENCO and that of :DEUTSCH twice; GATE-ADJOINT and CONTROLLED-GATE keep it, and it is 0 for each gate without angles")
+     :claim "GATE-ERROR-BOUND is the sum of the bounds of the angles, those of the first and the last of :BARENCO, those of :U2 but for the last, and those of :DEUTSCH and :U-THETA twice; GATE-ADJOINT, GATE-CONJUGATE and CONTROLLED-GATE keep it, and it is 0 for each gate without angles")
   (with-factors ((signature (one-of (remove 0 *signatures* :key #'third)))
                  (seed (integers 0 (1- (expt 2 62)))))
     (destructuring-bind (name arity number) signature
@@ -368,11 +368,13 @@ unitary matrix in double floats. About half have a control, when there is a qubi
         (expect-equal arity (gate-qubits gate))
         (expect-equal (reduce #'+ (mapcar #'* bounds (case name
                                                        (:barenco '(2 1 2))
-                                                       (:deutsch '(2))
+                                                       ((:deutsch :u-theta) '(2))
+                                                       (:u2 '(2 2 2 1))
                                                        (t '(1 1 1)))))
                       (gate-error-bound gate))
         (expect-equal (gate-error-bound gate) (gate-error-bound (gate-adjoint gate)))
-        (when (member name '(:phase :barenco :deutsch))
+        (expect-equal (gate-error-bound gate) (gate-error-bound (gate-conjugate gate)))
+        (when (member name '(:phase :u-theta :u2 :barenco :deutsch))
           (expect-equal (gate-error-bound gate) (gate-error-bound (controlled-gate gate 2)))))))
   (loop for (name nil number) in *signatures*
         when (zerop number)
@@ -380,12 +382,14 @@ unitary matrix in double floats. About half have a control, when there is a qubi
 
 (deftest largest-changes-reach-the-bounds
     (:suite angle-checks
-     :claim "For each gate with one angle, or with all but one 0, some state has a probability that the gate changes by its bound, to 1 part in 1000, so no smaller factor would do")
+     :claim "For each gate with one angle, or with all but one 0, some state has a probability that the gate changes by its bound, to 1 part in 1000, so no smaller factor would do. The last angle of :U2 is not there, since only a control shows it")
   (loop with angle = '(:radians 1 1/50)
         for (name angles qubits state)
           in `((:rx (,angle) 1 (1 0)) (:ry (,angle) 1 (1 0)) (:rz (,angle) 1 (1 1))
                (:phase (,angle) 1 (1 1)) (:ising (,angle) 2 (1 0 0 0))
                (:u3 (,angle 0 0) 1 (1 0)) (:u3 (0 ,angle 0) 1 (1 1)) (:u3 (0 0 ,angle) 1 (1 1))
+               (:u-theta (,angle) 1 (1 0)) (:u2 (,angle 0 0 0) 1 (1 1)) (:u2 (0 ,angle 0 0) 1 (1 0))
+               (:u2 (0 0 ,angle 0) 1 (1 1))
                (:barenco (0 ,angle 0) 2 (1 0 1 0)) (:barenco (0 0 ,angle) 2 (0 0 1 0))
                (:barenco (,angle 0 (:pi 1/2)) 2 (0 0 1 1))
                (:deutsch (,angle) 3 (0 0 0 0 0 0 1 0)))
@@ -415,6 +419,7 @@ unitary matrix in double floats. About half have a control, when there is a qubi
            (undone (append (list (first inner)) qubits
                            (case (first inner)
                              (:u3 (list (first angles) (third angles) (second angles)))
+                             (:u2 (list (third angles) (second angles) (first angles) (fourth angles)))
                              ;; The first angle of :BARENCO says around which axis it turns.
                              (:barenco (cons (back (first angles)) (rest angles)))
                              (t angles)))))
@@ -427,6 +432,21 @@ unitary matrix in double floats. About half have a control, when there is a qubi
                                 (operation-matrix operation 3))))
           (expect (same-matrices-p both (poly-scaled (aref both 0 0) (unit-matrix 8)))
                   (format nil "~S" operation)))))))
+
+(deftest adjoints-undo-turns-with-a-tolerance
+    (:suite angle-checks :trials 200
+     :claim "A gate by angles of any form, then (:ADJOINT OPERATION), is the identity exactly, phase included, with a control or none, and the bound on the error is the same")
+  (with-factors ((drawn (any-turns 3)))
+    (let* ((operation (first drawn))
+           (undone (list :adjoint operation))
+           (both (poly-times (operation-matrix undone 3) (operation-matrix operation 3)))
+           (register (run-circuit (make-register 3) (list operation undone))))
+      (expect (same-matrices-p both (poly-scaled (aref both 0 0) (unit-matrix 8)))
+              (format nil "~S" operation))
+      (let ((left (near-polynomial (aref both 0 0))))
+        (expect (and (zerop (imagpart left)) (plusp (realpart left))) "no phase is left"))
+      (expect-equal (* 2 (register-error-bound (run-circuit (make-register 3) (list operation))))
+                    (register-error-bound register)))))
 
 (deftest whole-turns-show-with-a-control
     (:suite angle-checks
