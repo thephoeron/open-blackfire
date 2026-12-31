@@ -53,6 +53,7 @@
                               :serial t
                               :components ((:file "package")
                                            (:file "system")
+                                           (:file "gates")
                                            (:file "functors"))))))
   :perform (asdf:load-op :after (op c)
              (provide :blackfire)

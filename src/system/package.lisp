@@ -22,6 +22,7 @@
                 #:measure-qubits
                 #:*angle-tolerance*
                 #:%check-seed
+                #:%move-operation
                 #:%proper-list-p
                 #:%rational-of
                 #:%refuse

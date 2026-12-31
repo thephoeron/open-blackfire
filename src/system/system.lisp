@@ -110,7 +110,7 @@ exact, or *ANGLE-TOLERANCE* has a value."
 (defmethod register-hyperlattice :before ((system virtual-quantum-system))
   "Refuse to show a state that is not the one a function would find. Measurements and samples ask for it too."
   (when (%writing-p system)
-    (%refuse system "a function whose operations are written down, as a functor does, can't measure or look at the state, since nothing has been done to it yet")))
+    (%refuse 'register-hyperlattice "a function whose operations are written down, as a functor does, can't measure or look at the state, since nothing has been done to it yet")))
 
 (defmethod function-circuit ((system virtual-quantum-system) function &rest arguments)
   "Call FUNCTION while SYSTEM writes down what it is asked for."
