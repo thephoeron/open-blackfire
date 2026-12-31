@@ -26,6 +26,11 @@
                 #:sampled-register
                 #:undetermined-state
                 #:unseen-axes)
+  (:import-from #:blackfire/system
+                #:function-circuit
+                #:make-virtual-quantum-system
+                #:system-angle-tolerance
+                #:virtual-quantum-system)
   (:import-from #:hyperlattices
                 #:commutes-p
                 #:decoherence

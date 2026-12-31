@@ -184,6 +184,14 @@ CHANCE, and return it."
         (slot-value register 'sampling-bound) (cons bound chance))
   register)
 
+(defun %take-state (register other seed)
+  "Give the new REGISTER the qubits of the register OTHER, its present state and its bounds, and SEED, which can be
+NIL, and return it."
+  (dolist (name '(qubits hyperlattice places success-probability error-bound sampling-bound))
+    (setf (slot-value register name) (slot-value other name)))
+  (setf (slot-value register 'seed) seed)
+  register)
+
 (defun %copied-register (register)
   "A new register in the present state of REGISTER, with the seed 0."
   (make-instance 'register

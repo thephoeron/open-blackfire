@@ -95,8 +95,8 @@ non-negative decimal integers with no leading zeros, separated by dots."
 
 (deftest systems-have-their-dependencies
     (:suite known-answers
-     :claim "OPEN-BLACKFIRE depends only on HYPERLATTICES and CL-ISAAC, BLACKFIRE only on OPEN-BLACKFIRE, and the test system on OPEN-BLACKFIRE and CL-FALSIFY, and on COMPUTABLE-REALS where that runs")
-  (expect-equal '("hyperlattices" "cl-isaac") (dependency-names "open-blackfire"))
+     :claim "OPEN-BLACKFIRE depends only on HYPERLATTICES, CL-ISAAC, PROTOCOL-PHI and CLOSER-MOP, BLACKFIRE only on OPEN-BLACKFIRE, and the test system on OPEN-BLACKFIRE and CL-FALSIFY, and on COMPUTABLE-REALS where that runs")
+  (expect-equal '("hyperlattices" "cl-isaac" "protocol-phi" "closer-mop") (dependency-names "open-blackfire"))
   (expect-equal '("open-blackfire") (dependency-names "blackfire"))
   (expect-equal '("open-blackfire" "cl-falsify" "computable-reals")
                 (dependency-names "open-blackfire/test")))

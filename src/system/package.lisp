@@ -1,0 +1,36 @@
+;;;; src/system/package.lisp
+
+;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
+;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
+
+;;;; The virtual quantum system: a register that also answers to the generic interface of PROTOCOL-PHI. The
+;;;; names of PROTOCOL-PHI are written with their package, PHI, since both libraries have a QUANTUM-OPERATION.
+
+(in-package #:cl-user)
+
+(defpackage #:blackfire/system
+  (:use #:cl)
+  (:import-from #:blackfire/register
+                #:register
+                #:make-register
+                #:register-hyperlattice
+                #:run-circuit
+                #:sample-circuit
+                #:sample-runs
+                #:operation-outcomes
+                #:apply-operation
+                #:measure-qubits
+                #:*angle-tolerance*
+                #:%check-seed
+                #:%proper-list-p
+                #:%rational-of
+                #:%refuse
+                #:%take-state)
+  (:export #:virtual-quantum-system
+           #:make-virtual-quantum-system
+           #:system-angle-tolerance
+           #:function-circuit))
+
+(setf (documentation (find-package '#:blackfire/system) t)
+      "The hyperlattice virtual quantum system: a register whose gates, measurements and functors are also those of
+PROTOCOL-PHI.")
