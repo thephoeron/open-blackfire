@@ -7,7 +7,7 @@
 ;;;; their linear maps alone, and then noise and measurement. From the repository root:
 ;;;;   sbcl --non-interactive --no-userinit --load tests/tools/quantum-circuits.lisp
 ;;;; With HL in the environment, the folder of a version of HYPERLATTICES, it uses that one.
-;;;; The quantum circuits need only names of version 0.2.0, and that version has no noise.
+;;;; Versions before 0.11.0 have other names, and this file as circuits.lisp.
 
 (load (merge-pathnames "quicklisp/setup.lisp" (user-homedir-pathname)))
 (push (uiop:getcwd) asdf:*central-registry*)
