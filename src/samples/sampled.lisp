@@ -86,14 +86,14 @@ tr((L - S) S)."
   (%root-above (* (%rank-factor rank dimension)
                   (max 0 (+ square (- distance) (* 2 slack))))))
 
-(defun %best-rank (values weights square threshold)
-  "How many of the parts with WEIGHTS to keep so that the lesser bound is least, as far as the eigenvalues VALUES of L, in
+(defun %best-rank (values weights square threshold most)
+  "How many of the parts with WEIGHTS to keep, MOST of them if it isn't NIL, so that the lesser bound is least, as far as the eigenvalues VALUES of L, in
 units of 2^-48, tell. THRESHOLD is T, or NIL when there is none."
   (let ((dimension (length values))
         (values (loop for value in values collect (/ value +unit+)))
         (best 1)
         (least nil))
-    (loop for rank from 1 to (length weights)
+    (loop for rank from 1 to (if most (min most (length weights)) (length weights))
           do (let* ((shares (%shares-of (subseq weights 0 rank)))
                     (rest (loop for value in values
                                 for k from 0
@@ -183,9 +183,9 @@ root of 8/3 log(D/CHANCE)/N, for the least number N of SAMPLES along a setting, 
                               3 (reduce #'min (%samples-contexts samples) :key #'context-size)))))
     (if (> root 1) nil root)))
 
-(defun %estimate (samples chance)
+(defun %estimate (samples chance &optional most)
   "The state that SAMPLES, which have all settings, are nearest to, or its largest parts, as a mixture, and a rational that
-its trace distance from the true one is not above, but with the CHANCE."
+its trace distance from the true one is not above, but with the CHANCE. It has MOST parts at most, if that is given."
   (let* ((means (%seen-means samples))
          (dimension (%means-dimension means))
          (square (/ (%statistical-square (%means-spread means) (/ chance 2)) dimension))
@@ -195,27 +195,42 @@ its trace distance from the true one is not above, but with the CHANCE."
          (values (mapcar #'car pairs))
          (vectors (mapcar #'cdr pairs))
          (weights (%kept-values values))
-         (rank (%best-rank values weights square threshold))
+         (rank (%best-rank values weights square threshold most))
          (mixture (%mixture (%shares-of (subseq weights 0 rank)) vectors)))
     (values mixture (%as-shown (%distance-bound mixture matrix vectors square threshold)))))
 
-(defgeneric sampled-register (samples &key chance seed)
+(defun %hyperlattice-of (mixture qubits)
+  "The projection hyperlattice of QUBITS qubits with the state MIXTURE."
+  (make-projection-quantum-hyperlattice
+   (make-projection-hyperlattice (make-list qubits :initial-element 2))
+   mixture))
+
+(defgeneric sampled-register (samples &key chance seed groups apart)
   (:documentation "A new register in the state that SAMPLES, along every setting of x, y and z, are nearest to. Small parts of
 it are left out where that makes the bound smaller. REGISTER-SAMPLING-BOUND is a bound on its trace distance from the true
 state, which is the most that the probability of anything differs. It is wrong with the CHANCE at most, a rational between 0 and
 1. SEED is that of MAKE-REGISTER. The state is exact, so the register goes on like any other. Signals an UNDETERMINED-STATE
 error when a setting is missing. It takes 3^N settings for N qubits, and up to ten times as many samples for each qubit more, so
-this is for about 6 qubits at most."))
+this is for about 6 qubits at most, or for groups of so many.
+GROUPS is a list of lists that have each qubit once. The state is then the product of those of the groups, and takes the settings
+of each group alone, which can be measured at the same time. When APART is true, the caller knows that the groups are independent,
+as CIRCUIT-GROUPS says, and the bound is the sum of theirs. Otherwise the product is of pure states, and the bound is the root of
+that sum. It then proves that the groups are nearly independent, if it is small. The samples that gave the idea
+of the groups can't be used for that."))
 
-(defmethod sampled-register ((samples state-samples) &key (chance 1/1000) seed)
-  "Put the estimate on a hyperlattice."
+(defmethod sampled-register ((samples state-samples) &key (chance 1/1000) seed groups apart)
+  "Put the estimate, or those of GROUPS, on a hyperlattice."
   (%check-chance chance)
-  (%check-determined samples)
-  (multiple-value-bind (mixture bound) (%estimate samples chance)
-    (let ((qubits (%samples-qubits samples)))
-      (%register-in (make-register qubits :seed seed)
-                    (make-projection-quantum-hyperlattice
-                     (make-projection-hyperlattice (make-list qubits :initial-element 2))
-                     mixture)
-                    bound
-                    chance))))
+  (cond (groups
+         (%check-groups groups (%samples-qubits samples))
+         (%grouped-register samples groups apart chance seed))
+        (apart
+         (%refuse samples "only groups can be apart, and none are given"))
+        (t
+         (%check-determined samples)
+         (multiple-value-bind (mixture bound) (%estimate samples chance)
+           (let ((qubits (%samples-qubits samples)))
+             (%register-in (make-register qubits :seed seed)
+                           (%hyperlattice-of mixture qubits)
+                           bound
+                           chance))))))

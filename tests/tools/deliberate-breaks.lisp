@@ -822,7 +822,7 @@ is the old one."
          (sample-wrapped '#:%statistical-square '(spread chance) '(/ spread 2))
          '(true-states-agree-and-others-are-refuted))
    (list "the order of the qubits is forgotten"
-         (sample-wrapped '#:%reordered '(samples order) 'samples)
+         (sample-wrapped '#:%chosen '(samples qubits) 'samples)
          '(true-states-agree-and-others-are-refuted))
    (list "negative eigenvalues are left out and the rest stay as they are"
          (sample-wrapped '#:%kept-values '(values)

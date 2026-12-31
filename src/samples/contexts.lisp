@@ -340,15 +340,15 @@ matrix. Signal an error when SAMPLES don't fit HYPERLATTICE, or are of too many 
   (%agreement state samples chance #'exact-sum #'exact-difference #'exact-product
               (lambda (sum bound) (not (exact-less-p bound sum)))))
 
-(defun %reordered (samples order)
-  "SAMPLES with the qubits in the order of the list ORDER."
-  (flet ((permuted (list) (loop for qubit in order collect (elt list qubit))))
+(defun %chosen (samples qubits)
+  "SAMPLES with only the qubits in the list QUBITS, in its order."
+  (flet ((chosen (list) (loop for qubit in qubits collect (elt list qubit))))
     (make-state-samples
      (loop for context in (%samples-contexts samples)
            collect (make-sample-context
-                    (permuted (%context-axes context))
+                    (chosen (%context-axes context))
                     (loop for (bits . count) in (%context-counts context)
-                          collect (cons (coerce (permuted bits) 'simple-bit-vector) count)))))))
+                          collect (cons (coerce (chosen bits) 'simple-bit-vector) count)))))))
 
 (defmethod agrees-p ((register register) (samples state-samples) chance)
   "The present state, with the qubits of SAMPLES in the order of the factors."
@@ -356,5 +356,5 @@ matrix. Signal an error when SAMPLES don't fit HYPERLATTICE, or are of too many 
     (%refuse samples "they are of ~D qubit~:P, and the register has ~D"
              (%samples-qubits samples) (register-qubits register)))
   (agrees-p (register-hyperlattice register)
-            (%reordered samples (register-order register))
+            (%chosen samples (register-order register))
             chance))

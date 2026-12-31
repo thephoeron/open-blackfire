@@ -192,6 +192,16 @@ CHANCE, and return it."
                  :places (%register-places register)
                  :seed 0))
 
+(defun %started-register (register)
+  "A new register with every qubit in the state |0>, the order and the encoding of REGISTER, and the seed 0."
+  (let ((new (%copied-register register))
+        (space (register-hyperlattice register)))
+    (setf (slot-value new 'hyperlattice)
+          (make-projection-quantum-hyperlattice
+           space
+           (product-vector space (make-list (register-qubits register) :initial-element '(1 0)))))
+    new))
+
 ;;; Outcomes, as a list of conses (PROBABILITY . HYPERLATTICE)
 
 (defun %outcome (hyperlattice weight map)

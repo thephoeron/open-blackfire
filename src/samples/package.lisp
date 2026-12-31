@@ -19,25 +19,41 @@
                 #:run-circuit
                 #:sample-qubits
                 #:operation-error
+                #:step-operation
+                #:step-qubits
+                #:step-maps
                 #:%check-count
+                #:%check-qubits
+                #:%circuit-steps
                 #:%copied-register
                 #:%proper-list-p
                 #:%refuse
-                #:%register-in)
+                #:%register-in
+                #:%seeded-generator
+                #:%random-below
+                #:%started-register
+                #:%terms-matrix)
   (:import-from #:hyperlattices
                 #:density-matrix
                 #:equal-states-p
                 #:exact-difference
+                #:exact-conjugate
                 #:exact-equal-p
+                #:exact-floor
                 #:exact-less-p
                 #:exact-product
+                #:exact-quotient
                 #:exact-sum
                 #:factor-dimensions
+                #:linear-map-terms
                 #:make-projection-hyperlattice
+                #:make-root-two-number
                 #:make-projection-quantum-hyperlattice
                 #:projection-quantum-hyperlattice
                 #:purity
-                #:root-two-quantum-hyperlattice)
+                #:root-two-quantum-hyperlattice
+                #:tensor-product
+                #:unitary-factor)
   (:export #:sample-context
            #:make-sample-context
            #:context-axes
@@ -50,7 +66,12 @@
            #:add-context
            #:agrees-p
            #:unseen-axes
+           #:part-samples
+           #:circuit-groups
+           #:sampled-order
+           #:sampled-groups
            #:sampled-register
+           #:confirming-axes
            #:confirm-register
            #:undetermined-state))
 

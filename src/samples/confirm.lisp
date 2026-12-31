@@ -88,19 +88,22 @@ and then Z."
       (loop for (set) in parities
             collect (logior (ash (logand set x) width) (logand set z))))))
 
-(defgeneric confirm-register (register contexts &key chance)
+(defgeneric confirm-register (register contexts &key chance circuit)
   (:documentation "A bound on the trace distance between the present state of REGISTER and the one that CONTEXTS, a list of
 SAMPLE-CONTEXTs or a STATE-SAMPLES, come from, and as the second value a bound on the chance that the samples' state is not
 found to be that of REGISTER. The bounds are wrong with the CHANCE at most, a rational between 0 and 1. Few settings are enough,
 two for a GHZ state of any size, and REGISTER stays as it is. When they don't show that there is no other state, it returns NIL
 and a string that says why. That is so for every state that is mixed, or that has fewer certain products of Pauli matrices than
-qubits, as after most T gates and turns."))
+qubits, as after most T gates and turns.
+With CIRCUIT, the circuit of gates that takes a new register to the state of REGISTER, it uses what the circuit does to the matrix Z of
+each qubit. That works for any gates as long as the circuit is shallow, with samples along CONFIRMING-AXES, but takes more of them.
+Signals an OPERATION-ERROR when the circuit makes another state."))
 
-(defmethod confirm-register ((register register) (contexts list) &key (chance 1/1000))
+(defmethod confirm-register ((register register) (contexts list) &key (chance 1/1000) circuit)
   "Put contexts along the same axes together."
-  (confirm-register register (make-state-samples contexts) :chance chance))
+  (confirm-register register (make-state-samples contexts) :chance chance :circuit circuit))
 
-(defmethod confirm-register ((register register) (samples state-samples) &key (chance 1/1000))
+(defmethod confirm-register ((register register) (samples state-samples) &key (chance 1/1000) circuit)
   "Count the samples without a certain parity in each setting that has one, and share the CHANCE among these."
   (%check-chance chance)
   (let ((count (register-qubits register))
@@ -108,6 +111,8 @@ qubits, as after most T gates and turns."))
         (shown '()))
     (unless (= count (%samples-qubits samples))
       (%refuse samples "they are of ~D qubit~:P, and the register has ~D" (%samples-qubits samples) count))
+    (when circuit
+      (return-from confirm-register (%confirmed-by-circuit register samples circuit chance)))
     (if (exact-equal-p 1 (purity (register-hyperlattice register)))
         (dolist (context (%samples-contexts samples))
           (let ((parities (%certain-parities register (%context-axes context))))
