@@ -573,18 +573,22 @@ main names of the gates in the table above, `measure`,
 `non-demolition-measurement` and the functors `adjoint`, `controlled`,
 `double-controlled` and `controlled-adjoint`. Known already:
 
-- PROTOCOL-PHI 2.0.0 exports 79 symbols. None is among the 202 of HYPERLATTICES
-  2.0.0 or the names planned here, compared by a search of both lists.
+- PROTOCOL-PHI 2.0.0 exports 79 symbols. One of them, `quantum-operation`, is also a name of
+  `blackfire/register`, for another thing: there it is an operator with its arguments, and here
+  what can happen to some qubits. A package that uses both gets a conflict. None is among the 229
+  symbols of HYPERLATTICES 2.4.0 or the 20 of `blackfire/samples`.
 - The classes of PROTOCOL-PHI have the metaclass `blackfire-class`, and those of
-  HYPERLATTICES have `standard-class` (V). The subclass holds a register in a slot, so
-  the two never meet in one class.
+  HYPERLATTICES have `standard-class` (V). `blackfire-class` accepts a superclass of either kind.
 - PROTOCOL-PHI leaves open what `measure` returns, and its docstring calls it a
   Bell measurement. Here it is to be the measurement of milestone 3, with the
   outcome as its value.
-- `u-theta`, `u2`, `u[0]`, `hermitian`, `doubled` and `quantum-chaotic` have no
-  definition to implement.
+- PROTOCOL-PHI does not say what `u-theta`, `u2` and `u[0]` do, but sources with the same names and
+  arguments do. L. Spector's [QGAME](https://github.com/thephoeron/qgame) has `u-theta` and `u2`, and the
+  header of OpenQASM 2.0, [qelib1.inc](https://github.com/Qiskit/qiskit/blob/main/qiskit/qasm/libs/qelib1.inc),
+  has `u0(gamma)`, an identity that ignores its angle.
+- `hermitian`, `doubled` and `quantum-chaotic` have no definition to implement.
 
-Needs its own plan.
+The plan is being written.
 
 ## 8. A language for circuits
 
