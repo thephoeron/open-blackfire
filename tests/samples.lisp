@@ -150,9 +150,10 @@ rational."
      :claim "BLACKFIRE/SAMPLES exports the names its documentation lists, each with a docstring, and none is a name that HYPERLATTICES or BLACKFIRE/REGISTER exports")
   (let ((names '()))
     (do-external-symbols (symbol "BLACKFIRE/SAMPLES") (push symbol names))
-    (expect-equal '("ADD-CONTEXT" "AGREES-P" "ALL-AXES" "AXES-CIRCUIT" "CONFIRM-REGISTER" "CONTEXT-AXES"
-                    "CONTEXT-COUNTS" "CONTEXT-SIZE" "MAKE-SAMPLE-CONTEXT" "MAKE-STATE-SAMPLES"
-                    "SAMPLE-CONTEXT" "SAMPLED-REGISTER" "STATE-SAMPLES" "UNDETERMINED-STATE" "UNSEEN-AXES")
+    (expect-equal '("ADD-CONTEXT" "AGREES-P" "ALL-AXES" "AXES-CIRCUIT" "CIRCUIT-GROUPS"
+                    "CONFIRM-REGISTER" "CONFIRMING-AXES" "CONTEXT-AXES"
+                    "CONTEXT-COUNTS" "CONTEXT-SIZE" "MAKE-SAMPLE-CONTEXT" "MAKE-STATE-SAMPLES" "PART-SAMPLES"
+                    "SAMPLE-CONTEXT" "SAMPLED-GROUPS" "SAMPLED-ORDER" "SAMPLED-REGISTER" "STATE-SAMPLES" "UNDETERMINED-STATE" "UNSEEN-AXES")
                   (sort (mapcar #'symbol-name names) #'string<))
     (dolist (symbol names)
       (expect (or (documentation symbol 'function) (documentation symbol 'type))
@@ -539,3 +540,274 @@ rational."
         (expect (not (minusp (exact-sign (exact-difference (exact-sum 1 (probability state bell))
                                                            (exact-sum (probability state z)
                                                                       (probability state x)))))))))))
+
+;;; ------------------------------------------------------------------
+;;; Parts and groups
+
+(deftest parts-have-the-samples-of-their-qubits
+    (:suite sample-checks :trials 100 :evidence (:max-failure-rate 1/20)
+     :claim "With counts in the exact shares, the samples of some qubits, in any order, agree exactly with the reduced state of these, and the least bound is that for so few qubits")
+  (with-factors ((drawn (noisy-circuits :max-qubits 3 :lossless t)) (turn (integers 0 5)) (length (integers 1 3)))
+    (multiple-value-bind (count circuit) (operations-of drawn)
+      (let* ((order (nth (mod turn count) (list (all-qubits count) (reverse (all-qubits count))
+                                                (append (rest (all-qubits count)) '(0)))))
+             (part (subseq order 0 (min length count)))
+             (samples (part-samples (exact-samples count circuit) part))
+             ;; The first qubits of a register whose first qubits are those of PART.
+             (whole (run-circuit (make-register count :order (append part (set-difference (all-qubits count) part)))
+                                 circuit))
+             (state (reduced-state (register-hyperlattice whole) (all-qubits (length part)))))
+        (expect-equal 0 (nth-value 1 (unseen-axes samples)))
+        (expect-equal '(t 0) (subseq (multiple-value-list (blackfire/samples:agrees-p state samples 1/20)) 0 2))))))
+
+(deftest malformed-parts-and-groups-are-refused
+    (:suite sample-checks
+     :claim "Parts and groups that don't fit the samples signal an OPERATION-ERROR, and a group without all its settings an UNDETERMINED-STATE error with the samples of the group")
+  (let ((samples (exact-samples 2 '((:h 0)))))
+    (dolist (part '(() 0 (0 0) (2) (0 . 1)))
+      (expect-signals operation-error (part-samples samples part)))
+    (dolist (groups '(((0)) ((0) (0 1)) ((0) (2)) ((0 1) ()) 1 ((0) . 1)))
+      (expect-signals operation-error (sampled-register samples :groups groups)))
+    (expect-signals operation-error (sampled-register samples :apart t))
+    (expect-signals operation-error (sampled-groups samples :chance 2))
+    (expect-signals operation-error (circuit-groups '((:h 2)) 2)))
+  (handler-case (progn (sampled-register (exact-samples 2 '() :settings '((:x :x) (:y :x) (:z :x)))
+                                         :groups '((0) (1)))
+                       (expect nil "an error"))
+    (undetermined-state (condition)
+      (expect-equal '(((:y) (:z)) 2)
+                    (multiple-value-list (unseen-axes (operation-error-operation condition)))))))
+
+(deftest groups-are-what-operations-join
+    (:suite sample-checks :trials 150 :evidence (:max-failure-rate 1/20)
+     :claim "CIRCUIT-GROUPS has each qubit once, and two qubits in one group exactly when a chain of operations joins them")
+  (with-factors ((drawn (clifford-circuits 6)))
+    (destructuring-bind (count circuit) drawn
+      (let ((groups (circuit-groups circuit count))
+            (joined (table count count (lambda (i j) (if (= i j) 1 0)))))
+        (expect-equal (all-qubits count) (sort (copy-list (reduce #'append groups)) #'<))
+        (loop for (name a b) in circuit
+              when (member name '(:cnot :cz)) do (setf (aref joined a b) 1 (aref joined b a) 1))
+        (loop repeat count do (setf joined (times joined joined)))
+        (dotimes (a count)
+          (dotimes (b count)
+            (expect (eq (plusp (aref joined a b))
+                        (not (null (find-if (lambda (group) (subsetp (list a b) group)) groups))))))))))
+  (expect-equal '((0 1 3) (2)) (circuit-groups '((:controlled (3) (:x 1)) (:depolarize 0 3 1/10) (:h 2)) 4)))
+
+(deftest groups-are-within-their-bounds
+    (:suite sample-checks :trials 40 :evidence (:max-failure-rate 1/10)
+     :claim "For drawn noisy circuits the product of the states of two groups is no farther from the true state than its bound: with :APART when no operation joins the groups, and without it for any circuit")
+  (with-factors ((left (noisy-circuits :max-qubits 2 :lossless t))
+                 (joined (noisy-circuits :max-qubits 3 :lossless t))
+                 (number (one-of '(100 1000 20000)))
+                 (seed (integers 0 1000000)))
+    (flet ((check (count circuit groups apart)
+             (let ((register (sampled-register (samples-after count circuit number seed)
+                                               :groups groups :apart apart)))
+               (expect-equal (reduce #'append groups) (register-order register))
+               (expect (<= (trace-distance (ordered-state count circuit (register-order register))
+                                           (state-of register))
+                           (+ (register-sampling-bound register) 1d-9))))))
+      (multiple-value-bind (count circuit) (operations-of left)
+        (let ((apart (append circuit (list (list :ry count '(:half-tangent 1/3)) (list :bit-flip count 1/10))))
+              (groups (list (list count) (reverse (all-qubits count)))))
+          (check (1+ count) apart groups t)
+          (check (1+ count) apart groups nil)))
+      (multiple-value-bind (count circuit) (operations-of joined)
+        (when (> count 1)
+          (check count circuit (list (list 1) (remove 1 (all-qubits count))) nil))))))
+
+(defun ordered-state (count circuit order)
+  "The density matrix of COUNT qubits after CIRCUIT, with the qubits in ORDER."
+  (state-of (run-circuit (make-register count :order order) circuit)))
+
+(defun apart-samples (count circuit number)
+  "NUMBER samples of COUNT qubits along each of three settings, with the same axis everywhere. Each qubit is on its own after
+CIRCUIT, one of a single qubit."
+  (make-state-samples
+   (loop for axis in '(:x :y :z)
+         collect (loop with counts = '()
+                       with registers = (loop for seed below count
+                                              collect (run-circuit (make-register 1 :seed seed)
+                                                                   (append circuit (axes-circuit (list axis)))))
+                       with drawn = (loop for register in registers
+                                          collect (loop repeat number
+                                                        collect (sbit (first (first (sample-qubits register '(0) 1))) 0)))
+                       repeat number
+                       for bits = (coerce (mapcar #'first drawn) 'simple-bit-vector)
+                       do (setf drawn (mapcar #'rest drawn))
+                          (push (cons bits 1) counts)
+                       finally (return (make-sample-context (make-list count :initial-element axis)
+                                                            (combined-counts counts)))))))
+
+(defun combined-counts (counts)
+  "COUNTS with one entry for each list of bits."
+  (let ((table (make-hash-table :test #'equal)))
+    (loop for (bits . number) in counts do (incf (gethash bits table 0) number))
+    (loop for bits being the hash-keys of table using (hash-value number) collect (cons bits number))))
+
+(deftest groups-reach-many-qubits
+    (:suite sample-checks
+     :claim "Three settings give 12 mixed qubits that are apart, with a state of few parts, and nine give six pairs, with a bound that is good without assuming anything")
+  (let ((register (sampled-register (apart-samples 12 '((:ry 0 (:half-tangent 1/3)) (:bit-flip 0 1/10)) 1000)
+                                     :groups (loop for qubit below 12 collect (list qubit)) :apart t)))
+    (expect-equal 1 (projection-rank (state-support (register-hyperlattice register))))
+    (expect-equal 1 (register-sampling-bound register)))
+  (let* ((pairs '((0 6) (1 7) (2 8) (3 9) (4 10) (5 11)))
+         (circuit (loop for (a b) in pairs append `((:h ,a) (:cnot ,a ,b))))
+         (settings (loop for (a b) in (all-axes 2)
+                         collect (append (make-list 6 :initial-element a) (make-list 6 :initial-element b))))
+         (samples (samples-after 12 circuit 100000 1 :settings settings)))
+    (expect-equal pairs (circuit-groups circuit 12))
+    (let ((state (register-hyperlattice (sampled-register samples :groups pairs))))
+      (expect-equal 1 (projection-rank (state-support state))))
+    (expect (< (register-sampling-bound (sampled-register samples :groups pairs :apart t)) 1/5))
+    (expect (< (register-sampling-bound (sampled-register samples :groups pairs)) 2/5))
+    ;; Each half of the pairs is a mixture, so nothing is proved for groups that cut them.
+    (expect-equal 1 (register-sampling-bound
+                     (sampled-register samples :groups (loop for qubit below 12 collect (list qubit)))))))
+
+;;; ------------------------------------------------------------------
+;;; The layout
+
+(defun mixed-settings (count number)
+  "NUMBER settings of COUNT qubits, with axes from a fixed sequence that looks drawn."
+  (loop with state = 12345
+        repeat number
+        collect (loop repeat count
+                      do (setf state (mod (+ (* 1103515245 state) 12345) (expt 2 31)))
+                      collect (nth (mod (floor state 65536) 3) '(:x :y :z)))))
+
+(defun shuffled-line (order)
+  "The circuit of a cluster state on a line, in which the qubits follow each other as in the list ORDER."
+  (append (loop for qubit in order collect (list :h qubit))
+          (loop for (a b) on order while b collect (list :cz a b))))
+
+(deftest lines-are-found-from-samples
+    (:suite sample-checks :trials 15
+     :claim "300 mixed settings of 50 samples, which have all axes on any three qubits, of a cluster state on a line of up to 7 qubits with drawn numbers suggest an order in which no cut is larger than 2, and all qubits as one group")
+  (with-factors ((count (integers 3 7)) (seed (integers 1 100000)))
+    (let* ((order (sort (all-qubits count) #'< :key (lambda (q) (mod (* seed (+ 3 (* 7 q) (* q q q))) 101))))
+           (circuit (shuffled-line order))
+           (settings (mixed-settings count 300))
+           (samples (samples-after count circuit 50 seed :settings settings))
+           (found (sampled-order samples)))
+      (dotimes (a count)
+        (loop for b from (1+ a) below count
+              do (loop for c from (1+ b) below count
+                       do (expect-equal 27 (length (remove-duplicates
+                                                    (loop for axes in settings
+                                                          collect (list (nth a axes) (nth b axes) (nth c axes)))
+                                                    :test #'equal))))))
+      (expect-equal (all-qubits count) (sort (copy-list found) #'<))
+      (expect (<= (reduce #'max (schmidt-ranks (register-hyperlattice
+                                                (run-circuit (make-register count :order found) circuit))))
+                  2))
+      (expect-equal (list (all-qubits count)) (sampled-groups samples)))))
+
+(deftest groups-are-found-from-samples
+    (:suite sample-checks
+     :claim "Hidden pairs are found as groups, with their qubits side by side in the order, and independent qubits stay single, but a state in which no three qubits depend on each other looks like single qubits")
+  (let* ((pairs '((0 4) (1 7) (2 5) (3 6)))
+         (circuit (loop for (a b) in pairs append `((:ry ,a (:half-tangent 1/2)) (:cnot ,a ,b) (:h ,b))))
+         (samples (samples-after 8 circuit 400 1 :settings (mixed-settings 8 40)))
+         (order (sampled-order samples)))
+    (expect-equal pairs (sampled-groups samples))
+    (loop for (a b) in pairs
+          do (expect-equal 1 (abs (- (position a order) (position b order))))))
+  (expect-equal '((0) (1) (2) (3) (4))
+                (sampled-groups (samples-after 5 (loop for q below 5 collect (list :h q)) 400 1
+                                               :settings (mixed-settings 5 40))))
+  (expect-equal '(0 1) (sampled-order (exact-samples 2 *bell-pair*)))
+  ;; The even mixture of all states of four bits with an even number of ones.
+  (let ((hidden (append (loop for q below 3 append `((:h ,q) (:phase-flip ,q 1/2)))
+                        '((:cnot 0 3) (:cnot 1 3) (:cnot 2 3)))))
+    (expect-equal '((0) (1) (2) (3))
+                  (sampled-groups (samples-after 4 hidden 400 1 :settings (mixed-settings 4 40))))))
+
+;;; ------------------------------------------------------------------
+;;; Confirmation by a circuit
+
+(defun product-letters (product count)
+  "The names of the Pauli matrices of PRODUCT, an integer as in src/samples/images.lisp, on COUNT qubits."
+  (loop for qubit below count
+        for bit = (- count qubit 1)
+        collect (cond ((and (logbitp bit product) (logbitp (+ count bit) product)) :y)
+                      ((logbitp bit product) :z)
+                      ((logbitp (+ count bit) product) :x)
+                      (t :i))))
+
+(deftest images-are-those-of-whole-matrices
+    (:suite sample-checks :trials 100 :evidence (:max-failure-rate 1/20)
+     :claim "The products that %CIRCUIT-PRODUCTS gives for a drawn circuit add up to the sum of U Z U* over all qubits, worked out with whole matrices, and CONFIRMING-AXES shows each of them")
+  (with-factors ((drawn (circuits :max-qubits 3 :max-length 6)))
+    (destructuring-bind (count operations) drawn
+      (let* ((circuit (mapcar #'first operations))
+             (size (expt 2 count))
+             (products (blackfire/samples::%circuit-products circuit count))
+             (expected (table size size (constantly 0)))
+             (found (table size size (constantly 0))))
+        (flet ((add (sum matrix) (table size size (lambda (i j) (+ (aref sum i j) (aref matrix i j))))))
+          (dotimes (qubit count)
+            (let ((matrix (pauli-product (loop for q below count collect (if (= q qubit) :z :i)))))
+              (loop for (nil qubits gate) in operations
+                    for whole = (embedded gate qubits count)
+                    for factor = (aref (times (dagger whole) whole) 0 0)
+                    do (setf matrix (scaled (/ factor) (times whole (times matrix (dagger whole))))))
+              (setf expected (add expected matrix))))
+          (loop for (product . coefficient) in products
+                do (setf found (add found (scaled coefficient (pauli-product (product-letters product count)))))))
+        (expect (equalp expected found))
+        (let ((settings (confirming-axes circuit count)))
+          (loop for (product) in products
+                for letters = (product-letters product count)
+                do (expect (some (lambda (axes)
+                                   (every (lambda (letter axis) (member letter (list :i axis))) letters axes))
+                                 settings))))))))
+
+(deftest circuits-confirm-their-states
+    (:suite sample-checks :trials 60 :evidence (:max-failure-rate 1/10)
+     :claim "With its circuit, T and turns included, a register is confirmed by samples along CONFIRMING-AXES, and the bound is not below the trace distance for samples of the state with noise, or of another circuit")
+  (with-factors ((known (root-two-circuits :max-qubits 3 :max-length 6 :noise 0))
+                 (other (root-two-circuits :max-qubits 3 :max-length 6 :noise 0))
+                 (noise (one-of '(0 1/100 1/2)))
+                 (number (one-of '(30 1000)))
+                 (seed (integers 0 1000000)))
+    (multiple-value-bind (count circuit) (operations-of known)
+      (let* ((register (run-circuit (make-register count :order (reverse (all-qubits count))) circuit))
+             (state (as-floats (state-of (run-circuit (make-register count) circuit))))
+             (settings (confirming-axes circuit count)))
+        (dolist (true (list* (append circuit (loop for q below count collect (list :depolarize q noise)))
+                             (when (= count (first other)) (list (nth-value 1 (operations-of other))))))
+          (multiple-value-bind (bound missed)
+              (confirm-register register (samples-after count true number seed :settings settings) :circuit circuit)
+            (expect (<= 0 missed bound 1))
+            (expect (<= (trace-distance state (as-floats (state-of (run-circuit (make-register count) true))))
+                        (+ bound 1d-9)))))))))
+
+(deftest circuits-confirm-what-parities-do-not
+    (:suite sample-checks
+     :claim "Eight qubits after T gates and CZ are refused without the circuit, and confirmed with it from two settings, better by more samples and by uneven ones, and a register in another state, noise in the circuit and missing settings are told apart")
+  (let* ((circuit (append (loop for q below 8 append `((:h ,q) (:t ,q) (:h ,q)))
+                          (loop for q below 7 collect (list :cz q (1+ q)))))
+         (register (run-circuit (make-register 8) circuit))
+         (settings (confirming-axes circuit 8))
+         (few (samples-after 8 circuit 2000 1 :settings settings))
+         (many (add-context few (context-of (run-circuit (make-register 8 :seed 9) circuit) (first settings) 6000)))
+         (most (samples-after 8 circuit 30000 1 :settings settings)))
+    (expect-equal 2 (length settings))
+    (expect-equal nil (confirm-register register few))
+    (let ((bounds (loop for samples in (list few many most)
+                        collect (confirm-register register samples :circuit circuit))))
+      (expect (< (third bounds) (second bounds) (first bounds) 1/2)))
+    (expect-equal 1 (confirm-register register (samples-after 8 circuit 1 1 :settings settings) :circuit circuit))
+    (multiple-value-bind (bound why)
+        (confirm-register register (samples-after 8 circuit 10 1 :settings (last settings)) :circuit circuit)
+      (expect-equal nil bound)
+      (expect (search "leave out 8 of the 16 products" why)))
+    (expect-signals operation-error (confirm-register (make-register 8) few :circuit circuit))
+    (expect-signals operation-error (confirm-register register few :circuit '((:bit-flip 0 1/10))))
+    (expect-signals operation-error (confirming-axes '((:bit-flip 0 1/10)) 1))
+    (expect-signals operation-error (confirming-axes '() 0))
+    (expect-equal '((:z :z)) (confirming-axes '() 2))))

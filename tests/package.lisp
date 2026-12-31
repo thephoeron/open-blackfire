@@ -12,12 +12,17 @@
                 #:add-context
                 #:all-axes
                 #:axes-circuit
+                #:circuit-groups
+                #:confirming-axes
                 #:confirm-register
                 #:context-axes
                 #:context-counts
                 #:context-size
                 #:make-sample-context
                 #:make-state-samples
+                #:part-samples
+                #:sampled-groups
+                #:sampled-order
                 #:sampled-register
                 #:undetermined-state
                 #:unseen-axes)
