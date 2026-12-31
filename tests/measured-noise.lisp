@@ -52,9 +52,10 @@
   (let ((lengths '()))
     (loop for (nil places) in drawn
           for k from 0
-          do (push (1+ (loop for (nil others) in (subseq drawn 0 k)
-                             for length in (reverse lengths)
-                             when (intersection places others) maximize length))
+          do (push (1+ (reduce #'max (loop for (nil others) in (subseq drawn 0 k)
+                                           for length in (reverse lengths)
+                                           when (intersection places others) collect length)
+                               :initial-value 0))
                    lengths))
     (reverse lengths)))
 
@@ -151,8 +152,10 @@ each gate, from 1."
      :claim "BLACKFIRE/NOISE exports the names that its documentation lists, each with a docstring, and shares none with the other packages")
   (let ((names '()))
     (do-external-symbols (symbol "BLACKFIRE/NOISE") (push symbol names))
-    (expect-equal '("MAKE-NOISE-MAP" "MAKE-NOISE-MODEL" "MOVE-NOISE-MODEL" "NOISE-MAP" "NOISE-MODEL" "NOISE-MODEL-PARTS"
-                    "QUANTUM-CIRCUIT-STEPS" "SYSTEM-NOISE")
+    (expect-equal '("COMPOSE-NOISE-MAPS" "MAKE-NOISE-MAP" "MAKE-NOISE-MODEL" "MOVE-NOISE-MODEL" "NOISE-MAP" "NOISE-MAP-BOUND"
+                    "NOISE-MAP-DISTANCE" "NOISE-MAP-MATRIX" "NOISE-MAPS-EQUAL-P" "NOISE-MODEL" "NOISE-MODEL-EXCESS" "NOISE-MODEL-PARTS"
+                    "PREPARED-QUANTUM-CIRCUIT" "QUANTUM-CIRCUIT-NOISE-MAP" "QUANTUM-CIRCUIT-STEPS" "SAMPLED-NOISE"
+                    "SAMPLED-NOISE-MODEL" "SYSTEM-NOISE" "SYSTEM-SETTINGS")
                   (sort (mapcar #'symbol-name names) #'string<))
     (dolist (name names)
       (expect (documentation name (if (fboundp name) 'function 'type)) (format nil "~S has a docstring" name))

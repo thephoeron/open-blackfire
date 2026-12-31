@@ -27,14 +27,25 @@
                 #:undetermined-state
                 #:unseen-axes)
   (:import-from #:blackfire/noise
+                #:compose-noise-maps
                 #:make-noise-map
                 #:make-noise-model
                 #:move-noise-model
                 #:noise-map
+                #:noise-map-bound
+                #:noise-map-distance
+                #:noise-map-matrix
+                #:noise-maps-equal-p
                 #:noise-model
+                #:noise-model-excess
                 #:noise-model-parts
+                #:prepared-quantum-circuit
+                #:quantum-circuit-noise-map
                 #:quantum-circuit-steps
-                #:system-noise)
+                #:sampled-noise
+                #:sampled-noise-model
+                #:system-noise
+                #:system-settings)
   (:import-from #:blackfire/system
                 #:function-quantum-circuit
                 #:make-virtual-quantum-system

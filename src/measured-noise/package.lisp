@@ -18,13 +18,18 @@
                 #:find-operation
                 #:gate
                 #:gate-error-bound
+                #:%bound-after
                 #:%check-count
                 #:%combined
                 #:%no-negative-eigenvalue-p
                 #:%operation-of
+                #:%operation-sampling-bound
+                #:%operation-sources
+                #:%placed-maps
                 #:%proper-list-p
                 #:%quantum-operation
                 #:%refuse
+                #:%refuse-inexact
                 #:%same-matrix-p
                 #:%sum
                 #:%tabulated
@@ -34,21 +39,64 @@
                 #:%weighted-squares
                 #:%zero-matrix-p
                 #:%zero-p)
+  (:import-from #:blackfire/samples
+                #:part-samples
+                #:seen-means
+                #:state-samples
+                #:+unit+
+                #:%axes-masks
+                #:%check-axes
+                #:%check-chance
+                #:%check-determined
+                #:%context-axes
+                #:%context-means
+                #:%eigenpairs
+                #:%eigenvalues-within
+                #:%fixed
+                #:%kept-values
+                #:%logarithm-above
+                #:%matrix-of-means
+                #:%means-rows
+                #:%means-spread
+                #:%product-phase
+                #:%root-above
+                #:%samples-contexts
+                #:%samples-qubits
+                #:%seen-means
+                #:%sign-sums
+                #:%size-above
+                #:%squared-size
+                #:%statistical-square)
   (:import-from #:hyperlattices
                 #:exact-conjugate
                 #:exact-difference
+                #:exact-equal-p
                 #:exact-product
                 #:exact-quotient
+                #:exact-rational-part
+                #:exact-root-part
                 #:exact-sign
                 #:exact-sum
-                #:linear-map-terms)
+                #:linear-map-terms
+                #:root-two-number)
   (:export #:noise-map
            #:make-noise-map
+           #:noise-map-matrix
+           #:noise-map-bound
+           #:noise-maps-equal-p
+           #:compose-noise-maps
+           #:noise-map-distance
+           #:quantum-circuit-noise-map
+           #:prepared-quantum-circuit
+           #:sampled-noise
            #:noise-model
            #:make-noise-model
            #:noise-model-parts
            #:move-noise-model
            #:quantum-circuit-steps
+           #:system-settings
+           #:sampled-noise-model
+           #:noise-model-excess
            #:system-noise))
 
 (setf (documentation (find-package '#:blackfire/noise) t)
