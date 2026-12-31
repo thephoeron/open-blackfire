@@ -8,7 +8,7 @@ showed. This page has three things: noise as an object, for a few qubits or for 
 
 The functor adds measured noise. Its name makes no claim that the system is chaotic.
 
-**What the evidence is.** Every number on this page comes from simulated samples, whose errors are the same in each run. Nothing here was tried on hardware, where
+**What the evidence is.** Every number on this page that is about samples comes from simulated ones, whose errors are the same in each run. Nothing here was tried on hardware, where
 errors drift. Noise on up to 3 qubits comes with [a proved bound](#why-the-bounds-hold). [The noise of a whole system](#a-whole-system-from-samples) that is found from samples has **no proved bound**, only a check that can refute it.
 
 - [Quick start](#quick-start)
@@ -594,8 +594,9 @@ Noise from samples has longer numbers than noise by name. This is a GHZ program 
 | with 24 digits | 67 | 3,990 | 3,730 |
 
 Finding noise is quick. `sampled-noise` took 1 to 3 ms for one qubit, 46 to 70 ms for two and 2 seconds for three. `quantum-circuit-noise-map` took 1.3 ms for the GHZ program on 3 qubits. For qubits in a row, with noise that
-neighbors share, `sampled-noise-model` took 0.3 seconds for 3 qubits and 0.7 for 5, and `noise-model-excess` 0.03 and 0.5.
+neighbors share, `sampled-noise-model` took 0.3 seconds for 3 qubits, 0.7 for 5 and 2 for 10. `noise-model-excess` took 0.03 seconds, 0.5 and 78.
 
+- **For 10 qubits check pairs first,** with `:most 2`: that took 4 seconds.
 - **For more than 3 qubits use `sample-runs`,** and few digits. The mean grows by a factor of 10 with each qubit.
 - **Give SBCL a larger heap for long programs with noise from samples:** `sbcl --dynamic-space-size 4096`. With the 1 GB that it starts with it can run out, for small states too, as its GCD now and then takes half a gigabyte for two long numbers.
   The table's last row needs that.
