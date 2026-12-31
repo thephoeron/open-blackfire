@@ -596,7 +596,7 @@ rational."
   (expect-equal '((0 1 3) (2)) (circuit-groups '((:controlled (3) (:x 1)) (:depolarize 0 3 1/10) (:h 2)) 4)))
 
 (deftest groups-are-within-their-bounds
-    (:suite sample-checks :trials 25 :evidence (:max-failure-rate 1/10)
+    (:suite sample-checks :trials 30 :evidence (:max-failure-rate 1/10)
      :claim "For drawn noisy circuits the product of the states of two groups is no farther from the true state than its bound: with :APART when no operation joins the groups, and without it for any circuit")
   (with-factors ((left (noisy-circuits :max-qubits 2 :lossless t))
                  (joined (noisy-circuits :max-qubits 3 :lossless t))
