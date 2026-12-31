@@ -240,7 +240,8 @@ each gate, from 1."
                                          (:parts ((,(make-noise-map (flips-at-once 1/10)) 0 1))))
                         collect (let ((system (make-virtual-quantum-system
                                                2 :noise (apply #'make-noise-model options))))
-                                  (funcall (phi:quantum-chaotic #'phi:h) system 0)
+                                  ;; Flips show in |0>, and not after H.
+                                  (funcall (phi:quantum-chaotic #'phi:z) system 0)
                                   (state-of system)))))
       (expect (equalp (first states) (second states))))))
 
@@ -412,20 +413,20 @@ each gate, from 1."
 (deftest signatures-choose-a-method
     (:suite measured-noise-checks
      :claim "Every gate of PROTOCOL-PHI and every other name takes the class of a system as its signature, and gives the state that noise written in by hand gives. A signature without a method, that is no class, or that begins with no class of quantum systems, is refused when the functor is called")
-  (let ((model (make-noise-model :each '(:damp 9/25))))
+  (let ((model (make-noise-model :each '(:bit-flip 1/7))))
     (loop for (name arity number) in *phi-gates*
           for arguments = (append (loop for qubit below arity collect qubit) (loop repeat number collect '(:pi 1/2)))
           do (let* ((system (make-virtual-quantum-system (1+ arity) :noise model))
                     (plain (make-virtual-quantum-system (1+ arity))))
                (apply (phi:quantum-chaotic (fdefinition name) *class*) system arguments)
                (apply (fdefinition name) plain arguments)
-               (loop for qubit to arity do (apply-operation plain (list :damp qubit 9/25)))
+               (loop for qubit to arity do (apply-operation plain (list :bit-flip qubit 1/7)))
                (expect (equalp (state-of plain) (state-of system)) (format nil "~S is one step" name))))
     (loop for (name) in *phi-other-names*
           unless (member name '(phi:m phi:ndm))
             do (expect (typep (phi:quantum-chaotic (fdefinition name) *class*) 'function) (format nil "~S" name)))
     (let ((system (make-virtual-quantum-system 3 :noise model))
-          (plain (run-quantum-circuit (make-quantum-register 3) '((:h 0) (:x 1) (:damp 0 9/25) (:damp 1 9/25) (:damp 2 9/25)))))
+          (plain (run-quantum-circuit (make-quantum-register 3) '((:h 0) (:x 1) (:bit-flip 0 1/7) (:bit-flip 1 1/7) (:bit-flip 2 1/7)))))
       (funcall (phi:quantum-chaotic #'two-gates (list *class* 'integer 'integer)) system 0 1)
       (expect (equalp (state-of plain) (state-of system)) "a signature of three classes")))
   (dolist (arguments (list (list #'phi:hadamard 'phi:quantum-system) (list #'phi:h 'integer) (list #'phi:h t)
