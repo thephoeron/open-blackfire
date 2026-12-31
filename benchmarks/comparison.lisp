@@ -16,18 +16,18 @@
     (:ghz-chain . "GHZ states, each CNOT from the qubit before")
     (:ghz-unknown-order . "GHZ states, the order of the gates not known")
     (:bernstein-vazirani . "Bernstein-Vazirani, a hidden string of 1s")
-    (:clifford . "Drawn Clifford circuits, 6 gates for each qubit")
-    (:turns-shallow . "Drawn circuits with turns, 6 gates for each qubit")
-    (:turns-deep . "Drawn circuits with turns, 20 gates for each qubit")
-    (:turns-deep-amplitudes . "Drawn circuits with turns, 20 gates for each qubit, every amplitude kept")
+    (:clifford . "Drawn Clifford quantum circuits, 6 gates for each qubit")
+    (:turns-shallow . "Drawn quantum circuits with turns, 6 gates for each qubit")
+    (:turns-deep . "Drawn quantum circuits with turns, 20 gates for each qubit")
+    (:turns-deep-amplitudes . "Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept")
     (:linear-network . "Linear networks of Z, CZ and CCZ gates, 7-local")
     (:fourier . "Fourier transform of a basis state")
-    (:google-5 . "Google's random circuits, the first 5 cycles")
-    (:google-10 . "Google's random circuits, 10 cycles")
+    (:google-5 . "Google's random quantum circuits, the first 5 cycles")
+    (:google-10 . "Google's random quantum circuits, 10 cycles")
     (:photon-sample . "Photonic back end, one sample")
     (:photon-exact . "Photonic back end, exact distribution")
     (:boson-sampling . "Boson sampling, one photon in each mode"))
-  "What each circuit is called on the page.")
+  "What each quantum circuit is called on the page.")
 
 (defparameter *tasks*
   '((:state . "the final state")
@@ -35,7 +35,7 @@
     (:sample . "one sample of every qubit or photon")
     (:distribution . "the probability of every outcome")
     (:thousand-samples . "1,000 samples")
-    (:million-samples . "1,000,000 samples, without the circuit")
+    (:million-samples . "1,000,000 samples, without the quantum circuit")
     (:noisy-runs . "30,000 noisy runs"))
   "What each task is called on the page.")
 
@@ -47,12 +47,12 @@
 
 (defparameter *means*
   '(:linear-network :google-5 :google-10)
-  "The circuits whose published time is the mean over several, so that ours has to be one too. The
-time on any other circuit is the median.")
+  "The quantum circuits whose published time is the mean over several, so that ours has to be one
+too. The time on any other quantum circuit is the median.")
 
 (defparameter *stand-ins*
   '((:ghz-unknown-order . :ghz))
-  "The circuits that the page compares with a published one whose gates are not all known.")
+  "The quantum circuits that the page compares with a published one whose gates are not all known.")
 
 (defun title-of (keyword titles)
   "What the association list TITLES calls KEYWORD, or its name in lower case."
@@ -62,7 +62,7 @@ time on any other circuit is the median.")
 ;;; Reading
 
 (defun comparable-run (run)
-  "RUN without the records of circuits that have changed since, as *LAST-CHANGES* says."
+  "RUN without the records of quantum circuits that have changed since, as *LAST-CHANGES* says."
   (let ((number (getf (first run) :benchmark)))
     (cons (first run)
           (remove-if (lambda (record) (< number (last-change (getf record :workload))))
@@ -124,12 +124,12 @@ multiplied to give the time of all."
      (/ (or (cdr (assoc (getf record :task) *run-counts*)) 1)
         (getf record :runs 1))))
 
-(defun run-time (run circuit task qubits)
-  "The seconds that RUN gives to TASK on CIRCUIT with QUBITS qubits: the median over its
-trials, or the mean when CIRCUIT is one of *MEANS*, a string when one of them was stopped, or NIL
-when there is none."
+(defun run-time (run quantum-circuit task qubits)
+  "The seconds that RUN gives to TASK on QUANTUM-CIRCUIT with QUBITS qubits: the median over its
+trials, or the mean when QUANTUM-CIRCUIT is one of *MEANS*, a string when one of them was stopped,
+or NIL when there is none."
   (let* ((records (remove-if-not (lambda (record)
-                                   (and (eq circuit (getf record :workload))
+                                   (and (eq quantum-circuit (getf record :workload))
                                         (eq task (getf record :task))
                                         (eql qubits (getf record :qubits))))
                                  (rest run)))
@@ -137,7 +137,7 @@ when there is none."
     (cond ((null records) nil)
           ((null stopped)
            (let ((times (mapcar #'scaled-time records)))
-             (if (member circuit *means*) (mean times) (median times))))
+             (if (member quantum-circuit *means*) (mean times) (median times))))
           ((eq :time (getf stopped :stopped)) (format nil ">~D" (getf stopped :limit)))
           (t "stopped"))))
 
@@ -184,9 +184,9 @@ function FORMAT makes of it."
 
 (defun table (headings rows)
   "The lines of a Markdown table with HEADINGS and ROWS, lists of strings. The names of
-circuits and tasks start on the left, and numbers end on the right."
+quantum circuits and tasks start on the left, and numbers end on the right."
   (list* (row headings)
-         (row (mapcar (lambda (heading) (if (member heading '("Circuit" "Task") :test #'string=) "---" "---:")) headings))
+         (row (mapcar (lambda (heading) (if (member heading '("Quantum circuit" "Task") :test #'string=) "---" "---:")) headings))
          (mapcar #'row rows)))
 
 ;;; The page
@@ -196,35 +196,36 @@ circuits and tasks start on the left, and numbers end on the right."
   (remove-if-not (lambda (record) (getf record :simulator)) published))
 
 (defun series-key (series)
-  "The circuit and the task of SERIES, a list."
-  (list (getf series :circuit) (getf series :task)))
+  "The quantum circuit and the task of SERIES, a list."
+  (list (getf series :quantum-circuit) (getf series :task)))
 
-(defun sizes-of (circuit task published runs)
-  "The numbers of qubits that RUNS or the series PUBLISHED have for TASK on CIRCUIT, in
+(defun sizes-of (quantum-circuit task published runs)
+  "The numbers of qubits that RUNS or the series PUBLISHED have for TASK on QUANTUM-CIRCUIT, in
 increasing order."
   (sort (remove-duplicates
          (append (loop for one in published append (mapcar #'first (getf one :times)))
                  (loop for run in runs
                        append (loop for record in (rest run)
-                                    when (and (eq circuit (getf record :workload))
+                                    when (and (eq quantum-circuit (getf record :workload))
                                               (eq task (getf record :task)))
                                       collect (getf record :qubits)))))
         #'<))
 
-(defun our-numbers (circuit)
-  "How our times on CIRCUIT are computed, in words. The register is exact, but the turns of a Fourier
-transform are not. cl-photonic, which is under the photonic back end too, works in double-floats."
-  (case circuit
+(defun our-numbers (quantum-circuit)
+  "How our times on QUANTUM-CIRCUIT are computed, in words. The quantum register is exact, but the
+turns of a Fourier transform are not. cl-photonic, which is under the photonic back end too, works
+in double-floats."
+  (case quantum-circuit
     ((:boson-sampling :photon-sample :photon-exact) "floating point")
     (:fourier "turns to 1e-10")
     (t "exact")))
 
-(defun run-heading (run circuit number)
-  "The heading of the column of RUN, which has NUMBER on the page, for CIRCUIT. Boson sampling
-is timed in cl-photonic alone."
-  (let ((library (if (eq :boson-sampling circuit) "cl-photonic" "open-blackfire")))
+(defun run-heading (run quantum-circuit number)
+  "The heading of the column of RUN, which has NUMBER on the page, for QUANTUM-CIRCUIT. Boson
+sampling is timed in cl-photonic alone."
+  (let ((library (if (eq :boson-sampling quantum-circuit) "cl-photonic" "open-blackfire")))
     (format nil "**~A ~A**, ~A, ~A, run ~D" library (library-version run library)
-            (our-numbers circuit) (run-lisp run) number)))
+            (our-numbers quantum-circuit) (run-lisp run) number)))
 
 (defun published-heading (series)
   "The heading of the column of SERIES."
@@ -240,16 +241,16 @@ is timed in cl-photonic alone."
           (mapcar (lambda (one) (getf one :simulator)) series)
           (getf (first series) :place) (getf (first series) :from) (getf (first series) :from)))
 
-(defun remarks (circuit task runs)
-  "The lines on how the times of RUNS for TASK stand in for the published ones on CIRCUIT."
+(defun remarks (quantum-circuit task runs)
+  "The lines on how the times of RUNS for TASK stand in for the published ones on QUANTUM-CIRCUIT."
   (append
-   (when (assoc circuit *stand-ins*)
-     (list "- open-blackfire ran the circuit with every CNOT from the first qubit."))
-   (when (eq :fourier circuit)
+   (when (assoc quantum-circuit *stand-ins*)
+     (list "- open-blackfire ran the quantum circuit with every CNOT from the first qubit."))
+   (when (eq :fourier quantum-circuit)
      (list "- open-blackfire takes the simplest exact turns within 1e-10 radians, and all else is exact. On 64 qubits no probability is off by more than 1e-7. Turns by a half and a quarter of pi are exact."
            "- The basis states are drawn, three for each size, and one for samples."))
-   (when (member circuit *means*)
-     (list "- Every time is the mean over the same ten circuits, less those that a remark leaves out."))
+   (when (member quantum-circuit *means*)
+     (list "- Every time is the mean over the same ten quantum circuits, less those that a remark leaves out."))
    (loop for (version timed together)
            in (remove-duplicates
                (loop for run in runs
@@ -269,26 +270,26 @@ is timed in cl-photonic alone."
                      (together
                        (format nil "- open-blackfire ~A's time is that of all ~:D run~:P in one call, on one thread. Runs in the same state share the work, and every qubit is measured at the end."
                                version timed))
-                     (t (format nil "- open-blackfire ~A's time is that of ~:D run~:P, times ~:D. Each run starts from a new register, measures every qubit and uses one thread."
+                     (t (format nil "- open-blackfire ~A's time is that of ~:D run~:P, times ~:D. Each run starts from a new quantum register, measures every qubit and uses one thread."
                                version timed (/ all timed)))))))
 
 (defun section (key published runs)
-  "The lines of the section on KEY, a list of a circuit and a task: a table with a column for
-the last of RUNS at each place, and for each series of PUBLISHED on it."
-  (destructuring-bind (circuit task) key
+  "The lines of the section on KEY, a list of a quantum circuit and a task: a table with a column
+for the last of RUNS at each place, and for each series of PUBLISHED on it."
+  (destructuring-bind (quantum-circuit task) key
     (let* ((columns (remove-if-not (lambda (one) (equal key (series-key one))) published))
-           (our-circuit (or (cdr (assoc circuit *stand-ins*)) circuit))
-           (ours (remove-if-not (lambda (run) (sizes-of our-circuit task '() (list run)))
+           (our-quantum-circuit (or (cdr (assoc quantum-circuit *stand-ins*)) quantum-circuit))
+           (ours (remove-if-not (lambda (run) (sizes-of our-quantum-circuit task '() (list run)))
                                 (latest-runs runs))))
       (append
-       (list (format nil "### ~A: ~A" (title-of circuit *titles*) (title-of task *tasks*)) "")
+       (list (format nil "### ~A: ~A" (title-of quantum-circuit *titles*) (title-of task *tasks*)) "")
        (table (append (list "Qubits")
-                      (mapcar (lambda (run) (run-heading run circuit (run-number run runs))) ours)
+                      (mapcar (lambda (run) (run-heading run quantum-circuit (run-number run runs))) ours)
                       (mapcar #'published-heading columns))
-              (loop for size in (sizes-of our-circuit task columns ours)
+              (loop for size in (sizes-of our-quantum-circuit task columns ours)
                     collect (append (list (format nil "~:D" size))
                                     (mapcar (lambda (run)
-                                              (cell (run-time run our-circuit task size) #'two-digits))
+                                              (cell (run-time run our-quantum-circuit task size) #'two-digits))
                                             ours)
                                     (mapcar (lambda (one)
                                               (cell (second (assoc size (getf one :times)))
@@ -296,7 +297,7 @@ the last of RUNS at each place, and for each series of PUBLISHED on it."
                                             columns))))
        (unless ours (list "" "open-blackfire has not been timed on this yet."))
        (list "")
-       (when ours (remarks circuit task ours))
+       (when ours (remarks quantum-circuit task ours))
        (loop for source in (remove-duplicates (mapcar (lambda (one) (getf one :from)) columns)
                                               :from-end t)
              collect (source-line (remove source columns
@@ -308,22 +309,22 @@ the last of RUNS at each place, and for each series of PUBLISHED on it."
   (let ((runs (runs-at place all)))
     (append
      (list (format nil "### ~A, ~A" (second place) (or (first place) "processor not known")) "")
-     (table (list* "Qubits" "Circuit" "Task"
+     (table (list* "Qubits" "Quantum circuit" "Task"
                    (mapcar (lambda (run)
                              (format nil "~A, run ~D" (run-version run)
                                      (run-number run all)))
                            runs))
-            (loop for (circuit task size)
+            (loop for (quantum-circuit task size)
                     in (remove-duplicates
                         (loop for run in runs
-                              append (loop for (circuit task size) in (run-keys run)
-                                           collect (list circuit task size)))
+                              append (loop for (quantum-circuit task size) in (run-keys run)
+                                           collect (list quantum-circuit task size)))
                         :test #'equal :from-end t)
                   collect (list* (format nil "~:D" size)
-                                 (title-of circuit *titles*)
+                                 (title-of quantum-circuit *titles*)
                                  (title-of task *tasks*)
                                  (mapcar (lambda (run)
-                                           (cell (run-time run circuit task size) #'two-digits))
+                                           (cell (run-time run quantum-circuit task size) #'two-digits))
                                          runs))))
      (list ""))))
 
@@ -362,11 +363,11 @@ the last of RUNS at each place, and for each series of PUBLISHED on it."
            "Written by `benchmarks/compare.lisp`, so change the data and not this page."
            "[README.md](./README.md) says how to read it. All times are in seconds."
            ""
-           "## Published circuits"
+           "## Published quantum circuits"
            "")
      (loop for key in (remove-duplicates (mapcar #'series-key series) :test #'equal :from-end t)
            append (section key series runs))
-     (list "## Every circuit, version by version" "")
+     (list "## Every quantum circuit, version by version" "")
      (loop for place in (places runs) append (version-table place runs))
      (list "## The runs" "")
      (loop for run in runs for number from 1 collect (run-line number run))

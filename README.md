@@ -16,7 +16,7 @@ Version 0.11.0 has the hyperlattice virtual quantum system:
 [a quantum register and its gates](#a-quantum-register), and [measurement and
 noise](#measurement-and-noise), in the package `blackfire/quantum-register`, and [states from
 samples](#states-from-samples) in `blackfire/samples`, and [PROTOCOL-PHI on such a
-register](#the-virtual-quantum-system) in `blackfire/system`, with
+quantum register](#the-virtual-quantum-system) in `blackfire/system`, with
 [examples of quantum states](./docs/states.md) and [a benchmark](#benchmarks). Version 0.1.0 was a clean slate, which removed everything
 version 0.0.1 held (see [CHANGELOG.md](./CHANGELOG.md)). The `blackfire` package
 itself exports nothing yet.
@@ -24,8 +24,8 @@ itself exports nothing yet.
 What comes next, in the order of [ROADMAP.md](./ROADMAP.md) and with its numbers. The first seven
 milestones are built.
 
-8. A small language for circuits, which runs on such a system and on any other that has methods
-   for PROTOCOL-PHI. Its syntax is open.
+8. A small language for quantum circuits, which runs on such a system and on any other that has
+   methods for PROTOCOL-PHI. Its syntax is open.
 9. The `back-ends` module grows: the photonic back end becomes a full
    gate-model back end, and an adapter to a proposed stand-alone library for
    IBM's quantum cloud joins it.
@@ -43,11 +43,11 @@ rationals and √2:
 
 ```lisp
 (ql:quickload "open-blackfire")
-(defpackage #:my-circuits
+(defpackage #:my-quantum-circuits
   (:use #:cl #:blackfire/quantum-register #:hyperlattices))
-(in-package #:my-circuits)
+(in-package #:my-quantum-circuits)
 
-(defparameter *bell* (run-circuit (make-quantum-register 2) '((:h 0) (:cnot 0 1))))
+(defparameter *bell* (run-quantum-circuit (make-quantum-register 2) '((:h 0) (:cnot 0 1))))
 (defparameter *space* (quantum-register-hyperlattice *bell*))
 
 (density-matrix *space*)
@@ -62,11 +62,12 @@ its angle, as in `(:rx 0 (:half-tangent 1/3))`, or is a multiple of π/4. After 
 is a number such as 1/2 + 1/4 √2, still exact.
 
 Any other angle comes with a tolerance, in radians, and stands for the simplest exact turn within it. The
-register adds up how far off a run can be, and without a tolerance the angle is refused, never rounded:
+quantum register adds up how far off a run can be, and without a tolerance the angle is refused, never
+rounded:
 
 ```lisp
 (defparameter *turned*
-  (run-circuit (make-quantum-register 1) '((:ry 0 (:pi 1/3 1/1000000)))))
+  (run-quantum-circuit (make-quantum-register 1) '((:ry 0 (:pi 1/3 1/1000000)))))
 (exact-float (aref (density-matrix (quantum-register-hyperlattice *turned*)) 1 1))  ; => 0.25000038338795333d0
 (float (quantum-register-error-bound *turned*) 1d0)  ; => 4.4269817145448087d-7
 ```
@@ -79,18 +80,18 @@ has no cut above 2.
 ## Measurement and noise
 
 Measuring a qubit draws its bit with exactly the probability that the state gives it.
-Noise goes into a circuit as a gate does, with a rational for its chance. `run-circuit`
-gives the mean of what can happen, `sample-circuit` makes one run, and
+Noise goes into a quantum circuit as a gate does, with a rational for its chance.
+`run-quantum-circuit` gives the mean of what can happen, `sample-quantum-circuit` makes one run, and
 `operation-outcomes` returns every outcome with its probability:
 
 ```lisp
-(measure-qubits (run-circuit (make-quantum-register 2 :seed 42) '((:h 0) (:cnot 0 1))) '(0 1))
+(measure-qubits (run-quantum-circuit (make-quantum-register 2 :seed 42) '((:h 0) (:cnot 0 1))) '(0 1))
 ;; => #*11, 1/2
 
 (defparameter *noisy* '((:h 0) (:cnot 0 1) (:depolarize 0 1/10)))
-(density-matrix (quantum-register-hyperlattice (run-circuit (make-quantum-register 2) *noisy*)))
+(density-matrix (quantum-register-hyperlattice (run-quantum-circuit (make-quantum-register 2) *noisy*)))
 ;; => #2A((7/15 0 0 13/30) (0 1/30 0 0) (0 0 1/30 0) (13/30 0 0 7/15))
-(measure-qubits (sample-circuit (make-quantum-register 2 :seed 1) *noisy*) '(0 1))
+(measure-qubits (sample-quantum-circuit (make-quantum-register 2 :seed 1) *noisy*) '(0 1))
 ;; => #*00, 1/2
 ```
 
@@ -107,7 +108,7 @@ seed gives one run on every Lisp, by ISAAC-32 of [CL-ISAAC][].
 
 [Measurement and noise](./docs/noise.md) documents every name, with examples.
 
-[Examples of quantum states](./docs/states.md) shows what suits which state: a register, a vector, a Bloch
+[Examples of quantum states](./docs/states.md) shows what suits which state: a quantum register, a vector, a Bloch
 vector, a stabilizer tableau, a decision diagram and others. None of them suits every state.
 
 [CL-ISAAC]: https://github.com/thephoeron/cl-isaac/
@@ -115,16 +116,16 @@ vector, a stabilizer tableau, a decision diagram and others. None of them suits 
 ## States from samples
 
 The package `blackfire/samples` goes the other way, from counts to a state. Samples along every setting of the axes
-x, y and z give a register in the state nearest to them, with a proved bound on how far off it is and the chance
-that the bound is wrong:
+x, y and z give a quantum register in the state nearest to them, with a proved bound on how far off it is and the
+chance that the bound is wrong:
 
 ```lisp
 (use-package '#:blackfire/samples)
 
 (defun samples-along (axes)
   "1,000 samples of a Bell state along AXES."
-  (let ((quantum-register (run-circuit (make-quantum-register 2 :seed 1) '((:h 0) (:cnot 0 1)))))
-    (run-circuit quantum-register (axes-circuit axes))
+  (let ((quantum-register (run-quantum-circuit (make-quantum-register 2 :seed 1) '((:h 0) (:cnot 0 1)))))
+    (run-quantum-circuit quantum-register (axes-quantum-circuit axes))
     (make-sample-context axes (sample-qubits quantum-register '(0 1) 1000))))
 
 (defparameter *sampled*
@@ -135,17 +136,18 @@ that the bound is wrong:
 That is for about 6 qubits at most, since it takes 3ⁿ settings. Two things do with far fewer:
 
 - **A state that is known already** is confirmed instead: a GHZ state of 64 qubits by two settings, and the state of a
-  shallow circuit with T gates and turns by the settings that `confirming-axes` gives.
+  shallow quantum circuit with T gates and turns by the settings that `confirming-axes` gives.
 - **Groups of qubits** are estimated one by one, and nine settings do for any number of pairs. The groups come from a
-  circuit, or are guessed from samples and then proved with others.
+  quantum circuit, or are guessed from samples and then proved with others.
 
-The samples can come from a register or from the photonic back end. [States from samples](./docs/samples.md) documents
-every name, with examples and the proofs.
+The samples can come from a quantum register or from the photonic back end. [States from
+samples](./docs/samples.md) documents every name, with examples and the proofs.
 
 ## The virtual quantum system
 
-The package `blackfire/system` has a register that programs for [PROTOCOL-PHI][] run on. A program is a function of
-the system, in the names of that generic interface, and the functors take a gate or a whole program:
+The package `blackfire/system` has a quantum register that programs for [PROTOCOL-PHI][] run on. A
+program is a function of the system, in the names of that generic interface, and the functors take a
+gate or a whole program:
 
 ```lisp
 (defpackage #:my-programs
@@ -165,7 +167,7 @@ the system, in the names of that generic interface, and the functors take a gate
 (pair *system* 0 1)
 (funcall (adjoint #'pair) *system* 0 1)
 (measure *system* '(0 1))  ; => #*00, 1
-(function-circuit *system* (controlled #'pair) '(2) 0 1)
+(function-quantum-circuit *system* (controlled #'pair) '(2) 0 1)
 ;; => ((:CONTROLLED (2) (:H 0)) (:CONTROLLED (2) (:CNOT 0 1)))
 ```
 
@@ -232,9 +234,10 @@ provides the module `BLACKFIRE` and adds `:blackfire` to `*features*`.
 
 ## Benchmarks
 
-`benchmarks/` times the register and puts the times beside those that others have published
-for the same circuits: [the charts](./docs/benchmarks.md), [every number](./benchmarks/comparison.md),
-and [how to run it and read it](./benchmarks/README.md). From the top of the checkout, in SBCL:
+`benchmarks/` times the quantum register and puts the times beside those that others have published
+for the same quantum circuits: [the charts](./docs/benchmarks.md), [every
+number](./benchmarks/comparison.md), and [how to run it and read it](./benchmarks/README.md). From
+the top of the checkout, in SBCL:
 
 ```
 sbcl --dynamic-space-size 4GB --non-interactive --no-userinit --load benchmarks/run.lisp
@@ -243,7 +246,7 @@ sbcl --dynamic-space-size 4GB --non-interactive --no-userinit --load benchmarks/
 These are from SBCL, on one thread of a 2.3 GHz Xeon, or a 2.1 GHz one for 0.5.0. The published
 ones are from other machines, so a factor below 4 says little.
 
-| Circuit | Version 0.9.0 | 0.5.0 | Published |
+| Quantum circuit | Version 0.9.0 | 0.5.0 | Published |
 | --- | ---: | ---: | --- |
 | Bernstein-Vazirani, 1,000 qubits, and one probability | 0.006 s | 1.0 s | FeynmanDD 0.2 s, DDSIM 0.3 s, SliQSim 104.6 s |
 | GHZ, 1,000 qubits, and one probability | 0.003 s | 1.6 s | FeynmanDD 0.04 s, DDSIM 0.3 s, SliQSim 0.9 s |
@@ -253,7 +256,7 @@ ones are from other machines, so a factor below 4 says little.
 | GHZ, 64 qubits, 30,000 noisy runs | 3.2 s | 1,200 s | stochastic DDSIM 2.72 s, on several cores; Qiskit and Atos QLM more than 3600 s |
 | Linear networks of FeynmanDD's paper, 40 qubits, and one probability | 0.017 s | not run | FeynmanDD 0.005 s, DDSIM more than 3600 s |
 | The same, one sample | 0.020 s | not run | FeynmanDD 1.6 s, DDSIM and WCFLOBDD more than 3600 s |
-| Google's random circuits, with T, 36 qubits, 5 cycles | 0.04 s | no T | DDSIM 0.58 s, SliQSim 26 s |
+| Google's random quantum circuits, with T, 36 qubits, 5 cycles | 0.04 s | no T | DDSIM 0.58 s, SliQSim 26 s |
 | The same, 90 qubits | 3.1 s | no T | SliQSim more than 7200 s; DDSIM out of memory, or more than 7200 s |
 | The same, 20 qubits, 10 cycles, and one probability | 0.6 s | no T | FeynmanDD 0.03 s, DDSIM 68 s, SliQSim 667 s |
 | The same, one sample | 2.4 s | no T | FeynmanDD 35 s, DDSIM 72 s, SliQSim 786 s, WCFLOBDD more than 3600 s |
@@ -261,15 +264,15 @@ ones are from other machines, so a factor below 4 says little.
 | A million samples of its result, 16 qubits | 3.7 s | no such angles | Hillmich and others, with decision diagrams 0.22 s, with vectors 0.12 s |
 | The same, 48 qubits | 18,000 s, from 1,000 samples | no such angles | with decision diagrams 0.63 s, with vectors out of memory |
 
-The older circuits take as long as in 0.8.0: the same code timed twice differed by up to a factor of 1.9,
-and no difference between the versions is larger. The register is far behind on samples of a Fourier
-transform.
+The older quantum circuits take as long as in 0.8.0: the same code timed twice differed by up to a
+factor of 1.9, and no difference between the versions is larger. The quantum register is far behind
+on samples of a Fourier transform.
 
-All of the register's results are exact, but for the Fourier transform: its angles are within
-10⁻¹⁰ radians, and on 64 qubits no probability is off by more than 10⁻⁷. The papers of the
-circuits with samples and with noise don't give the order of their gates, so theirs may differ from ours.
-These circuits have a lot of structure. Circuits without it stay hard: 20 gates for each qubit, with
-turns among them, take seconds on 9 qubits.
+All of the quantum register's results are exact, but for the Fourier transform: its angles are
+within 10⁻¹⁰ radians, and on 64 qubits no probability is off by more than 10⁻⁷. The papers of the
+quantum circuits with samples and with noise don't give the order of their gates, so theirs may
+differ from ours. These quantum circuits have a lot of structure. Quantum circuits without it stay
+hard: 20 gates for each qubit, with turns among them, take seconds on 9 qubits.
 
 ## Running the Tests
 
@@ -287,18 +290,18 @@ library itself doesn't need that. Then:
 ```
 
 Each test states a prediction that could be false, and the property tests
-record their seeds, so a failure can be replayed. The tests of the register compare
+record their seeds, so a failure can be replayed. The tests of the quantum register compare
 it with whole matrices, multiplied out in the test file from textbook matrices of the
 gates, and with the photonic back end. The photonic tests compare
 the back end with an ideal state-vector simulator written in the test file,
 with its own gate matrices, and compare sampled groups with exact
 distributions by binomial tails. Noise is compared with what it does to a density
 matrix, by whole matrices and partial traces, and drawn runs with the mean by binomial
-tails too. The tests of the benchmark check its circuits, its noise, its charts and its pages, and
+tails too. The tests of the benchmark check its quantum circuits, its noise, its charts and its pages, and
 judge no times. The claims about the example states are tested for drawn states too. The bounds on states from samples
-are compared with the trace distance from the true state, for drawn circuits with noise. The gates and functors of
-PROTOCOL-PHI are compared with the matrices that define them, phase included, in any mix of up to three functors. A pass means the predictions
-survived the trials run: they are corroborated, not proven.
+are compared with the trace distance from the true state, for drawn quantum circuits with noise. The gates and functors
+of PROTOCOL-PHI are compared with the matrices that define them, phase included, in any mix of up to three functors. A
+pass means the predictions survived the trials run: they are corroborated, not proven.
 
 These tools live in `tests/tools/`:
 
@@ -308,7 +311,7 @@ These tools live in `tests/tools/`:
 - `examples.lisp`: runs every example in `docs/` and compares the result with the page.
 - `exports.lisp`: checks that `docs/` has every exported name, every gate and every noise.
 - `hasse-diagrams.lisp`: writes the Hasse diagrams in the documentation.
-- `circuits.lisp`: times whole circuits, noise and measurement.
+- `quantum-circuits.lisp`: times whole quantum circuits, noise and measurement.
 - `cz-cascades.lisp`: the brute-force check behind the one-CZ limit.
 - `gates/`: the evidence for the [roadmap](./ROADMAP.md).
 
@@ -356,7 +359,7 @@ one. Results of version 0.11.0 (2026-12-31), where no other is named:
 | SBCL on Windows | 2.6.11 (sbcl.org installer), Windows Server 2025 x86-64, files with CR LF | passes: core 184 tests, 15434 trials; photonic 19 tests, 1572 trials; benchmark 43 tests, 1561 trials |
 | LispWorks on Windows | 8.1.2 | version 0.4.0 passes: core 55 tests, 4305 trials; photonic 17 tests, 1411 trials (2026-12-23); later versions have not been run with it; not in CI, run by the maintainer with `tests/tools/run-tests-lispworks.ps1` |
 
-The test that some skip gives the register an infinite float, which those Lisps don't make.
+The test that some skip gives the quantum register an infinite float, which those Lisps don't make.
 
 SBCL on Linux decides whether a CI run passes; each of the other Lisps shows
 its own result. macOS and Windows are optional: CI doesn't wait for them, and

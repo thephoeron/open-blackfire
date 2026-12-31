@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="268" viewBox="0 0 500 268" role="img" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Along the circuit. Google's random circuits, 10 cycles, 25 qubits, circuit 5</title>
-<text x="8" y="16" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Time of each tenth of the circuit</text>
+<title>Along the quantum circuit. Google's random quantum circuits, 10 cycles, 25 qubits, quantum circuit 5</title>
+<text x="8" y="16" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Time of each tenth of the quantum circuit</text>
 <polyline points="78,116 488,116" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="70" y="120" font-size="12" text-anchor="end" fill="#797979">1 ms</text>
 <polyline points="78,73 488,73" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>

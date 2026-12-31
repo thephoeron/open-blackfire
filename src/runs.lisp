@@ -3,8 +3,8 @@
 ;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
-;;;; Many noisy runs of one circuit. Most of them have no error for a long way, and those are in
-;;;; the same state, so they go on together as a group. A run leaves its group when it has
+;;;; Many noisy runs of one quantum circuit. Most of them have no error for a long way, and those
+;;;; are in the same state, so they go on together as a group. A run leaves its group when it has
 ;;;; another outcome.
 ;;;;
 ;;;; Often a group needs no state to find out who leaves. The probabilities of a flip are the
@@ -168,21 +168,21 @@ that is 0."
              (unless (zerop number)
                (funcall function (present) number)))))))
 
-(defgeneric sample-runs (quantum-register circuit qubits number)
-  (:documentation "What NUMBER runs of the list CIRCUIT find, each from the present state of
-QUANTUM-REGISTER and with outcomes of its own for each operation that has several, when the qubits in the
-list QUBITS are measured at the end, along z: a fresh list of conses (BITS . COUNT), with the bits
-that came out, as a bit vector in the order of QUBITS, and how many runs found them. The counts add
-up to NUMBER, or to less when an operation such as :LOSE ended some runs. The state of QUANTUM-REGISTER
-stays as it is. Runs in one state share the work."))
+(defgeneric sample-runs (quantum-register quantum-circuit qubits number)
+  (:documentation "What NUMBER runs of the list QUANTUM-CIRCUIT find, each from the present state of
+QUANTUM-REGISTER and with outcomes of its own for each operation that has several, when the qubits
+in the list QUBITS are measured at the end, along z: a fresh list of conses (BITS . COUNT), with the
+bits that came out, as a bit vector in the order of QUBITS, and how many runs found them. The counts
+add up to NUMBER, or to less when an operation such as :LOSE ended some runs. The state of
+QUANTUM-REGISTER stays as it is. Runs in one state share the work."))
 
-(defmethod sample-runs ((quantum-register quantum-register) circuit qubits number)
+(defmethod sample-runs ((quantum-register quantum-register) quantum-circuit qubits number)
   "Measure each group at its end."
   (%check-measured quantum-register qubits)
   (unless (typep number '(integer 0))
     (%refuse number "a number of runs is an integer from 0"))
   (let ((counts (make-hash-table :test 'equal))
-        (steps (loop for step in (%quantum-register-steps circuit quantum-register)
+        (steps (loop for step in (%quantum-register-steps quantum-circuit quantum-register)
                      collect (cons (%choice-of step) (step-qubits step)))))
     (unless (zerop number)
       (%group-runs (quantum-register-hyperlattice quantum-register) steps number (%generator quantum-register)

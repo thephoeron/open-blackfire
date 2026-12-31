@@ -3,8 +3,8 @@
 ;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
-;;;; The package of states from samples. It comes after the files of BLACKFIRE/QUANTUM-REGISTER, because it
-;;;; shares some internal functions with it.
+;;;; The package of states from samples. It comes after the files of BLACKFIRE/QUANTUM-REGISTER,
+;;;; because it shares some internal functions with it.
 
 (in-package #:cl-user)
 
@@ -16,7 +16,7 @@
                 #:quantum-register-qubits
                 #:quantum-register-hyperlattice
                 #:quantum-register-order
-                #:run-circuit
+                #:run-quantum-circuit
                 #:sample-qubits
                 #:operation-error
                 #:step-operation
@@ -24,7 +24,7 @@
                 #:step-maps
                 #:%check-count
                 #:%check-qubits
-                #:%circuit-steps
+                #:%quantum-circuit-steps
                 #:%copied-quantum-register
                 #:%proper-list-p
                 #:%refuse
@@ -57,7 +57,7 @@
            #:context-axes
            #:context-counts
            #:context-size
-           #:axes-circuit
+           #:axes-quantum-circuit
            #:all-axes
            #:state-samples
            #:make-state-samples
@@ -65,7 +65,7 @@
            #:agrees-p
            #:unseen-axes
            #:part-samples
-           #:circuit-groups
+           #:quantum-circuit-groups
            #:sampled-order
            #:sampled-groups
            #:sampled-quantum-register
@@ -74,5 +74,5 @@
            #:undetermined-state))
 
 (setf (documentation (find-package '#:blackfire/samples) t)
-      "States of registers from samples, those of a register or of a back end: the states that agree with
-them, the nearest one with a bound on its error, and a bound for a state that is already known.")
+      "States of quantum registers from samples, those of a quantum register or of a back end: the states that agree
+with them, the nearest one with a bound on its error, and a bound for a state that is already known.")

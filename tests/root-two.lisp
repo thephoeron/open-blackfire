@@ -219,7 +219,7 @@ control, and others with controls."
         (6 (one-of-the-kinds 2))
         (7 (one-of-the-kinds 3))))))
 
-(defun root-two-circuits (&key (max-qubits 3) (max-length 8) (noise 1/3) lossless)
+(defun root-two-quantum-circuits (&key (max-qubits 3) (max-length 8) (noise 1/3) lossless)
   "A generator of lists of a number of qubits and a list of steps, the part NOISE of them noise."
   (make-generator
    (lambda (prng)
@@ -229,7 +229,7 @@ control, and others with controls."
                    collect (if (< (draw (integers 0 11) prng) (* 12 noise))
                                (draw-root-two-noise count prng lossless)
                                (draw-root-two-gate count prng))))))
-   "drawn circuits with the root of 2"))
+   "drawn quantum circuits with the root of 2"))
 
 (defun root-two-reference (count steps)
   "The density matrix after STEPS on COUNT qubits that start as |0...0>, with the trace that is left."
@@ -245,8 +245,8 @@ control, and others with controls."
             (expt 2 count)))
 
 (defun holds-p (quantum-register reference)
-  "True if QUANTUM-REGISTER has the state REFERENCE, scaled to the trace 1, and its trace as the success
-probability."
+  "True if QUANTUM-REGISTER has the state REFERENCE, scaled to the trace 1, and its trace as the
+success probability."
   (let ((trace (poly-trace reference)))
     (and (poly= trace (quantum-register-success-probability quantum-register))
          (same-matrices-p reference (poly-scaled trace (state-of quantum-register))))))
@@ -282,21 +282,21 @@ probability."
     (expect (same-matrices-p (textbook-matrix :s '()) (poly-times tee tee))))
   (let ((start '((:h 0) (:cnot 0 1))))
     (flet ((space-after (&rest operations)
-             (quantum-register-hyperlattice (run-circuit (make-quantum-register 2) (append start operations)))))
+             (quantum-register-hyperlattice (run-quantum-circuit (make-quantum-register 2) (append start operations)))))
       (expect (equal-states-p (space-after '(:s 0)) (space-after '(:t 0) '(:t 1))))
       (expect (equal-states-p (space-after) (apply #'space-after (loop repeat 8 collect '(:t 1)))))
       (expect (equal-states-p (space-after) (space-after '(:ch 0 1) '(:t 1) '(:tdg 1) '(:ch 0 1))))
       (expect (not (equal-states-p (space-after) (space-after '(:t 1)))))))
-  (expect (typep (quantum-register-hyperlattice (run-circuit (make-quantum-register 1) '((:h 0) (:t 0))))
+  (expect (typep (quantum-register-hyperlattice (run-quantum-circuit (make-quantum-register 1) '((:h 0) (:t 0))))
                  'root-two-quantum-hyperlattice)))
 
 (deftest made-gates-with-the-root-of-2
     (:suite root-two-checks :trials 150 :evidence (:max-failure-rate 1/50)
-     :claim "MAKE-GATE of the matrix of a drawn circuit has that matrix, GATE-ADJOINT the adjoint one, both of one class, and CONTROLLED-GATE the unitary matrix with 1 before it, whatever exact multiple was given")
-  (with-factors ((circuit (root-two-circuits :max-qubits 2 :max-length 5 :noise 0))
+     :claim "MAKE-GATE of the matrix of a drawn quantum circuit has that matrix, GATE-ADJOINT the adjoint one, both of one class, and CONTROLLED-GATE the unitary matrix with 1 before it, whatever exact multiple was given")
+  (with-factors ((quantum-circuit (root-two-quantum-circuits :max-qubits 2 :max-length 5 :noise 0))
                  (scale (one-of (list 1 3 *root* (make-root-two-number 1 1)
                                       (make-root-two-number 3 -2)))))
-    (destructuring-bind (count steps) circuit
+    (destructuring-bind (count steps) quantum-circuit
       (let* ((whole (reduce (lambda (product step)
                               ;; The matrix of a gate, from what it does to the terms |i><0|.
                               (poly-times (gate-step-matrix (first step) count) product))
@@ -374,32 +374,32 @@ rational for those."
 ;;; ------------------------------------------------------------------
 ;;; States
 
-(deftest root-two-circuits-agree-with-whole-matrices
+(deftest root-two-quantum-circuits-agree-with-whole-matrices
     (:suite root-two-checks :trials 200 :evidence (:max-failure-rate 1/50)
-     :claim "A drawn circuit with T, controlled Hadamard and noise takes a register to the density matrix that whole matrices give, and its success probability to the trace, in both encodings, in a drawn order of the qubits, all at once and one by one")
-  (with-factors ((circuit (root-two-circuits)) (seed (integers 0 (1- (expt 2 62)))))
-    (destructuring-bind (count steps) circuit
+     :claim "A drawn quantum circuit with T, controlled Hadamard and noise takes a quantum register to the density matrix that whole matrices give, and its success probability to the trace, in both encodings, in a drawn order of the qubits, all at once and one by one")
+  (with-factors ((quantum-circuit (root-two-quantum-circuits)) (seed (integers 0 (1- (expt 2 62)))))
+    (destructuring-bind (count steps) quantum-circuit
       (let ((reference (root-two-reference count steps))
             (operations (mapcar #'first steps))
             (order (draw-order count (make-prng seed))))
         (observe :possible (possible-p reference))
         (when (possible-p reference)
-          (expect (holds-p (run-circuit (make-quantum-register count) operations) reference))
-          (expect (holds-p (run-circuit (make-quantum-register count :encoding 'flat-basis) operations)
+          (expect (holds-p (run-quantum-circuit (make-quantum-register count) operations) reference))
+          (expect (holds-p (run-quantum-circuit (make-quantum-register count :encoding 'flat-basis) operations)
                            reference))
           (expect (holds-p (reduce #'apply-operation operations :initial-value (make-quantum-register count))
                            reference))
-          (let ((quantum-register (run-circuit (make-quantum-register count :order order) operations)))
+          (let ((quantum-register (run-quantum-circuit (make-quantum-register count :order order) operations)))
             (expect (holds-p quantum-register (state-in-order reference order)))))))))
 
 (deftest root-two-outcomes-are-images
     (:suite root-two-checks :trials 150 :evidence (:max-failure-rate 1/50)
-     :claim "OPERATION-OUTCOMES of drawn noise after a drawn circuit with T gives probabilities that add up to what the matrices say, and states whose mean is theirs")
-  (with-factors ((circuit (root-two-circuits :max-length 5 :lossless t))
+     :claim "OPERATION-OUTCOMES of drawn noise after a drawn quantum circuit with T gives probabilities that add up to what the matrices say, and states whose mean is theirs")
+  (with-factors ((quantum-circuit (root-two-quantum-circuits :max-length 5 :lossless t))
                  (seed (integers 0 (1- (expt 2 62)))))
-    (destructuring-bind (count steps) circuit
+    (destructuring-bind (count steps) quantum-circuit
       (let* ((step (draw-root-two-noise count (make-prng seed)))
-             (quantum-register (run-circuit (make-quantum-register count) (mapcar #'first steps)))
+             (quantum-register (run-quantum-circuit (make-quantum-register count) (mapcar #'first steps)))
              (after (funcall (second step) (root-two-reference count steps)))
              (outcomes (operation-outcomes quantum-register (first step))))
         (observe :outcomes (length outcomes))
@@ -414,16 +414,16 @@ rational for those."
 
 (deftest measuring-with-the-root-of-2
     (:suite root-two-checks :trials 200 :evidence (:max-failure-rate 1/50)
-     :claim "MEASURE-QUBITS after a drawn circuit with T returns bits with the true probability of them, leaves the state projected onto them, and finds them again with probability 1, in a drawn order of the qubits")
-  (with-factors ((circuit (root-two-circuits :max-length 6 :lossless t))
+     :claim "MEASURE-QUBITS after a drawn quantum circuit with T returns bits with the true probability of them, leaves the state projected onto them, and finds them again with probability 1, in a drawn order of the qubits")
+  (with-factors ((quantum-circuit (root-two-quantum-circuits :max-length 6 :lossless t))
                  (seed (integers 0 (1- (expt 2 62)))))
-    (destructuring-bind (count steps) circuit
+    (destructuring-bind (count steps) quantum-circuit
       (let* ((prng (make-prng seed))
              (reference (root-two-reference count steps))
              (order (draw-order count prng))
-             (quantum-register (run-circuit (make-quantum-register count :seed seed
-                                                                         :order (if (evenp seed) nil order))
-                                            (mapcar #'first steps)))
+             (quantum-register (run-quantum-circuit (make-quantum-register count :seed seed
+                                                                                 :order (if (evenp seed) nil order))
+                                                    (mapcar #'first steps)))
              (qubits (draw-qubits (draw (integers 1 count) prng) count prng)))
         (multiple-value-bind (found probability) (measure-qubits quantum-register qubits)
           (let ((bits (coerce found 'list)))
@@ -447,19 +447,19 @@ rational for those."
 
 (deftest root-two-samples-agree
     (:suite root-two-checks :trials 100
-     :claim "Of 1000 samples of the mean state after a drawn circuit with T, of 1000 runs with noise of their own, and of 150 runs one by one, as many find each list of bits as its true probability says, by a binomial tail of 1e-6")
-  (with-factors ((circuit (root-two-circuits :max-qubits 2 :max-length 7 :lossless t))
+     :claim "Of 1000 samples of the mean state after a drawn quantum circuit with T, of 1000 runs with noise of their own, and of 150 runs one by one, as many find each list of bits as its true probability says, by a binomial tail of 1e-6")
+  (with-factors ((quantum-circuit (root-two-quantum-circuits :max-qubits 2 :max-length 7 :lossless t))
                  (seed (integers 0 (1- (expt 2 62)))))
-    (destructuring-bind (count steps) circuit
+    (destructuring-bind (count steps) quantum-circuit
       (let* ((reference (root-two-reference count steps))
              (operations (mapcar #'first steps))
              (qubits (draw-qubits count count (make-prng seed)))
-             (samples (sample-qubits (run-circuit (make-quantum-register count :seed seed) operations)
+             (samples (sample-qubits (run-quantum-circuit (make-quantum-register count :seed seed) operations)
                                      qubits 1000))
              (runs (sample-runs (make-quantum-register count :seed (1+ seed)) operations qubits 1000))
              (single (loop for k below 150
-                           for quantum-register = (sample-circuit (make-quantum-register count :seed (+ 2 k seed))
-                                                                  operations)
+                           for quantum-register = (sample-quantum-circuit (make-quantum-register count :seed (+ 2 k seed))
+                                                                          operations)
                            collect (cons (measure-qubits quantum-register qubits) 1))))
         (observe :root (some (lambda (bits)
                                (typep (library-number (poly-marginal reference qubits bits count))
@@ -475,10 +475,10 @@ rational for those."
 
 (deftest root-two-runs-that-end
     (:suite root-two-checks :trials 100
-     :claim "Of 1000 runs of a drawn circuit with T and operations that lose runs, as many arrive, and as many find each list of bits, as the matrices say")
-  (with-factors ((circuit (root-two-circuits :max-length 8 :noise 1/2))
+     :claim "Of 1000 runs of a drawn quantum circuit with T and operations that lose runs, as many arrive, and as many find each list of bits, as the matrices say")
+  (with-factors ((quantum-circuit (root-two-quantum-circuits :max-length 8 :noise 1/2))
                  (seed (integers 0 (1- (expt 2 62)))))
-    (destructuring-bind (count steps) circuit
+    (destructuring-bind (count steps) quantum-circuit
       (let* ((reference (root-two-reference count steps))
              (qubits (loop for qubit below count collect qubit))
              (found (sample-runs (make-quantum-register count :seed seed) (mapcar #'first steps) qubits 1000)))
@@ -491,17 +491,17 @@ rational for those."
 
 (deftest one-seed-one-run-with-the-root-of-2
     (:suite root-two-checks :trials 150 :evidence (:max-failure-rate 1/50)
-     :claim "With one seed, a run, samples, runs and a measurement after a drawn circuit with T are the same in both encodings")
-  (with-factors ((circuit (root-two-circuits :max-qubits 4 :max-length 10 :lossless t))
+     :claim "With one seed, a run, samples, runs and a measurement after a drawn quantum circuit with T are the same in both encodings")
+  (with-factors ((quantum-circuit (root-two-quantum-circuits :max-qubits 4 :max-length 10 :lossless t))
                  (seed (integers 0 (1- (expt 2 62)))))
-    (destructuring-bind (count steps) circuit
+    (destructuring-bind (count steps) quantum-circuit
       (let ((qubits (draw-qubits count count (make-prng seed)))
             (operations (mapcar #'first steps)))
         (destructuring-bind (flat train)
             (loop for encoding in '(flat-basis tensor-train)
                   for quantum-register = (make-quantum-register count :seed seed :encoding encoding)
                   collect (list (sample-runs quantum-register operations qubits 30)
-                                (sample-qubits (sample-circuit quantum-register operations) qubits 30)
+                                (sample-qubits (sample-quantum-circuit quantum-register operations) qubits 30)
                                 (multiple-value-list (measure-qubits quantum-register qubits))
                                 (state-of quantum-register)))
           (expect (equalp (first flat) (first train)))
@@ -512,9 +512,9 @@ rational for those."
 
 (deftest a-t-that-is-undone-changes-no-draw
     (:suite root-two-checks :trials 150 :evidence (:max-failure-rate 1/50)
-     :claim "A circuit without the root of 2 gives with one seed the same outcomes, samples and success probability, all of them rational, when T and its inverse come first on each qubit")
-  (with-factors ((circuit (noisy-circuits :max-length 8)) (seed (integers 0 (1- (expt 2 62)))))
-    (destructuring-bind (count steps) circuit
+     :claim "A quantum circuit without the root of 2 gives with one seed the same outcomes, samples and success probability, all of them rational, when T and its inverse come first on each qubit")
+  (with-factors ((quantum-circuit (noisy-quantum-circuits :max-length 8)) (seed (integers 0 (1- (expt 2 62)))))
+    (destructuring-bind (count steps) quantum-circuit
       (let* ((qubits (loop for qubit below count collect qubit))
              (operations (mapcar #'first steps))
              (undone (append (loop for qubit in qubits
@@ -524,8 +524,8 @@ rational for those."
                                    collect (list :h qubit))
                              operations)))
         (destructuring-bind (plain other)
-            (loop for circuit in (list operations undone)
-                  for quantum-register = (sample-circuit (make-quantum-register count :seed seed) circuit)
+            (loop for quantum-circuit in (list operations undone)
+                  for quantum-register = (sample-quantum-circuit (make-quantum-register count :seed seed) quantum-circuit)
                   collect (list (quantum-register-hyperlattice quantum-register)
                                 (quantum-register-success-probability quantum-register)
                                 (sample-qubits quantum-register qubits 50)
@@ -575,21 +575,21 @@ rational for those."
 (deftest known-answers-with-the-root-of-2
     (:suite root-two-checks
      :claim "|+> after T is found as |+> again with the probability 1/2 + r/4, damping by 1/2 leaves |1> half of the time, controlled Hadamard takes |1> to |+>, and one seed gives the samples that are written down here")
-  (let ((quantum-register (run-circuit (make-quantum-register 1 :seed 1) '((:h 0) (:t 0) (:h 0)))))
+  (let ((quantum-register (run-quantum-circuit (make-quantum-register 1 :seed 1) '((:h 0) (:t 0) (:h 0)))))
     (multiple-value-bind (bits probability) (measure-qubits quantum-register '(0))
       (expect (exact-equal-p probability (if (= 0 (sbit bits 0))
                                              (make-root-two-number 1/2 1/4)
                                              (make-root-two-number 1/2 -1/4))))))
-  (let ((quantum-register (run-circuit (make-quantum-register 1) '((:h 0) (:t 0) (:h 0)))))
+  (let ((quantum-register (run-quantum-circuit (make-quantum-register 1) '((:h 0) (:t 0) (:h 0)))))
     (expect (exact-equal-p (make-root-two-number 1/2 1/4)
                            (probability (quantum-register-hyperlattice quantum-register)
                                         (basis-event quantum-register '(0))))))
-  (let ((quantum-register (run-circuit (make-quantum-register 2) '((:x 0) (:ch 0 1) (:damp 0 1/2)))))
+  (let ((quantum-register (run-quantum-circuit (make-quantum-register 2) '((:x 0) (:ch 0 1) (:damp 0 1/2)))))
     (loop for bits in '((0 0) (0 1) (1 0) (1 1))
           do (expect-equal 1/4 (probability (quantum-register-hyperlattice quantum-register)
                                             (basis-event quantum-register bits)))))
-  (let ((quantum-register (run-circuit (make-quantum-register 2 :seed 42)
-                                       '((:h 0) (:t 0) (:h 0) (:ch 0 1) (:t 1) (:h 1)))))
+  (let ((quantum-register (run-quantum-circuit (make-quantum-register 2 :seed 42)
+                                               '((:h 0) (:t 0) (:h 0) (:ch 0 1) (:t 1) (:h 1)))))
     (expect (equalp *known-samples* (sample-qubits quantum-register '(0 1) 1000)))))
 
 (defparameter *known-samples* '((#*00 . 416) (#*01 . 441) (#*10 . 115) (#*11 . 28))
@@ -599,18 +599,18 @@ rational for those."
     (:suite root-two-checks
      :claim "On 999 qubits, a GHZ state with T on each qubit, and all else undone, finds |0> with the probability 1/2 + r/4, as 999 times 45 degrees is 45 degrees less than a whole turn. On 64 qubits with T on each between two layers of Hadamards, the probability of no 1 is that of one qubit to the 64")
   (let* ((chain (loop for q from 1 below 999 collect (list :cnot (1- q) q)))
-         (quantum-register (run-circuit (make-quantum-register 999)
-                                        (append '((:h 0)) chain
-                                                (loop for q below 999 collect (list :t q))
-                                                (reverse chain) '((:h 0)))))
+         (quantum-register (run-quantum-circuit (make-quantum-register 999)
+                                                (append '((:h 0)) chain
+                                                        (loop for q below 999 collect (list :t q))
+                                                        (reverse chain) '((:h 0)))))
          (space (quantum-register-hyperlattice quantum-register)))
     (expect-equal 1 (reduce #'max (schmidt-ranks space)))
     (expect (exact-equal-p (make-root-two-number 1/2 1/4)
                            (probability space
                                         (basis-event quantum-register (make-list 999 :initial-element 0))))))
   (let* ((layer (loop for q below 64 collect (list :h q)))
-         (quantum-register (run-circuit (make-quantum-register 64)
-                                        (append layer (loop for q below 64 collect (list :t q)) layer))))
+         (quantum-register (run-quantum-circuit (make-quantum-register 64)
+                                                (append layer (loop for q below 64 collect (list :t q)) layer))))
     (expect (exact-equal-p (loop with product = 1
                                  repeat 64
                                  do (setf product (exact-product product

@@ -5,13 +5,13 @@
 
 (in-package #:open-blackfire-test)
 
-;;; Tests of registers with an order of their own, and of the orders that the library suggests. A
-;;; register with the order (2 0 1) has qubit 2 in its first factor, so it is a register in
-;;; the usual order for a circuit that calls that qubit 0. The reference is the whole matrix for
-;;; that circuit.
+;;; Tests of quantum registers with an order of their own, and of the orders that the library
+;;; suggests. A quantum register with the order (2 0 1) has qubit 2 in its first factor, so it is a
+;;; quantum register in the usual order for a quantum circuit that calls that qubit 0. The reference
+;;; is the whole matrix for that quantum circuit.
 
 (defsuite order-checks :parent all
-  :documentation "Registers with an order of their own, and suggested orders.")
+  :documentation "Quantum registers with an order of their own, and suggested orders.")
 
 (defun renamed (qubits order)
   "The list QUBITS, each as its place in the list ORDER."
@@ -32,9 +32,9 @@
 
 (deftest an-order-renames-the-factors
     (:suite order-checks :trials 200
-     :claim "After a drawn circuit with noise, a register in a drawn order holds the density matrix that whole matrices give, with its factors in that order, and the same probability of getting there")
-  (with-factors ((circuit (noisy-circuits :max-qubits 4)) (seed (integers 0 (1- (expt 2 62)))))
-    (destructuring-bind (count steps) circuit
+     :claim "After a drawn quantum circuit with noise, a quantum register in a drawn order holds the density matrix that whole matrices give, with its factors in that order, and the same probability of getting there")
+  (with-factors ((quantum-circuit (noisy-quantum-circuits :max-qubits 4)) (seed (integers 0 (1- (expt 2 62)))))
+    (destructuring-bind (count steps) quantum-circuit
       (let* ((order (draw-order count (make-prng seed)))
              (plain (drawn-quantum-register count steps))
              (quantum-register (drawn-quantum-register count steps :order order)))
@@ -50,8 +50,8 @@
 (deftest an-order-keeps-draws-and-outcomes
     (:suite order-checks :trials 150
      :claim "With one seed, a drawn noisy run has the same outcomes in any order, and OPERATION-OUTCOMES lists the same states, with the factors in that order")
-  (with-factors ((circuit (noisy-circuits :max-qubits 4)) (seed (integers 0 (1- (expt 2 62)))))
-    (destructuring-bind (count steps) circuit
+  (with-factors ((quantum-circuit (noisy-quantum-circuits :max-qubits 4)) (seed (integers 0 (1- (expt 2 62)))))
+    (destructuring-bind (count steps) quantum-circuit
       (let* ((order (draw-order count (make-prng seed)))
              (operations (mapcar #'first steps))
              (plain (make-quantum-register count :seed seed))
@@ -63,8 +63,8 @@
                   (found (operation-outcomes quantum-register operation)))
               (expect-equal (mapcar #'car expected) (mapcar #'car found))
               (expect (every #'same-p (mapcar #'cdr expected) (mapcar #'cdr found)))))
-          (sample-circuit plain operations)
-          (sample-circuit quantum-register operations)
+          (sample-quantum-circuit plain operations)
+          (sample-quantum-circuit quantum-register operations)
           (expect (same-p (quantum-register-hyperlattice plain) (quantum-register-hyperlattice quantum-register)))
           (expect-equal (quantum-register-success-probability plain)
                         (quantum-register-success-probability quantum-register)))))))
@@ -78,10 +78,10 @@
            (bits (loop repeat count collect (draw (integers 0 1) prng)))
            (qubits (draw-qubits (draw (integers 1 count) prng) count prng))
            (expected (loop for qubit in qubits collect (nth qubit bits)))
-           (quantum-register (run-circuit (make-quantum-register count :order order)
-                                          (loop for bit in bits
-                                                for qubit from 0
-                                                when (= 1 bit) collect (list :x qubit)))))
+           (quantum-register (run-quantum-circuit (make-quantum-register count :order order)
+                                                  (loop for bit in bits
+                                                        for qubit from 0
+                                                        when (= 1 bit) collect (list :x qubit)))))
       (expect-equal (list (cons expected 7))
                     (loop for (found . number) in (sample-qubits quantum-register qubits 7)
                           collect (cons (coerce found 'list) number)))
@@ -92,8 +92,8 @@
 (deftest measuring-in-any-order
     (:suite order-checks :trials 150
      :claim "In a drawn order, bits come out with the probability that the density matrix gives them, the state that they leave gives them again with certainty, and 400 samples agree with the matrix by a binomial tail of 1e-6")
-  (with-factors ((circuit (noisy-circuits :max-qubits 4)) (seed (integers 0 (1- (expt 2 62)))))
-    (destructuring-bind (count steps) circuit
+  (with-factors ((quantum-circuit (noisy-quantum-circuits :max-qubits 4)) (seed (integers 0 (1- (expt 2 62)))))
+    (destructuring-bind (count steps) quantum-circuit
       (let* ((prng (make-prng seed))
              (order (draw-order count prng))
              (state (state-of (drawn-quantum-register count steps)))
@@ -123,24 +123,24 @@
 ;;; ------------------------------------------------------------------
 ;;; Suggested orders
 
-(defun largest-cut (circuit count &optional order)
-  "The largest cut of a register of COUNT qubits in ORDER after CIRCUIT."
+(defun largest-cut (quantum-circuit count &optional order)
+  "The largest cut of a quantum register of COUNT qubits in ORDER after QUANTUM-CIRCUIT."
   (reduce #'max (schmidt-ranks (quantum-register-hyperlattice
-                                (run-circuit (make-quantum-register count :order order) circuit)))))
+                                (run-quantum-circuit (make-quantum-register count :order order) quantum-circuit)))))
 
 (deftest cuts-are-within-their-bounds
     (:suite order-checks :trials 200
-     :claim "After a drawn circuit of up to 25 gates on 2 to 8 qubits, in a drawn order, no cut is above the bound that the search for an order uses")
-  (with-factors ((circuit (long-circuits 2 8 25 6)) (seed (integers 0 (1- (expt 2 62)))))
-    (destructuring-bind (count drawn) circuit
+     :claim "After a drawn quantum circuit of up to 25 gates on 2 to 8 qubits, in a drawn order, no cut is above the bound that the search for an order uses")
+  (with-factors ((quantum-circuit (long-quantum-circuits 2 8 25 6)) (seed (integers 0 (1- (expt 2 62)))))
+    (destructuring-bind (count drawn) quantum-circuit
       (let* ((order (draw-order count (make-prng seed)))
              (operations (mapcar #'first drawn))
              (bounds (blackfire/quantum-register::%cut-bounds
                       order
                       (blackfire/quantum-register::%links
-                       (blackfire/quantum-register::%circuit-steps operations count) count)))
+                       (blackfire/quantum-register::%quantum-circuit-steps operations count) count)))
              (ranks (schmidt-ranks (quantum-register-hyperlattice
-                                    (run-circuit (make-quantum-register count :order order) operations)))))
+                                    (run-quantum-circuit (make-quantum-register count :order order) operations)))))
         (observe :largest (reduce #'max ranks))
         (expect-equal (length bounds) (length ranks))
         (expect (every #'<= ranks bounds))))))
@@ -149,20 +149,20 @@
     (:suite order-checks
      :claim "A swap, and two CNOTs one way and the other, take the cut between two Bell pairs to 4, which is the bound for them, and one CNOT takes it to 2, which is the bound for that")
   (loop for (cut . operations) in '((4 (:swap 1 2)) (4 (:cnot 1 2) (:cnot 2 1)) (2 (:cnot 1 2)))
-        for circuit = (append '((:h 0) (:cnot 0 1) (:h 2) (:cnot 2 3)) operations)
+        for quantum-circuit = (append '((:h 0) (:cnot 0 1) (:h 2) (:cnot 2 3)) operations)
         for links = (blackfire/quantum-register::%links
-                     (blackfire/quantum-register::%circuit-steps circuit 4) 4)
+                     (blackfire/quantum-register::%quantum-circuit-steps quantum-circuit 4) 4)
         do (expect-equal (list 2 cut 2) (blackfire/quantum-register::%cut-bounds '(0 1 2 3) links))
-           (expect-equal cut (largest-cut circuit 4))))
+           (expect-equal cut (largest-cut quantum-circuit 4))))
 
 (deftest the-best-place-is-the-best
     (:suite order-checks :trials 200
      :claim "The place that the search finds for one qubit among the others has the least sum of bounds of all places")
-  (with-factors ((circuit (long-circuits 2 9 30 0)) (seed (integers 0 (1- (expt 2 62)))))
-    (destructuring-bind (count drawn) circuit
+  (with-factors ((quantum-circuit (long-quantum-circuits 2 9 30 0)) (seed (integers 0 (1- (expt 2 62)))))
+    (destructuring-bind (count drawn) quantum-circuit
       (let* ((order (draw-order count (make-prng seed)))
              (links (blackfire/quantum-register::%links
-                     (blackfire/quantum-register::%circuit-steps (mapcar #'first drawn) count) count))
+                     (blackfire/quantum-register::%quantum-circuit-steps (mapcar #'first drawn) count) count))
              (qubit (first order))
              (others (rest order))
              (costs (loop for place to (length others)
@@ -177,16 +177,16 @@
 
 (deftest suggestions-are-orders
     (:suite order-checks :trials 150
-     :claim "For a drawn circuit on 1 to 20 qubits SUGGEST-ORDER returns each qubit once, a register in that order gives the same samples of a circuit without chance, and the promise is either the usual order's or at most a quarter of it")
-  (with-factors ((circuit (long-circuits 1 20 40 0)))
-    (destructuring-bind (count drawn) circuit
+     :claim "For a drawn quantum circuit on 1 to 20 qubits SUGGEST-ORDER returns each qubit once, a quantum register in that order gives the same samples of a quantum circuit without chance, and the promise is either the usual order's or at most a quarter of it")
+  (with-factors ((quantum-circuit (long-quantum-circuits 1 20 40 0)))
+    (destructuring-bind (count drawn) quantum-circuit
       (let* ((operations (mapcar #'first drawn))
              (order (suggest-order operations count))
              (all (loop for qubit below count collect qubit))
              (links (blackfire/quantum-register::%links
-                     (blackfire/quantum-register::%circuit-steps operations count) count)))
+                     (blackfire/quantum-register::%quantum-circuit-steps operations count) count)))
         (flet ((found (&optional order)
-                 (sample-qubits (run-circuit (make-quantum-register count :order order) operations) all 1))
+                 (sample-qubits (run-quantum-circuit (make-quantum-register count :order order) operations) all 1))
                (promise (order)
                  (reduce #'+ (blackfire/quantum-register::%cut-bounds order links))))
           (observe :new (not (equal all order)))
@@ -197,7 +197,7 @@
 
 (deftest known-orders-are-found
     (:suite order-checks
-     :claim "20 Bell pairs with partners 20 apart and a chain of 200 CNOTs in a drawn order get an order with no cut above 2, and circuits that are small already keep the usual order")
+     :claim "20 Bell pairs with partners 20 apart and a chain of 200 CNOTs in a drawn order get an order with no cut above 2, and quantum circuits that are small already keep the usual order")
   (let ((pairs (loop for k below 20 collect (list :h k) collect (list :cnot k (+ k 20))))
         (usual (loop for q below 40 collect q)))
     (expect-equal 2 (largest-cut pairs 40 (suggest-order pairs 40)))
@@ -205,17 +205,17 @@
            (chain (cons (list :h (first names))
                         (loop for (a b) on names while b collect (list :cnot a b)))))
       (expect-equal 2 (largest-cut chain 200 (suggest-order chain 200))))
-    (dolist (circuit (list '()
-                           '((:h 0) (:x 39))
-                           (loop for q from 1 below 40 collect (list :cnot (1- q) q))
-                           '((:cz 0 39) (:cz 39 0) (:depolarize 3 1/10))))
-      (expect-equal usual (suggest-order circuit 40)))
+    (dolist (quantum-circuit (list '()
+                                   '((:h 0) (:x 39))
+                                   (loop for q from 1 below 40 collect (list :cnot (1- q) q))
+                                   '((:cz 0 39) (:cz 39 0) (:depolarize 3 1/10))))
+      (expect-equal usual (suggest-order quantum-circuit 40)))
     (expect-equal '(0) (suggest-order '((:h 0)) 1))))
 
-(deftest wrong-circuits-get-no-order
+(deftest wrong-quantum-circuits-get-no-order
     (:suite order-checks
-     :claim "SUGGEST-ORDER refuses what RUN-CIRCUIT refuses, and a number of qubits that is none")
-  (dolist (circuit '(((:cnot 0 3)) ((:warp 0)) ((:rx 0 1)) :all ((:cnot 0 1) (:h))))
-    (expect-signals operation-error (suggest-order circuit 3)))
+     :claim "SUGGEST-ORDER refuses what RUN-QUANTUM-CIRCUIT refuses, and a number of qubits that is none")
+  (dolist (quantum-circuit '(((:cnot 0 3)) ((:warp 0)) ((:rx 0 1)) :all ((:cnot 0 1) (:h))))
+    (expect-signals operation-error (suggest-order quantum-circuit 3)))
   (dolist (count '(0 -1 1/2 nil))
     (expect-signals operation-error (suggest-order '() count))))

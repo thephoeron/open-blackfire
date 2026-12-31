@@ -13,8 +13,8 @@
   (:import-from #:blackfire/quantum-register
                 #:make-quantum-register
                 #:quantum-register-hyperlattice
-                #:run-circuit
-                #:sample-circuit
+                #:run-quantum-circuit
+                #:sample-quantum-circuit
                 #:sample-runs
                 #:measure-qubits
                 #:sample-qubits
@@ -40,10 +40,10 @@
            #:linear-networks
            #:fourier
            #:fouriers
-           #:google-circuits
+           #:google-quantum-circuits
            #:clifford-gate
            #:turn-gate
-           #:drawn-circuits
+           #:drawn-quantum-circuits
            #:with-noise
            #:workload
            #:quantum-register-workload

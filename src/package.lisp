@@ -6,9 +6,9 @@
 ;;;; The packages of the OPEN-BLACKFIRE system.  BLACKFIRE exports nothing yet
 ;;;; (version 0.1.0 removed everything 0.0.1 held, see CHANGELOG.md).
 ;;;; BLACKFIRE/QUANTUM-REGISTER is the first part of the hyperlattice virtual quantum
-;;;; system: a register of qubits with its exact gates, measurement and noise.
-;;;; BLACKFIRE/SAMPLES is the second: states from samples.  BLACKFIRE/SYSTEM is the third: a register that also
-;;;; answers to the generic interface of PROTOCOL-PHI.
+;;;; system: a quantum register of qubits with its exact gates, measurement and noise.
+;;;; BLACKFIRE/SAMPLES is the second: states from samples.  BLACKFIRE/SYSTEM is the third: a quantum
+;;;; register that also answers to the generic interface of PROTOCOL-PHI.
 ;;;;
 ;;;; The docstrings come from SETF DOCUMENTATION rather than DEFPACKAGE's
 ;;;; :DOCUMENTATION option, which ABCL 1.9.2 drops.
@@ -21,8 +21,8 @@
 (setf (documentation (find-package '#:blackfire) t)
       "OPEN-BLACKFIRE, a vendor-agnostic quantum computing framework for
 Common Lisp.  It exports nothing yet: its virtual quantum system is in
-BLACKFIRE/SYSTEM, the register under it in BLACKFIRE/QUANTUM-REGISTER, states from samples in
-BLACKFIRE/SAMPLES, and each back end in a package of its own.")
+BLACKFIRE/SYSTEM, the quantum register under it in BLACKFIRE/QUANTUM-REGISTER, states from samples
+in BLACKFIRE/SAMPLES, and each back end in a package of its own.")
 
 (defpackage #:blackfire/quantum-register
   (:use #:cl)
@@ -68,8 +68,8 @@ BLACKFIRE/SAMPLES, and each back end in a package of its own.")
            #:quantum-register-error-bound
            #:quantum-register-sampling-bound
            #:apply-operation
-           #:run-circuit
-           #:sample-circuit
+           #:run-quantum-circuit
+           #:sample-quantum-circuit
            #:measure-qubits
            #:sample-qubits
            #:sample-runs
@@ -105,6 +105,6 @@ BLACKFIRE/SAMPLES, and each back end in a package of its own.")
            #:inexact-operation))
 
 (setf (documentation (find-package '#:blackfire/quantum-register) t)
-      "A register of qubits on a projection hyperlattice of HYPERLATTICES, with
+      "A quantum register of qubits on a projection hyperlattice of HYPERLATTICES, with
 the quantum gates that are exact over the complex rationals and the root of 2, turns by any angle to an
 error that is known, measurement, and noise with exact chances.")

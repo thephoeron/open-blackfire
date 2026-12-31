@@ -101,7 +101,7 @@ qubits it names. Signals an OPERATION-ERROR when it is malformed or not exact."
     (%placed-maps (quantum-operation-maps found) qubits count)))
 
 (defun operation-maps (operation qubits)
-  "The linear maps of OPERATION on a register of QUBITS qubits, as a fresh list of
+  "The linear maps of OPERATION on a quantum register of QUBITS qubits, as a fresh list of
 conses (WEIGHT . MAP), one for each outcome. The state R goes to the sum of the
 WEIGHT K R K*, over the maps K. A gate has one map, and its weight is 1 over the
 UNITARY-FACTOR of the map."

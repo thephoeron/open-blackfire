@@ -11,8 +11,8 @@
   (:import-from #:blackfire/samples
                 #:add-context
                 #:all-axes
-                #:axes-circuit
-                #:circuit-groups
+                #:axes-quantum-circuit
+                #:quantum-circuit-groups
                 #:confirming-axes
                 #:confirm-quantum-register
                 #:context-axes
@@ -27,7 +27,7 @@
                 #:undetermined-state
                 #:unseen-axes)
   (:import-from #:blackfire/system
-                #:function-circuit
+                #:function-quantum-circuit
                 #:make-virtual-quantum-system
                 #:system-angle-tolerance
                 #:virtual-quantum-system)

@@ -1,12 +1,12 @@
 ;;;; benchmarks/linear-networks.sexp
 
-;;;; The linear network circuits with k = 7 of FeynmanDD, ten each on 20, 30 and 40 qubits, copied
-;;;; from https://github.com/cqs-thu/feynman-decision-diagram, commit 9ec9ff3 of 2025-07-23, the
-;;;; files benchmark/exp/linear_network/COUNT_qubits/7_local/1x_NUMBER.qasm. LINEAR-NETWORKS reads
-;;;; this file.
+;;;; The linear network quantum circuits with k = 7 of FeynmanDD, ten each on 20, 30 and 40 qubits,
+;;;; copied from https://github.com/cqs-thu/feynman-decision-diagram, commit 9ec9ff3 of 2025-07-23,
+;;;; the files benchmark/exp/linear_network/COUNT_qubits/7_local/1x_NUMBER.qasm. LINEAR-NETWORKS
+;;;; reads this file.
 ;;;;
-;;;; Each circuit is H on every qubit, then the terms in this order, then H on every qubit again.
-;;;; A term of one qubit is Z on it, one of two is CZ, and one of three is CCZ.
+;;;; Each quantum circuit is H on every qubit, then the terms in this order, then H on every qubit
+;;;; again. A term of one qubit is Z on it, one of two is CZ, and one of three is CCZ.
 ;;;;
 ;;;; The files are under the MIT License:
 ;;;;

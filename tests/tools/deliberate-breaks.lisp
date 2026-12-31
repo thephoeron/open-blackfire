@@ -3,7 +3,7 @@
 ;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
-;;;; Shows that the tests can fail, for the core, which has the register, and for the
+;;;; Shows that the tests can fail, for the core, which has the quantum register, and for the
 ;;;; photonic back end: for each break, a fresh SBCL loads the
 ;;;; library and its tests, breaks the library on purpose, and runs the tests
 ;;;; aimed at the break, which must end falsified.  A last fresh SBCL runs the
@@ -89,7 +89,7 @@
            gates-equal-the-textbook-for-every-angle))
    (list "RY turns the wrong way"
          (gate-break :ry '(function dagger))
-         '(gates-have-textbook-matrices circuits-agree-with-whole-matrices
+         '(gates-have-textbook-matrices quantum-circuits-agree-with-whole-matrices
            gates-equal-the-textbook-for-every-angle))
    (list "RZ loses its phase, which only a control shows"
          (gate-break :rz '(lambda (m) (scaled (/ (aref m 0 0)) m)))
@@ -103,13 +103,13 @@
    (list "CNOT's control and target change places"
          (gate-break :cnot '(lambda (m) (embedded m '(1 0) 2)))
          '(gates-have-textbook-matrices controls-say-the-same-in-every-way
-           circuits-agree-with-whole-matrices))
+           quantum-circuits-agree-with-whole-matrices))
    (list "the root of SWAP is the other one"
          (gate-break :sqrt-swap '(function dagger))
          '(gates-have-textbook-matrices))
    (list "NAND is AND"
          (gate-break :nand '(lambda (m) (declare (ignore m)) (gate-matrix (find-gate :toffoli))))
-         '(gates-have-textbook-matrices circuits-can-be-undone))
+         '(gates-have-textbook-matrices quantum-circuits-can-be-undone))
    (list "the Deutsch gate turns the wrong way"
          '(defmethod find-gate :around ((name (eql :deutsch)) &rest angles)
            (let ((angle (first angles)))
@@ -232,27 +232,27 @@
          '(defmethod find-gate ((name (eql :t)) &rest angles)
            (declare (ignore angles))
            (find-gate :s))
-         '(gates-with-the-root-of-2 root-two-circuits-agree-with-whole-matrices
+         '(gates-with-the-root-of-2 root-two-quantum-circuits-agree-with-whole-matrices
            known-answers-with-the-root-of-2 many-qubits-with-t))
-   (list "a register starts at |1...1>"
+   (list "a quantum register starts at |1...1>"
          '(let ((original #'blackfire/quantum-register:make-quantum-register))
            (setf (fdefinition 'blackfire/quantum-register:make-quantum-register)
             (lambda (qubits &rest arguments)
-              (run-circuit (apply original qubits arguments)
-                           (loop for q below qubits collect (list :x q))))))
-         '(quantum-register-starts-at-zero bell-state-by-circuit))
-   (list "a circuit runs backwards"
-         '(defmethod run-circuit :around ((quantum-register quantum-register) circuit)
-           (call-next-method quantum-register (if (ignore-errors (list-length circuit)) (reverse circuit) circuit)))
-         ;; CIRCUITS-CAN-BE-UNDONE can't see this one: the inverse runs backwards too.
-         '(bell-state-by-circuit circuits-agree-with-whole-matrices))
-   (list "a circuit is applied before all of it is checked"
-         '(defmethod run-circuit :around ((quantum-register quantum-register) circuit)
-           (if (and (consp circuit) (rest circuit) (ignore-errors (list-length circuit)))
-               (dolist (operation circuit quantum-register) (call-next-method quantum-register (list operation)))
+              (run-quantum-circuit (apply original qubits arguments)
+                                   (loop for q below qubits collect (list :x q))))))
+         '(quantum-register-starts-at-zero bell-state-by-quantum-circuit))
+   (list "a quantum circuit runs backwards"
+         '(defmethod run-quantum-circuit :around ((quantum-register quantum-register) quantum-circuit)
+           (call-next-method quantum-register (if (ignore-errors (list-length quantum-circuit)) (reverse quantum-circuit) quantum-circuit)))
+         ;; QUANTUM-CIRCUITS-CAN-BE-UNDONE can't see this one: the inverse runs backwards too.
+         '(bell-state-by-quantum-circuit quantum-circuits-agree-with-whole-matrices))
+   (list "a quantum circuit is applied before all of it is checked"
+         '(defmethod run-quantum-circuit :around ((quantum-register quantum-register) quantum-circuit)
+           (if (and (consp quantum-circuit) (rest quantum-circuit) (ignore-errors (list-length quantum-circuit)))
+               (dolist (operation quantum-circuit quantum-register) (call-next-method quantum-register (list operation)))
                (call-next-method)))
-         '(refused-circuits-change-nothing))
-   (list "an operation returns a new register"
+         '(refused-quantum-circuits-change-nothing))
+   (list "an operation returns a new quantum register"
          '(defmethod apply-operation :around ((quantum-register quantum-register) operation)
            (let ((new (make-quantum-register (quantum-register-qubits quantum-register))))
              (setf (slot-value new 'blackfire/quantum-register::hyperlattice) (quantum-register-hyperlattice quantum-register))
@@ -261,7 +261,7 @@
    (list "BLACKFIRE/QUANTUM-REGISTER exports another name"
          '(export 'blackfire/quantum-register::%refuse "BLACKFIRE/QUANTUM-REGISTER")
          '(quantum-register-package-api)))
-  "Breaks of the register and its gates.")
+  "Breaks of the quantum register and its gates.")
 
 (defun wrapped (name lambda-list body)
   "A form that makes the internal function NAME one with LAMBDA-LIST and BODY, in which ORIGINAL
@@ -306,13 +306,13 @@ is the old one."
            (find-operation :id))
          '(every-noise-for-every-chance noise-agrees-with-whole-matrices))
    (list "the success probability is that of the last operation"
-         '(defmethod run-circuit :after ((quantum-register quantum-register) circuit)
-           (when circuit
+         '(defmethod run-quantum-circuit :after ((quantum-register quantum-register) quantum-circuit)
+           (when quantum-circuit
              (let ((new (make-quantum-register (quantum-register-qubits quantum-register))))
                (setf (slot-value new 'blackfire/quantum-register::hyperlattice)
                      (quantum-register-hyperlattice quantum-register)
                      (slot-value quantum-register 'blackfire/quantum-register::success-probability)
-                     (reduce #'+ (operation-outcomes new (first (last circuit))) :key #'car)))))
+                     (reduce #'+ (operation-outcomes new (first (last quantum-circuit))) :key #'car)))))
          '(noise-agrees-with-whole-matrices))
    (list "the mean forgets the probabilities"
          (wrapped '%outcomes '(hyperlattice maps)
@@ -393,15 +393,15 @@ is the old one."
          (wrapped '%random-below '(bound generator)
                   '(progn original (mod (cl-isaac:rand-bits generator (integer-length (1- bound))) bound)))
          '(draws-are-exact))
-   (list "SAMPLE-CIRCUIT gives the mean"
-         '(defmethod sample-circuit ((quantum-register quantum-register) circuit) (run-circuit quantum-register circuit))
+   (list "SAMPLE-QUANTUM-CIRCUIT gives the mean"
+         '(defmethod sample-quantum-circuit ((quantum-register quantum-register) quantum-circuit) (run-quantum-circuit quantum-register quantum-circuit))
          '(samples-are-outcomes one-seed-one-run))
-   (list "SAMPLE-CIRCUIT does not count lost runs"
-         '(defmethod sample-circuit :after ((quantum-register quantum-register) circuit)
-           (declare (ignore circuit))
+   (list "SAMPLE-QUANTUM-CIRCUIT does not count lost runs"
+         '(defmethod sample-quantum-circuit :after ((quantum-register quantum-register) quantum-circuit)
+           (declare (ignore quantum-circuit))
            (setf (slot-value quantum-register 'blackfire/quantum-register::success-probability) 1))
          '(samples-are-outcomes))
-   (list "every register draws the same"
+   (list "every quantum register draws the same"
          '(let ((original (fdefinition 'blackfire/quantum-register::%seeded-generator)))
            (setf (fdefinition 'blackfire/quantum-register::%seeded-generator)
             (lambda (seed) (declare (ignore seed)) (funcall original 0))))
@@ -409,7 +409,7 @@ is the old one."
    (list "only the lowest 32 bits of a seed count"
          (wrapped '%seeded-generator '(seed) '(funcall original (ldb (byte 32 0) seed)))
          '(one-seed-one-run))
-   (list "a new register has the seed 0"
+   (list "a new quantum register has the seed 0"
          '(setf (fdefinition 'blackfire/quantum-register::%fresh-seed) (constantly 0))
          '(one-seed-one-run))
    (list "the library does not list its noise"
@@ -417,12 +417,12 @@ is the old one."
          '(every-noise-for-every-chance)))
   "Breaks of noise, measurement and draws.")
 
-(defparameter *circuit-breaks*
+(defparameter *quantum-circuit-breaks*
   (list
    (list "samples come in the order of the qubits' numbers"
          (wrapped '%in-order-of '(qubits) '(funcall original (sort (copy-list qubits) #'<)))
          '(samples-of-one-state samples-of-many-qubits))
-   (list "a sample leaves the register in the state that belongs to it"
+   (list "a sample leaves the quantum register in the state that belongs to it"
          '(defmethod sample-qubits :after ((quantum-register quantum-register) qubits number)
            (declare (ignore number))
            (measure-qubits quantum-register qubits))
@@ -444,28 +444,28 @@ is the old one."
          '(samples-of-one-state samples-of-many-qubits))
    (list "a run of operations is done from the last to the first"
          (wrapped '%after-all '(hyperlattice steps) '(funcall original hyperlattice (reverse steps)))
-         '(circuits-agree-with-whole-matrices long-circuits-agree-with-whole-matrices
-           long-circuits-agree-with-amplitudes a-thousand-qubits whole-circuits-are-their-operations))
+         '(quantum-circuits-agree-with-whole-matrices long-quantum-circuits-agree-with-whole-matrices
+           long-quantum-circuits-agree-with-amplitudes a-thousand-qubits whole-quantum-circuits-are-their-operations))
    (list "the last operation before the end is forgotten"
          (wrapped '%after-all '(hyperlattice steps)
                   '(funcall original hyperlattice (if (rest steps) (butlast steps) steps)))
-         '(circuits-agree-with-whole-matrices long-circuits-agree-with-whole-matrices
-           whole-circuits-are-their-operations))
+         '(quantum-circuits-agree-with-whole-matrices long-quantum-circuits-agree-with-whole-matrices
+           whole-quantum-circuits-are-their-operations))
    (list "operations before a mean are done after it"
          '(let ((original #'blackfire/quantum-register::%advance))
            (setf (fdefinition 'blackfire/quantum-register::%advance)
-            (lambda (quantum-register circuit settle choose)
+            (lambda (quantum-register quantum-circuit settle choose)
               (funcall original quantum-register
-                       (if (listp (rest circuit))
-                           (stable-sort (copy-list circuit) #'<
+                       (if (listp (rest quantum-circuit))
+                           (stable-sort (copy-list quantum-circuit) #'<
                                         :key (lambda (operation)
                                                (if (and (consp operation)
                                                         (member (first operation) (noise-names)))
                                                    0
                                                    1)))
-                           circuit)
+                           quantum-circuit)
                        settle choose))))
-         '(noise-agrees-with-whole-matrices whole-circuits-are-their-operations))
+         '(noise-agrees-with-whole-matrices whole-quantum-circuits-are-their-operations))
    (list "an outcome drawn ahead counts with its own probability"
          (wrapped '%drawn-ahead '(maps quantum-register)
                   '(let ((drawn (funcall original maps quantum-register)))
@@ -482,16 +482,16 @@ is the old one."
          '(samples-are-outcomes))
    (list "outcomes are drawn past an operation that may be impossible"
          '(setf (fdefinition 'blackfire/quantum-register::%never-fails-p) (constantly t))
-         '(whole-circuits-are-their-operations))
+         '(whole-quantum-circuits-are-their-operations))
    (list "a refusal names the last operation of a run"
          (wrapped '%impossible-step '(hyperlattice steps)
                   '(progn original hyperlattice (first (last steps))))
-         '(whole-circuits-are-their-operations))
+         '(whole-quantum-circuits-are-their-operations))
    (list "a run forgets the weights"
          (wrapped '%after-all '(hyperlattice steps)
                   '(let ((new (funcall original hyperlattice steps))) (values new 1)))
          '(noise-agrees-with-whole-matrices)))
-  "Breaks of circuits that are done in one call.")
+  "Breaks of quantum circuits that are done in one call.")
 
 (defparameter *order-breaks*
   (list
@@ -539,23 +539,23 @@ is the old one."
                     (values (min place (max 0 (- (length others) 2))) cost)))
          '(the-best-place-is-the-best))
    (list "any order that is smaller is suggested"
-         '(defun suggest-order (circuit qubits)
+         '(defun suggest-order (quantum-circuit qubits)
            (let ((links (blackfire/quantum-register::%links
-                         (blackfire/quantum-register::%circuit-steps circuit qubits) qubits)))
+                         (blackfire/quantum-register::%quantum-circuit-steps quantum-circuit qubits) qubits)))
              (values (blackfire/quantum-register::%found-order links qubits 0))))
          '(suggestions-are-orders known-orders-are-found)))
-  "Breaks of registers with an order of their own, and of suggested orders.")
+  "Breaks of quantum registers with an order of their own, and of suggested orders.")
 
 (defparameter *encoding-breaks*
   (list
-   (list "a register takes no other encoding"
+   (list "a quantum register takes no other encoding"
          '(let ((original #'make-quantum-register))
            (setf (fdefinition 'make-quantum-register)
             (lambda (qubits &key seed order encoding)
               (declare (ignore encoding))
               (funcall original qubits :seed seed :order order))))
          '(encodings-that-are-none))
-   (list "a flat register draws the other way round"
+   (list "a flat quantum register draws the other way round"
          '(let ((original (fdefinition 'hyperlattices/internals:%split-number)))
            (setf (fdefinition 'hyperlattices/internals:%split-number)
             (lambda (number weights split)
@@ -563,14 +563,14 @@ is the old one."
                   (funcall original number weights split)
                   (reverse (funcall original number (reverse weights) split))))))
          '(one-seed-one-run))
-   (list "a flat register keeps one row for two"
+   (list "a flat quantum register keeps one row for two"
          '(let ((original (fdefinition 'hyperlattices/flat-basis::%echelon-rows)))
            (setf (fdefinition 'hyperlattices/flat-basis::%echelon-rows)
             (lambda (rows)
               (multiple-value-bind (echelon leads) (funcall original rows)
                 (values (list (first echelon)) (list (first leads)))))))
          '(flat-quantum-registers-agree-with-whole-matrices)))
-  "Breaks of registers that keep their state in another encoding.")
+  "Breaks of quantum registers that keep their state in another encoding.")
 
 (defparameter *root-two-breaks*
   (list
@@ -578,7 +578,7 @@ is the old one."
          '(defmethod find-gate ((name (eql :tdg)) &rest angles)
            (declare (ignore angles))
            (find-gate :t))
-         '(gates-with-the-root-of-2 root-two-circuits-agree-with-whole-matrices))
+         '(gates-with-the-root-of-2 root-two-quantum-circuits-agree-with-whole-matrices))
    (list "controlled Hadamard is controlled Z"
          '(defmethod find-gate ((name (eql :ch)) &rest angles)
            (declare (ignore angles))
@@ -599,7 +599,7 @@ is the old one."
    (list "a number with a rational part of 0 is taken for 0"
          (wrapped '%zero-p '(number)
                   '(funcall original (hyperlattices:exact-rational-part number)))
-         '(root-two-circuits-agree-with-whole-matrices))
+         '(root-two-quantum-circuits-agree-with-whole-matrices))
    (list "a diagonal matrix with the root of 2 in its last entry changes nothing"
          (class-break '(lambda (name m)
                         (if (and (eq 'diagonal-gate name)
@@ -648,7 +648,7 @@ is the old one."
    (list "the probability of a run keeps no root of 2"
          '(defmethod quantum-register-success-probability :around ((quantum-register quantum-register))
            (hyperlattices:exact-rational-part (call-next-method)))
-         '(root-two-circuits-agree-with-whole-matrices)))
+         '(root-two-quantum-circuits-agree-with-whole-matrices)))
   "Breaks of gates, noise and draws with the root of 2.")
 
 (defparameter *run-breaks*
@@ -780,13 +780,13 @@ is the old one."
              controlled))
          '(bounds-of-gates-are-those-of-their-angles gates-are-as-near-as-their-bounds-say
            quantum-registers-are-as-near-as-their-bounds-say))
-   (list "a register keeps the largest bound of its gates"
-         '(defmethod run-circuit :around ((quantum-register quantum-register) circuit)
+   (list "a quantum register keeps the largest bound of its gates"
+         '(defmethod run-quantum-circuit :around ((quantum-register quantum-register) quantum-circuit)
            (let ((before (quantum-register-error-bound quantum-register)))
              (call-next-method)
              (setf (slot-value quantum-register 'blackfire/quantum-register::error-bound)
                    (loop with largest = before
-                         for operation in circuit
+                         for operation in quantum-circuit
                          for found = (blackfire/quantum-register::%quantum-operation
                                       operation (quantum-register-qubits quantum-register))
                          when (typep found 'gate)
@@ -806,7 +806,7 @@ is the old one."
 (defparameter *sample-breaks*
   (list
    (list "y is measured as x"
-         (sample-wrapped '#:axes-circuit '(axes) '(remove :sdg (funcall original axes) :key #'first))
+         (sample-wrapped '#:axes-quantum-circuit '(axes) '(remove :sdg (funcall original axes) :key #'first))
          '(means-are-those-of-pauli-matrices confirmations-are-within-their-bound))
    (list "a product with Y has the other sign"
          (sample-wrapped '#:%product-phase '(x z) '(conjugate (funcall original x z)))
@@ -842,7 +842,7 @@ is the old one."
    (list "missing settings are not noticed"
          (sample-wrapped '#:%check-determined '(samples) 'nil)
          '(missing-settings-are-named))
-   (list "the register forgets the bound of its samples"
+   (list "the quantum register forgets the bound of its samples"
          '(defmethod quantum-register-sampling-bound ((quantum-register quantum-register)) (values 0 0))
          '(sampled-quantum-registers-are-quantum-registers estimates-are-within-their-bound))
    (list "the share of failures is taken for their chance"
@@ -854,7 +854,7 @@ is the old one."
    (list "a mixed state is taken for a pure one"
          '(setf (fdefinition 'hyperlattices:purity) (constantly 1))
          '(confirmations-that-fail-say-why))
-   (list "a confirmation changes the register"
+   (list "a confirmation changes the quantum register"
          (sample-wrapped '#:%copied-quantum-register '(quantum-register) 'quantum-register)
          '(known-states-are-confirmed-by-two-settings))
    (list "a part has its qubits in the order of their numbers"
@@ -876,14 +876,14 @@ is the old one."
    (list "the last of the confirming settings is left out"
          (sample-wrapped '#:%covering-axes '(products count) '(butlast (funcall original products count)))
          '(images-are-those-of-whole-matrices))
-   (list "a circuit is taken for one that makes the state of the register"
+   (list "a quantum circuit is taken for one that makes the state of the quantum register"
          '(setf (fdefinition 'hyperlattices:equal-states-p) (constantly t))
-         '(circuits-confirm-what-parities-do-not))
-   (list "the bound by a circuit is a tenth of what it should be"
-         (sample-wrapped '#:%missed-by-circuit '(contexts products chance count)
+         '(quantum-circuits-confirm-what-parities-do-not))
+   (list "the bound by a quantum circuit is a tenth of what it should be"
+         (sample-wrapped '#:%missed-by-quantum-circuit '(contexts products chance count)
                          '(multiple-value-bind (missed missing) (funcall original contexts products chance count)
                            (values (and missed (/ missed 10)) missing)))
-         '(circuits-confirm-their-states))
+         '(quantum-circuits-confirm-their-states))
    (list "the layout goes by pairs of qubits alone"
          (sample-wrapped '#:%map-dependences '(function samples)
                          '(funcall original
@@ -902,8 +902,9 @@ is the old one."
                (values (funcall ,function gate operation) qubits))))))
 
 (defun derived-break (class form)
-  "A form that makes FORM, of FUNCTION, SYSTEM and ARGUMENTS, the circuit of a function of CLASS."
-  `(defmethod blackfire/system::derived-circuit ((function ,class) system arguments)
+  "A form that makes FORM, of FUNCTION, SYSTEM and ARGUMENTS, the quantum circuit of a function of
+CLASS."
+  `(defmethod blackfire/system::derived-quantum-circuit ((function ,class) system arguments)
      (declare (ignorable system arguments))
      ,form))
 
@@ -945,14 +946,14 @@ is the old one."
            nil)
          '(phi-gates-have-their-documented-matrices))
    (list "ADJOINT keeps the order"
-         '(setf (fdefinition 'blackfire/system::%adjoint-circuit)
-           (lambda (circuit) (loop for operation in circuit collect (list :adjoint operation))))
+         '(setf (fdefinition 'blackfire/system::%adjoint-quantum-circuit)
+           (lambda (quantum-circuit) (loop for operation in quantum-circuit collect (list :adjoint operation))))
          '(functors-have-their-matrices programs-in-radians-are-undone-exactly))
    (list "a control is on the last operation only"
-         '(setf (fdefinition 'blackfire/system::%controlled-circuit)
-           (lambda (controls circuit)
-             (append (butlast circuit)
-              (loop for operation in (last circuit) collect (list :controlled controls operation)))))
+         '(setf (fdefinition 'blackfire/system::%controlled-quantum-circuit)
+           (lambda (controls quantum-circuit)
+             (append (butlast quantum-circuit)
+              (loop for operation in (last quantum-circuit) collect (list :controlled controls operation)))))
          '(functors-take-programs functors-have-their-matrices))
    (list "a list of controls is only one control"
          '(setf (fdefinition 'blackfire/system::%split-controls)
@@ -962,24 +963,24 @@ is the old one."
          '(functors-have-their-matrices functors-work-on-every-gate functors-know-their-base))
    (list "HERMITIAN has Hadamard gates around it, as in Q#"
          (derived-break 'blackfire/system::hermitian-function
-          '(let ((circuit (blackfire/system::%base-circuit function system (rest arguments)))
+          '(let ((quantum-circuit (blackfire/system::%base-quantum-circuit function system (rest arguments)))
                  (controls (list (first arguments))))
              (append (list (list :h (first arguments)))
-              (blackfire/system::%controlled-circuit controls circuit)
+              (blackfire/system::%controlled-quantum-circuit controls quantum-circuit)
               (list (list :x (first arguments)))
-              (blackfire/system::%controlled-circuit controls (blackfire/system::%adjoint-circuit circuit))
+              (blackfire/system::%controlled-quantum-circuit controls (blackfire/system::%adjoint-quantum-circuit quantum-circuit))
               (list (list :h (first arguments))))))
          '(functors-have-their-matrices functors-work-on-every-gate hermitian-is-its-own-inverse))
    (list "HERMITIAN does not undo the function"
          (derived-break 'blackfire/system::hermitian-function
-          '(let ((circuit (blackfire/system::%base-circuit function system (rest arguments)))
+          '(let ((quantum-circuit (blackfire/system::%base-quantum-circuit function system (rest arguments)))
                  (controls (list (first arguments))))
-             (append (blackfire/system::%controlled-circuit controls circuit)
+             (append (blackfire/system::%controlled-quantum-circuit controls quantum-circuit)
               (list (list :x (first arguments)))
-              (blackfire/system::%controlled-circuit controls circuit))))
+              (blackfire/system::%controlled-quantum-circuit controls quantum-circuit))))
          '(functors-have-their-matrices functors-work-on-every-gate hermitian-is-its-own-inverse))
    (list "DOUBLED does the same function twice"
-         '(setf (fdefinition 'blackfire/system::%conjugate-circuit) #'identity)
+         '(setf (fdefinition 'blackfire/system::%conjugate-quantum-circuit) #'identity)
          '(functors-have-their-matrices doubled-is-the-conjugate-and-not-the-adjoint
            doubled-holds-the-density-matrix))
    (list "DOUBLED moves angles that are integers"
@@ -990,15 +991,15 @@ is the old one."
          '(setf (fdefinition 'blackfire/system::%check-pairs) (constantly nil))
          '(functors-refuse-what-they-cannot-do))
    (list "a function whose operations are written down does them too"
-         '(defmethod function-circuit :after ((system virtual-quantum-system) function &rest arguments)
+         '(defmethod function-quantum-circuit :after ((system virtual-quantum-system) function &rest arguments)
            (apply function system arguments))
-         '(programs-do-what-their-circuits-do functors-refuse-what-they-cannot-do))
+         '(programs-do-what-their-quantum-circuits-do functors-refuse-what-they-cannot-do))
    (list "a function can look at the state while its operations are written down"
          '(remove-method #'quantum-register-hyperlattice
            (find-method #'quantum-register-hyperlattice '(:before) (list (find-class 'virtual-quantum-system))))
          '(functors-refuse-what-they-cannot-do))
    (list "a refusal leaves the system writing"
-         '(defmethod function-circuit ((system virtual-quantum-system) function &rest arguments)
+         '(defmethod function-quantum-circuit ((system virtual-quantum-system) function &rest arguments)
            (let ((outer (blackfire/system::%written system)))
              (setf (blackfire/system::%written system) '())
              (apply function system arguments)
@@ -1009,7 +1010,7 @@ is the old one."
          '(setf (fdefinition 'blackfire/system::%with-tolerance)
            (lambda (system function) (declare (ignore system)) (funcall function)))
          '(radians-need-a-tolerance programs-in-radians-are-undone-exactly))
-   (list "the tolerance of all registers comes first"
+   (list "the tolerance of all quantum registers comes first"
          '(setf (fdefinition 'blackfire/system::%with-tolerance)
            (lambda (system function)
              (let ((*angle-tolerance* (or *angle-tolerance* (system-angle-tolerance system))))
@@ -1018,9 +1019,9 @@ is the old one."
    (list "MEASURE is a Bell measurement"
          '(defmethod phi:measure :before ((system virtual-quantum-system) (qubits list))
            (when (= 2 (length qubits))
-             (run-circuit system (list (list :cnot (first qubits) (second qubits)) (list :h (first qubits))))))
+             (run-quantum-circuit system (list (list :cnot (first qubits) (second qubits)) (list :h (first qubits))))))
          '(other-names-do-the-same measurements-find-the-bell-states measured-qubits-keep-their-bits))
-   (list "a system that starts from a register forgets its bounds"
+   (list "a system that starts from a quantum register forgets its bounds"
          '(let ((original (fdefinition 'blackfire/quantum-register::%take-state)))
            (setf (fdefinition 'blackfire/quantum-register::%take-state)
             (lambda (quantum-register other seed)
@@ -1028,9 +1029,10 @@ is the old one."
                 (setf (slot-value quantum-register 'blackfire/quantum-register::error-bound) 0
                       (slot-value quantum-register 'blackfire/quantum-register::sampling-bound) '(0 . 0))))))
          '(systems-start-from-quantum-registers)))
-  "Breaks of the virtual quantum system and its functors, and of what the register got for them.")
+  "Breaks of the virtual quantum system and its functors, and of what the quantum register got for
+them.")
 
-(setf *breaks* (append *breaks* *system-breaks* *sample-breaks* *quantum-register-breaks* *angle-breaks* *noise-breaks* *circuit-breaks*
+(setf *breaks* (append *breaks* *system-breaks* *sample-breaks* *quantum-register-breaks* *angle-breaks* *noise-breaks* *quantum-circuit-breaks*
                        *order-breaks* *encoding-breaks* *root-two-breaks* *run-breaks*))
 
 (in-package #:open-blackfire-photonic-test)

@@ -47,7 +47,7 @@
 <polyline points="470,253 470,267" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <polyline points="470,297 470,311" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <polyline points="470,341 470,355" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="8" y="24" font-size="12" text-anchor="start" font-weight="700" fill="#797979">GHZ states, whole circuit</text>
+<text x="8" y="24" font-size="12" text-anchor="start" font-weight="700" fill="#797979">GHZ states, whole quantum circuit</text>
 <circle cx="173" cy="40" r="5" fill="#0578e7"/>
 <circle cx="96" cy="40" r="5" fill="#0578e7"/>
 <circle cx="51" cy="40" r="5" fill="#0578e7"/>
@@ -79,7 +79,7 @@
 <circle cx="299" cy="172" r="5" fill="#0578e7"/>
 <circle cx="234" cy="172" r="5" fill="#0578e7"/>
 <circle cx="130" cy="172" r="5" fill="#0578e7"/>
-<text x="8" y="200" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Drawn Clifford circuits</text>
+<text x="8" y="200" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Drawn Clifford quantum circuits</text>
 <circle cx="316" cy="216" r="5" fill="#0578e7"/>
 <circle cx="316" cy="216" r="5" fill="#0578e7"/>
 <circle cx="310" cy="216" r="5" fill="#0578e7"/>

@@ -81,7 +81,7 @@
                (:file "quantum-register")
                (:file "gates")
                (:file "noise")
-               (:file "whole-circuits")
+               (:file "whole-quantum-circuits")
                (:file "order")
                (:file "encodings")
                (:file "runs")
@@ -137,7 +137,7 @@
   :serial t
   :components ((:file "package")
                (:file "files")
-               (:file "circuits")
+               (:file "quantum-circuits")
                (:file "machine")
                (:file "timing")
                (:file "workloads")

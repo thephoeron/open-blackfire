@@ -3,16 +3,17 @@
 Package: `blackfire/quantum-register`, in the system `open-blackfire`, and `hyperlattices`.
 
 There are many ways to write a quantum state down: a vector, a density matrix, a Bloch vector, a Wigner
-function, a stabilizer tableau, a decision diagram, or the hyperlattice of a quantum register. This page
-has 19 examples, pure and mixed, and says for each which form suits it. A circuit makes every state. The
-small functions that work out the other forms are part of the examples: copy what you need.
+function, a stabilizer tableau, a decision diagram, or the hyperlattice of a quantum register. This
+page has 19 examples, pure and mixed, and says for each which form suits it. A quantum circuit makes
+every state. The small functions that work out the other forms are part of the examples: copy what you
+need.
 
 **No form suits every state.** The vector is exact and holds them all, but it has 2ⁿ numbers for *n*
-qubits. The circuit that made a state is short, but the answers are still to be worked out. No form is
-known that is short for every circuit and also gives its answers quickly. One that did would let
-ordinary computers do efficiently all that quantum computers do, such as taking large numbers apart by
-Shor's algorithm, and whether that is possible is an open question ([Bernstein and Vazirani](#sources)).
-So each form is good enough for some states, and these examples show for which.
+qubits. The quantum circuit that made a state is short, but the answers are still to be worked out. No
+form is known that is short for every quantum circuit and also gives its answers quickly. One that did
+would let ordinary computers do efficiently all that quantum computers do, such as taking large numbers
+apart by Shor's algorithm, and whether that is possible is an open question ([Bernstein and
+Vazirani](#sources)). So each form is good enough for some states, and these examples show for which.
 
 - [At a glance](#at-a-glance)
 - [Quick start](#quick-start)
@@ -58,13 +59,13 @@ So each form is good enough for some states, and these examples show for which.
 (in-package #:my-states)
 ```
 
-Two functions are used all the time. One gives the state after a circuit, and the other the event that
-some qubits are in a pure state, whose vector need not have the length 1:
+Two functions are used all the time. One gives the state after a quantum circuit, and the other the
+event that some qubits are in a pure state, whose vector need not have the length 1:
 
 ```lisp
-(defun state-after (count circuit)
-  "The hyperlattice with the state of COUNT qubits after CIRCUIT."
-  (quantum-register-hyperlattice (run-circuit (make-quantum-register count) circuit)))
+(defun state-after (count quantum-circuit)
+  "The hyperlattice with the state of COUNT qubits after QUANTUM-CIRCUIT."
+  (quantum-register-hyperlattice (run-quantum-circuit (make-quantum-register count) quantum-circuit)))
 
 (defun event (&rest vector)
   "The event that qubits are in the pure state VECTOR."
@@ -93,8 +94,8 @@ often along x. D between an event of z and one of x is a different number for ea
 (defparameter *minus-i* '((:h 0) (:sdg 0)))
 (defparameter *mixed-i* '((:h 0) (:s 0) (:phase-flip 0 1/2)))
 
-(loop for circuit in (list *plus-i* *minus-i* *mixed-i*)
-      for state = (state-after 1 circuit)
+(loop for quantum-circuit in (list *plus-i* *minus-i* *mixed-i*)
+      for state = (state-after 1 quantum-circuit)
       collect (list (probability state (event 1 0))
                     (probability state (event 1 1))
                     (decoherence state (event 1 0) (event 1 1))))
@@ -201,21 +202,21 @@ tells the results apart, and no form here does:
 (list (bloch-vector *half-0-half-1*) (purity *half-0-half-1*))  ; => ((0 0 0) 1/2)
 ```
 
-What was done is in the circuit, and
+What was done is in the quantum circuit, and
 [`operation-outcomes`](noise.md#operation-outcomes-quantum-register-operation) gives the parts of a mixture
 before they are mixed.
 
 ### Directions that are exact
 
-A qubit in the direction (1, 0, 1)/√2 needs √2, which a register has. The direction at 60 degrees to the
-z axis needs √3, which it doesn't have. There the angle gets a tolerance, and the register says how far
-off a probability can be:
+A qubit in the direction (1, 0, 1)/√2 needs √2, which a quantum register has. The direction at 60
+degrees to the z axis needs √3, which it doesn't have. There the angle gets a tolerance, and the
+quantum register says how far off a probability can be:
 
 ```lisp
 (bloch-vector (state-after 1 '((:ry 0 (:pi 1/4)))))
 ;; => (#<1/2*sqrt(2)> 0 #<1/2*sqrt(2)>)
 
-(defparameter *sixty* (run-circuit (make-quantum-register 1) '((:ry 0 (:pi 1/3 1/1000000)))))
+(defparameter *sixty* (run-quantum-circuit (make-quantum-register 1) '((:ry 0 (:pi 1/3 1/1000000)))))
 (bloch-vector (quantum-register-hyperlattice *sixty*))  ; => (564719/652081 0 326040/652081)
 (float (quantum-register-error-bound *sixty*) 1d0)      ; => 4.4269817145448087d-7
 ```
@@ -227,7 +228,8 @@ A vector of floats writes both down in the same way, and neither exactly.
 A qubit can't be sure of |0⟩ and of |+⟩. The axioms of a state on a lattice of events don't forbid it,
 and a finite
 [`quantum-lattice`](https://github.com/thephoeron/hyperlattices/blob/main/docs/quantum-lattice.md) with
-the four events accepts it. On the projection hyperlattice of a register, what is sure of |0⟩ is |0⟩:
+the four events accepts it. On the projection hyperlattice of a quantum register, what is sure of
+|0⟩ is |0⟩:
 
 ```lisp
 (defparameter *finite*
@@ -254,8 +256,8 @@ other.
 (defparameter *correlated* (append *bell* '((:phase-flip 0 1/2))))
 (defparameter *phi+* (event 1 0 0 1))
 
-(loop for circuit in (list *bell* *correlated*)
-      for state = (state-after 2 circuit)
+(loop for quantum-circuit in (list *bell* *correlated*)
+      for state = (state-after 2 quantum-circuit)
       collect (list (probability state (event 1 0 0 0))
                     (probability state (event 0 0 0 1))
                     (decoherence state (event 1 0 0 0) *phi+*)
@@ -274,8 +276,8 @@ The hyperjoin of |00⟩ and |11⟩ has every superposition of the two in it. So 
 and not which. Change the sign and it says the same:
 
 ```lisp
-(loop for circuit in (list *bell* (append *bell* '((:z 0))))
-      for state = (state-after 2 circuit)
+(loop for quantum-circuit in (list *bell* (append *bell* '((:z 0))))
+      for state = (state-after 2 quantum-circuit)
       collect (list (in-join-p state (state-support state) (event 1 0 0 0) (event 0 0 0 1))
                     (decoherence state (event 1 0 0 0) *phi+*)))
 ;; => ((T 1/2) (T 0))
@@ -292,7 +294,7 @@ transposed:
 
 ```lisp
 (defun noisy-bell (p)
-  "The circuit of a Bell pair that is struck by noise with the chance P."
+  "The quantum circuit of a Bell pair that is struck by noise with the chance P."
   (append *bell* `((:depolarize 0 1 ,p))))
 
 (defun transposed (matrix)
@@ -355,24 +357,24 @@ When the results are settled for all directions beforehand, E(a, b) + E(a, b′)
 ```
 
 A Bell pair gets to 2√2. One person measures along z and x, and the other half way between them. The
-register measures along z alone, so each qubit is turned first:
+quantum register measures along z alone, so each qubit is turned first:
 
 ```lisp
-(defun mean-product (circuit first second)
-  "The mean of the product of the results of two qubits after CIRCUIT, each measured along the
+(defun mean-product (quantum-circuit first second)
+  "The mean of the product of the results of two qubits after QUANTUM-CIRCUIT, each measured along the
 direction that is FIRST or SECOND times pi away from z, towards x."
   (let ((matrix (density-matrix
-                 (state-after 2 (append circuit `((:ry 0 (:pi ,(- first)))
-                                                  (:ry 1 (:pi ,(- second)))))))))
+                 (state-after 2 (append quantum-circuit `((:ry 0 (:pi ,(- first)))
+                                                          (:ry 1 (:pi ,(- second)))))))))
     (exact-difference (exact-sum (aref matrix 0 0) (aref matrix 3 3))
                       (exact-sum (aref matrix 1 1) (aref matrix 2 2)))))
 
-(defun four-means (circuit)
-  "E(a, b) + E(a, b') + E(a', b) - E(a', b') for two qubits after CIRCUIT."
-  (exact-difference (exact-total (list (mean-product circuit 0 1/4)
-                                       (mean-product circuit 0 -1/4)
-                                       (mean-product circuit 1/2 1/4)))
-                    (mean-product circuit 1/2 -1/4)))
+(defun four-means (quantum-circuit)
+  "E(a, b) + E(a, b') + E(a', b) - E(a', b') for two qubits after QUANTUM-CIRCUIT."
+  (exact-difference (exact-total (list (mean-product quantum-circuit 0 1/4)
+                                       (mean-product quantum-circuit 0 -1/4)
+                                       (mean-product quantum-circuit 1/2 1/4)))
+                    (mean-product quantum-circuit 1/2 -1/4)))
 
 (four-means *bell*)                ; => #<2*sqrt(2)>
 (four-means *correlated*)          ; => #<1*sqrt(2)>
@@ -432,8 +434,8 @@ Probabilities do fit, whatever the state is:
 
 ### Two qubits of W and of GHZ
 
-A GHZ state is |000⟩ + |111⟩, and a W state |001⟩ + |010⟩ + |100⟩. The circuit for W starts with a turn
-that leaves a third of the probability on one side, and that takes √2:
+A GHZ state is |000⟩ + |111⟩, and a W state |001⟩ + |010⟩ + |100⟩. The quantum circuit for W starts
+with a turn that leaves a third of the probability on one side, and that takes √2:
 
 ```lisp
 (defparameter *ghz* '((:h 0) (:cnot 0 1) (:cnot 1 2)))
@@ -464,7 +466,7 @@ For GHZ the plane has two products in it, and the state is the mixture of these:
 
 ## Many qubits
 
-A register keeps a state as a [tensor
+A quantum register keeps a state as a [tensor
 train](https://github.com/thephoeron/hyperlattices/blob/main/docs/tensor-train.md). Its size goes by the
 *cuts*: the Schmidt rank between the first *k* qubits and the others, for each *k*. This function counts
 the octets that the state takes in a stream:
@@ -520,7 +522,7 @@ numbers:
 
 ```lisp
 (defun ghz (count)
-  "The circuit of a GHZ state on COUNT qubits."
+  "The quantum circuit of a GHZ state on COUNT qubits."
   (cons '(:h 0) (loop for q from 1 below count collect (list :cnot (1- q) q))))
 
 (defun share (low high)
@@ -533,24 +535,24 @@ number."
               (share middle high)))))
 
 (defun w (count)
-  "The circuit of a W state on COUNT qubits, a power of 2."
+  "The quantum circuit of a W state on COUNT qubits, a power of 2."
   (cons '(:x 0) (share 0 count)))
 
 (defun line-cluster (count)
-  "The circuit of a cluster state on COUNT qubits in a line."
+  "The quantum circuit of a cluster state on COUNT qubits in a line."
   (append (loop for q below count collect (list :h q))
           (loop for q from 1 below count collect (list :cz (1- q) q))))
 
-(loop for circuit in (list (ghz 64) (w 64) (line-cluster 64))
-      collect (size-of (state-after 64 circuit)))
+(loop for quantum-circuit in (list (ghz 64) (w 64) (line-cluster 64))
+      collect (size-of (state-after 64 quantum-circuit)))
 ;; => ((2 2147) (2 2147) (2 2147))
 ```
 
 They are small as decision diagrams too:
 
 ```lisp
-(loop for circuit in (list (ghz 8) (w 8) (line-cluster 8))
-      collect (diagram-size (state-after 8 circuit)))
+(loop for quantum-circuit in (list (ghz 8) (w 8) (line-cluster 8))
+      collect (diagram-size (state-after 8 quantum-circuit)))
 ;; => (15 15 15)
 ```
 
@@ -561,7 +563,7 @@ On a grid the cuts of a cluster state grow with its width. A stabilizer tableau 
 
 ```lisp
 (defun grid-cluster (rows columns)
-  "The circuit of a cluster state on ROWS by COLUMNS qubits."
+  "The quantum circuit of a cluster state on ROWS by COLUMNS qubits."
   (append (loop for q below (* rows columns) collect (list :h q))
           (loop for q below (* rows columns)
                 unless (= (1- columns) (mod q columns)) collect (list :cz q (1+ q))
@@ -596,7 +598,7 @@ with the sum and 1 with the difference.
 
 ```lisp
 (defun two-products (count)
-  "The circuit of |0>(a + b) + |1>(a - b), for two product states a and b of COUNT - 1 qubits, 9 at most."
+  "The quantum circuit of |0>(a + b) + |1>(a - b), for two product states a and b of COUNT - 1 qubits, 9 at most."
   (append '((:h 0))
           (loop for q from 1 below count
                 for tangent in '(1/2 1/3 2/3 1/4 3/4 1/5 2/5 3/5 4/5)
@@ -619,12 +621,13 @@ trains.
 
 ### Pairs far apart
 
-Five Bell pairs, with the partners half the register apart: each cut in the middle goes through all
-pairs. The diagram has as many nodes there, but it needs only two numbers for each, and not 32:
+Five Bell pairs, with the partners half the quantum register apart: each cut in the middle goes
+through all pairs. The diagram has as many nodes there, but it needs only two numbers for each, and
+not 32:
 
 ```lisp
 (defun pairs (count)
-  "The circuit of COUNT Bell pairs with the partners COUNT qubits apart."
+  "The quantum circuit of COUNT Bell pairs with the partners COUNT qubits apart."
   (loop for q below count
         collect (list :h q)
         collect (list :cnot q (+ q count))))
@@ -639,7 +642,7 @@ better one. It helps both forms:
 
 ```lisp
 (let* ((order (suggest-order (pairs 5) 10))
-       (state (quantum-register-hyperlattice (run-circuit (make-quantum-register 10 :order order) (pairs 5)))))
+       (state (quantum-register-hyperlattice (run-quantum-circuit (make-quantum-register 10 :order order) (pairs 5)))))
   (append (size-of state) (list (diagram-size state))))
 ;; => (2 183 15)
 ```
@@ -652,7 +655,7 @@ takes 4,096 octets, and rounds:
 
 ```lisp
 (defun layers (count depth)
-  "The circuit of DEPTH layers of turns by many angles, and of CZs, on COUNT qubits."
+  "The quantum circuit of DEPTH layers of turns by many angles, and of CZs, on COUNT qubits."
   (loop for layer below depth
         nconc (loop for q below count
                     for number = (+ (* layer count) q)
@@ -664,24 +667,24 @@ takes 4,096 octets, and rounds:
 ;; => ((4 1510) (8 25527) (16 346289))
 ```
 
-For such circuits [a flat state](quantum-register.md#a-flat-state-for-deep-circuits) suits the register better.
-It is much faster to work with, and here it takes about a tenth of the octets. That is still nine times
-as many as the floats, since every digit is kept:
+For such quantum circuits [a flat state](quantum-register.md#a-flat-state-for-deep-quantum-circuits)
+suits the quantum register better. It is much faster to work with, and here it takes about a tenth
+of the octets. That is still nine times as many as the floats, since every digit is kept:
 
 ```lisp
 (octets (quantum-register-hyperlattice
-         (run-circuit (make-quantum-register 8 :encoding 'flat-basis) (layers 8 8))))
+         (run-quantum-circuit (make-quantum-register 8 :encoding 'flat-basis) (layers 8 8))))
 ;; => 36390
 ```
 
 ### Noise on every qubit
 
-The register keeps a mixed state as a basis of its least certain event. When noise strikes every qubit
-of a GHZ state, that event grows with every qubit, and so do time and space:
+The quantum register keeps a mixed state as a basis of its least certain event. When noise strikes
+every qubit of a GHZ state, that event grows with every qubit, and so do time and space:
 
 ```lisp
 (defun noisy-ghz (count)
-  "The circuit of a GHZ state on COUNT qubits, with a bit flip on each with the chance 1/10."
+  "The quantum circuit of a GHZ state on COUNT qubits, with a bit flip on each with the chance 1/10."
   (append (ghz count) (loop for q below count collect (list :bit-flip q 1/10))))
 
 (loop for count in '(2 4 6 8)
@@ -716,7 +719,7 @@ Which sums stay above 2?
 **Break a cluster.** Measure a qubit in the middle of a line cluster state, and the line falls into two:
 
 ```lisp
-(defparameter *line* (run-circuit (make-quantum-register 7 :seed 3) (line-cluster 7)))
+(defparameter *line* (run-quantum-circuit (make-quantum-register 7 :seed 3) (line-cluster 7)))
 (schmidt-ranks (quantum-register-hyperlattice *line*))  ; => (2 2 2 2 2 2)
 (measure-qubits *line* '(3))       ; => #*1, 1/2
 (schmidt-ranks (quantum-register-hyperlattice *line*))  ; => (2 2 1 1 2 2)
@@ -728,9 +731,9 @@ What is left when the qubit is measured along x, with `(:h 3)` first?
 events are those of three qubits again:
 
 ```lisp
-(loop for circuit in (list (w 8) (ghz 8))
+(loop for quantum-circuit in (list (w 8) (ghz 8))
       collect (projection-basis
-               (state-support (reduced-state (state-after 8 circuit) '(0 1)))))
+               (state-support (reduced-state (state-after 8 quantum-circuit) '(0 1)))))
 ;; => (((1 0 0 0) (0 1 1 0)) ((1 0 0 0) (0 0 0 1)))
 ```
 

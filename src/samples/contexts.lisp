@@ -35,7 +35,7 @@ lists of axes, and as the second value how many there are. As long as there is o
 with all probabilities along the settings that were seen."))
 
 (defgeneric agrees-p (state samples chance)
-  (:documentation "True when STATE, that of a register or hyperlattice, is one that SAMPLES leave
+  (:documentation "True when STATE, that of a quantum register or hyperlattice, is one that SAMPLES leave
 possible: when the squares of the differences between the means of the products of Pauli matrices that
 SAMPLES show, and those in STATE, add up to less than a bound. The bound is such that the state that the
 samples come from agrees with them, but for the CHANCE, a rational between 0 and 1. So a state that doesn't
@@ -102,8 +102,8 @@ qubits, and the sum of the counts. Signal an error when it is no such list."
 (defun make-sample-context (axes counts)
   "A context: what was found when each qubit was measured along the one of the list AXES, :X, :Y or :Z,
 that has its number. COUNTS is a list of conses (BITS . COUNT) as SAMPLE-QUBITS and SAMPLE-RUNS return it
-for all qubits in increasing order, after the gates of AXES-CIRCUIT. Signals an OPERATION-ERROR when they
-don't fit each other, or when there is no sample."
+for all qubits in increasing order, after the gates of AXES-QUANTUM-CIRCUIT. Signals an OPERATION-ERROR
+when they don't fit each other, or when there is no sample."
   (%check-axes axes)
   (multiple-value-bind (merged size) (%merged-counts counts (length axes))
     (make-instance 'sample-context :axes (copy-list axes) :counts merged :size size)))
@@ -116,9 +116,9 @@ don't fit each other, or when there is no sample."
   "A copy, bits included."
   (loop for (bits . count) in (%context-counts context) collect (cons (copy-seq bits) count)))
 
-(defun axes-circuit (axes)
-  "The circuit that takes the list AXES, one of :X, :Y and :Z for each qubit, to z. What a measurement along z
-finds after it is what one along AXES finds before it."
+(defun axes-quantum-circuit (axes)
+  "The quantum circuit that takes the list AXES, one of :X, :Y and :Z for each qubit, to z. What a
+measurement along z finds after it is what one along AXES finds before it."
   (%check-axes axes)
   (loop for axis in axes
         for qubit from 0
@@ -353,7 +353,7 @@ matrix. Signal an error when SAMPLES don't fit HYPERLATTICE, or are of too many 
 (defmethod agrees-p ((quantum-register quantum-register) (samples state-samples) chance)
   "The present state, with the qubits of SAMPLES in the order of the factors."
   (unless (= (quantum-register-qubits quantum-register) (%samples-qubits samples))
-    (%refuse samples "they are of ~D qubit~:P, and the register has ~D"
+    (%refuse samples "they are of ~D qubit~:P, and the quantum register has ~D"
              (%samples-qubits samples) (quantum-register-qubits quantum-register)))
   (agrees-p (quantum-register-hyperlattice quantum-register)
             (%chosen samples (quantum-register-order quantum-register))

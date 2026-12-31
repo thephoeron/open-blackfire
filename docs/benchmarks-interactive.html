@@ -6,7 +6,7 @@ title: Benchmarks
 .benchmarks svg { max-width: 100%; height: auto; }
 .benchmarks .wide { overflow-x: auto; }
 .benchmarks summary { cursor: pointer; margin: 0 0 10px; }
-.benchmarks .circuit > summary { font-weight: 700; }
+.benchmarks .quantum-circuit > summary { font-weight: 700; }
 .benchmarks .models label { display: inline-block; margin: 0 10px 2px 0; white-space: nowrap; }
 .mark { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
 .mark .detail { display: none; }
@@ -66,7 +66,7 @@ title: Benchmarks
 <li><strong>A triangle</strong> is a limit that was passed: the time is more than that.</li>
 </ul>
 <h2>Strengths and weaknesses</h2>
-<p>How many times the best time each simulator takes for the same work. The best one of each row stands at the left. A simulator that failed is in the table under the chart alone. Only circuits with published times are here, and most of those leave little entanglement, which suits a tensor train. For its weakness see the drawn circuits below: they leave large cuts, and their time grows with the cut. There are no published times beside them yet.</p>
+<p>How many times the best time each simulator takes for the same work. The best one of each row stands at the left. A simulator that failed is in the table under the chart alone. Only quantum circuits with published times are here, and most of those leave little entanglement, which suits a tensor train. For its weakness see the drawn quantum circuits below: they leave large cuts, and their time grows with the cut. There are no published times beside them yet.</p>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="962" viewBox="0 0 500 962" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
 <title>Strengths and weaknesses: how many times the best time each simulator takes</title>
@@ -728,7 +728,7 @@ title: Benchmarks
 </div>
 <details><summary>The numbers</summary>
 <div class="wide"><table>
-<tr><th>Circuit</th><th>Simulator</th><th>Seconds</th><th>Times the best</th></tr>
+<tr><th>Quantum circuit</th><th>Simulator</th><th>Seconds</th><th>Times the best</th></tr>
 <tr><td>GHZ, 1,000 qubits, one amplitude</td><td>open-blackfire</td><td>0.0029</td><td>1.0</td></tr>
 <tr><td>GHZ, 1,000 qubits, one amplitude</td><td>SliQSim</td><td>0.90</td><td>310</td></tr>
 <tr><td>GHZ, 1,000 qubits, one amplitude</td><td>FeynmanDD</td><td>0.040</td><td>14</td></tr>
@@ -793,18 +793,18 @@ title: Benchmarks
 <tr><td>Boson sampling, 20 photons, one sample</td><td>Perceval</td><td>0.13</td><td>1.0</td></tr>
 </table></div>
 </details>
-<p>What a simulator keeps decides which circuits are easy for it:</p>
+<p>What a simulator keeps decides which quantum circuits are easy for it:</p>
 <div class="wide"><table>
 <tr><th>Simulator</th><th>It keeps</th><th>What makes that large</th><th>Source</th></tr>
 <tr><td>open-blackfire</td><td>a tensor train: one matrix of exact numbers for each qubit</td><td>the largest cut between left and right qubits, and the digits of the numbers</td><td><a href="quantum-register.html">The quantum register</a></td></tr>
 <tr><td>open-blackfire, every amplitude</td><td>the exact amplitude of every basis state</td><td>the number of qubits: twice as many for each</td><td><a href="quantum-register.html">The quantum register</a></td></tr>
 <tr><td>SliQSim</td><td>the bits of whole numbers that stand for the amplitudes, as binary decision diagrams</td><td>the nodes of the diagrams, and the bits of the numbers</td><td><a href="https://arxiv.org/abs/2007.09304">SliQSim's paper</a></td></tr>
-<tr><td>FeynmanDD</td><td>a sum over paths as one decision diagram, made anew for each question</td><td>the nodes of the diagram, which depend on the circuit and on the question</td><td><a href="https://arxiv.org/abs/2509.08276">FeynmanDD's paper</a></td></tr>
+<tr><td>FeynmanDD</td><td>a sum over paths as one decision diagram, made anew for each question</td><td>the nodes of the diagram, which depend on the quantum circuit and on the question</td><td><a href="https://arxiv.org/abs/2509.08276">FeynmanDD's paper</a></td></tr>
 <tr><td>DDSIM</td><td>a decision diagram with rounded complex numbers on its edges</td><td>the nodes of the diagram</td><td><a href="https://arxiv.org/abs/2012.05620">its paper on noise</a></td></tr>
 </table></div>
 <h2>Progress and growth</h2>
-<p>For each circuit, our time in every version, and then the time against the number of qubits. The dashed lines are published times.</p>
-<details class="circuit" open><summary>GHZ states, every CNOT from the first qubit: the state, then the amplitude or probability of all zeros</summary>
+<p>For each quantum circuit, our time in every version, and then the time against the number of qubits. The dashed lines are published times.</p>
+<details class="quantum-circuit" open><summary>GHZ states, every CNOT from the first qubit: the state, then the amplitude or probability of all zeros</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
 <title>Progress. GHZ states, every CNOT from the first qubit, 1,000 qubits: the state, then the amplitude or probability of all zeros</title>
@@ -1049,7 +1049,7 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Bernstein-Vazirani, a hidden string of 1s: the state, then the amplitude or probability of all zeros</summary>
+<details class="quantum-circuit"><summary>Bernstein-Vazirani, a hidden string of 1s: the state, then the amplitude or probability of all zeros</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
 <title>Progress. Bernstein-Vazirani, a hidden string of 1s, 1,000 qubits: the state, then the amplitude or probability of all zeros</title>
@@ -1292,8 +1292,8 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>GHZ states, every CNOT from the first qubit: the final state</summary>
-<p>The papers don't say in which order the gates of their circuit come. Ours has every CNOT from the first qubit.</p>
+<details class="quantum-circuit"><summary>GHZ states, every CNOT from the first qubit: the final state</summary>
+<p>The papers don't say in which order the gates of their quantum circuit come. Ours has every CNOT from the first qubit.</p>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
 <title>Progress. GHZ states, every CNOT from the first qubit, 1,000 qubits: the final state</title>
@@ -1483,7 +1483,7 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Bernstein-Vazirani, a hidden string of 1s: the final state</summary>
+<details class="quantum-circuit"><summary>Bernstein-Vazirani, a hidden string of 1s: the final state</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
 <title>Progress. Bernstein-Vazirani, a hidden string of 1s, 1,000 qubits: the final state</title>
@@ -1670,7 +1670,7 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>GHZ states, every CNOT from the first qubit: one sample of every qubit or photon</summary>
+<details class="quantum-circuit"><summary>GHZ states, every CNOT from the first qubit: one sample of every qubit or photon</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
 <title>Progress. GHZ states, every CNOT from the first qubit, 1,000 qubits: one sample of every qubit or photon</title>
@@ -1938,7 +1938,7 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Bernstein-Vazirani, a hidden string of 1s: one sample of every qubit or photon</summary>
+<details class="quantum-circuit"><summary>Bernstein-Vazirani, a hidden string of 1s: one sample of every qubit or photon</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
 <title>Progress. Bernstein-Vazirani, a hidden string of 1s, 1,000 qubits: one sample of every qubit or photon</title>
@@ -2172,8 +2172,8 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>GHZ states, every CNOT from the first qubit: 1,000 samples</summary>
-<p>The papers don't say in which order the gates of their circuit come. Ours has every CNOT from the first qubit.</p>
+<details class="quantum-circuit"><summary>GHZ states, every CNOT from the first qubit: 1,000 samples</summary>
+<p>The papers don't say in which order the gates of their quantum circuit come. Ours has every CNOT from the first qubit.</p>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
 <title>Progress. GHZ states, every CNOT from the first qubit, 100 qubits: 1,000 samples</title>
@@ -2254,8 +2254,8 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>GHZ states, every CNOT from the first qubit: 30,000 noisy runs</summary>
-<p>The papers don't say in which order the gates of their circuit come. Ours has every CNOT from the first qubit.</p>
+<details class="quantum-circuit"><summary>GHZ states, every CNOT from the first qubit: 30,000 noisy runs</summary>
+<p>The papers don't say in which order the gates of their quantum circuit come. Ours has every CNOT from the first qubit.</p>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
 <title>Progress. GHZ states, every CNOT from the first qubit, 64 qubits: 30,000 noisy runs</title>
@@ -2541,7 +2541,7 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Linear networks of Z, CZ and CCZ gates, 7-local: the state, then the amplitude or probability of all zeros</summary>
+<details class="quantum-circuit"><summary>Linear networks of Z, CZ and CCZ gates, 7-local: the state, then the amplitude or probability of all zeros</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
 <title>Progress. Linear networks of Z, CZ and CCZ gates, 7-local, 40 qubits: the state, then the amplitude or probability of all zeros</title>
@@ -2701,7 +2701,7 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Linear networks of Z, CZ and CCZ gates, 7-local: one sample of every qubit or photon</summary>
+<details class="quantum-circuit"><summary>Linear networks of Z, CZ and CCZ gates, 7-local: one sample of every qubit or photon</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
 <title>Progress. Linear networks of Z, CZ and CCZ gates, 7-local, 40 qubits: one sample of every qubit or photon</title>
@@ -2886,7 +2886,7 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Fourier transform of a basis state: the final state</summary>
+<details class="quantum-circuit"><summary>Fourier transform of a basis state: the final state</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
 <title>Progress. Fourier transform of a basis state, 64 qubits: the final state</title>
@@ -3167,10 +3167,10 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Fourier transform of a basis state: 1,000,000 samples, without the circuit</summary>
+<details class="quantum-circuit"><summary>Fourier transform of a basis state: 1,000,000 samples, without the quantum circuit</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Progress. Fourier transform of a basis state, 48 qubits: 1,000,000 samples, without the circuit</title>
+<title>Progress. Fourier transform of a basis state, 48 qubits: 1,000,000 samples, without the quantum circuit</title>
 <polyline points="68,180 330,180" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="184" font-size="12" text-anchor="end" fill="#797979">0.1 s</text>
 <polyline points="68,124 330,124" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -3210,7 +3210,7 @@ title: Benchmarks
 </details>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="278" viewBox="0 0 500 278" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Growth. Fourier transform of a basis state: 1,000,000 samples, without the circuit</title>
+<title>Growth. Fourier transform of a basis state: 1,000,000 samples, without the quantum circuit</title>
 <polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">0.1 s</text>
 <polyline points="68,145 330,145" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -3282,7 +3282,7 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>GHZ states, each CNOT from the qubit before: the final state</summary>
+<details class="quantum-circuit"><summary>GHZ states, each CNOT from the qubit before: the final state</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
 <title>Progress. GHZ states, each CNOT from the qubit before, 1,000 qubits: the final state</title>
@@ -3414,10 +3414,10 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Drawn Clifford circuits, 6 gates for each qubit: the final state</summary>
+<details class="quantum-circuit"><summary>Drawn Clifford quantum circuits, 6 gates for each qubit: the final state</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Progress. Drawn Clifford circuits, 6 gates for each qubit, 20 qubits: the final state</title>
+<title>Progress. Drawn Clifford quantum circuits, 6 gates for each qubit, 20 qubits: the final state</title>
 <polyline points="68,180 330,180" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="184" font-size="12" text-anchor="end" fill="#797979">10 ms</text>
 <polyline points="68,96 330,96" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -3480,7 +3480,7 @@ title: Benchmarks
 </details>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="278" viewBox="0 0 500 278" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Growth. Drawn Clifford circuits, 6 gates for each qubit: the final state</title>
+<title>Growth. Drawn Clifford quantum circuits, 6 gates for each qubit: the final state</title>
 <polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">10 us</text>
 <polyline points="68,155 330,155" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -3628,10 +3628,10 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Drawn circuits with turns, 6 gates for each qubit: the final state</summary>
+<details class="quantum-circuit"><summary>Drawn quantum circuits with turns, 6 gates for each qubit: the final state</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Progress. Drawn circuits with turns, 6 gates for each qubit, 20 qubits: the final state</title>
+<title>Progress. Drawn quantum circuits with turns, 6 gates for each qubit, 20 qubits: the final state</title>
 <polyline points="68,180 330,180" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="184" font-size="12" text-anchor="end" fill="#797979">1 ms</text>
 <polyline points="68,96 330,96" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -3694,7 +3694,7 @@ title: Benchmarks
 </details>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="278" viewBox="0 0 500 278" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Growth. Drawn circuits with turns, 6 gates for each qubit: the final state</title>
+<title>Growth. Drawn quantum circuits with turns, 6 gates for each qubit: the final state</title>
 <polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">0.1 ms</text>
 <polyline points="68,145 330,145" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -3842,10 +3842,10 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Drawn circuits with turns, 20 gates for each qubit: the final state</summary>
+<details class="quantum-circuit"><summary>Drawn quantum circuits with turns, 20 gates for each qubit: the final state</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Progress. Drawn circuits with turns, 20 gates for each qubit, 7 qubits: the final state</title>
+<title>Progress. Drawn quantum circuits with turns, 20 gates for each qubit, 7 qubits: the final state</title>
 <polyline points="68,180 330,180" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="184" font-size="12" text-anchor="end" fill="#797979">0.1 s</text>
 <polyline points="68,124 330,124" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -3910,7 +3910,7 @@ title: Benchmarks
 </details>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="278" viewBox="0 0 500 278" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Growth. Drawn circuits with turns, 20 gates for each qubit: the final state</title>
+<title>Growth. Drawn quantum circuits with turns, 20 gates for each qubit: the final state</title>
 <polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">0.1 ms</text>
 <polyline points="68,145 330,145" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -4007,10 +4007,10 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Drawn circuits with turns, 20 gates for each qubit, every amplitude kept: the final state</summary>
+<details class="quantum-circuit"><summary>Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept: the final state</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Progress. Drawn circuits with turns, 20 gates for each qubit, every amplitude kept, 16 qubits: the final state</title>
+<title>Progress. Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept, 16 qubits: the final state</title>
 <polyline points="68,180 330,180" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="184" font-size="12" text-anchor="end" fill="#797979">1 s</text>
 <polyline points="68,12 330,12" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -4051,7 +4051,7 @@ title: Benchmarks
 </details>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="278" viewBox="0 0 500 278" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Growth. Drawn circuits with turns, 20 gates for each qubit, every amplitude kept: the final state</title>
+<title>Growth. Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept: the final state</title>
 <polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">0.1 ms</text>
 <polyline points="68,145 330,145" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -4187,10 +4187,10 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Google's random circuits, the first 5 cycles: the final state</summary>
+<details class="quantum-circuit"><summary>Google's random quantum circuits, the first 5 cycles: the final state</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Progress. Google's random circuits, the first 5 cycles, 36 qubits: the final state</title>
+<title>Progress. Google's random quantum circuits, the first 5 cycles, 36 qubits: the final state</title>
 <polyline points="68,180 330,180" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="184" font-size="12" text-anchor="end" fill="#797979">10 ms</text>
 <polyline points="68,138 330,138" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -4244,7 +4244,7 @@ title: Benchmarks
 </details>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="278" viewBox="0 0 500 278" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Growth. Google's random circuits, the first 5 cycles: the final state</title>
+<title>Growth. Google's random quantum circuits, the first 5 cycles: the final state</title>
 <polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">1 ms</text>
 <polyline points="68,155 330,155" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -4491,10 +4491,10 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Google's random circuits, 10 cycles: the state, then the amplitude or probability of all zeros</summary>
+<details class="quantum-circuit"><summary>Google's random quantum circuits, 10 cycles: the state, then the amplitude or probability of all zeros</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Progress. Google's random circuits, 10 cycles, 20 qubits: the state, then the amplitude or probability of all zeros</title>
+<title>Progress. Google's random quantum circuits, 10 cycles, 20 qubits: the state, then the amplitude or probability of all zeros</title>
 <polyline points="68,180 330,180" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="184" font-size="12" text-anchor="end" fill="#797979">10 ms</text>
 <polyline points="68,146 330,146" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -4556,7 +4556,7 @@ title: Benchmarks
 </details>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="278" viewBox="0 0 500 278" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Growth. Google's random circuits, 10 cycles: the state, then the amplitude or probability of all zeros</title>
+<title>Growth. Google's random quantum circuits, 10 cycles: the state, then the amplitude or probability of all zeros</title>
 <polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">1 ms</text>
 <polyline points="68,155 330,155" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -4675,10 +4675,10 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Google's random circuits, 10 cycles: one sample of every qubit or photon</summary>
+<details class="quantum-circuit"><summary>Google's random quantum circuits, 10 cycles: one sample of every qubit or photon</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Progress. Google's random circuits, 10 cycles, 20 qubits: one sample of every qubit or photon</title>
+<title>Progress. Google's random quantum circuits, 10 cycles, 20 qubits: one sample of every qubit or photon</title>
 <polyline points="68,180 330,180" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="184" font-size="12" text-anchor="end" fill="#797979">1 s</text>
 <polyline points="68,138 330,138" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -4744,7 +4744,7 @@ title: Benchmarks
 </details>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="278" viewBox="0 0 500 278" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Growth. Google's random circuits, 10 cycles: one sample of every qubit or photon</title>
+<title>Growth. Google's random quantum circuits, 10 cycles: one sample of every qubit or photon</title>
 <polyline points="68,212 330,212" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="60" y="216" font-size="12" text-anchor="end" fill="#797979">0.1 s</text>
 <polyline points="68,172 330,172" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -4886,7 +4886,7 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Photonic back end, one sample: one sample of every qubit or photon</summary>
+<details class="quantum-circuit"><summary>Photonic back end, one sample: one sample of every qubit or photon</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
 <title>Progress. Photonic back end, one sample, 20 qubits: one sample of every qubit or photon</title>
@@ -5028,7 +5028,7 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Photonic back end, exact distribution: the probability of every outcome</summary>
+<details class="quantum-circuit"><summary>Photonic back end, exact distribution: the probability of every outcome</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
 <title>Progress. Photonic back end, exact distribution, 5 qubits: the probability of every outcome</title>
@@ -5161,7 +5161,7 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Boson sampling, one photon in each mode: one sample of every qubit or photon</summary>
+<details class="quantum-circuit"><summary>Boson sampling, one photon in each mode: one sample of every qubit or photon</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="228" viewBox="0 0 500 228" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
 <title>Progress. Boson sampling, one photon in each mode, 20 photons: one sample of every qubit or photon</title>
@@ -5341,7 +5341,7 @@ title: Benchmarks
 </details>
 </details>
 <h2>What changed from version to version</h2>
-<details class="circuit" open><summary>From 0.8.0 to 0.9.0</summary>
+<details class="quantum-circuit" open><summary>From 0.8.0 to 0.9.0</summary>
 <p>Both versions were timed in turn, and the newer one twice. The newer one's own times differed by up to a factor of 1.9, the gray band. A triangle at the left edge is more than 1,000 times as fast. Nothing got slower by more than that both times that it was timed.</p>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="518" viewBox="0 0 500 518" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
@@ -5384,7 +5384,7 @@ title: Benchmarks
 <polyline points="470,385 470,399" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <polyline points="470,429 470,443" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <polyline points="470,473 470,487" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="8" y="24" font-size="12" text-anchor="start" font-weight="700" fill="#797979">GHZ states, whole circuit</text>
+<text x="8" y="24" font-size="12" text-anchor="start" font-weight="700" fill="#797979">GHZ states, whole quantum circuit</text>
 <g class="mark" tabindex="0"><circle cx="251" cy="40" r="11" fill="transparent"/>
 <circle cx="251" cy="40" r="5" fill="#0578e7"/>
 <text class="detail" x="492" y="24" font-size="12" text-anchor="end" fill="#797979">GHZ, amplitude, 100: 1.0 times as long</text>
@@ -5576,7 +5576,7 @@ title: Benchmarks
 <circle cx="230" cy="172" r="5" fill="#0578e7"/>
 <text class="detail" x="492" y="156" font-size="12" text-anchor="end" fill="#797979">LINEAR NETWORK, sample, 40: 1.2 times as fast</text>
 </g>
-<text x="8" y="200" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Google's random circuits</text>
+<text x="8" y="200" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Google's random quantum circuits</text>
 <g class="mark" tabindex="0"><circle cx="261" cy="216" r="11" fill="transparent"/>
 <circle cx="261" cy="216" r="5" fill="#0578e7"/>
 <text class="detail" x="492" y="200" font-size="12" text-anchor="end" fill="#797979">GOOGLE 5, state, 16: 1.1 times as long</text>
@@ -5662,7 +5662,7 @@ title: Benchmarks
 <circle cx="253" cy="260" r="5" fill="#0578e7"/>
 <text class="detail" x="492" y="244" font-size="12" text-anchor="end" fill="#797979">GHZ CHAIN, state, 10,000: 1.0 times as long</text>
 </g>
-<text x="8" y="288" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Drawn Clifford circuits</text>
+<text x="8" y="288" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Drawn Clifford quantum circuits</text>
 <g class="mark" tabindex="0"><circle cx="251" cy="304" r="11" fill="transparent"/>
 <circle cx="251" cy="304" r="5" fill="#0578e7"/>
 <text class="detail" x="492" y="288" font-size="12" text-anchor="end" fill="#797979">CLIFFORD, state, 4: 1.0 times as long</text>
@@ -5907,7 +5907,7 @@ title: Benchmarks
 </div>
 <details><summary>The numbers</summary>
 <div class="wide"><table>
-<tr><th>Qubits</th><th>Circuit</th><th>Task</th><th>Before</th><th>After</th><th>Change</th></tr>
+<tr><th>Qubits</th><th>Quantum circuit</th><th>Task</th><th>Before</th><th>After</th><th>Change</th></tr>
 <tr><td>100</td><td>GHZ states, every CNOT from the first qubit</td><td>the state, then the amplitude or probability of all zeros</td><td>0.00029</td><td>0.00029</td><td>none</td></tr>
 <tr><td>500</td><td>GHZ states, every CNOT from the first qubit</td><td>the state, then the amplitude or probability of all zeros</td><td>0.0019</td><td>0.0014</td><td>none</td></tr>
 <tr><td>1,000</td><td>GHZ states, every CNOT from the first qubit</td><td>the state, then the amplitude or probability of all zeros</td><td>0.0028</td><td>0.0029</td><td>none</td></tr>
@@ -5958,69 +5958,69 @@ title: Benchmarks
 <tr><td>100</td><td>GHZ states, each CNOT from the qubit before</td><td>the final state</td><td>0.00027</td><td>0.00027</td><td>none</td></tr>
 <tr><td>1,000</td><td>GHZ states, each CNOT from the qubit before</td><td>the final state</td><td>0.0028</td><td>0.0028</td><td>none</td></tr>
 <tr><td>10,000</td><td>GHZ states, each CNOT from the qubit before</td><td>the final state</td><td>0.029</td><td>0.030</td><td>none</td></tr>
-<tr><td>4</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>0.000066</td><td>0.000067</td><td>none</td></tr>
-<tr><td>6</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>0.00018</td><td>0.00017</td><td>none</td></tr>
-<tr><td>8</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>0.00033</td><td>0.00039</td><td>none</td></tr>
-<tr><td>10</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>0.00059</td><td>0.00063</td><td>none</td></tr>
-<tr><td>12</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>0.0074</td><td>0.0059</td><td>none</td></tr>
-<tr><td>14</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>0.0028</td><td>0.0046</td><td>none</td></tr>
-<tr><td>16</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>0.0077</td><td>0.011</td><td>none</td></tr>
-<tr><td>18</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>0.015</td><td>0.011</td><td>none</td></tr>
-<tr><td>20</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>0.014</td><td>0.014</td><td>none</td></tr>
-<tr><td>22</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>0.83</td><td>0.70</td><td>none</td></tr>
-<tr><td>24</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>0.062</td><td>0.074</td><td>none</td></tr>
-<tr><td>26</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>6.5</td><td>6.4</td><td>none</td></tr>
-<tr><td>28</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>2.9</td><td>2.2</td><td>none</td></tr>
-<tr><td>30</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>1.2</td><td>0.88</td><td>none</td></tr>
-<tr><td>4</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.00022</td><td>0.00027</td><td>none</td></tr>
-<tr><td>6</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.00030</td><td>0.00045</td><td>none</td></tr>
-<tr><td>8</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.00069</td><td>0.00092</td><td>none</td></tr>
-<tr><td>10</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.0015</td><td>0.0019</td><td>none</td></tr>
-<tr><td>12</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.0051</td><td>0.0060</td><td>none</td></tr>
-<tr><td>14</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.0027</td><td>0.0027</td><td>none</td></tr>
-<tr><td>16</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.028</td><td>0.037</td><td>none</td></tr>
-<tr><td>18</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.022</td><td>0.019</td><td>none</td></tr>
-<tr><td>20</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.011</td><td>0.012</td><td>none</td></tr>
-<tr><td>22</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.12</td><td>0.10</td><td>none</td></tr>
-<tr><td>24</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.39</td><td>0.22</td><td>none</td></tr>
-<tr><td>26</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.56</td><td>0.44</td><td>none</td></tr>
-<tr><td>28</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.11</td><td>0.076</td><td>none</td></tr>
-<tr><td>30</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>3.4</td><td>2.9</td><td>none</td></tr>
-<tr><td>3</td><td>Drawn circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>0.00072</td><td>0.00073</td><td>none</td></tr>
-<tr><td>4</td><td>Drawn circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>0.0080</td><td>0.0073</td><td>none</td></tr>
-<tr><td>5</td><td>Drawn circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>0.020</td><td>0.022</td><td>none</td></tr>
-<tr><td>6</td><td>Drawn circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>0.068</td><td>0.094</td><td>none</td></tr>
-<tr><td>7</td><td>Drawn circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>0.24</td><td>0.30</td><td>none</td></tr>
-<tr><td>8</td><td>Drawn circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>1.2</td><td>1.6</td><td>none</td></tr>
-<tr><td>9</td><td>Drawn circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>5.4</td><td>5.8</td><td>none</td></tr>
-<tr><td>3</td><td>Drawn circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.00048</td><td>0.00055</td><td>none</td></tr>
-<tr><td>4</td><td>Drawn circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.0012</td><td>0.00081</td><td>none</td></tr>
-<tr><td>5</td><td>Drawn circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.0016</td><td>0.00097</td><td>none</td></tr>
-<tr><td>6</td><td>Drawn circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.0019</td><td>0.0018</td><td>none</td></tr>
-<tr><td>7</td><td>Drawn circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.0024</td><td>0.0036</td><td>none</td></tr>
-<tr><td>8</td><td>Drawn circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.0041</td><td>0.0039</td><td>none</td></tr>
-<tr><td>10</td><td>Drawn circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.012</td><td>0.013</td><td>none</td></tr>
-<tr><td>12</td><td>Drawn circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.057</td><td>0.055</td><td>none</td></tr>
-<tr><td>14</td><td>Drawn circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.23</td><td>0.21</td><td>none</td></tr>
-<tr><td>16</td><td>Drawn circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>1.9</td><td>1.7</td><td>none</td></tr>
-<tr><td>16</td><td>Google's random circuits, the first 5 cycles</td><td>the final state</td><td>0.0023</td><td>0.0026</td><td>none</td></tr>
-<tr><td>20</td><td>Google's random circuits, the first 5 cycles</td><td>the final state</td><td>0.010</td><td>0.010</td><td>none</td></tr>
-<tr><td>25</td><td>Google's random circuits, the first 5 cycles</td><td>the final state</td><td>0.014</td><td>0.014</td><td>none</td></tr>
-<tr><td>30</td><td>Google's random circuits, the first 5 cycles</td><td>the final state</td><td>0.023</td><td>0.028</td><td>none</td></tr>
-<tr><td>36</td><td>Google's random circuits, the first 5 cycles</td><td>the final state</td><td>0.036</td><td>0.040</td><td>none</td></tr>
-<tr><td>42</td><td>Google's random circuits, the first 5 cycles</td><td>the final state</td><td>0.11</td><td>0.11</td><td>none</td></tr>
-<tr><td>49</td><td>Google's random circuits, the first 5 cycles</td><td>the final state</td><td>0.18</td><td>0.19</td><td>none</td></tr>
-<tr><td>56</td><td>Google's random circuits, the first 5 cycles</td><td>the final state</td><td>0.29</td><td>0.34</td><td>none</td></tr>
-<tr><td>64</td><td>Google's random circuits, the first 5 cycles</td><td>the final state</td><td>0.33</td><td>0.36</td><td>none</td></tr>
-<tr><td>72</td><td>Google's random circuits, the first 5 cycles</td><td>the final state</td><td>1.3</td><td>1.3</td><td>none</td></tr>
-<tr><td>81</td><td>Google's random circuits, the first 5 cycles</td><td>the final state</td><td>1.5</td><td>1.7</td><td>none</td></tr>
-<tr><td>90</td><td>Google's random circuits, the first 5 cycles</td><td>the final state</td><td>2.8</td><td>3.1</td><td>none</td></tr>
-<tr><td>16</td><td>Google's random circuits, 10 cycles</td><td>the state, then the amplitude or probability of all zeros</td><td>0.057</td><td>0.060</td><td>none</td></tr>
-<tr><td>20</td><td>Google's random circuits, 10 cycles</td><td>the state, then the amplitude or probability of all zeros</td><td>0.59</td><td>0.62</td><td>none</td></tr>
-<tr><td>25</td><td>Google's random circuits, 10 cycles</td><td>the state, then the amplitude or probability of all zeros</td><td>0.81</td><td>0.99</td><td>none</td></tr>
-<tr><td>16</td><td>Google's random circuits, 10 cycles</td><td>one sample of every qubit or photon</td><td>0.19</td><td>0.16</td><td>none</td></tr>
-<tr><td>20</td><td>Google's random circuits, 10 cycles</td><td>one sample of every qubit or photon</td><td>2.5</td><td>2.4</td><td>none</td></tr>
-<tr><td>25</td><td>Google's random circuits, 10 cycles</td><td>one sample of every qubit or photon</td><td>3.8</td><td>3.8</td><td>none</td></tr>
+<tr><td>4</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>0.000066</td><td>0.000067</td><td>none</td></tr>
+<tr><td>6</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>0.00018</td><td>0.00017</td><td>none</td></tr>
+<tr><td>8</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>0.00033</td><td>0.00039</td><td>none</td></tr>
+<tr><td>10</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>0.00059</td><td>0.00063</td><td>none</td></tr>
+<tr><td>12</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>0.0074</td><td>0.0059</td><td>none</td></tr>
+<tr><td>14</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>0.0028</td><td>0.0046</td><td>none</td></tr>
+<tr><td>16</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>0.0077</td><td>0.011</td><td>none</td></tr>
+<tr><td>18</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>0.015</td><td>0.011</td><td>none</td></tr>
+<tr><td>20</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>0.014</td><td>0.014</td><td>none</td></tr>
+<tr><td>22</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>0.83</td><td>0.70</td><td>none</td></tr>
+<tr><td>24</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>0.062</td><td>0.074</td><td>none</td></tr>
+<tr><td>26</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>6.5</td><td>6.4</td><td>none</td></tr>
+<tr><td>28</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>2.9</td><td>2.2</td><td>none</td></tr>
+<tr><td>30</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>1.2</td><td>0.88</td><td>none</td></tr>
+<tr><td>4</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.00022</td><td>0.00027</td><td>none</td></tr>
+<tr><td>6</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.00030</td><td>0.00045</td><td>none</td></tr>
+<tr><td>8</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.00069</td><td>0.00092</td><td>none</td></tr>
+<tr><td>10</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.0015</td><td>0.0019</td><td>none</td></tr>
+<tr><td>12</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.0051</td><td>0.0060</td><td>none</td></tr>
+<tr><td>14</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.0027</td><td>0.0027</td><td>none</td></tr>
+<tr><td>16</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.028</td><td>0.037</td><td>none</td></tr>
+<tr><td>18</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.022</td><td>0.019</td><td>none</td></tr>
+<tr><td>20</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.011</td><td>0.012</td><td>none</td></tr>
+<tr><td>22</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.12</td><td>0.10</td><td>none</td></tr>
+<tr><td>24</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.39</td><td>0.22</td><td>none</td></tr>
+<tr><td>26</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.56</td><td>0.44</td><td>none</td></tr>
+<tr><td>28</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.11</td><td>0.076</td><td>none</td></tr>
+<tr><td>30</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>3.4</td><td>2.9</td><td>none</td></tr>
+<tr><td>3</td><td>Drawn quantum circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>0.00072</td><td>0.00073</td><td>none</td></tr>
+<tr><td>4</td><td>Drawn quantum circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>0.0080</td><td>0.0073</td><td>none</td></tr>
+<tr><td>5</td><td>Drawn quantum circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>0.020</td><td>0.022</td><td>none</td></tr>
+<tr><td>6</td><td>Drawn quantum circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>0.068</td><td>0.094</td><td>none</td></tr>
+<tr><td>7</td><td>Drawn quantum circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>0.24</td><td>0.30</td><td>none</td></tr>
+<tr><td>8</td><td>Drawn quantum circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>1.2</td><td>1.6</td><td>none</td></tr>
+<tr><td>9</td><td>Drawn quantum circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>5.4</td><td>5.8</td><td>none</td></tr>
+<tr><td>3</td><td>Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.00048</td><td>0.00055</td><td>none</td></tr>
+<tr><td>4</td><td>Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.0012</td><td>0.00081</td><td>none</td></tr>
+<tr><td>5</td><td>Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.0016</td><td>0.00097</td><td>none</td></tr>
+<tr><td>6</td><td>Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.0019</td><td>0.0018</td><td>none</td></tr>
+<tr><td>7</td><td>Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.0024</td><td>0.0036</td><td>none</td></tr>
+<tr><td>8</td><td>Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.0041</td><td>0.0039</td><td>none</td></tr>
+<tr><td>10</td><td>Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.012</td><td>0.013</td><td>none</td></tr>
+<tr><td>12</td><td>Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.057</td><td>0.055</td><td>none</td></tr>
+<tr><td>14</td><td>Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.23</td><td>0.21</td><td>none</td></tr>
+<tr><td>16</td><td>Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>1.9</td><td>1.7</td><td>none</td></tr>
+<tr><td>16</td><td>Google's random quantum circuits, the first 5 cycles</td><td>the final state</td><td>0.0023</td><td>0.0026</td><td>none</td></tr>
+<tr><td>20</td><td>Google's random quantum circuits, the first 5 cycles</td><td>the final state</td><td>0.010</td><td>0.010</td><td>none</td></tr>
+<tr><td>25</td><td>Google's random quantum circuits, the first 5 cycles</td><td>the final state</td><td>0.014</td><td>0.014</td><td>none</td></tr>
+<tr><td>30</td><td>Google's random quantum circuits, the first 5 cycles</td><td>the final state</td><td>0.023</td><td>0.028</td><td>none</td></tr>
+<tr><td>36</td><td>Google's random quantum circuits, the first 5 cycles</td><td>the final state</td><td>0.036</td><td>0.040</td><td>none</td></tr>
+<tr><td>42</td><td>Google's random quantum circuits, the first 5 cycles</td><td>the final state</td><td>0.11</td><td>0.11</td><td>none</td></tr>
+<tr><td>49</td><td>Google's random quantum circuits, the first 5 cycles</td><td>the final state</td><td>0.18</td><td>0.19</td><td>none</td></tr>
+<tr><td>56</td><td>Google's random quantum circuits, the first 5 cycles</td><td>the final state</td><td>0.29</td><td>0.34</td><td>none</td></tr>
+<tr><td>64</td><td>Google's random quantum circuits, the first 5 cycles</td><td>the final state</td><td>0.33</td><td>0.36</td><td>none</td></tr>
+<tr><td>72</td><td>Google's random quantum circuits, the first 5 cycles</td><td>the final state</td><td>1.3</td><td>1.3</td><td>none</td></tr>
+<tr><td>81</td><td>Google's random quantum circuits, the first 5 cycles</td><td>the final state</td><td>1.5</td><td>1.7</td><td>none</td></tr>
+<tr><td>90</td><td>Google's random quantum circuits, the first 5 cycles</td><td>the final state</td><td>2.8</td><td>3.1</td><td>none</td></tr>
+<tr><td>16</td><td>Google's random quantum circuits, 10 cycles</td><td>the state, then the amplitude or probability of all zeros</td><td>0.057</td><td>0.060</td><td>none</td></tr>
+<tr><td>20</td><td>Google's random quantum circuits, 10 cycles</td><td>the state, then the amplitude or probability of all zeros</td><td>0.59</td><td>0.62</td><td>none</td></tr>
+<tr><td>25</td><td>Google's random quantum circuits, 10 cycles</td><td>the state, then the amplitude or probability of all zeros</td><td>0.81</td><td>0.99</td><td>none</td></tr>
+<tr><td>16</td><td>Google's random quantum circuits, 10 cycles</td><td>one sample of every qubit or photon</td><td>0.19</td><td>0.16</td><td>none</td></tr>
+<tr><td>20</td><td>Google's random quantum circuits, 10 cycles</td><td>one sample of every qubit or photon</td><td>2.5</td><td>2.4</td><td>none</td></tr>
+<tr><td>25</td><td>Google's random quantum circuits, 10 cycles</td><td>one sample of every qubit or photon</td><td>3.8</td><td>3.8</td><td>none</td></tr>
 <tr><td>4</td><td>Photonic back end, one sample</td><td>one sample of every qubit or photon</td><td>0.0060</td><td>0.0079</td><td>none</td></tr>
 <tr><td>8</td><td>Photonic back end, one sample</td><td>one sample of every qubit or photon</td><td>0.036</td><td>0.035</td><td>none</td></tr>
 <tr><td>12</td><td>Photonic back end, one sample</td><td>one sample of every qubit or photon</td><td>0.10</td><td>0.12</td><td>none</td></tr>
@@ -6038,7 +6038,7 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>From 0.7.0 to 0.8.0</summary>
+<details class="quantum-circuit"><summary>From 0.7.0 to 0.8.0</summary>
 <p>Both versions were timed in turn, and the newer one twice. The newer one's own times differed by up to a factor of 1.5, the gray band. A triangle at the left edge is more than 1,000 times as fast. Nothing got slower by more than that both times that it was timed.</p>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="474" viewBox="0 0 500 474" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
@@ -6078,7 +6078,7 @@ title: Benchmarks
 <polyline points="470,341 470,355" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <polyline points="470,385 470,399" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <polyline points="470,429 470,443" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="8" y="24" font-size="12" text-anchor="start" font-weight="700" fill="#797979">GHZ states, whole circuit</text>
+<text x="8" y="24" font-size="12" text-anchor="start" font-weight="700" fill="#797979">GHZ states, whole quantum circuit</text>
 <g class="mark" tabindex="0"><circle cx="217" cy="40" r="11" fill="transparent"/>
 <circle cx="217" cy="40" r="5" fill="#0578e7"/>
 <text class="detail" x="492" y="24" font-size="12" text-anchor="end" fill="#797979">GHZ, amplitude, 100: 1.4 times as fast</text>
@@ -6283,7 +6283,7 @@ title: Benchmarks
 <circle cx="266" cy="216" r="5" fill="#0578e7"/>
 <text class="detail" x="492" y="200" font-size="12" text-anchor="end" fill="#797979">GHZ CHAIN, state, 10,000: 1.2 times as long</text>
 </g>
-<text x="8" y="244" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Drawn Clifford circuits</text>
+<text x="8" y="244" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Drawn Clifford quantum circuits</text>
 <g class="mark" tabindex="0"><circle cx="252" cy="260" r="11" fill="transparent"/>
 <circle cx="252" cy="260" r="5" fill="#0578e7"/>
 <text class="detail" x="492" y="244" font-size="12" text-anchor="end" fill="#797979">CLIFFORD, state, 4: 1.0 times as long</text>
@@ -6520,7 +6520,7 @@ title: Benchmarks
 </div>
 <details><summary>The numbers</summary>
 <div class="wide"><table>
-<tr><th>Qubits</th><th>Circuit</th><th>Task</th><th>Before</th><th>After</th><th>Change</th></tr>
+<tr><th>Qubits</th><th>Quantum circuit</th><th>Task</th><th>Before</th><th>After</th><th>Change</th></tr>
 <tr><td>100</td><td>GHZ states, every CNOT from the first qubit</td><td>the state, then the amplitude or probability of all zeros</td><td>0.00041</td><td>0.00029</td><td>none</td></tr>
 <tr><td>500</td><td>GHZ states, every CNOT from the first qubit</td><td>the state, then the amplitude or probability of all zeros</td><td>0.0017</td><td>0.0015</td><td>none</td></tr>
 <tr><td>1,000</td><td>GHZ states, every CNOT from the first qubit</td><td>the state, then the amplitude or probability of all zeros</td><td>0.0029</td><td>0.0039</td><td>none</td></tr>
@@ -6571,49 +6571,49 @@ title: Benchmarks
 <tr><td>100</td><td>GHZ states, each CNOT from the qubit before</td><td>the final state</td><td>0.00037</td><td>0.00037</td><td>none</td></tr>
 <tr><td>1,000</td><td>GHZ states, each CNOT from the qubit before</td><td>the final state</td><td>0.0033</td><td>0.0035</td><td>none</td></tr>
 <tr><td>10,000</td><td>GHZ states, each CNOT from the qubit before</td><td>the final state</td><td>0.035</td><td>0.041</td><td>none</td></tr>
-<tr><td>4</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>0.000057</td><td>0.000058</td><td>none</td></tr>
-<tr><td>6</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>0.00017</td><td>0.00017</td><td>none</td></tr>
-<tr><td>8</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>0.00029</td><td>0.00039</td><td>none</td></tr>
-<tr><td>10</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>0.00040</td><td>0.00058</td><td>none</td></tr>
-<tr><td>12</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>0.0075</td><td>0.0073</td><td>none</td></tr>
-<tr><td>14</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>0.0026</td><td>0.0032</td><td>none</td></tr>
-<tr><td>16</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>0.0084</td><td>0.0096</td><td>none</td></tr>
-<tr><td>18</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>0.0095</td><td>0.013</td><td>none</td></tr>
-<tr><td>20</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>0.016</td><td>0.017</td><td>none</td></tr>
-<tr><td>22</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>0.81</td><td>0.92</td><td>none</td></tr>
-<tr><td>24</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>0.053</td><td>0.065</td><td>none</td></tr>
-<tr><td>26</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>6.1</td><td>8.2</td><td>none</td></tr>
-<tr><td>4</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.00017</td><td>0.00019</td><td>none</td></tr>
-<tr><td>6</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.00044</td><td>0.00033</td><td>none</td></tr>
-<tr><td>8</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.00084</td><td>0.00086</td><td>none</td></tr>
-<tr><td>10</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.0018</td><td>0.0017</td><td>none</td></tr>
-<tr><td>12</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.0058</td><td>0.0058</td><td>none</td></tr>
-<tr><td>14</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.0023</td><td>0.0026</td><td>none</td></tr>
-<tr><td>16</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.033</td><td>0.035</td><td>none</td></tr>
-<tr><td>18</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.019</td><td>0.016</td><td>none</td></tr>
-<tr><td>20</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.0089</td><td>0.0084</td><td>none</td></tr>
-<tr><td>22</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.092</td><td>0.11</td><td>none</td></tr>
-<tr><td>24</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.28</td><td>0.29</td><td>none</td></tr>
-<tr><td>26</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.36</td><td>0.46</td><td>none</td></tr>
-<tr><td>28</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.062</td><td>0.086</td><td>none</td></tr>
-<tr><td>30</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>3.2</td><td>3.6</td><td>none</td></tr>
-<tr><td>3</td><td>Drawn circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>0.00071</td><td>0.00059</td><td>none</td></tr>
-<tr><td>4</td><td>Drawn circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>0.0057</td><td>0.0051</td><td>none</td></tr>
-<tr><td>5</td><td>Drawn circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>0.017</td><td>0.021</td><td>none</td></tr>
-<tr><td>6</td><td>Drawn circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>0.079</td><td>0.086</td><td>none</td></tr>
-<tr><td>7</td><td>Drawn circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>0.24</td><td>0.31</td><td>none</td></tr>
-<tr><td>8</td><td>Drawn circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>1.2</td><td>1.5</td><td>none</td></tr>
-<tr><td>9</td><td>Drawn circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>5.1</td><td>5.9</td><td>none</td></tr>
-<tr><td>3</td><td>Drawn circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.00061</td><td>0.00056</td><td>none</td></tr>
-<tr><td>4</td><td>Drawn circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.00098</td><td>0.00084</td><td>none</td></tr>
-<tr><td>5</td><td>Drawn circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.0010</td><td>0.00097</td><td>none</td></tr>
-<tr><td>6</td><td>Drawn circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.0011</td><td>0.0012</td><td>none</td></tr>
-<tr><td>7</td><td>Drawn circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.0037</td><td>0.0026</td><td>none</td></tr>
-<tr><td>8</td><td>Drawn circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.0041</td><td>0.0049</td><td>none</td></tr>
-<tr><td>10</td><td>Drawn circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.013</td><td>0.016</td><td>none</td></tr>
-<tr><td>12</td><td>Drawn circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.052</td><td>0.062</td><td>none</td></tr>
-<tr><td>14</td><td>Drawn circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.21</td><td>0.23</td><td>none</td></tr>
-<tr><td>16</td><td>Drawn circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>1.8</td><td>1.6</td><td>none</td></tr>
+<tr><td>4</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>0.000057</td><td>0.000058</td><td>none</td></tr>
+<tr><td>6</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>0.00017</td><td>0.00017</td><td>none</td></tr>
+<tr><td>8</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>0.00029</td><td>0.00039</td><td>none</td></tr>
+<tr><td>10</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>0.00040</td><td>0.00058</td><td>none</td></tr>
+<tr><td>12</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>0.0075</td><td>0.0073</td><td>none</td></tr>
+<tr><td>14</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>0.0026</td><td>0.0032</td><td>none</td></tr>
+<tr><td>16</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>0.0084</td><td>0.0096</td><td>none</td></tr>
+<tr><td>18</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>0.0095</td><td>0.013</td><td>none</td></tr>
+<tr><td>20</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>0.016</td><td>0.017</td><td>none</td></tr>
+<tr><td>22</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>0.81</td><td>0.92</td><td>none</td></tr>
+<tr><td>24</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>0.053</td><td>0.065</td><td>none</td></tr>
+<tr><td>26</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>6.1</td><td>8.2</td><td>none</td></tr>
+<tr><td>4</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.00017</td><td>0.00019</td><td>none</td></tr>
+<tr><td>6</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.00044</td><td>0.00033</td><td>none</td></tr>
+<tr><td>8</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.00084</td><td>0.00086</td><td>none</td></tr>
+<tr><td>10</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.0018</td><td>0.0017</td><td>none</td></tr>
+<tr><td>12</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.0058</td><td>0.0058</td><td>none</td></tr>
+<tr><td>14</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.0023</td><td>0.0026</td><td>none</td></tr>
+<tr><td>16</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.033</td><td>0.035</td><td>none</td></tr>
+<tr><td>18</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.019</td><td>0.016</td><td>none</td></tr>
+<tr><td>20</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.0089</td><td>0.0084</td><td>none</td></tr>
+<tr><td>22</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.092</td><td>0.11</td><td>none</td></tr>
+<tr><td>24</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.28</td><td>0.29</td><td>none</td></tr>
+<tr><td>26</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.36</td><td>0.46</td><td>none</td></tr>
+<tr><td>28</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.062</td><td>0.086</td><td>none</td></tr>
+<tr><td>30</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>3.2</td><td>3.6</td><td>none</td></tr>
+<tr><td>3</td><td>Drawn quantum circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>0.00071</td><td>0.00059</td><td>none</td></tr>
+<tr><td>4</td><td>Drawn quantum circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>0.0057</td><td>0.0051</td><td>none</td></tr>
+<tr><td>5</td><td>Drawn quantum circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>0.017</td><td>0.021</td><td>none</td></tr>
+<tr><td>6</td><td>Drawn quantum circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>0.079</td><td>0.086</td><td>none</td></tr>
+<tr><td>7</td><td>Drawn quantum circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>0.24</td><td>0.31</td><td>none</td></tr>
+<tr><td>8</td><td>Drawn quantum circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>1.2</td><td>1.5</td><td>none</td></tr>
+<tr><td>9</td><td>Drawn quantum circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>5.1</td><td>5.9</td><td>none</td></tr>
+<tr><td>3</td><td>Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.00061</td><td>0.00056</td><td>none</td></tr>
+<tr><td>4</td><td>Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.00098</td><td>0.00084</td><td>none</td></tr>
+<tr><td>5</td><td>Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.0010</td><td>0.00097</td><td>none</td></tr>
+<tr><td>6</td><td>Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.0011</td><td>0.0012</td><td>none</td></tr>
+<tr><td>7</td><td>Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.0037</td><td>0.0026</td><td>none</td></tr>
+<tr><td>8</td><td>Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.0041</td><td>0.0049</td><td>none</td></tr>
+<tr><td>10</td><td>Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.013</td><td>0.016</td><td>none</td></tr>
+<tr><td>12</td><td>Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.052</td><td>0.062</td><td>none</td></tr>
+<tr><td>14</td><td>Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>0.21</td><td>0.23</td><td>none</td></tr>
+<tr><td>16</td><td>Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept</td><td>the final state</td><td>1.8</td><td>1.6</td><td>none</td></tr>
 <tr><td>4</td><td>Photonic back end, one sample</td><td>one sample of every qubit or photon</td><td>0.0069</td><td>0.0065</td><td>none</td></tr>
 <tr><td>8</td><td>Photonic back end, one sample</td><td>one sample of every qubit or photon</td><td>0.034</td><td>0.035</td><td>none</td></tr>
 <tr><td>12</td><td>Photonic back end, one sample</td><td>one sample of every qubit or photon</td><td>0.11</td><td>0.11</td><td>none</td></tr>
@@ -6631,7 +6631,7 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>From 0.5.0 to 0.6.0</summary>
+<details class="quantum-circuit"><summary>From 0.5.0 to 0.6.0</summary>
 <p>Both versions were timed in turn, and the newer one twice. The newer one's own times differed by up to a factor of 1.7, the gray band. A triangle at the left edge is more than 1,000 times as fast. Nothing got slower by more than that both times that it was timed.</p>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="386" viewBox="0 0 500 386" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
@@ -6683,7 +6683,7 @@ title: Benchmarks
 <polyline points="470,253 470,267" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <polyline points="470,297 470,311" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <polyline points="470,341 470,355" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
-<text x="8" y="24" font-size="12" text-anchor="start" font-weight="700" fill="#797979">GHZ states, whole circuit</text>
+<text x="8" y="24" font-size="12" text-anchor="start" font-weight="700" fill="#797979">GHZ states, whole quantum circuit</text>
 <g class="mark" tabindex="0"><circle cx="173" cy="40" r="11" fill="transparent"/>
 <circle cx="173" cy="40" r="5" fill="#0578e7"/>
 <text class="detail" x="492" y="24" font-size="12" text-anchor="end" fill="#797979">GHZ, amplitude, 100: 50 times as fast</text>
@@ -6799,7 +6799,7 @@ title: Benchmarks
 <circle cx="130" cy="172" r="5" fill="#0578e7"/>
 <text class="detail" x="492" y="156" font-size="12" text-anchor="end" fill="#797979">GHZ CHAIN, state, 10,000: 120 times as fast</text>
 </g>
-<text x="8" y="200" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Drawn Clifford circuits</text>
+<text x="8" y="200" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Drawn Clifford quantum circuits</text>
 <g class="mark" tabindex="0"><circle cx="316" cy="216" r="11" fill="transparent"/>
 <circle cx="316" cy="216" r="5" fill="#0578e7"/>
 <text class="detail" x="492" y="200" font-size="12" text-anchor="end" fill="#797979">CLIFFORD, state, 4: 2.5 times as fast</text>
@@ -6955,7 +6955,7 @@ title: Benchmarks
 </div>
 <details><summary>The numbers</summary>
 <div class="wide"><table>
-<tr><th>Qubits</th><th>Circuit</th><th>Task</th><th>Before</th><th>After</th><th>Change</th></tr>
+<tr><th>Qubits</th><th>Quantum circuit</th><th>Task</th><th>Before</th><th>After</th><th>Change</th></tr>
 <tr><td>100</td><td>GHZ states, every CNOT from the first qubit</td><td>the state, then the amplitude or probability of all zeros</td><td>0.017</td><td>0.00034</td><td>50 times as fast</td></tr>
 <tr><td>500</td><td>GHZ states, every CNOT from the first qubit</td><td>the state, then the amplitude or probability of all zeros</td><td>0.41</td><td>0.0017</td><td>250 times as fast</td></tr>
 <tr><td>1,000</td><td>GHZ states, every CNOT from the first qubit</td><td>the state, then the amplitude or probability of all zeros</td><td>2.1</td><td>0.0033</td><td>640 times as fast</td></tr>
@@ -6984,29 +6984,29 @@ title: Benchmarks
 <tr><td>100</td><td>GHZ states, each CNOT from the qubit before</td><td>the final state</td><td>0.0013</td><td>0.00036</td><td>3.6 times as fast</td></tr>
 <tr><td>1,000</td><td>GHZ states, each CNOT from the qubit before</td><td>the final state</td><td>0.046</td><td>0.0033</td><td>14 times as fast</td></tr>
 <tr><td>10,000</td><td>GHZ states, each CNOT from the qubit before</td><td>the final state</td><td>4.3</td><td>0.035</td><td>120 times as fast</td></tr>
-<tr><td>4</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>0.00015</td><td>0.000060</td><td>2.5 times as fast</td></tr>
-<tr><td>6</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>0.00038</td><td>0.00015</td><td>2.5 times as fast</td></tr>
-<tr><td>8</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>0.00091</td><td>0.00032</td><td>2.9 times as fast</td></tr>
-<tr><td>10</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>0.0016</td><td>0.00075</td><td>2.1 times as fast</td></tr>
-<tr><td>12</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>0.032</td><td>0.0086</td><td>3.7 times as fast</td></tr>
-<tr><td>14</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>0.019</td><td>0.0047</td><td>4.2 times as fast</td></tr>
-<tr><td>16</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>0.11</td><td>0.014</td><td>8.3 times as fast</td></tr>
-<tr><td>18</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>0.12</td><td>0.016</td><td>7.6 times as fast</td></tr>
-<tr><td>20</td><td>Drawn Clifford circuits, 6 gates for each qubit</td><td>the final state</td><td>0.16</td><td>0.020</td><td>8.1 times as fast</td></tr>
-<tr><td>4</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.00028</td><td>0.00034</td><td>none</td></tr>
-<tr><td>6</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.00053</td><td>0.00057</td><td>none</td></tr>
-<tr><td>8</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.0013</td><td>0.0015</td><td>none</td></tr>
-<tr><td>10</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.0047</td><td>0.0021</td><td>2.3 times as fast</td></tr>
-<tr><td>12</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.031</td><td>0.0066</td><td>4.7 times as fast</td></tr>
-<tr><td>14</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.0056</td><td>0.0037</td><td>none</td></tr>
-<tr><td>16</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.26</td><td>0.034</td><td>7.8 times as fast</td></tr>
-<tr><td>18</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.12</td><td>0.019</td><td>6.7 times as fast</td></tr>
-<tr><td>20</td><td>Drawn circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.032</td><td>0.013</td><td>2.5 times as fast</td></tr>
-<tr><td>3</td><td>Drawn circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>0.0014</td><td>0.00073</td><td>1.9 times as fast</td></tr>
-<tr><td>4</td><td>Drawn circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>0.046</td><td>0.0069</td><td>6.8 times as fast</td></tr>
-<tr><td>5</td><td>Drawn circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>0.22</td><td>0.021</td><td>10 times as fast</td></tr>
-<tr><td>6</td><td>Drawn circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>1.5</td><td>0.090</td><td>16 times as fast</td></tr>
-<tr><td>7</td><td>Drawn circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>8.5</td><td>0.32</td><td>27 times as fast</td></tr>
+<tr><td>4</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>0.00015</td><td>0.000060</td><td>2.5 times as fast</td></tr>
+<tr><td>6</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>0.00038</td><td>0.00015</td><td>2.5 times as fast</td></tr>
+<tr><td>8</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>0.00091</td><td>0.00032</td><td>2.9 times as fast</td></tr>
+<tr><td>10</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>0.0016</td><td>0.00075</td><td>2.1 times as fast</td></tr>
+<tr><td>12</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>0.032</td><td>0.0086</td><td>3.7 times as fast</td></tr>
+<tr><td>14</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>0.019</td><td>0.0047</td><td>4.2 times as fast</td></tr>
+<tr><td>16</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>0.11</td><td>0.014</td><td>8.3 times as fast</td></tr>
+<tr><td>18</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>0.12</td><td>0.016</td><td>7.6 times as fast</td></tr>
+<tr><td>20</td><td>Drawn Clifford quantum circuits, 6 gates for each qubit</td><td>the final state</td><td>0.16</td><td>0.020</td><td>8.1 times as fast</td></tr>
+<tr><td>4</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.00028</td><td>0.00034</td><td>none</td></tr>
+<tr><td>6</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.00053</td><td>0.00057</td><td>none</td></tr>
+<tr><td>8</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.0013</td><td>0.0015</td><td>none</td></tr>
+<tr><td>10</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.0047</td><td>0.0021</td><td>2.3 times as fast</td></tr>
+<tr><td>12</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.031</td><td>0.0066</td><td>4.7 times as fast</td></tr>
+<tr><td>14</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.0056</td><td>0.0037</td><td>none</td></tr>
+<tr><td>16</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.26</td><td>0.034</td><td>7.8 times as fast</td></tr>
+<tr><td>18</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.12</td><td>0.019</td><td>6.7 times as fast</td></tr>
+<tr><td>20</td><td>Drawn quantum circuits with turns, 6 gates for each qubit</td><td>the final state</td><td>0.032</td><td>0.013</td><td>2.5 times as fast</td></tr>
+<tr><td>3</td><td>Drawn quantum circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>0.0014</td><td>0.00073</td><td>1.9 times as fast</td></tr>
+<tr><td>4</td><td>Drawn quantum circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>0.046</td><td>0.0069</td><td>6.8 times as fast</td></tr>
+<tr><td>5</td><td>Drawn quantum circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>0.22</td><td>0.021</td><td>10 times as fast</td></tr>
+<tr><td>6</td><td>Drawn quantum circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>1.5</td><td>0.090</td><td>16 times as fast</td></tr>
+<tr><td>7</td><td>Drawn quantum circuits with turns, 20 gates for each qubit</td><td>the final state</td><td>8.5</td><td>0.32</td><td>27 times as fast</td></tr>
 <tr><td>4</td><td>Photonic back end, one sample</td><td>one sample of every qubit or photon</td><td>0.0077</td><td>0.0078</td><td>none</td></tr>
 <tr><td>8</td><td>Photonic back end, one sample</td><td>one sample of every qubit or photon</td><td>0.042</td><td>0.044</td><td>none</td></tr>
 <tr><td>12</td><td>Photonic back end, one sample</td><td>one sample of every qubit or photon</td><td>0.14</td><td>0.17</td><td>none</td></tr>
@@ -7024,13 +7024,13 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<h2>Where in a circuit the time goes</h2>
-<p>The largest circuit of each kind that was finished, in ten parts. A state that grows and numbers that get longer both show in its size. The size doesn't depend on the machine. A tenth that is too short for the clock is drawn at the shortest time that was seen.</p>
-<details class="circuit" open><summary>Along the circuit. GHZ states, every CNOT from the first qubit, 10,000 qubits, circuit 1</summary>
+<h2>Where in a quantum circuit the time goes</h2>
+<p>The largest quantum circuit of each kind that was finished, in ten parts. A state that grows and numbers that get longer both show in its size. The size doesn't depend on the machine. A tenth that is too short for the clock is drawn at the shortest time that was seen.</p>
+<details class="quantum-circuit" open><summary>Along the quantum circuit. GHZ states, every CNOT from the first qubit, 10,000 qubits, quantum circuit 1</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="290" viewBox="0 0 500 290" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Along the circuit. GHZ states, every CNOT from the first qubit, 10,000 qubits, circuit 1</title>
-<text x="8" y="16" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Time of each tenth of the circuit</text>
+<title>Along the quantum circuit. GHZ states, every CNOT from the first qubit, 10,000 qubits, quantum circuit 1</title>
+<text x="8" y="16" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Time of each tenth of the quantum circuit</text>
 <polyline points="78,116 488,116" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="70" y="120" font-size="12" text-anchor="end" fill="#797979">1 ms</text>
 <polyline points="78,30 488,30" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -7140,11 +7140,11 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Along the circuit. Bernstein-Vazirani, a hidden string of 1s, 10,000 qubits, circuit 1</summary>
+<details class="quantum-circuit"><summary>Along the quantum circuit. Bernstein-Vazirani, a hidden string of 1s, 10,000 qubits, quantum circuit 1</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="290" viewBox="0 0 500 290" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Along the circuit. Bernstein-Vazirani, a hidden string of 1s, 10,000 qubits, circuit 1</title>
-<text x="8" y="16" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Time of each tenth of the circuit</text>
+<title>Along the quantum circuit. Bernstein-Vazirani, a hidden string of 1s, 10,000 qubits, quantum circuit 1</title>
+<text x="8" y="16" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Time of each tenth of the quantum circuit</text>
 <polyline points="78,116 488,116" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="70" y="120" font-size="12" text-anchor="end" fill="#797979">1 ms</text>
 <polyline points="78,30 488,30" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -7254,11 +7254,11 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Along the circuit. Linear networks of Z, CZ and CCZ gates, 7-local, 40 qubits, circuit 5</summary>
+<details class="quantum-circuit"><summary>Along the quantum circuit. Linear networks of Z, CZ and CCZ gates, 7-local, 40 qubits, quantum circuit 5</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="290" viewBox="0 0 500 290" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Along the circuit. Linear networks of Z, CZ and CCZ gates, 7-local, 40 qubits, circuit 5</title>
-<text x="8" y="16" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Time of each tenth of the circuit</text>
+<title>Along the quantum circuit. Linear networks of Z, CZ and CCZ gates, 7-local, 40 qubits, quantum circuit 5</title>
+<text x="8" y="16" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Time of each tenth of the quantum circuit</text>
 <polyline points="78,116 488,116" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="70" y="120" font-size="12" text-anchor="end" fill="#797979">0.1 ms</text>
 <polyline points="78,73 488,73" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -7374,11 +7374,11 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Along the circuit. Fourier transform of a basis state, 64 qubits, circuit 2</summary>
+<details class="quantum-circuit"><summary>Along the quantum circuit. Fourier transform of a basis state, 64 qubits, quantum circuit 2</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="290" viewBox="0 0 500 290" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Along the circuit. Fourier transform of a basis state, 64 qubits, circuit 2</title>
-<text x="8" y="16" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Time of each tenth of the circuit</text>
+<title>Along the quantum circuit. Fourier transform of a basis state, 64 qubits, quantum circuit 2</title>
+<text x="8" y="16" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Time of each tenth of the quantum circuit</text>
 <polyline points="78,116 488,116" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="70" y="120" font-size="12" text-anchor="end" fill="#797979">10 ms</text>
 <polyline points="78,30 488,30" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -7490,11 +7490,11 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Along the circuit. GHZ states, each CNOT from the qubit before, 10,000 qubits, circuit 1</summary>
+<details class="quantum-circuit"><summary>Along the quantum circuit. GHZ states, each CNOT from the qubit before, 10,000 qubits, quantum circuit 1</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="290" viewBox="0 0 500 290" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Along the circuit. GHZ states, each CNOT from the qubit before, 10,000 qubits, circuit 1</title>
-<text x="8" y="16" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Time of each tenth of the circuit</text>
+<title>Along the quantum circuit. GHZ states, each CNOT from the qubit before, 10,000 qubits, quantum circuit 1</title>
+<text x="8" y="16" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Time of each tenth of the quantum circuit</text>
 <polyline points="78,116 488,116" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="70" y="120" font-size="12" text-anchor="end" fill="#797979">1 ms</text>
 <polyline points="78,30 488,30" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -7604,11 +7604,11 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Along the circuit. Drawn Clifford circuits, 6 gates for each qubit, 30 qubits, circuit 1</summary>
+<details class="quantum-circuit"><summary>Along the quantum circuit. Drawn Clifford quantum circuits, 6 gates for each qubit, 30 qubits, quantum circuit 1</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="290" viewBox="0 0 500 290" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Along the circuit. Drawn Clifford circuits, 6 gates for each qubit, 30 qubits, circuit 1</title>
-<text x="8" y="16" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Time of each tenth of the circuit</text>
+<title>Along the quantum circuit. Drawn Clifford quantum circuits, 6 gates for each qubit, 30 qubits, quantum circuit 1</title>
+<text x="8" y="16" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Time of each tenth of the quantum circuit</text>
 <polyline points="78,116 488,116" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="70" y="120" font-size="12" text-anchor="end" fill="#797979">1 ms</text>
 <polyline points="78,73 488,73" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -7722,11 +7722,11 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Along the circuit. Drawn circuits with turns, 6 gates for each qubit, 30 qubits, circuit 3</summary>
+<details class="quantum-circuit"><summary>Along the quantum circuit. Drawn quantum circuits with turns, 6 gates for each qubit, 30 qubits, quantum circuit 3</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="290" viewBox="0 0 500 290" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Along the circuit. Drawn circuits with turns, 6 gates for each qubit, 30 qubits, circuit 3</title>
-<text x="8" y="16" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Time of each tenth of the circuit</text>
+<title>Along the quantum circuit. Drawn quantum circuits with turns, 6 gates for each qubit, 30 qubits, quantum circuit 3</title>
+<text x="8" y="16" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Time of each tenth of the quantum circuit</text>
 <polyline points="78,116 488,116" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="70" y="120" font-size="12" text-anchor="end" fill="#797979">1 ms</text>
 <polyline points="78,73 488,73" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -7842,11 +7842,11 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Along the circuit. Drawn circuits with turns, 20 gates for each qubit, 9 qubits, circuit 2</summary>
+<details class="quantum-circuit"><summary>Along the quantum circuit. Drawn quantum circuits with turns, 20 gates for each qubit, 9 qubits, quantum circuit 2</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="290" viewBox="0 0 500 290" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Along the circuit. Drawn circuits with turns, 20 gates for each qubit, 9 qubits, circuit 2</title>
-<text x="8" y="16" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Time of each tenth of the circuit</text>
+<title>Along the quantum circuit. Drawn quantum circuits with turns, 20 gates for each qubit, 9 qubits, quantum circuit 2</title>
+<text x="8" y="16" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Time of each tenth of the quantum circuit</text>
 <polyline points="78,116 488,116" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="70" y="120" font-size="12" text-anchor="end" fill="#797979">1 ms</text>
 <polyline points="78,73 488,73" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -7960,11 +7960,11 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Along the circuit. Drawn circuits with turns, 20 gates for each qubit, every amplitude kept, 16 qubits, circuit 2</summary>
+<details class="quantum-circuit"><summary>Along the quantum circuit. Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept, 16 qubits, quantum circuit 2</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="290" viewBox="0 0 500 290" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Along the circuit. Drawn circuits with turns, 20 gates for each qubit, every amplitude kept, 16 qubits, circuit 2</title>
-<text x="8" y="16" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Time of each tenth of the circuit</text>
+<title>Along the quantum circuit. Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept, 16 qubits, quantum circuit 2</title>
+<text x="8" y="16" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Time of each tenth of the quantum circuit</text>
 <polyline points="78,116 488,116" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="70" y="120" font-size="12" text-anchor="end" fill="#797979">1 ms</text>
 <polyline points="78,87 488,87" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -8080,11 +8080,11 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Along the circuit. Google's random circuits, the first 5 cycles, 90 qubits, circuit 10</summary>
+<details class="quantum-circuit"><summary>Along the quantum circuit. Google's random quantum circuits, the first 5 cycles, 90 qubits, quantum circuit 10</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="290" viewBox="0 0 500 290" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Along the circuit. Google's random circuits, the first 5 cycles, 90 qubits, circuit 10</title>
-<text x="8" y="16" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Time of each tenth of the circuit</text>
+<title>Along the quantum circuit. Google's random quantum circuits, the first 5 cycles, 90 qubits, quantum circuit 10</title>
+<text x="8" y="16" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Time of each tenth of the quantum circuit</text>
 <polyline points="78,116 488,116" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="70" y="120" font-size="12" text-anchor="end" fill="#797979">1 ms</text>
 <polyline points="78,73 488,73" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -8198,11 +8198,11 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>Along the circuit. Google's random circuits, 10 cycles, 25 qubits, circuit 5</summary>
+<details class="quantum-circuit"><summary>Along the quantum circuit. Google's random quantum circuits, 10 cycles, 25 qubits, quantum circuit 5</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="290" viewBox="0 0 500 290" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>Along the circuit. Google's random circuits, 10 cycles, 25 qubits, circuit 5</title>
-<text x="8" y="16" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Time of each tenth of the circuit</text>
+<title>Along the quantum circuit. Google's random quantum circuits, 10 cycles, 25 qubits, quantum circuit 5</title>
+<text x="8" y="16" font-size="12" text-anchor="start" font-weight="700" fill="#797979">Time of each tenth of the quantum circuit</text>
 <polyline points="78,116 488,116" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
 <text x="70" y="120" font-size="12" text-anchor="end" fill="#797979">1 ms</text>
 <polyline points="78,73 488,73" fill="none" stroke="#797979" stroke-width="1" stroke-linejoin="round" stroke-opacity="0.4"/>
@@ -8317,11 +8317,11 @@ title: Benchmarks
 </details>
 </details>
 <h2>Where in the library the time goes</h2>
-<p>The share of the time that was spent in each function itself, by SBCL's profiler, for the same circuits.</p>
-<details class="circuit" open><summary>The costliest functions. GHZ states, every CNOT from the first qubit, 10,000 qubits, circuit 1</summary>
+<p>The share of the time that was spent in each function itself, by SBCL's profiler, for the same quantum circuits.</p>
+<details class="quantum-circuit" open><summary>The costliest functions. GHZ states, every CNOT from the first qubit, 10,000 qubits, quantum circuit 1</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="230" viewBox="0 0 500 230" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>The costliest functions. GHZ states, every CNOT from the first qubit, 10,000 qubits, circuit 1</title>
+<title>The costliest functions. GHZ states, every CNOT from the first qubit, 10,000 qubits, quantum circuit 1</title>
 <text x="8" y="14" font-size="12" text-anchor="start" fill="#797979">%plain-product</text>
 <rect x="8" y="20" width="400" height="10" rx="2" fill="#0578e7"/>
 <text x="414" y="29" font-size="12" text-anchor="start" font-weight="700" fill="#797979">11 %</text>
@@ -8358,10 +8358,10 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>The costliest functions. Bernstein-Vazirani, a hidden string of 1s, 10,000 qubits, circuit 1</summary>
+<details class="quantum-circuit"><summary>The costliest functions. Bernstein-Vazirani, a hidden string of 1s, 10,000 qubits, quantum circuit 1</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="230" viewBox="0 0 500 230" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>The costliest functions. Bernstein-Vazirani, a hidden string of 1s, 10,000 qubits, circuit 1</title>
+<title>The costliest functions. Bernstein-Vazirani, a hidden string of 1s, 10,000 qubits, quantum circuit 1</title>
 <text x="8" y="14" font-size="12" text-anchor="start" fill="#797979">bignum-truncate</text>
 <rect x="8" y="20" width="400" height="10" rx="2" fill="#0578e7"/>
 <text x="414" y="29" font-size="12" text-anchor="start" font-weight="700" fill="#797979">10 %</text>
@@ -8398,10 +8398,10 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>The costliest functions. Linear networks of Z, CZ and CCZ gates, 7-local, 40 qubits, circuit 5</summary>
+<details class="quantum-circuit"><summary>The costliest functions. Linear networks of Z, CZ and CCZ gates, 7-local, 40 qubits, quantum circuit 5</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="230" viewBox="0 0 500 230" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>The costliest functions. Linear networks of Z, CZ and CCZ gates, 7-local, 40 qubits, circuit 5</title>
+<title>The costliest functions. Linear networks of Z, CZ and CCZ gates, 7-local, 40 qubits, quantum circuit 5</title>
 <text x="8" y="14" font-size="12" text-anchor="start" fill="#797979">%plain-product</text>
 <rect x="8" y="20" width="400" height="10" rx="2" fill="#0578e7"/>
 <text x="414" y="29" font-size="12" text-anchor="start" font-weight="700" fill="#797979">14 %</text>
@@ -8438,10 +8438,10 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>The costliest functions. Fourier transform of a basis state, 64 qubits, circuit 2</summary>
+<details class="quantum-circuit"><summary>The costliest functions. Fourier transform of a basis state, 64 qubits, quantum circuit 2</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="230" viewBox="0 0 500 230" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>The costliest functions. Fourier transform of a basis state, 64 qubits, circuit 2</title>
+<title>The costliest functions. Fourier transform of a basis state, 64 qubits, quantum circuit 2</title>
 <text x="8" y="14" font-size="12" text-anchor="start" fill="#797979">%plain-product</text>
 <rect x="8" y="20" width="400" height="10" rx="2" fill="#0578e7"/>
 <text x="414" y="29" font-size="12" text-anchor="start" font-weight="700" fill="#797979">6.3 %</text>
@@ -8478,10 +8478,10 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>The costliest functions. GHZ states, each CNOT from the qubit before, 10,000 qubits, circuit 1</summary>
+<details class="quantum-circuit"><summary>The costliest functions. GHZ states, each CNOT from the qubit before, 10,000 qubits, quantum circuit 1</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="230" viewBox="0 0 500 230" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>The costliest functions. GHZ states, each CNOT from the qubit before, 10,000 qubits, circuit 1</title>
+<title>The costliest functions. GHZ states, each CNOT from the qubit before, 10,000 qubits, quantum circuit 1</title>
 <text x="8" y="14" font-size="12" text-anchor="start" fill="#797979">%plain-product</text>
 <rect x="8" y="20" width="400" height="10" rx="2" fill="#0578e7"/>
 <text x="414" y="29" font-size="12" text-anchor="start" font-weight="700" fill="#797979">6.7 %</text>
@@ -8518,10 +8518,10 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>The costliest functions. Drawn Clifford circuits, 6 gates for each qubit, 30 qubits, circuit 1</summary>
+<details class="quantum-circuit"><summary>The costliest functions. Drawn Clifford quantum circuits, 6 gates for each qubit, 30 qubits, quantum circuit 1</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="230" viewBox="0 0 500 230" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>The costliest functions. Drawn Clifford circuits, 6 gates for each qubit, 30 qubits, circuit 1</title>
+<title>The costliest functions. Drawn Clifford quantum circuits, 6 gates for each qubit, 30 qubits, quantum circuit 1</title>
 <text x="8" y="14" font-size="12" text-anchor="start" fill="#797979">%columns</text>
 <rect x="8" y="20" width="400" height="10" rx="2" fill="#0578e7"/>
 <text x="414" y="29" font-size="12" text-anchor="start" font-weight="700" fill="#797979">28 %</text>
@@ -8558,10 +8558,10 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>The costliest functions. Drawn circuits with turns, 6 gates for each qubit, 30 qubits, circuit 3</summary>
+<details class="quantum-circuit"><summary>The costliest functions. Drawn quantum circuits with turns, 6 gates for each qubit, 30 qubits, quantum circuit 3</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="230" viewBox="0 0 500 230" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>The costliest functions. Drawn circuits with turns, 6 gates for each qubit, 30 qubits, circuit 3</title>
+<title>The costliest functions. Drawn quantum circuits with turns, 6 gates for each qubit, 30 qubits, quantum circuit 3</title>
 <text x="8" y="14" font-size="12" text-anchor="start" fill="#797979">%columns</text>
 <rect x="8" y="20" width="400" height="10" rx="2" fill="#0578e7"/>
 <text x="414" y="29" font-size="12" text-anchor="start" font-weight="700" fill="#797979">18 %</text>
@@ -8598,10 +8598,10 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>The costliest functions. Drawn circuits with turns, 20 gates for each qubit, 9 qubits, circuit 2</summary>
+<details class="quantum-circuit"><summary>The costliest functions. Drawn quantum circuits with turns, 20 gates for each qubit, 9 qubits, quantum circuit 2</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="230" viewBox="0 0 500 230" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>The costliest functions. Drawn circuits with turns, 20 gates for each qubit, 9 qubits, circuit 2</title>
+<title>The costliest functions. Drawn quantum circuits with turns, 20 gates for each qubit, 9 qubits, quantum circuit 2</title>
 <text x="8" y="14" font-size="12" text-anchor="start" fill="#797979">reduced-ratio-mod</text>
 <rect x="8" y="20" width="400" height="10" rx="2" fill="#0578e7"/>
 <text x="414" y="29" font-size="12" text-anchor="start" font-weight="700" fill="#797979">27 %</text>
@@ -8638,10 +8638,10 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>The costliest functions. Drawn circuits with turns, 20 gates for each qubit, every amplitude kept, 16 qubits, circuit 2</summary>
+<details class="quantum-circuit"><summary>The costliest functions. Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept, 16 qubits, quantum circuit 2</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="230" viewBox="0 0 500 230" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>The costliest functions. Drawn circuits with turns, 20 gates for each qubit, every amplitude kept, 16 qubits, circuit 2</title>
+<title>The costliest functions. Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept, 16 qubits, quantum circuit 2</title>
 <text x="8" y="14" font-size="12" text-anchor="start" fill="#797979">two-arg-*</text>
 <rect x="8" y="20" width="400" height="10" rx="2" fill="#0578e7"/>
 <text x="414" y="29" font-size="12" text-anchor="start" font-weight="700" fill="#797979">16 %</text>
@@ -8678,10 +8678,10 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>The costliest functions. Google's random circuits, the first 5 cycles, 90 qubits, circuit 10</summary>
+<details class="quantum-circuit"><summary>The costliest functions. Google's random quantum circuits, the first 5 cycles, 90 qubits, quantum circuit 10</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="230" viewBox="0 0 500 230" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>The costliest functions. Google's random circuits, the first 5 cycles, 90 qubits, circuit 10</title>
+<title>The costliest functions. Google's random quantum circuits, the first 5 cycles, 90 qubits, quantum circuit 10</title>
 <text x="8" y="14" font-size="12" text-anchor="start" fill="#797979">%plain-product</text>
 <rect x="8" y="20" width="400" height="10" rx="2" fill="#0578e7"/>
 <text x="414" y="29" font-size="12" text-anchor="start" font-weight="700" fill="#797979">13 %</text>
@@ -8718,10 +8718,10 @@ title: Benchmarks
 </table></div>
 </details>
 </details>
-<details class="circuit"><summary>The costliest functions. Google's random circuits, 10 cycles, 25 qubits, circuit 5</summary>
+<details class="quantum-circuit"><summary>The costliest functions. Google's random quantum circuits, 10 cycles, 25 qubits, quantum circuit 5</summary>
 <div class="chart">
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="230" viewBox="0 0 500 230" role="group" font-family="Noto Sans, Helvetica, Arial, sans-serif">
-<title>The costliest functions. Google's random circuits, 10 cycles, 25 qubits, circuit 5</title>
+<title>The costliest functions. Google's random quantum circuits, 10 cycles, 25 qubits, quantum circuit 5</title>
 <text x="8" y="14" font-size="12" text-anchor="start" fill="#797979">two-arg-*</text>
 <rect x="8" y="20" width="400" height="10" rx="2" fill="#0578e7"/>
 <text x="414" y="29" font-size="12" text-anchor="start" font-weight="700" fill="#797979">6.7 %</text>

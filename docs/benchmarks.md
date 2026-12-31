@@ -14,13 +14,13 @@ Every chart has a scale on which equal steps are equal factors. Only runs in SBC
 
 ## Strengths and weaknesses
 
-How many times the best time each simulator takes for the same work. The best one of each row stands at the left. A simulator that failed is in the table under the chart alone. Only circuits with published times are here, and most of those leave little entanglement, which suits a tensor train. For its weakness see the drawn circuits below: they leave large cuts, and their time grows with the cut. There are no published times beside them yet.
+How many times the best time each simulator takes for the same work. The best one of each row stands at the left. A simulator that failed is in the table under the chart alone. Only quantum circuits with published times are here, and most of those leave little entanglement, which suits a tensor train. For its weakness see the drawn quantum circuits below: they leave large cuts, and their time grows with the cut. There are no published times beside them yet.
 
 ![Strengths and weaknesses: how many times the best time each simulator takes](assets/images/benchmarks/strengths.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
-| Circuit | Simulator | Seconds | Times the best |
+| Quantum circuit | Simulator | Seconds | Times the best |
 | --- | --- | ---: | ---: |
 | GHZ, 1,000 qubits, one amplitude | open-blackfire | 0.0029 | 1.0 |
 | GHZ, 1,000 qubits, one amplitude | SliQSim | 0.90 | 310 |
@@ -87,19 +87,19 @@ How many times the best time each simulator takes for the same work. The best on
 
 </details>
 
-What a simulator keeps decides which circuits are easy for it:
+What a simulator keeps decides which quantum circuits are easy for it:
 
 | Simulator | It keeps | What makes that large | Source |
 | --- | --- | --- | --- |
 | open-blackfire | a tensor train: one matrix of exact numbers for each qubit | the largest cut between left and right qubits, and the digits of the numbers | [The quantum register](quantum-register.md) |
 | open-blackfire, every amplitude | the exact amplitude of every basis state | the number of qubits: twice as many for each | [The quantum register](quantum-register.md) |
 | SliQSim | the bits of whole numbers that stand for the amplitudes, as binary decision diagrams | the nodes of the diagrams, and the bits of the numbers | [SliQSim's paper](https://arxiv.org/abs/2007.09304) |
-| FeynmanDD | a sum over paths as one decision diagram, made anew for each question | the nodes of the diagram, which depend on the circuit and on the question | [FeynmanDD's paper](https://arxiv.org/abs/2509.08276) |
+| FeynmanDD | a sum over paths as one decision diagram, made anew for each question | the nodes of the diagram, which depend on the quantum circuit and on the question | [FeynmanDD's paper](https://arxiv.org/abs/2509.08276) |
 | DDSIM | a decision diagram with rounded complex numbers on its edges | the nodes of the diagram | [its paper on noise](https://arxiv.org/abs/2012.05620) |
 
 ## Progress and growth
 
-For each circuit, our time in every version, and then the time against the number of qubits. The dashed lines are published times.
+For each quantum circuit, our time in every version, and then the time against the number of qubits. The dashed lines are published times.
 
 ### GHZ states, every CNOT from the first qubit: the state, then the amplitude or probability of all zeros
 
@@ -173,7 +173,7 @@ For each circuit, our time in every version, and then the time against the numbe
 
 ### GHZ states, every CNOT from the first qubit: the final state
 
-The papers don't say in which order the gates of their circuit come. Ours has every CNOT from the first qubit.
+The papers don't say in which order the gates of their quantum circuit come. Ours has every CNOT from the first qubit.
 
 ![Progress. GHZ states, every CNOT from the first qubit, 1,000 qubits: the final state](assets/images/benchmarks/progress-ghz-state-1000.svg)
 
@@ -304,7 +304,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 ### GHZ states, every CNOT from the first qubit: 1,000 samples
 
-The papers don't say in which order the gates of their circuit come. Ours has every CNOT from the first qubit.
+The papers don't say in which order the gates of their quantum circuit come. Ours has every CNOT from the first qubit.
 
 ![Progress. GHZ states, every CNOT from the first qubit, 100 qubits: 1,000 samples](assets/images/benchmarks/progress-ghz-thousand-samples-100.svg)
 
@@ -326,7 +326,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 ### GHZ states, every CNOT from the first qubit: 30,000 noisy runs
 
-The papers don't say in which order the gates of their circuit come. Ours has every CNOT from the first qubit.
+The papers don't say in which order the gates of their quantum circuit come. Ours has every CNOT from the first qubit.
 
 ![Progress. GHZ states, every CNOT from the first qubit, 64 qubits: 30,000 noisy runs](assets/images/benchmarks/progress-ghz-noisy-runs-64.svg)
 
@@ -455,9 +455,9 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-### Fourier transform of a basis state: 1,000,000 samples, without the circuit
+### Fourier transform of a basis state: 1,000,000 samples, without the quantum circuit
 
-![Progress. Fourier transform of a basis state, 48 qubits: 1,000,000 samples, without the circuit](assets/images/benchmarks/progress-fourier-million-samples-48.svg)
+![Progress. Fourier transform of a basis state, 48 qubits: 1,000,000 samples, without the quantum circuit](assets/images/benchmarks/progress-fourier-million-samples-48.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -469,7 +469,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-![Growth. Fourier transform of a basis state: 1,000,000 samples, without the circuit](assets/images/benchmarks/growth-fourier-million-samples.svg)
+![Growth. Fourier transform of a basis state: 1,000,000 samples, without the quantum circuit](assets/images/benchmarks/growth-fourier-million-samples.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -511,9 +511,9 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-### Drawn Clifford circuits, 6 gates for each qubit: the final state
+### Drawn Clifford quantum circuits, 6 gates for each qubit: the final state
 
-![Progress. Drawn Clifford circuits, 6 gates for each qubit, 20 qubits: the final state](assets/images/benchmarks/progress-clifford-state-20.svg)
+![Progress. Drawn Clifford quantum circuits, 6 gates for each qubit, 20 qubits: the final state](assets/images/benchmarks/progress-clifford-state-20.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -529,7 +529,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-![Growth. Drawn Clifford circuits, 6 gates for each qubit: the final state](assets/images/benchmarks/growth-clifford-state.svg)
+![Growth. Drawn Clifford quantum circuits, 6 gates for each qubit: the final state](assets/images/benchmarks/growth-clifford-state.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -552,9 +552,9 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-### Drawn circuits with turns, 6 gates for each qubit: the final state
+### Drawn quantum circuits with turns, 6 gates for each qubit: the final state
 
-![Progress. Drawn circuits with turns, 6 gates for each qubit, 20 qubits: the final state](assets/images/benchmarks/progress-turns-shallow-state-20.svg)
+![Progress. Drawn quantum circuits with turns, 6 gates for each qubit, 20 qubits: the final state](assets/images/benchmarks/progress-turns-shallow-state-20.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -570,7 +570,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-![Growth. Drawn circuits with turns, 6 gates for each qubit: the final state](assets/images/benchmarks/growth-turns-shallow-state.svg)
+![Growth. Drawn quantum circuits with turns, 6 gates for each qubit: the final state](assets/images/benchmarks/growth-turns-shallow-state.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -593,9 +593,9 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-### Drawn circuits with turns, 20 gates for each qubit: the final state
+### Drawn quantum circuits with turns, 20 gates for each qubit: the final state
 
-![Progress. Drawn circuits with turns, 20 gates for each qubit, 7 qubits: the final state](assets/images/benchmarks/progress-turns-deep-state-7.svg)
+![Progress. Drawn quantum circuits with turns, 20 gates for each qubit, 7 qubits: the final state](assets/images/benchmarks/progress-turns-deep-state-7.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -611,7 +611,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-![Growth. Drawn circuits with turns, 20 gates for each qubit: the final state](assets/images/benchmarks/growth-turns-deep-state.svg)
+![Growth. Drawn quantum circuits with turns, 20 gates for each qubit: the final state](assets/images/benchmarks/growth-turns-deep-state.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -628,9 +628,9 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-### Drawn circuits with turns, 20 gates for each qubit, every amplitude kept: the final state
+### Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept: the final state
 
-![Progress. Drawn circuits with turns, 20 gates for each qubit, every amplitude kept, 16 qubits: the final state](assets/images/benchmarks/progress-turns-deep-amplitudes-state-16.svg)
+![Progress. Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept, 16 qubits: the final state](assets/images/benchmarks/progress-turns-deep-amplitudes-state-16.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -642,7 +642,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-![Growth. Drawn circuits with turns, 20 gates for each qubit, every amplitude kept: the final state](assets/images/benchmarks/growth-turns-deep-amplitudes-state.svg)
+![Growth. Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept: the final state](assets/images/benchmarks/growth-turns-deep-amplitudes-state.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -662,9 +662,9 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-### Google's random circuits, the first 5 cycles: the final state
+### Google's random quantum circuits, the first 5 cycles: the final state
 
-![Progress. Google's random circuits, the first 5 cycles, 36 qubits: the final state](assets/images/benchmarks/progress-google-5-state-36.svg)
+![Progress. Google's random quantum circuits, the first 5 cycles, 36 qubits: the final state](assets/images/benchmarks/progress-google-5-state-36.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -677,7 +677,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-![Growth. Google's random circuits, the first 5 cycles: the final state](assets/images/benchmarks/growth-google-5-state.svg)
+![Growth. Google's random quantum circuits, the first 5 cycles: the final state](assets/images/benchmarks/growth-google-5-state.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -698,9 +698,9 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-### Google's random circuits, 10 cycles: the state, then the amplitude or probability of all zeros
+### Google's random quantum circuits, 10 cycles: the state, then the amplitude or probability of all zeros
 
-![Progress. Google's random circuits, 10 cycles, 20 qubits: the state, then the amplitude or probability of all zeros](assets/images/benchmarks/progress-google-10-amplitude-20.svg)
+![Progress. Google's random quantum circuits, 10 cycles, 20 qubits: the state, then the amplitude or probability of all zeros](assets/images/benchmarks/progress-google-10-amplitude-20.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -714,7 +714,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-![Growth. Google's random circuits, 10 cycles: the state, then the amplitude or probability of all zeros](assets/images/benchmarks/growth-google-10-amplitude.svg)
+![Growth. Google's random quantum circuits, 10 cycles: the state, then the amplitude or probability of all zeros](assets/images/benchmarks/growth-google-10-amplitude.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -726,9 +726,9 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-### Google's random circuits, 10 cycles: one sample of every qubit or photon
+### Google's random quantum circuits, 10 cycles: one sample of every qubit or photon
 
-![Progress. Google's random circuits, 10 cycles, 20 qubits: one sample of every qubit or photon](assets/images/benchmarks/progress-google-10-sample-20.svg)
+![Progress. Google's random quantum circuits, 10 cycles, 20 qubits: one sample of every qubit or photon](assets/images/benchmarks/progress-google-10-sample-20.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -743,7 +743,7 @@ The papers don't say in which order the gates of their circuit come. Ours has ev
 
 </details>
 
-![Growth. Google's random circuits, 10 cycles: one sample of every qubit or photon](assets/images/benchmarks/growth-google-10-sample.svg)
+![Growth. Google's random quantum circuits, 10 cycles: one sample of every qubit or photon](assets/images/benchmarks/growth-google-10-sample.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -856,7 +856,7 @@ Both versions were timed in turn, and the newer one twice. The newer one's own t
 
 <details markdown="1"><summary>The numbers</summary>
 
-| Qubits | Circuit | Task | Before | After | Change |
+| Qubits | Quantum circuit | Task | Before | After | Change |
 | ---: | --- | --- | ---: | ---: | --- |
 | 100 | GHZ states, every CNOT from the first qubit | the state, then the amplitude or probability of all zeros | 0.00029 | 0.00029 | none |
 | 500 | GHZ states, every CNOT from the first qubit | the state, then the amplitude or probability of all zeros | 0.0019 | 0.0014 | none |
@@ -908,69 +908,69 @@ Both versions were timed in turn, and the newer one twice. The newer one's own t
 | 100 | GHZ states, each CNOT from the qubit before | the final state | 0.00027 | 0.00027 | none |
 | 1,000 | GHZ states, each CNOT from the qubit before | the final state | 0.0028 | 0.0028 | none |
 | 10,000 | GHZ states, each CNOT from the qubit before | the final state | 0.029 | 0.030 | none |
-| 4 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.000066 | 0.000067 | none |
-| 6 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.00018 | 0.00017 | none |
-| 8 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.00033 | 0.00039 | none |
-| 10 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.00059 | 0.00063 | none |
-| 12 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.0074 | 0.0059 | none |
-| 14 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.0028 | 0.0046 | none |
-| 16 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.0077 | 0.011 | none |
-| 18 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.015 | 0.011 | none |
-| 20 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.014 | 0.014 | none |
-| 22 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.83 | 0.70 | none |
-| 24 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.062 | 0.074 | none |
-| 26 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 6.5 | 6.4 | none |
-| 28 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 2.9 | 2.2 | none |
-| 30 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 1.2 | 0.88 | none |
-| 4 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.00022 | 0.00027 | none |
-| 6 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.00030 | 0.00045 | none |
-| 8 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.00069 | 0.00092 | none |
-| 10 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.0015 | 0.0019 | none |
-| 12 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.0051 | 0.0060 | none |
-| 14 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.0027 | 0.0027 | none |
-| 16 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.028 | 0.037 | none |
-| 18 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.022 | 0.019 | none |
-| 20 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.011 | 0.012 | none |
-| 22 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.12 | 0.10 | none |
-| 24 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.39 | 0.22 | none |
-| 26 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.56 | 0.44 | none |
-| 28 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.11 | 0.076 | none |
-| 30 | Drawn circuits with turns, 6 gates for each qubit | the final state | 3.4 | 2.9 | none |
-| 3 | Drawn circuits with turns, 20 gates for each qubit | the final state | 0.00072 | 0.00073 | none |
-| 4 | Drawn circuits with turns, 20 gates for each qubit | the final state | 0.0080 | 0.0073 | none |
-| 5 | Drawn circuits with turns, 20 gates for each qubit | the final state | 0.020 | 0.022 | none |
-| 6 | Drawn circuits with turns, 20 gates for each qubit | the final state | 0.068 | 0.094 | none |
-| 7 | Drawn circuits with turns, 20 gates for each qubit | the final state | 0.24 | 0.30 | none |
-| 8 | Drawn circuits with turns, 20 gates for each qubit | the final state | 1.2 | 1.6 | none |
-| 9 | Drawn circuits with turns, 20 gates for each qubit | the final state | 5.4 | 5.8 | none |
-| 3 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.00048 | 0.00055 | none |
-| 4 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.0012 | 0.00081 | none |
-| 5 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.0016 | 0.00097 | none |
-| 6 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.0019 | 0.0018 | none |
-| 7 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.0024 | 0.0036 | none |
-| 8 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.0041 | 0.0039 | none |
-| 10 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.012 | 0.013 | none |
-| 12 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.057 | 0.055 | none |
-| 14 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.23 | 0.21 | none |
-| 16 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 1.9 | 1.7 | none |
-| 16 | Google's random circuits, the first 5 cycles | the final state | 0.0023 | 0.0026 | none |
-| 20 | Google's random circuits, the first 5 cycles | the final state | 0.010 | 0.010 | none |
-| 25 | Google's random circuits, the first 5 cycles | the final state | 0.014 | 0.014 | none |
-| 30 | Google's random circuits, the first 5 cycles | the final state | 0.023 | 0.028 | none |
-| 36 | Google's random circuits, the first 5 cycles | the final state | 0.036 | 0.040 | none |
-| 42 | Google's random circuits, the first 5 cycles | the final state | 0.11 | 0.11 | none |
-| 49 | Google's random circuits, the first 5 cycles | the final state | 0.18 | 0.19 | none |
-| 56 | Google's random circuits, the first 5 cycles | the final state | 0.29 | 0.34 | none |
-| 64 | Google's random circuits, the first 5 cycles | the final state | 0.33 | 0.36 | none |
-| 72 | Google's random circuits, the first 5 cycles | the final state | 1.3 | 1.3 | none |
-| 81 | Google's random circuits, the first 5 cycles | the final state | 1.5 | 1.7 | none |
-| 90 | Google's random circuits, the first 5 cycles | the final state | 2.8 | 3.1 | none |
-| 16 | Google's random circuits, 10 cycles | the state, then the amplitude or probability of all zeros | 0.057 | 0.060 | none |
-| 20 | Google's random circuits, 10 cycles | the state, then the amplitude or probability of all zeros | 0.59 | 0.62 | none |
-| 25 | Google's random circuits, 10 cycles | the state, then the amplitude or probability of all zeros | 0.81 | 0.99 | none |
-| 16 | Google's random circuits, 10 cycles | one sample of every qubit or photon | 0.19 | 0.16 | none |
-| 20 | Google's random circuits, 10 cycles | one sample of every qubit or photon | 2.5 | 2.4 | none |
-| 25 | Google's random circuits, 10 cycles | one sample of every qubit or photon | 3.8 | 3.8 | none |
+| 4 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 0.000066 | 0.000067 | none |
+| 6 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 0.00018 | 0.00017 | none |
+| 8 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 0.00033 | 0.00039 | none |
+| 10 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 0.00059 | 0.00063 | none |
+| 12 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 0.0074 | 0.0059 | none |
+| 14 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 0.0028 | 0.0046 | none |
+| 16 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 0.0077 | 0.011 | none |
+| 18 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 0.015 | 0.011 | none |
+| 20 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 0.014 | 0.014 | none |
+| 22 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 0.83 | 0.70 | none |
+| 24 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 0.062 | 0.074 | none |
+| 26 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 6.5 | 6.4 | none |
+| 28 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 2.9 | 2.2 | none |
+| 30 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 1.2 | 0.88 | none |
+| 4 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.00022 | 0.00027 | none |
+| 6 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.00030 | 0.00045 | none |
+| 8 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.00069 | 0.00092 | none |
+| 10 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.0015 | 0.0019 | none |
+| 12 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.0051 | 0.0060 | none |
+| 14 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.0027 | 0.0027 | none |
+| 16 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.028 | 0.037 | none |
+| 18 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.022 | 0.019 | none |
+| 20 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.011 | 0.012 | none |
+| 22 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.12 | 0.10 | none |
+| 24 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.39 | 0.22 | none |
+| 26 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.56 | 0.44 | none |
+| 28 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.11 | 0.076 | none |
+| 30 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 3.4 | 2.9 | none |
+| 3 | Drawn quantum circuits with turns, 20 gates for each qubit | the final state | 0.00072 | 0.00073 | none |
+| 4 | Drawn quantum circuits with turns, 20 gates for each qubit | the final state | 0.0080 | 0.0073 | none |
+| 5 | Drawn quantum circuits with turns, 20 gates for each qubit | the final state | 0.020 | 0.022 | none |
+| 6 | Drawn quantum circuits with turns, 20 gates for each qubit | the final state | 0.068 | 0.094 | none |
+| 7 | Drawn quantum circuits with turns, 20 gates for each qubit | the final state | 0.24 | 0.30 | none |
+| 8 | Drawn quantum circuits with turns, 20 gates for each qubit | the final state | 1.2 | 1.6 | none |
+| 9 | Drawn quantum circuits with turns, 20 gates for each qubit | the final state | 5.4 | 5.8 | none |
+| 3 | Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.00048 | 0.00055 | none |
+| 4 | Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.0012 | 0.00081 | none |
+| 5 | Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.0016 | 0.00097 | none |
+| 6 | Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.0019 | 0.0018 | none |
+| 7 | Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.0024 | 0.0036 | none |
+| 8 | Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.0041 | 0.0039 | none |
+| 10 | Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.012 | 0.013 | none |
+| 12 | Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.057 | 0.055 | none |
+| 14 | Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.23 | 0.21 | none |
+| 16 | Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 1.9 | 1.7 | none |
+| 16 | Google's random quantum circuits, the first 5 cycles | the final state | 0.0023 | 0.0026 | none |
+| 20 | Google's random quantum circuits, the first 5 cycles | the final state | 0.010 | 0.010 | none |
+| 25 | Google's random quantum circuits, the first 5 cycles | the final state | 0.014 | 0.014 | none |
+| 30 | Google's random quantum circuits, the first 5 cycles | the final state | 0.023 | 0.028 | none |
+| 36 | Google's random quantum circuits, the first 5 cycles | the final state | 0.036 | 0.040 | none |
+| 42 | Google's random quantum circuits, the first 5 cycles | the final state | 0.11 | 0.11 | none |
+| 49 | Google's random quantum circuits, the first 5 cycles | the final state | 0.18 | 0.19 | none |
+| 56 | Google's random quantum circuits, the first 5 cycles | the final state | 0.29 | 0.34 | none |
+| 64 | Google's random quantum circuits, the first 5 cycles | the final state | 0.33 | 0.36 | none |
+| 72 | Google's random quantum circuits, the first 5 cycles | the final state | 1.3 | 1.3 | none |
+| 81 | Google's random quantum circuits, the first 5 cycles | the final state | 1.5 | 1.7 | none |
+| 90 | Google's random quantum circuits, the first 5 cycles | the final state | 2.8 | 3.1 | none |
+| 16 | Google's random quantum circuits, 10 cycles | the state, then the amplitude or probability of all zeros | 0.057 | 0.060 | none |
+| 20 | Google's random quantum circuits, 10 cycles | the state, then the amplitude or probability of all zeros | 0.59 | 0.62 | none |
+| 25 | Google's random quantum circuits, 10 cycles | the state, then the amplitude or probability of all zeros | 0.81 | 0.99 | none |
+| 16 | Google's random quantum circuits, 10 cycles | one sample of every qubit or photon | 0.19 | 0.16 | none |
+| 20 | Google's random quantum circuits, 10 cycles | one sample of every qubit or photon | 2.5 | 2.4 | none |
+| 25 | Google's random quantum circuits, 10 cycles | one sample of every qubit or photon | 3.8 | 3.8 | none |
 | 4 | Photonic back end, one sample | one sample of every qubit or photon | 0.0060 | 0.0079 | none |
 | 8 | Photonic back end, one sample | one sample of every qubit or photon | 0.036 | 0.035 | none |
 | 12 | Photonic back end, one sample | one sample of every qubit or photon | 0.10 | 0.12 | none |
@@ -996,7 +996,7 @@ Both versions were timed in turn, and the newer one twice. The newer one's own t
 
 <details markdown="1"><summary>The numbers</summary>
 
-| Qubits | Circuit | Task | Before | After | Change |
+| Qubits | Quantum circuit | Task | Before | After | Change |
 | ---: | --- | --- | ---: | ---: | --- |
 | 100 | GHZ states, every CNOT from the first qubit | the state, then the amplitude or probability of all zeros | 0.00041 | 0.00029 | none |
 | 500 | GHZ states, every CNOT from the first qubit | the state, then the amplitude or probability of all zeros | 0.0017 | 0.0015 | none |
@@ -1048,49 +1048,49 @@ Both versions were timed in turn, and the newer one twice. The newer one's own t
 | 100 | GHZ states, each CNOT from the qubit before | the final state | 0.00037 | 0.00037 | none |
 | 1,000 | GHZ states, each CNOT from the qubit before | the final state | 0.0033 | 0.0035 | none |
 | 10,000 | GHZ states, each CNOT from the qubit before | the final state | 0.035 | 0.041 | none |
-| 4 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.000057 | 0.000058 | none |
-| 6 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.00017 | 0.00017 | none |
-| 8 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.00029 | 0.00039 | none |
-| 10 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.00040 | 0.00058 | none |
-| 12 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.0075 | 0.0073 | none |
-| 14 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.0026 | 0.0032 | none |
-| 16 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.0084 | 0.0096 | none |
-| 18 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.0095 | 0.013 | none |
-| 20 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.016 | 0.017 | none |
-| 22 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.81 | 0.92 | none |
-| 24 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.053 | 0.065 | none |
-| 26 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 6.1 | 8.2 | none |
-| 4 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.00017 | 0.00019 | none |
-| 6 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.00044 | 0.00033 | none |
-| 8 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.00084 | 0.00086 | none |
-| 10 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.0018 | 0.0017 | none |
-| 12 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.0058 | 0.0058 | none |
-| 14 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.0023 | 0.0026 | none |
-| 16 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.033 | 0.035 | none |
-| 18 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.019 | 0.016 | none |
-| 20 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.0089 | 0.0084 | none |
-| 22 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.092 | 0.11 | none |
-| 24 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.28 | 0.29 | none |
-| 26 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.36 | 0.46 | none |
-| 28 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.062 | 0.086 | none |
-| 30 | Drawn circuits with turns, 6 gates for each qubit | the final state | 3.2 | 3.6 | none |
-| 3 | Drawn circuits with turns, 20 gates for each qubit | the final state | 0.00071 | 0.00059 | none |
-| 4 | Drawn circuits with turns, 20 gates for each qubit | the final state | 0.0057 | 0.0051 | none |
-| 5 | Drawn circuits with turns, 20 gates for each qubit | the final state | 0.017 | 0.021 | none |
-| 6 | Drawn circuits with turns, 20 gates for each qubit | the final state | 0.079 | 0.086 | none |
-| 7 | Drawn circuits with turns, 20 gates for each qubit | the final state | 0.24 | 0.31 | none |
-| 8 | Drawn circuits with turns, 20 gates for each qubit | the final state | 1.2 | 1.5 | none |
-| 9 | Drawn circuits with turns, 20 gates for each qubit | the final state | 5.1 | 5.9 | none |
-| 3 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.00061 | 0.00056 | none |
-| 4 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.00098 | 0.00084 | none |
-| 5 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.0010 | 0.00097 | none |
-| 6 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.0011 | 0.0012 | none |
-| 7 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.0037 | 0.0026 | none |
-| 8 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.0041 | 0.0049 | none |
-| 10 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.013 | 0.016 | none |
-| 12 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.052 | 0.062 | none |
-| 14 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.21 | 0.23 | none |
-| 16 | Drawn circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 1.8 | 1.6 | none |
+| 4 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 0.000057 | 0.000058 | none |
+| 6 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 0.00017 | 0.00017 | none |
+| 8 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 0.00029 | 0.00039 | none |
+| 10 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 0.00040 | 0.00058 | none |
+| 12 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 0.0075 | 0.0073 | none |
+| 14 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 0.0026 | 0.0032 | none |
+| 16 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 0.0084 | 0.0096 | none |
+| 18 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 0.0095 | 0.013 | none |
+| 20 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 0.016 | 0.017 | none |
+| 22 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 0.81 | 0.92 | none |
+| 24 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 0.053 | 0.065 | none |
+| 26 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 6.1 | 8.2 | none |
+| 4 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.00017 | 0.00019 | none |
+| 6 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.00044 | 0.00033 | none |
+| 8 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.00084 | 0.00086 | none |
+| 10 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.0018 | 0.0017 | none |
+| 12 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.0058 | 0.0058 | none |
+| 14 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.0023 | 0.0026 | none |
+| 16 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.033 | 0.035 | none |
+| 18 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.019 | 0.016 | none |
+| 20 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.0089 | 0.0084 | none |
+| 22 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.092 | 0.11 | none |
+| 24 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.28 | 0.29 | none |
+| 26 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.36 | 0.46 | none |
+| 28 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.062 | 0.086 | none |
+| 30 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 3.2 | 3.6 | none |
+| 3 | Drawn quantum circuits with turns, 20 gates for each qubit | the final state | 0.00071 | 0.00059 | none |
+| 4 | Drawn quantum circuits with turns, 20 gates for each qubit | the final state | 0.0057 | 0.0051 | none |
+| 5 | Drawn quantum circuits with turns, 20 gates for each qubit | the final state | 0.017 | 0.021 | none |
+| 6 | Drawn quantum circuits with turns, 20 gates for each qubit | the final state | 0.079 | 0.086 | none |
+| 7 | Drawn quantum circuits with turns, 20 gates for each qubit | the final state | 0.24 | 0.31 | none |
+| 8 | Drawn quantum circuits with turns, 20 gates for each qubit | the final state | 1.2 | 1.5 | none |
+| 9 | Drawn quantum circuits with turns, 20 gates for each qubit | the final state | 5.1 | 5.9 | none |
+| 3 | Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.00061 | 0.00056 | none |
+| 4 | Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.00098 | 0.00084 | none |
+| 5 | Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.0010 | 0.00097 | none |
+| 6 | Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.0011 | 0.0012 | none |
+| 7 | Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.0037 | 0.0026 | none |
+| 8 | Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.0041 | 0.0049 | none |
+| 10 | Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.013 | 0.016 | none |
+| 12 | Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.052 | 0.062 | none |
+| 14 | Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 0.21 | 0.23 | none |
+| 16 | Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept | the final state | 1.8 | 1.6 | none |
 | 4 | Photonic back end, one sample | one sample of every qubit or photon | 0.0069 | 0.0065 | none |
 | 8 | Photonic back end, one sample | one sample of every qubit or photon | 0.034 | 0.035 | none |
 | 12 | Photonic back end, one sample | one sample of every qubit or photon | 0.11 | 0.11 | none |
@@ -1116,7 +1116,7 @@ Both versions were timed in turn, and the newer one twice. The newer one's own t
 
 <details markdown="1"><summary>The numbers</summary>
 
-| Qubits | Circuit | Task | Before | After | Change |
+| Qubits | Quantum circuit | Task | Before | After | Change |
 | ---: | --- | --- | ---: | ---: | --- |
 | 100 | GHZ states, every CNOT from the first qubit | the state, then the amplitude or probability of all zeros | 0.017 | 0.00034 | 50 times as fast |
 | 500 | GHZ states, every CNOT from the first qubit | the state, then the amplitude or probability of all zeros | 0.41 | 0.0017 | 250 times as fast |
@@ -1146,29 +1146,29 @@ Both versions were timed in turn, and the newer one twice. The newer one's own t
 | 100 | GHZ states, each CNOT from the qubit before | the final state | 0.0013 | 0.00036 | 3.6 times as fast |
 | 1,000 | GHZ states, each CNOT from the qubit before | the final state | 0.046 | 0.0033 | 14 times as fast |
 | 10,000 | GHZ states, each CNOT from the qubit before | the final state | 4.3 | 0.035 | 120 times as fast |
-| 4 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.00015 | 0.000060 | 2.5 times as fast |
-| 6 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.00038 | 0.00015 | 2.5 times as fast |
-| 8 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.00091 | 0.00032 | 2.9 times as fast |
-| 10 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.0016 | 0.00075 | 2.1 times as fast |
-| 12 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.032 | 0.0086 | 3.7 times as fast |
-| 14 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.019 | 0.0047 | 4.2 times as fast |
-| 16 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.11 | 0.014 | 8.3 times as fast |
-| 18 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.12 | 0.016 | 7.6 times as fast |
-| 20 | Drawn Clifford circuits, 6 gates for each qubit | the final state | 0.16 | 0.020 | 8.1 times as fast |
-| 4 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.00028 | 0.00034 | none |
-| 6 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.00053 | 0.00057 | none |
-| 8 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.0013 | 0.0015 | none |
-| 10 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.0047 | 0.0021 | 2.3 times as fast |
-| 12 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.031 | 0.0066 | 4.7 times as fast |
-| 14 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.0056 | 0.0037 | none |
-| 16 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.26 | 0.034 | 7.8 times as fast |
-| 18 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.12 | 0.019 | 6.7 times as fast |
-| 20 | Drawn circuits with turns, 6 gates for each qubit | the final state | 0.032 | 0.013 | 2.5 times as fast |
-| 3 | Drawn circuits with turns, 20 gates for each qubit | the final state | 0.0014 | 0.00073 | 1.9 times as fast |
-| 4 | Drawn circuits with turns, 20 gates for each qubit | the final state | 0.046 | 0.0069 | 6.8 times as fast |
-| 5 | Drawn circuits with turns, 20 gates for each qubit | the final state | 0.22 | 0.021 | 10 times as fast |
-| 6 | Drawn circuits with turns, 20 gates for each qubit | the final state | 1.5 | 0.090 | 16 times as fast |
-| 7 | Drawn circuits with turns, 20 gates for each qubit | the final state | 8.5 | 0.32 | 27 times as fast |
+| 4 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 0.00015 | 0.000060 | 2.5 times as fast |
+| 6 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 0.00038 | 0.00015 | 2.5 times as fast |
+| 8 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 0.00091 | 0.00032 | 2.9 times as fast |
+| 10 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 0.0016 | 0.00075 | 2.1 times as fast |
+| 12 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 0.032 | 0.0086 | 3.7 times as fast |
+| 14 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 0.019 | 0.0047 | 4.2 times as fast |
+| 16 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 0.11 | 0.014 | 8.3 times as fast |
+| 18 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 0.12 | 0.016 | 7.6 times as fast |
+| 20 | Drawn Clifford quantum circuits, 6 gates for each qubit | the final state | 0.16 | 0.020 | 8.1 times as fast |
+| 4 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.00028 | 0.00034 | none |
+| 6 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.00053 | 0.00057 | none |
+| 8 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.0013 | 0.0015 | none |
+| 10 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.0047 | 0.0021 | 2.3 times as fast |
+| 12 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.031 | 0.0066 | 4.7 times as fast |
+| 14 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.0056 | 0.0037 | none |
+| 16 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.26 | 0.034 | 7.8 times as fast |
+| 18 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.12 | 0.019 | 6.7 times as fast |
+| 20 | Drawn quantum circuits with turns, 6 gates for each qubit | the final state | 0.032 | 0.013 | 2.5 times as fast |
+| 3 | Drawn quantum circuits with turns, 20 gates for each qubit | the final state | 0.0014 | 0.00073 | 1.9 times as fast |
+| 4 | Drawn quantum circuits with turns, 20 gates for each qubit | the final state | 0.046 | 0.0069 | 6.8 times as fast |
+| 5 | Drawn quantum circuits with turns, 20 gates for each qubit | the final state | 0.22 | 0.021 | 10 times as fast |
+| 6 | Drawn quantum circuits with turns, 20 gates for each qubit | the final state | 1.5 | 0.090 | 16 times as fast |
+| 7 | Drawn quantum circuits with turns, 20 gates for each qubit | the final state | 8.5 | 0.32 | 27 times as fast |
 | 4 | Photonic back end, one sample | one sample of every qubit or photon | 0.0077 | 0.0078 | none |
 | 8 | Photonic back end, one sample | one sample of every qubit or photon | 0.042 | 0.044 | none |
 | 12 | Photonic back end, one sample | one sample of every qubit or photon | 0.14 | 0.17 | none |
@@ -1186,13 +1186,13 @@ Both versions were timed in turn, and the newer one twice. The newer one's own t
 
 </details>
 
-## Where in a circuit the time goes
+## Where in a quantum circuit the time goes
 
-The largest circuit of each kind that was finished, in ten parts. A state that grows and numbers that get longer both show in its size. The size doesn't depend on the machine. A tenth that is too short for the clock is drawn at the shortest time that was seen.
+The largest quantum circuit of each kind that was finished, in ten parts. A state that grows and numbers that get longer both show in its size. The size doesn't depend on the machine. A tenth that is too short for the clock is drawn at the shortest time that was seen.
 
-### Along the circuit. GHZ states, every CNOT from the first qubit, 10,000 qubits, circuit 1
+### Along the quantum circuit. GHZ states, every CNOT from the first qubit, 10,000 qubits, quantum circuit 1
 
-![Along the circuit. GHZ states, every CNOT from the first qubit, 10,000 qubits, circuit 1](assets/images/benchmarks/inside-ghz.svg)
+![Along the quantum circuit. GHZ states, every CNOT from the first qubit, 10,000 qubits, quantum circuit 1](assets/images/benchmarks/inside-ghz.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -1211,9 +1211,9 @@ The largest circuit of each kind that was finished, in ten parts. A state that g
 
 </details>
 
-### Along the circuit. Bernstein-Vazirani, a hidden string of 1s, 10,000 qubits, circuit 1
+### Along the quantum circuit. Bernstein-Vazirani, a hidden string of 1s, 10,000 qubits, quantum circuit 1
 
-![Along the circuit. Bernstein-Vazirani, a hidden string of 1s, 10,000 qubits, circuit 1](assets/images/benchmarks/inside-bernstein-vazirani.svg)
+![Along the quantum circuit. Bernstein-Vazirani, a hidden string of 1s, 10,000 qubits, quantum circuit 1](assets/images/benchmarks/inside-bernstein-vazirani.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -1232,9 +1232,9 @@ The largest circuit of each kind that was finished, in ten parts. A state that g
 
 </details>
 
-### Along the circuit. Linear networks of Z, CZ and CCZ gates, 7-local, 40 qubits, circuit 5
+### Along the quantum circuit. Linear networks of Z, CZ and CCZ gates, 7-local, 40 qubits, quantum circuit 5
 
-![Along the circuit. Linear networks of Z, CZ and CCZ gates, 7-local, 40 qubits, circuit 5](assets/images/benchmarks/inside-linear-network.svg)
+![Along the quantum circuit. Linear networks of Z, CZ and CCZ gates, 7-local, 40 qubits, quantum circuit 5](assets/images/benchmarks/inside-linear-network.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -1253,9 +1253,9 @@ The largest circuit of each kind that was finished, in ten parts. A state that g
 
 </details>
 
-### Along the circuit. Fourier transform of a basis state, 64 qubits, circuit 2
+### Along the quantum circuit. Fourier transform of a basis state, 64 qubits, quantum circuit 2
 
-![Along the circuit. Fourier transform of a basis state, 64 qubits, circuit 2](assets/images/benchmarks/inside-fourier.svg)
+![Along the quantum circuit. Fourier transform of a basis state, 64 qubits, quantum circuit 2](assets/images/benchmarks/inside-fourier.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -1274,9 +1274,9 @@ The largest circuit of each kind that was finished, in ten parts. A state that g
 
 </details>
 
-### Along the circuit. GHZ states, each CNOT from the qubit before, 10,000 qubits, circuit 1
+### Along the quantum circuit. GHZ states, each CNOT from the qubit before, 10,000 qubits, quantum circuit 1
 
-![Along the circuit. GHZ states, each CNOT from the qubit before, 10,000 qubits, circuit 1](assets/images/benchmarks/inside-ghz-chain.svg)
+![Along the quantum circuit. GHZ states, each CNOT from the qubit before, 10,000 qubits, quantum circuit 1](assets/images/benchmarks/inside-ghz-chain.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -1295,9 +1295,9 @@ The largest circuit of each kind that was finished, in ten parts. A state that g
 
 </details>
 
-### Along the circuit. Drawn Clifford circuits, 6 gates for each qubit, 30 qubits, circuit 1
+### Along the quantum circuit. Drawn Clifford quantum circuits, 6 gates for each qubit, 30 qubits, quantum circuit 1
 
-![Along the circuit. Drawn Clifford circuits, 6 gates for each qubit, 30 qubits, circuit 1](assets/images/benchmarks/inside-clifford.svg)
+![Along the quantum circuit. Drawn Clifford quantum circuits, 6 gates for each qubit, 30 qubits, quantum circuit 1](assets/images/benchmarks/inside-clifford.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -1316,9 +1316,9 @@ The largest circuit of each kind that was finished, in ten parts. A state that g
 
 </details>
 
-### Along the circuit. Drawn circuits with turns, 6 gates for each qubit, 30 qubits, circuit 3
+### Along the quantum circuit. Drawn quantum circuits with turns, 6 gates for each qubit, 30 qubits, quantum circuit 3
 
-![Along the circuit. Drawn circuits with turns, 6 gates for each qubit, 30 qubits, circuit 3](assets/images/benchmarks/inside-turns-shallow.svg)
+![Along the quantum circuit. Drawn quantum circuits with turns, 6 gates for each qubit, 30 qubits, quantum circuit 3](assets/images/benchmarks/inside-turns-shallow.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -1337,9 +1337,9 @@ The largest circuit of each kind that was finished, in ten parts. A state that g
 
 </details>
 
-### Along the circuit. Drawn circuits with turns, 20 gates for each qubit, 9 qubits, circuit 2
+### Along the quantum circuit. Drawn quantum circuits with turns, 20 gates for each qubit, 9 qubits, quantum circuit 2
 
-![Along the circuit. Drawn circuits with turns, 20 gates for each qubit, 9 qubits, circuit 2](assets/images/benchmarks/inside-turns-deep.svg)
+![Along the quantum circuit. Drawn quantum circuits with turns, 20 gates for each qubit, 9 qubits, quantum circuit 2](assets/images/benchmarks/inside-turns-deep.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -1358,9 +1358,9 @@ The largest circuit of each kind that was finished, in ten parts. A state that g
 
 </details>
 
-### Along the circuit. Drawn circuits with turns, 20 gates for each qubit, every amplitude kept, 16 qubits, circuit 2
+### Along the quantum circuit. Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept, 16 qubits, quantum circuit 2
 
-![Along the circuit. Drawn circuits with turns, 20 gates for each qubit, every amplitude kept, 16 qubits, circuit 2](assets/images/benchmarks/inside-turns-deep-amplitudes.svg)
+![Along the quantum circuit. Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept, 16 qubits, quantum circuit 2](assets/images/benchmarks/inside-turns-deep-amplitudes.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -1379,9 +1379,9 @@ The largest circuit of each kind that was finished, in ten parts. A state that g
 
 </details>
 
-### Along the circuit. Google's random circuits, the first 5 cycles, 90 qubits, circuit 10
+### Along the quantum circuit. Google's random quantum circuits, the first 5 cycles, 90 qubits, quantum circuit 10
 
-![Along the circuit. Google's random circuits, the first 5 cycles, 90 qubits, circuit 10](assets/images/benchmarks/inside-google-5.svg)
+![Along the quantum circuit. Google's random quantum circuits, the first 5 cycles, 90 qubits, quantum circuit 10](assets/images/benchmarks/inside-google-5.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -1400,9 +1400,9 @@ The largest circuit of each kind that was finished, in ten parts. A state that g
 
 </details>
 
-### Along the circuit. Google's random circuits, 10 cycles, 25 qubits, circuit 5
+### Along the quantum circuit. Google's random quantum circuits, 10 cycles, 25 qubits, quantum circuit 5
 
-![Along the circuit. Google's random circuits, 10 cycles, 25 qubits, circuit 5](assets/images/benchmarks/inside-google-10.svg)
+![Along the quantum circuit. Google's random quantum circuits, 10 cycles, 25 qubits, quantum circuit 5](assets/images/benchmarks/inside-google-10.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -1423,11 +1423,11 @@ The largest circuit of each kind that was finished, in ten parts. A state that g
 
 ## Where in the library the time goes
 
-The share of the time that was spent in each function itself, by SBCL's profiler, for the same circuits.
+The share of the time that was spent in each function itself, by SBCL's profiler, for the same quantum circuits.
 
-### The costliest functions. GHZ states, every CNOT from the first qubit, 10,000 qubits, circuit 1
+### The costliest functions. GHZ states, every CNOT from the first qubit, 10,000 qubits, quantum circuit 1
 
-![The costliest functions. GHZ states, every CNOT from the first qubit, 10,000 qubits, circuit 1](assets/images/benchmarks/functions-ghz.svg)
+![The costliest functions. GHZ states, every CNOT from the first qubit, 10,000 qubits, quantum circuit 1](assets/images/benchmarks/functions-ghz.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -1446,9 +1446,9 @@ The share of the time that was spent in each function itself, by SBCL's profiler
 
 </details>
 
-### The costliest functions. Bernstein-Vazirani, a hidden string of 1s, 10,000 qubits, circuit 1
+### The costliest functions. Bernstein-Vazirani, a hidden string of 1s, 10,000 qubits, quantum circuit 1
 
-![The costliest functions. Bernstein-Vazirani, a hidden string of 1s, 10,000 qubits, circuit 1](assets/images/benchmarks/functions-bernstein-vazirani.svg)
+![The costliest functions. Bernstein-Vazirani, a hidden string of 1s, 10,000 qubits, quantum circuit 1](assets/images/benchmarks/functions-bernstein-vazirani.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -1467,9 +1467,9 @@ The share of the time that was spent in each function itself, by SBCL's profiler
 
 </details>
 
-### The costliest functions. Linear networks of Z, CZ and CCZ gates, 7-local, 40 qubits, circuit 5
+### The costliest functions. Linear networks of Z, CZ and CCZ gates, 7-local, 40 qubits, quantum circuit 5
 
-![The costliest functions. Linear networks of Z, CZ and CCZ gates, 7-local, 40 qubits, circuit 5](assets/images/benchmarks/functions-linear-network.svg)
+![The costliest functions. Linear networks of Z, CZ and CCZ gates, 7-local, 40 qubits, quantum circuit 5](assets/images/benchmarks/functions-linear-network.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -1488,9 +1488,9 @@ The share of the time that was spent in each function itself, by SBCL's profiler
 
 </details>
 
-### The costliest functions. Fourier transform of a basis state, 64 qubits, circuit 2
+### The costliest functions. Fourier transform of a basis state, 64 qubits, quantum circuit 2
 
-![The costliest functions. Fourier transform of a basis state, 64 qubits, circuit 2](assets/images/benchmarks/functions-fourier.svg)
+![The costliest functions. Fourier transform of a basis state, 64 qubits, quantum circuit 2](assets/images/benchmarks/functions-fourier.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -1509,9 +1509,9 @@ The share of the time that was spent in each function itself, by SBCL's profiler
 
 </details>
 
-### The costliest functions. GHZ states, each CNOT from the qubit before, 10,000 qubits, circuit 1
+### The costliest functions. GHZ states, each CNOT from the qubit before, 10,000 qubits, quantum circuit 1
 
-![The costliest functions. GHZ states, each CNOT from the qubit before, 10,000 qubits, circuit 1](assets/images/benchmarks/functions-ghz-chain.svg)
+![The costliest functions. GHZ states, each CNOT from the qubit before, 10,000 qubits, quantum circuit 1](assets/images/benchmarks/functions-ghz-chain.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -1530,9 +1530,9 @@ The share of the time that was spent in each function itself, by SBCL's profiler
 
 </details>
 
-### The costliest functions. Drawn Clifford circuits, 6 gates for each qubit, 30 qubits, circuit 1
+### The costliest functions. Drawn Clifford quantum circuits, 6 gates for each qubit, 30 qubits, quantum circuit 1
 
-![The costliest functions. Drawn Clifford circuits, 6 gates for each qubit, 30 qubits, circuit 1](assets/images/benchmarks/functions-clifford.svg)
+![The costliest functions. Drawn Clifford quantum circuits, 6 gates for each qubit, 30 qubits, quantum circuit 1](assets/images/benchmarks/functions-clifford.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -1551,9 +1551,9 @@ The share of the time that was spent in each function itself, by SBCL's profiler
 
 </details>
 
-### The costliest functions. Drawn circuits with turns, 6 gates for each qubit, 30 qubits, circuit 3
+### The costliest functions. Drawn quantum circuits with turns, 6 gates for each qubit, 30 qubits, quantum circuit 3
 
-![The costliest functions. Drawn circuits with turns, 6 gates for each qubit, 30 qubits, circuit 3](assets/images/benchmarks/functions-turns-shallow.svg)
+![The costliest functions. Drawn quantum circuits with turns, 6 gates for each qubit, 30 qubits, quantum circuit 3](assets/images/benchmarks/functions-turns-shallow.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -1572,9 +1572,9 @@ The share of the time that was spent in each function itself, by SBCL's profiler
 
 </details>
 
-### The costliest functions. Drawn circuits with turns, 20 gates for each qubit, 9 qubits, circuit 2
+### The costliest functions. Drawn quantum circuits with turns, 20 gates for each qubit, 9 qubits, quantum circuit 2
 
-![The costliest functions. Drawn circuits with turns, 20 gates for each qubit, 9 qubits, circuit 2](assets/images/benchmarks/functions-turns-deep.svg)
+![The costliest functions. Drawn quantum circuits with turns, 20 gates for each qubit, 9 qubits, quantum circuit 2](assets/images/benchmarks/functions-turns-deep.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -1593,9 +1593,9 @@ The share of the time that was spent in each function itself, by SBCL's profiler
 
 </details>
 
-### The costliest functions. Drawn circuits with turns, 20 gates for each qubit, every amplitude kept, 16 qubits, circuit 2
+### The costliest functions. Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept, 16 qubits, quantum circuit 2
 
-![The costliest functions. Drawn circuits with turns, 20 gates for each qubit, every amplitude kept, 16 qubits, circuit 2](assets/images/benchmarks/functions-turns-deep-amplitudes.svg)
+![The costliest functions. Drawn quantum circuits with turns, 20 gates for each qubit, every amplitude kept, 16 qubits, quantum circuit 2](assets/images/benchmarks/functions-turns-deep-amplitudes.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -1614,9 +1614,9 @@ The share of the time that was spent in each function itself, by SBCL's profiler
 
 </details>
 
-### The costliest functions. Google's random circuits, the first 5 cycles, 90 qubits, circuit 10
+### The costliest functions. Google's random quantum circuits, the first 5 cycles, 90 qubits, quantum circuit 10
 
-![The costliest functions. Google's random circuits, the first 5 cycles, 90 qubits, circuit 10](assets/images/benchmarks/functions-google-5.svg)
+![The costliest functions. Google's random quantum circuits, the first 5 cycles, 90 qubits, quantum circuit 10](assets/images/benchmarks/functions-google-5.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 
@@ -1635,9 +1635,9 @@ The share of the time that was spent in each function itself, by SBCL's profiler
 
 </details>
 
-### The costliest functions. Google's random circuits, 10 cycles, 25 qubits, circuit 5
+### The costliest functions. Google's random quantum circuits, 10 cycles, 25 qubits, quantum circuit 5
 
-![The costliest functions. Google's random circuits, 10 cycles, 25 qubits, circuit 5](assets/images/benchmarks/functions-google-10.svg)
+![The costliest functions. Google's random quantum circuits, 10 cycles, 25 qubits, quantum circuit 5](assets/images/benchmarks/functions-google-10.svg)
 
 <details markdown="1"><summary>The numbers</summary>
 

@@ -314,24 +314,24 @@ the number of points minus 1."
 
 (deftest classes-say-what-a-gate-does-to-states
     (:suite gate-checks :trials 200 :evidence (:max-failure-rate 1/50)
-     :claim "After a drawn circuit, a DIAGONAL-GATE leaves the probability of every basis state as it was. A MONOMIAL-GATE, and no other gate, takes every basis state to a basis state, and a PERMUTATION-GATE takes |+...+> to itself, as another MONOMIAL-GATE does only when the rows of its matrix have one sum")
+     :claim "After a drawn quantum circuit, a DIAGONAL-GATE leaves the probability of every basis state as it was. A MONOMIAL-GATE, and no other gate, takes every basis state to a basis state, and a PERMUTATION-GATE takes |+...+> to itself, as another MONOMIAL-GATE does only when the rows of its matrix have one sum")
   (with-factors ((drawn (matrices)) (seed (integers 0 100000)))
     (destructuring-bind (qubits matrix) drawn
       (let* ((gate (make-gate matrix))
              (operation (cons gate (loop for q below qubits collect q)))
              (prng (make-prng seed))
-             (circuit (loop repeat 4 collect (first (draw-operation qubits prng))))
+             (quantum-circuit (loop repeat 4 collect (first (draw-operation qubits prng))))
              (basis (tuples qubits '(0 1))))
         (flet ((counts (quantum-register)
                  (loop for bits in basis
                        collect (probability (quantum-register-hyperlattice quantum-register)
                                             (basis-event quantum-register bits))))
-               (after (circuit)
-                 (run-circuit (make-quantum-register qubits) circuit)))
+               (after (quantum-circuit)
+                 (run-quantum-circuit (make-quantum-register qubits) quantum-circuit)))
           (observe :class (class-name-of gate))
           (when (typep gate 'diagonal-gate)
-            (expect-equal (counts (after circuit))
-                          (counts (after (append circuit (list operation))))))
+            (expect-equal (counts (after quantum-circuit))
+                          (counts (after (append quantum-circuit (list operation))))))
           (expect-equal (typep gate 'monomial-gate)
                         (loop for bits in basis
                               for flips = (loop for q below qubits
@@ -371,7 +371,7 @@ the number of points minus 1."
 
 (deftest one-method-adds-a-gate
     (:suite gate-checks
-     :claim "A gate that a method on FIND-GATE adds works in a circuit, under controls and as an object, on any qubits of a register, and so does one with a number of its own")
+     :claim "A gate that a method on FIND-GATE adds works in a quantum circuit, under controls and as an object, on any qubits of a quantum register, and so does one with a number of its own")
   (let ((unitary (rows '(3/5 #C(0 4/5)) '(#C(0 4/5) 3/5))))
     (flet ((matrix (operation count)
              (whole-matrix (cdr (first (operation-maps operation count))) count)))
@@ -384,7 +384,7 @@ the number of points minus 1."
       (expect (equalp (embedded (moves 3 0 1 2) '(2 0) 3) (matrix '(shift 2 0 3) 3)))
       (expect (equalp (embedded (controlled (moves 1 2 3 0)) '(1 2 0) 3)
                       (matrix '(:controlled (1) (shift 2 0 1)) 3)))
-      (let ((quantum-register (run-circuit (make-quantum-register 3) (list '(shift 0 2 3) (list *mixer* 1)))))
+      (let ((quantum-register (run-quantum-circuit (make-quantum-register 3) (list '(shift 0 2 3) (list *mixer* 1)))))
         (expect-equal '(9/25 16/25)
                       (loop for bits in '((1 0 1) (1 1 1))
                             collect (probability (quantum-register-hyperlattice quantum-register)

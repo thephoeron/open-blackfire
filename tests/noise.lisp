@@ -118,7 +118,7 @@ below 100."
                     (t (draw (one-of '(0 1/100 1/7 1/2 3/4 15/16 1)) prng)))))
       (list (append (list name) qubits (list number)) name qubits number))))
 
-(defun noisy-circuits (&key (max-qubits 3) (max-length 6) lossless)
+(defun noisy-quantum-circuits (&key (max-qubits 3) (max-length 6) lossless)
   "A generator of lists of a number of qubits and a list of steps, half of them noise. A step is
 a list of an operation and a function that takes a density matrix to the one after it."
   (make-generator
@@ -141,7 +141,7 @@ a list of an operation and a function that takes a density matrix to the one aft
                                  (list operation
                                        (lambda (state)
                                          (textbook-noise name qubits number state count)))))))))
-   "drawn noisy circuits"))
+   "drawn noisy quantum circuits"))
 
 (defun reference-state (count steps)
   "The density matrix after STEPS on COUNT qubits that start as |0...0>."
@@ -150,8 +150,8 @@ a list of an operation and a function that takes a density matrix to the one aft
                                 (lambda (i j) (if (= 0 i j) 1 0)))))
 
 (defun drawn-quantum-register (count steps &rest arguments)
-  "A register on COUNT qubits after the mean of STEPS, made with ARGUMENTS."
-  (run-circuit (apply #'make-quantum-register count arguments) (mapcar #'first steps)))
+  "A quantum register on COUNT qubits after the mean of STEPS, made with ARGUMENTS."
+  (run-quantum-circuit (apply #'make-quantum-register count arguments) (mapcar #'first steps)))
 
 (defun marginal (state qubits bits count)
   "The probability of BITS on QUBITS in the density matrix STATE."
@@ -163,9 +163,9 @@ a list of an operation and a function that takes a density matrix to the one aft
 
 (deftest noise-agrees-with-whole-matrices
     (:suite noise-checks :trials 300 :evidence (:max-failure-rate 1/50)
-     :claim "A drawn circuit of gates and noise takes a register to the density matrix that whole matrices and partial traces give, and QUANTUM-REGISTER-SUCCESS-PROBABILITY is its trace before it is scaled to 1")
-  (with-factors ((circuit (noisy-circuits)))
-    (destructuring-bind (count steps) circuit
+     :claim "A drawn quantum circuit of gates and noise takes a quantum register to the density matrix that whole matrices and partial traces give, and QUANTUM-REGISTER-SUCCESS-PROBABILITY is its trace before it is scaled to 1")
+  (with-factors ((quantum-circuit (noisy-quantum-circuits)))
+    (destructuring-bind (count steps) quantum-circuit
       (let ((quantum-register (drawn-quantum-register count steps))
             (state (reference-state count steps)))
         (observe :steps (length steps))
@@ -181,7 +181,7 @@ a list of an operation and a function that takes a density matrix to the one aft
     (loop for (name arity) in *noise*
           do (dolist (number (case name (:damp '(0 5/9 1)) (:lose '(0 1/3)) (t '(0 1/3 1))))
                (dolist (qubits (if (= 1 arity) '((0) (2)) '((0 1) (2 0))))
-                 (let* ((quantum-register (run-circuit (make-quantum-register 3) start))
+                 (let* ((quantum-register (run-quantum-circuit (make-quantum-register 3) start))
                         (state (textbook-noise name qubits number (state-of quantum-register) 3)))
                    (apply-operation quantum-register (append (list name) qubits (list number)))
                    (expect (equalp (scaled (/ (trace-of state)) state) (state-of quantum-register))
@@ -190,10 +190,10 @@ a list of an operation and a function that takes a density matrix to the one aft
 
 (deftest outcomes-are-the-images-of-the-maps
     (:suite noise-checks :trials 200 :evidence (:max-failure-rate 1/50)
-     :claim "OPERATION-OUTCOMES gives a state K R K*, scaled, with the probability W tr(K R K*), for each map of OPERATION-MAPS that can happen; their mean is what APPLY-OPERATION gives; and the register stays as it was")
-  (with-factors ((circuit (noisy-circuits :max-length 3))
+     :claim "OPERATION-OUTCOMES gives a state K R K*, scaled, with the probability W tr(K R K*), for each map of OPERATION-MAPS that can happen; their mean is what APPLY-OPERATION gives; and the quantum register stays as it was")
+  (with-factors ((quantum-circuit (noisy-quantum-circuits :max-length 3))
                  (noisep (one-of '(t t nil))))
-    (destructuring-bind (count steps) circuit
+    (destructuring-bind (count steps) quantum-circuit
       (let* ((prng (make-prng (draw (integers 0 (1- (expt 2 62))))))
              (quantum-register (drawn-quantum-register count steps))
              (before (quantum-register-hyperlattice quantum-register))
@@ -219,7 +219,7 @@ a list of an operation and a function that takes a density matrix to the one aft
 (deftest outcomes-of-known-operations
     (:suite noise-checks
      :claim "A gate has one outcome of probability 1; a flip with chance 16/25 has two, with the mean of purity 337/625; measuring half a Bell pair has two of 1/2; and a CZ that works one time in nine has one of 1/9")
-  (let ((bell (run-circuit (make-quantum-register 2) '((:h 0) (:cnot 0 1))))
+  (let ((bell (run-quantum-circuit (make-quantum-register 2) '((:h 0) (:cnot 0 1))))
         (measurement (make-quantum-operation '((1 . #2A((1 0) (0 0))) (1 . #2A((0 0) (0 1))))))
         (cz (make-quantum-operation '((1/9 . #2A((1 0 0 0) (0 1 0 0) (0 0 1 0) (0 0 0 -1)))))))
     (flet ((probabilities (quantum-register operation)
@@ -236,7 +236,7 @@ a list of an operation and a function that takes a density matrix to the one aft
                                                      (operation-outcomes bell (list measurement 0))
                                                      '((0 0) (1 1)))
           do (expect-equal 1 (probability hyperlattice (basis-event bell bits))))
-    (run-circuit bell (list (list cz 0 1) (list cz 1 0)))
+    (run-quantum-circuit bell (list (list cz 0 1) (list cz 1 0)))
     (expect-equal 1/81 (quantum-register-success-probability bell))
     (expect (equalp (scaled 1/2 (rows '(1 0 0 1) '(0 0 0 0) '(0 0 0 0) '(1 0 0 1)))
                     (state-of bell)))))
@@ -336,9 +336,9 @@ a list of an operation and a function that takes a density matrix to the one aft
 
 (deftest one-method-adds-noise
     (:suite noise-checks
-     :claim "Noise that a method on FIND-OPERATION adds works in a circuit by its name and as an object, and so does a gate that a method on FIND-GATE adds")
-  (let ((by-name (run-circuit (make-quantum-register 2) '((:h 1) (biased 1 1/5 3/10))))
-        (by-object (run-circuit (make-quantum-register 2) (list '(:h 1) (list (find-operation 'biased 1/5 3/10) 1)))))
+     :claim "Noise that a method on FIND-OPERATION adds works in a quantum circuit by its name and as an object, and so does a gate that a method on FIND-GATE adds")
+  (let ((by-name (run-quantum-circuit (make-quantum-register 2) '((:h 1) (biased 1 1/5 3/10))))
+        (by-object (run-quantum-circuit (make-quantum-register 2) (list '(:h 1) (list (find-operation 'biased 1/5 3/10) 1)))))
     (expect (equalp (state-of by-name) (state-of by-object)))
     (expect (equalp (rows '(1/2 1/5 0 0) '(1/5 1/2 0 0) '(0 0 0 0) '(0 0 0 0)) (state-of by-name))))
   (expect (typep (find-operation 'mixer) 'gate))
@@ -350,7 +350,7 @@ a list of an operation and a function that takes a density matrix to the one aft
   (flet ((operation (z)
            (make-quantum-operation (list (cons 1/2 (unit-matrix (array-dimension z 0))) (cons 1/2 z))))
          (after (operation &rest qubits)
-           (run-circuit (make-quantum-register 2) (list '(:h 0) '(:ry 1 (:half-tangent 1/2)) (cons operation qubits)))))
+           (run-quantum-circuit (make-quantum-register 2) (list '(:h 0) '(:ry 1 (:half-tangent 1/2)) (cons operation qubits)))))
     (let ((z (textbook-matrix :z '()))
           (minus-z (scaled -1 (textbook-matrix :z '()))))
       (expect (equalp (state-of (after (operation z) 1)) (state-of (after (operation minus-z) 1))))
@@ -395,12 +395,12 @@ a list of an operation and a function that takes a density matrix to the one aft
 
 (deftest impossible-outcomes-change-nothing
     (:suite noise-checks
-     :claim "A circuit that asks for an outcome of probability 0 is refused by RUN-CIRCUIT and SAMPLE-CIRCUIT, and leaves the state and the success probability as they were")
+     :claim "A quantum circuit that asks for an outcome of probability 0 is refused by RUN-QUANTUM-CIRCUIT and SAMPLE-QUANTUM-CIRCUIT, and leaves the state and the success probability as they were")
   (let* ((is-1 (make-quantum-operation '((1 . #2A((0 0) (0 1))))))
          (two (make-quantum-operation '((1/2 . #2A((0 0) (0 1))) (1/2 . #2A((0 1) (0 0))))))
-         (quantum-register (run-circuit (make-quantum-register 2 :seed 5) '((:h 1) (:lose 1 1/2))))
+         (quantum-register (run-quantum-circuit (make-quantum-register 2 :seed 5) '((:h 1) (:lose 1 1/2))))
          (before (quantum-register-hyperlattice quantum-register)))
-    (dolist (run (list #'run-circuit #'sample-circuit))
+    (dolist (run (list #'run-quantum-circuit #'sample-quantum-circuit))
       (dolist (operation (list (list is-1 0) (list two 0)))
         (expect-signals operation-error (funcall run quantum-register (list '(:x 1) operation)))
         (expect (eq before (quantum-register-hyperlattice quantum-register)))
@@ -417,8 +417,8 @@ a list of an operation and a function that takes a density matrix to the one aft
 (deftest measuring-projects-the-state
     (:suite noise-checks :trials 300 :evidence (:max-failure-rate 1/50)
      :claim "MEASURE-QUBITS returns bits with the probability that the density matrix gives them, leaves the state projected onto them, and finds them again with probability 1")
-  (with-factors ((circuit (noisy-circuits :max-length 5)) (seed (integers 0 (1- (expt 2 62)))))
-    (destructuring-bind (count steps) circuit
+  (with-factors ((quantum-circuit (noisy-quantum-circuits :max-length 5)) (seed (integers 0 (1- (expt 2 62)))))
+    (destructuring-bind (count steps) quantum-circuit
       (let* ((quantum-register (drawn-quantum-register count steps :seed seed))
              (state (state-of quantum-register))
              (success (quantum-register-success-probability quantum-register))
@@ -446,20 +446,20 @@ a list of an operation and a function that takes a density matrix to the one aft
   (with-factors ((seed (integers 0 (1- (expt 2 62)))))
     (let* ((prng (make-prng seed))
            (gates (loop repeat 4 collect (first (draw-operation 1 prng))))
-           (quantum-register (run-circuit (make-quantum-register 3 :seed seed)
-                                          (append gates '((:h 1) (:cnot 1 2) (:cnot 0 1) (:h 0)))))
+           (quantum-register (run-quantum-circuit (make-quantum-register 3 :seed seed)
+                                                  (append gates '((:h 1) (:cnot 1 2) (:cnot 0 1) (:h 0)))))
            (bits (measure-qubits quantum-register '(0 1))))
       (observe :bits (coerce bits 'list))
       (when (= 1 (sbit bits 1)) (apply-operation quantum-register '(:x 2)))
       (when (= 1 (sbit bits 0)) (apply-operation quantum-register '(:z 2)))
-      (expect (equalp (state-of (run-circuit (make-quantum-register 1) gates))
+      (expect (equalp (state-of (run-quantum-circuit (make-quantum-register 1) gates))
                       (density-matrix (reduced-state (quantum-register-hyperlattice quantum-register) '(2))))))))
 
 (deftest many-qubits-are-measured
     (:suite noise-checks
      :claim "All 64 bits of a GHZ state agree, with probability 1/2, and are there again with probability 1; measuring no qubit gives no bits; and the bits are in the order that was asked for")
-  (let ((quantum-register (run-circuit (make-quantum-register 64 :seed 1)
-                                       (cons '(:h 0) (loop for i below 63 collect (list :cnot i (1+ i)))))))
+  (let ((quantum-register (run-quantum-circuit (make-quantum-register 64 :seed 1)
+                                               (cons '(:h 0) (loop for i below 63 collect (list :cnot i (1+ i)))))))
     (multiple-value-bind (bits probability) (measure-qubits quantum-register (loop for i below 64 collect i))
       (expect-equal 64 (length bits))
       (expect-equal 1 (length (remove-duplicates bits)))
@@ -467,7 +467,7 @@ a list of an operation and a function that takes a density matrix to the one aft
       (expect-equal (list bits 1)
                     (multiple-value-list
                      (measure-qubits quantum-register (loop for i below 64 collect i))))))
-  (let ((quantum-register (run-circuit (make-quantum-register 3) '((:x 1)))))
+  (let ((quantum-register (run-quantum-circuit (make-quantum-register 3) '((:x 1)))))
     (expect-equal '(#*100 1) (multiple-value-list (measure-qubits quantum-register '(1 0 2))))
     (expect-equal '(#*001 1) (multiple-value-list (measure-qubits quantum-register '(2 0 1))))
     (expect-equal '(#* 1) (multiple-value-list (measure-qubits quantum-register '())))
@@ -478,16 +478,16 @@ a list of an operation and a function that takes a density matrix to the one aft
 
 (deftest samples-agree-with-the-mean
     (:suite noise-checks :trials 60
-     :claim "In 400 runs of a drawn noisy circuit by SAMPLE-CIRCUIT, all qubits measured, each basis state's count agrees with its probability in the mean state, by a binomial tail of 1e-6")
-  (with-factors ((circuit (noisy-circuits :max-qubits 2 :max-length 5))
+     :claim "In 400 runs of a drawn noisy quantum circuit by SAMPLE-QUANTUM-CIRCUIT, all qubits measured, each basis state's count agrees with its probability in the mean state, by a binomial tail of 1e-6")
+  (with-factors ((quantum-circuit (noisy-quantum-circuits :max-qubits 2 :max-length 5))
                  (seed (integers 0 (1- (expt 2 62)))))
-    (destructuring-bind (count steps) circuit
+    (destructuring-bind (count steps) quantum-circuit
       (let* ((state (state-of (drawn-quantum-register count steps)))
              (operations (mapcar #'first steps))
              (qubits (loop for qubit below count collect qubit))
              (counts (make-hash-table :test #'equal)))
         (loop for k below 400
-              for quantum-register = (sample-circuit (make-quantum-register count :seed (+ seed k)) operations)
+              for quantum-register = (sample-quantum-circuit (make-quantum-register count :seed (+ seed k)) operations)
               do (incf (gethash (coerce (measure-qubits quantum-register qubits) 'list) counts 0)))
         (dolist (bits (all-bits count))
           (let ((probability (marginal state qubits bits count))
@@ -497,19 +497,19 @@ a list of an operation and a function that takes a density matrix to the one aft
 
 (deftest samples-are-outcomes
     (:suite noise-checks :trials 150 :evidence (:max-failure-rate 1/50)
-     :claim "SAMPLE-CIRCUIT leaves a pure state pure, unlike the mean, with the state and the success probability that one of OPERATION-OUTCOMES and the sum of them give, and the outcomes come as often as they say")
+     :claim "SAMPLE-QUANTUM-CIRCUIT leaves a pure state pure, unlike the mean, with the state and the success probability that one of OPERATION-OUTCOMES and the sum of them give, and the outcomes come as often as they say")
   (with-factors ((seed (integers 0 (1- (expt 2 62)))))
     (let* ((prng (make-prng seed))
            (count (draw (integers 1 2) prng))
            (gates (loop repeat 4 collect (first (draw-operation count prng))))
            (noise (first (draw-noise count prng)))
-           (outcomes (operation-outcomes (run-circuit (make-quantum-register count) gates) noise))
+           (outcomes (operation-outcomes (run-quantum-circuit (make-quantum-register count) gates) noise))
            (total (reduce #'+ outcomes :key #'car))
            (counts (make-array (length outcomes) :initial-element 0)))
       (observe :outcomes (length outcomes))
       (loop for k below 100
-            for quantum-register = (sample-circuit (make-quantum-register count :seed (+ seed k))
-                                                   (append gates (list noise)))
+            for quantum-register = (sample-quantum-circuit (make-quantum-register count :seed (+ seed k))
+                                                           (append gates (list noise)))
             for position = (position-if (lambda (outcome)
                                           (equal-states-p (cdr outcome)
                                                           (quantum-register-hyperlattice quantum-register)))
@@ -529,8 +529,8 @@ a list of an operation and a function that takes a density matrix to the one aft
 (deftest samples-of-one-state
     (:suite noise-checks :trials 100
      :claim "In 400 samples of drawn qubits in a drawn mean state, each list of bits comes as often as the density matrix says, by a binomial tail of 1e-6, those of probability 0 never do, no list is there twice, and the state stays")
-  (with-factors ((circuit (noisy-circuits :max-length 6)) (seed (integers 0 (1- (expt 2 62)))))
-    (destructuring-bind (count steps) circuit
+  (with-factors ((quantum-circuit (noisy-quantum-circuits :max-length 6)) (seed (integers 0 (1- (expt 2 62)))))
+    (destructuring-bind (count steps) quantum-circuit
       (let* ((quantum-register (drawn-quantum-register count steps :seed seed))
              (before (quantum-register-hyperlattice quantum-register))
              (state (state-of quantum-register))
@@ -550,8 +550,8 @@ a list of an operation and a function that takes a density matrix to the one aft
 (deftest samples-of-many-qubits
     (:suite noise-checks
      :claim "Samples of a GHZ state of 2000 qubits have equal bits, those of qubits that are all 1 or 0 say so in the order that was asked for, no qubits give an empty list and no samples none, one seed gives the samples that are written down here, and what is no number is refused")
-  (let ((quantum-register (run-circuit (make-quantum-register 2000 :seed 3)
-                                       (cons '(:h 0) (loop for q from 1 below 2000 collect (list :cnot 0 q))))))
+  (let ((quantum-register (run-quantum-circuit (make-quantum-register 2000 :seed 3)
+                                               (cons '(:h 0) (loop for q from 1 below 2000 collect (list :cnot 0 q))))))
     (dolist (qubits (list (loop for q below 2000 collect q) '(1999 0 7)))
       (let ((found (sample-qubits quantum-register qubits 1000)))
         (expect-equal 2 (length found))
@@ -559,7 +559,7 @@ a list of an operation and a function that takes a density matrix to the one aft
               do (expect-equal (length qubits) (length bits))
                  (expect-equal 1 (length (remove-duplicates bits)))
                  (expect (agrees-p count 1000 1/2))))))
-  (let ((quantum-register (run-circuit (make-quantum-register 3 :seed 1) '((:x 1)))))
+  (let ((quantum-register (run-quantum-circuit (make-quantum-register 3 :seed 1) '((:x 1)))))
     (expect-equal '((#*100 . 7)) (sample-qubits quantum-register '(1 0 2) 7))
     (expect-equal '((#*001 . 1)) (sample-qubits quantum-register '(2 0 1) 1))
     (expect-equal '((#* . 5)) (sample-qubits quantum-register '() 5))
@@ -589,26 +589,26 @@ a list of an operation and a function that takes a density matrix to the one aft
 
 (deftest one-seed-one-run
     (:suite noise-checks
-     :claim "A seed gives the same bits on every Lisp, which are written down here; a register without one says which it has; and another seed gives other bits")
+     :claim "A seed gives the same bits on every Lisp, which are written down here; a quantum register without one says which it has; and another seed gives other bits")
   (flet ((bits (seed &optional (count 32))
            (let ((qubits (loop for qubit below count collect qubit)))
-             (measure-qubits (run-circuit (make-quantum-register count :seed seed)
-                                          (loop for qubit in qubits collect (list :h qubit)))
+             (measure-qubits (run-quantum-circuit (make-quantum-register count :seed seed)
+                                                  (loop for qubit in qubits collect (list :h qubit)))
                              qubits))))
     (expect-equal "10011000111101001111011000010101" (format nil "~{~D~}" (coerce (bits 42) 'list)))
     (expect-equal "11000001001110010110011100100000" (format nil "~{~D~}" (coerce (bits (expt 3 200)) 'list)))
     (expect (not (equal (bits 0) (bits (expt 2 8191)))) "the highest bit of a seed counts")
-    (let* ((quantum-register (run-circuit (make-quantum-register 40) (loop for qubit below 40 collect (list :h qubit))))
+    (let* ((quantum-register (run-quantum-circuit (make-quantum-register 40) (loop for qubit below 40 collect (list :h qubit))))
            (found (measure-qubits quantum-register (loop for qubit below 40 collect qubit))))
       (expect-equal found (bits (quantum-register-seed quantum-register) 40))
       (expect (not (= (quantum-register-seed quantum-register) (quantum-register-seed (make-quantum-register 40))))))
     (expect-equal 42 (quantum-register-seed (make-quantum-register 1 :seed 42)))
-    (let ((circuit '((:h 0) (:bit-flip 0 1/3) (:damp 0 9/25) (:h 1) (:depolarize 0 1 1/2) (:h 0) (:reset 1 1/2))))
+    (let ((quantum-circuit '((:h 0) (:bit-flip 0 1/3) (:damp 0 9/25) (:h 1) (:depolarize 0 1 1/2) (:h 0) (:reset 1 1/2))))
       (expect-equal "01 00 01 00 00 10 10 10 00 00 01 00"
                     (format nil "~{~A~^ ~}"
                             (loop with quantum-register = (make-quantum-register 2 :seed 7)
                                   repeat 12
-                                  do (sample-circuit quantum-register circuit)
+                                  do (sample-quantum-circuit quantum-register quantum-circuit)
                                   collect (format nil "~{~D~}" (coerce (measure-qubits quantum-register '(0 1)) 'list))))))))
 
 (deftest draws-are-exact

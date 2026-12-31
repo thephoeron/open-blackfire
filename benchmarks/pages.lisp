@@ -29,7 +29,7 @@
      "the nodes of the diagrams, and the bits of the numbers"
      "[SliQSim's paper](https://arxiv.org/abs/2007.09304)")
     ("FeynmanDD" "a sum over paths as one decision diagram, made anew for each question"
-     "the nodes of the diagram, which depend on the circuit and on the question"
+     "the nodes of the diagram, which depend on the quantum circuit and on the question"
      "[FeynmanDD's paper](https://arxiv.org/abs/2509.08276)")
     ("DDSIM" "a decision diagram with rounded complex numbers on its edges"
      "the nodes of the diagram" "[its paper on noise](https://arxiv.org/abs/2012.05620)"))
@@ -44,16 +44,16 @@
      "**A ring** is one of our times that is estimated from fewer runs, or a published time of a simulator that rounds its numbers, or of one where that was not checked."
      "**A triangle** is a limit that was passed: the time is more than that.")))
 
-(defun circuit-parts (circuit task published runs)
-  "The parts on TASK on CIRCUIT: how our time went down, and how it grows."
-  (let ((charts (remove nil (list (progress-chart circuit task published runs)
-                                  (growth-chart circuit task published runs))))
-        (stand-in (find-if (lambda (series) (not (eq circuit (getf series :circuit))))
-                           (published-for circuit task published))))
+(defun quantum-circuit-parts (quantum-circuit task published runs)
+  "The parts on TASK on QUANTUM-CIRCUIT: how our time went down, and how it grows."
+  (let ((charts (remove nil (list (progress-chart quantum-circuit task published runs)
+                                  (growth-chart quantum-circuit task published runs))))
+        (stand-in (find-if (lambda (series) (not (eq quantum-circuit (getf series :quantum-circuit))))
+                           (published-for quantum-circuit task published))))
     (when charts
-      (append (list (list :heading 3 (chart-heading circuit task)))
+      (append (list (list :heading 3 (chart-heading quantum-circuit task)))
               (when stand-in
-                (list (list :text "The papers don't say in which order the gates of their circuit come. Ours has every CNOT from the first qubit.")))
+                (list (list :text "The papers don't say in which order the gates of their quantum circuit come. Ours has every CNOT from the first qubit.")))
               (mapcar (lambda (chart) (list :chart chart)) charts)))))
 
 (defun change-parts (pair)
@@ -67,13 +67,14 @@
             (list :text
                   (format nil "Both versions were timed in turn, and the newer one twice. The newer one's own times differed by up to a factor of ~A, the gray band. A triangle at the left edge is more than 1,000 times as fast. ~:[Nothing got slower by more than that both times that it was timed.~;~:*Slower than that, both times that it was timed: ~{~A~^; ~}.~]"
                           (two-digits band)
-                          (loop for (circuit task qubits ratio) in slowdowns
-                                collect (format nil "~A, ~A" (chart-heading circuit task qubits)
+                          (loop for (quantum-circuit task qubits ratio) in slowdowns
+                                collect (format nil "~A, ~A" (chart-heading quantum-circuit task qubits)
                                                 (factor-words ratio)))))
             (list :chart chart)))))
 
 (defun latest-courses (runs)
-  "The records on the course of a circuit in the last of RUNS that has any, one for each circuit."
+  "The records on the course of a quantum circuit in the last of RUNS that has any, one for each
+quantum circuit."
   (let ((run (find-if (lambda (run) (find-if (lambda (record) (getf record :course)) (rest run)))
                       runs :from-end t)))
     (remove-duplicates (remove-if-not (lambda (record) (getf record :course)) (rest run))
@@ -97,23 +98,23 @@ PAIRS and the PROFILES."
      (legend-parts)
      (when strengths
        (list '(:heading 2 "Strengths and weaknesses")
-             '(:text "How many times the best time each simulator takes for the same work. The best one of each row stands at the left. A simulator that failed is in the table under the chart alone. Only circuits with published times are here, and most of those leave little entanglement, which suits a tensor train. For its weakness see the drawn circuits below: they leave large cuts, and their time grows with the cut. There are no published times beside them yet.")
+             '(:text "How many times the best time each simulator takes for the same work. The best one of each row stands at the left. A simulator that failed is in the table under the chart alone. Only quantum circuits with published times are here, and most of those leave little entanglement, which suits a tensor train. For its weakness see the drawn quantum circuits below: they leave large cuts, and their time grows with the cut. There are no published times beside them yet.")
              (list :chart strengths)
-             '(:text "What a simulator keeps decides which circuits are easy for it:")
+             '(:text "What a simulator keeps decides which quantum circuits are easy for it:")
              (list :table '("Simulator" "It keeps" "What makes that large" "Source")
                    *kinds-of-state*)))
      '((:heading 2 "Progress and growth")
-       (:text "For each circuit, our time in every version, and then the time against the number of qubits. The dashed lines are published times."))
-     (loop for (circuit task) in (and newest (run-tasks newest))
-           append (circuit-parts circuit task published charted))
+       (:text "For each quantum circuit, our time in every version, and then the time against the number of qubits. The dashed lines are published times."))
+     (loop for (quantum-circuit task) in (and newest (run-tasks newest))
+           append (quantum-circuit-parts quantum-circuit task published charted))
      (let ((changes (loop for pair in (reverse pairs) append (change-parts pair))))
        (when changes
          (cons '(:heading 2 "What changed from version to version") changes)))
-     (chart-parts "Where in a circuit the time goes"
-                  "The largest circuit of each kind that was finished, in ten parts. A state that grows and numbers that get longer both show in its size. The size doesn't depend on the machine. A tenth that is too short for the clock is drawn at the shortest time that was seen."
+     (chart-parts "Where in a quantum circuit the time goes"
+                  "The largest quantum circuit of each kind that was finished, in ten parts. A state that grows and numbers that get longer both show in its size. The size doesn't depend on the machine. A tenth that is too short for the clock is drawn at the shortest time that was seen."
                   (mapcar #'course-chart (latest-courses charted)))
      (chart-parts "Where in the library the time goes"
-                  "The share of the time that was spent in each function itself, by SBCL's profiler, for the same circuits."
+                  "The share of the time that was spent in each function itself, by SBCL's profiler, for the same quantum circuits."
                   (mapcar #'profile-chart (rest (first (last profiles)))))
      (list '(:heading 2 "The runs")
            (cons :items (loop for run in charted
@@ -228,7 +229,7 @@ A character that begins none of them stands for itself."
                       (html-table (chart-headings chart) (chart-rows chart))
                       (list "</details>"))))))
 
-(defun fold-circuits (parts)
+(defun fold-quantum-circuits (parts)
   "The lines of PARTS in HTML, with what follows each heading of the third level folded under it.
 The first one of each heading above it is open."
   (let ((open nil) (first t))
@@ -238,7 +239,7 @@ The first one of each heading above it is open."
            when (and heading open)
              collect "</details>" and do (setf open nil)
            if (and heading (= 3 (second part)))
-             collect (format nil "<details class=\"circuit\"~:[~; open~]><summary>~A</summary>"
+             collect (format nil "<details class=\"quantum-circuit\"~:[~; open~]><summary>~A</summary>"
                              (shiftf first nil) (html-text (third part)))
              and do (setf open t)
            else append (html-part part)
@@ -249,7 +250,7 @@ The first one of each heading above it is open."
   '(".benchmarks svg { max-width: 100%; height: auto; }"
     ".benchmarks .wide { overflow-x: auto; }"
     ".benchmarks summary { cursor: pointer; margin: 0 0 10px; }"
-    ".benchmarks .circuit > summary { font-weight: 700; }"
+    ".benchmarks .quantum-circuit > summary { font-weight: 700; }"
     ".benchmarks .models label { display: inline-block; margin: 0 10px 2px 0; white-space: nowrap; }"
     ".mark { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }"
     ".mark .detail { display: none; }"
@@ -284,7 +285,7 @@ Jekyll, so there are none."
            collect (format nil "<label><input type=\"checkbox\" id=\"show-~A\" checked> ~A</label>"
                            (model-class model) (escaped model)))
      (list "</p>")
-     (fold-circuits parts)
+     (fold-quantum-circuits parts)
      (list "<p>Back to <a href=\"index.html\">Documentation</a></p>"
            "</div>"))))
 

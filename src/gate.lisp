@@ -4,7 +4,7 @@
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
 ;;;; Quantum gates as objects. A gate holds a linear map on qubits 0, 1 ... of its
-;;;; own, made and checked once, and an operation puts that map on qubits of a register.
+;;;; own, made and checked once, and an operation puts that map on qubits of a quantum register.
 ;;;;
 ;;;; An event does not show a factor, so a gate is exact as soon as some multiple of
 ;;;; its matrix has entries p + q r, for the root r of 2 and complex rationals p and q. Then its

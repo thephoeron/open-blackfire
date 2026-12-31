@@ -13,7 +13,7 @@
 ;;; the exact unitary matrix, with its phase.
 
 (defsuite quantum-register-checks :parent all
-  :documentation "The register and its gates, against whole matrices.")
+  :documentation "The quantum register and its gates, against whole matrices.")
 
 ;;; ------------------------------------------------------------------
 ;;; Whole matrices, with qubit 0 the leftmost bit
@@ -241,7 +241,7 @@ rational."
                     (if controlled (draw-controlled count prng) (draw-operation count prng)))
                   "drawn operations"))
 
-(defun circuits (&key (max-qubits 4) (max-length 10))
+(defun quantum-circuits (&key (max-qubits 4) (max-length 10))
   "A generator of lists of a number of qubits and a list of drawn operations on them."
   (make-generator (lambda (prng)
                     (let ((count (draw (integers 1 max-qubits) prng)))
@@ -251,7 +251,7 @@ rational."
                                                    (zerop (draw (integers 0 3) prng)))
                                               (draw-controlled count prng)
                                               (draw-operation count prng))))))
-                  "drawn circuits"))
+                  "drawn quantum circuits"))
 
 (defun positive-multiple-p (a b)
   "True if the matrix A is a positive rational times the matrix B."
@@ -291,15 +291,15 @@ rational."
                     "OPERATION-PARAMETER-COUNT" "PERMUTATION-GATE" "QUANTUM-OPERATION"
                     "QUANTUM-OPERATION-MAPS" "QUANTUM-OPERATION-QUBITS" "QUANTUM-REGISTER"
                     "QUANTUM-REGISTER-ERROR-BOUND" "QUANTUM-REGISTER-HYPERLATTICE" "QUANTUM-REGISTER-ORDER" "QUANTUM-REGISTER-QUBITS" "QUANTUM-REGISTER-SAMPLING-BOUND" "QUANTUM-REGISTER-SEED"
-                    "QUANTUM-REGISTER-SUCCESS-PROBABILITY" "RUN-CIRCUIT" "SAMPLE-CIRCUIT"
+                    "QUANTUM-REGISTER-SUCCESS-PROBABILITY" "RUN-QUANTUM-CIRCUIT" "SAMPLE-QUANTUM-CIRCUIT"
                     "SAMPLE-QUBITS" "SAMPLE-RUNS" "SUGGEST-ORDER")
                   (sort (mapcar #'symbol-name names) #'string<))
     (dolist (name '(apply-operation controlled-gate find-gate gate-adjoint gate-conjugate gate-angle-count
                     gate-names make-gate make-quantum-register operation-maps
-                    quantum-register-hyperlattice quantum-register-qubits run-circuit find-operation
+                    quantum-register-hyperlattice quantum-register-qubits run-quantum-circuit find-operation
                     make-quantum-operation measure-qubits noise-names operation-outcomes
                     operation-parameter-count quantum-register-seed quantum-register-success-probability
-                    sample-circuit sample-qubits sample-runs quantum-register-order suggest-order
+                    sample-quantum-circuit sample-qubits sample-runs quantum-register-order suggest-order
                     nearest-turn quantum-register-error-bound quantum-register-sampling-bound))
       (expect (documentation name 'function) (format nil "~S has a docstring" name)))
     (expect (documentation '*angle-tolerance* 'variable) "*ANGLE-TOLERANCE* has a docstring")
@@ -313,7 +313,7 @@ rational."
 
 (deftest quantum-register-starts-at-zero
     (:suite quantum-register-checks
-     :claim "A new register of n qubits is in the state |0...0>, for n from 1 to 4, and has n qubits")
+     :claim "A new quantum register of n qubits is in the state |0...0>, for n from 1 to 4, and has n qubits")
   (loop for count from 1 to 4
         do (let ((quantum-register (make-quantum-register count)))
              (expect-equal count (quantum-register-qubits quantum-register))
@@ -369,10 +369,10 @@ rational."
       (expect (equalp toffoli (matrix '(:controlled (1) (:cnot 0 2))))))
     (expect (equalp (matrix '(:fredkin 0 1 2)) (matrix '(:controlled (0) (:swap 2 1)))))))
 
-(deftest bell-state-by-circuit
+(deftest bell-state-by-quantum-circuit
     (:suite quantum-register-checks
      :claim "H and CNOT give |00> + |11>: probability 1/2 for 00 and 11, each qubit alone in the state 1/2, D(00, Phi+) = 1/2, and the state in the hyperjoin of 00 and 11")
-  (let* ((quantum-register (run-circuit (make-quantum-register 2) '((:h 0) (:cnot 0 1))))
+  (let* ((quantum-register (run-quantum-circuit (make-quantum-register 2) '((:h 0) (:cnot 0 1))))
          (space (quantum-register-hyperlattice quantum-register))
          (e00 (basis-event quantum-register '(0 0)))
          (e11 (basis-event quantum-register '(1 1)))
@@ -392,7 +392,7 @@ rational."
   (let ((prepared '((:ry 0 (:half-tangent 1/3)) (:rx 1 (:half-tangent 2/5)) (:cnot 0 1)
                     (:phase 1 (:half-tangent 1/4)))))
     (flet ((state (&rest operations)
-             (state-of (run-circuit (make-quantum-register 2) (append prepared operations)))))
+             (state-of (run-quantum-circuit (make-quantum-register 2) (append prepared operations)))))
       (expect (equalp (state '(:x 1)) (state '(:sqrt-x 1) '(:sqrt-x 1))))
       (expect (not (equalp (state '(:x 1)) (state '(:sqrt-x 1)))))
       (expect (equalp (state '(:swap 0 1)) (state '(:sqrt-swap 0 1) '(:sqrt-swap 0 1))))
@@ -401,26 +401,26 @@ rational."
 
 (deftest sixty-four-qubits
     (:suite quantum-register-checks
-     :claim "On 64 qubits the GHZ circuit gives 0...0 and 1...1 the probability 1/2 and no cut above 2, Bernstein-Vazirani finds its hidden bits with certainty, and X with 63 controls has a map of two terms that flips its target")
-  (let* ((ghz (run-circuit (make-quantum-register 64)
-                           (cons '(:h 0) (loop for q below 63 collect (list :cnot q (1+ q))))))
+     :claim "On 64 qubits the GHZ quantum circuit gives 0...0 and 1...1 the probability 1/2 and no cut above 2, Bernstein-Vazirani finds its hidden bits with certainty, and X with 63 controls has a map of two terms that flips its target")
+  (let* ((ghz (run-quantum-circuit (make-quantum-register 64)
+                                   (cons '(:h 0) (loop for q below 63 collect (list :cnot q (1+ q))))))
          (space (quantum-register-hyperlattice ghz)))
     (expect-equal 1/2 (probability space (basis-event ghz (make-list 64 :initial-element 0))))
     (expect-equal 1/2 (probability space (basis-event ghz (make-list 64 :initial-element 1))))
     (expect-equal 2 (reduce #'max (schmidt-ranks space))))
   (let* ((hidden (loop for q below 63 collect (if (zerop (mod (* q q) 3)) 1 0)))
          (all (loop for q below 63 collect (list :h q)))
-         (quantum-register (run-circuit (make-quantum-register 64)
-                                        (append all '((:x 63) (:h 63))
-                                                (loop for bit in hidden
-                                                      for q from 0
-                                                      when (= bit 1) collect (list :cnot q 63))
-                                                all '((:h 63))))))
+         (quantum-register (run-quantum-circuit (make-quantum-register 64)
+                                                (append all '((:x 63) (:h 63))
+                                                        (loop for bit in hidden
+                                                              for q from 0
+                                                              when (= bit 1) collect (list :cnot q 63))
+                                                        all '((:h 63))))))
     (expect-equal 1 (probability (quantum-register-hyperlattice quantum-register)
                                  (basis-event quantum-register (append hidden '(1))))))
   (let* ((controls (loop for q below 63 collect q))
          (operation (list :controlled controls '(:x 63)))
-         (quantum-register (run-circuit (make-quantum-register 64) (loop for q in controls collect (list :x q)))))
+         (quantum-register (run-quantum-circuit (make-quantum-register 64) (loop for q in controls collect (list :x q)))))
     (expect-equal 2 (length (linear-map-terms (cdr (first (operation-maps operation 64))))))
     (apply-operation quantum-register operation)
     (expect-equal 1 (probability (quantum-register-hyperlattice quantum-register)
@@ -428,12 +428,12 @@ rational."
 
 (deftest quantum-register-stays-and-hyperlattice-is-new
     (:suite quantum-register-checks
-     :claim "An operation returns the same register, gives it a new hyperlattice, and leaves the state of the old one as it was; an empty circuit changes nothing")
+     :claim "An operation returns the same quantum register, gives it a new hyperlattice, and leaves the state of the old one as it was; an empty quantum circuit changes nothing")
   (let* ((quantum-register (make-quantum-register 2))
          (before (quantum-register-hyperlattice quantum-register)))
-    (expect (eq quantum-register (run-circuit quantum-register '())) "the empty circuit returns the register")
+    (expect (eq quantum-register (run-quantum-circuit quantum-register '())) "the empty quantum circuit returns the quantum register")
     (expect (eq before (quantum-register-hyperlattice quantum-register)) "and leaves its hyperlattice")
-    (expect (eq quantum-register (apply-operation quantum-register '(:x 0))) "an operation returns the register")
+    (expect (eq quantum-register (apply-operation quantum-register '(:x 0))) "an operation returns the quantum register")
     (expect-equal 1 (probability (quantum-register-hyperlattice quantum-register) (basis-event quantum-register '(1 0))))
     (expect-equal 1 (probability before (basis-event quantum-register '(0 0))))))
 
@@ -501,14 +501,14 @@ rational."
     (expect-signals operation-error (make-quantum-register count))
     (expect-signals operation-error (operation-maps '(:x 0) count))))
 
-(deftest refused-circuits-change-nothing
+(deftest refused-quantum-circuits-change-nothing
     (:suite quantum-register-checks
-     :claim "A circuit with a malformed or inexact operation anywhere, or that is no list, leaves the register as it was")
-  (let* ((quantum-register (run-circuit (make-quantum-register 2) '((:h 0))))
+     :claim "A quantum circuit with a malformed or inexact operation anywhere, or that is no list, leaves the quantum register as it was")
+  (let* ((quantum-register (run-quantum-circuit (make-quantum-register 2) '((:h 0))))
          (before (quantum-register-hyperlattice quantum-register)))
-    (dolist (circuit '(((:x 0) (:rx 0 1)) ((:x 0) (:x 1) (:x 2)) ((:x 0) . (:x 1)) :x))
-      (expect-signals operation-error (run-circuit quantum-register circuit))
-      (expect (eq before (quantum-register-hyperlattice quantum-register)) (format nil "~S" circuit)))
+    (dolist (quantum-circuit '(((:x 0) (:rx 0 1)) ((:x 0) (:x 1) (:x 2)) ((:x 0) . (:x 1)) :x))
+      (expect-signals operation-error (run-quantum-circuit quantum-register quantum-circuit))
+      (expect (eq before (quantum-register-hyperlattice quantum-register)) (format nil "~S" quantum-circuit)))
     (expect-signals operation-error (apply-operation quantum-register '(:x 2)))
     (expect (eq before (quantum-register-hyperlattice quantum-register)))))
 
@@ -586,11 +586,11 @@ rational."
           (expect-equal 1 (car (first (operation-maps operation 2))))
           (expect-signals inexact-operation (operation-maps operation 2))))))
 
-(deftest circuits-agree-with-whole-matrices
+(deftest quantum-circuits-agree-with-whole-matrices
     (:suite quantum-register-checks :trials 200 :evidence (:max-failure-rate 1/50)
-     :claim "A drawn circuit of up to 10 operations on 1 to 4 qubits gives the density matrix that whole matrices give, all at once and one by one")
-  (with-factors ((circuit (circuits)))
-    (destructuring-bind (count drawn) circuit
+     :claim "A drawn quantum circuit of up to 10 operations on 1 to 4 qubits gives the density matrix that whole matrices give, all at once and one by one")
+  (with-factors ((quantum-circuit (quantum-circuits)))
+    (destructuring-bind (count drawn) quantum-circuit
       (let ((expected (state-of (make-quantum-register count)))
             (stepwise (make-quantum-register count)))
         (loop for (operation qubits matrix) in drawn
@@ -599,7 +599,7 @@ rational."
         (observe :length (length drawn))
         (expect (equalp expected (state-of stepwise)) "one by one")
         (expect (equalp expected
-                        (state-of (run-circuit (make-quantum-register count) (mapcar #'first drawn))))
+                        (state-of (run-quantum-circuit (make-quantum-register count) (mapcar #'first drawn))))
                 "all at once")))))
 
 (defun opposite (angle)
@@ -640,25 +640,25 @@ rational."
       (:nand (list (list :x (third arguments)) (cons :toffoli arguments)))
       (t (list operation)))))
 
-(deftest circuits-can-be-undone
+(deftest quantum-circuits-can-be-undone
     (:suite quantum-register-checks :trials 200 :evidence (:max-failure-rate 1/50)
-     :claim "After a drawn circuit, the inverse of each of its operations in reverse order brings the register back to |0...0>")
-  (with-factors ((circuit (circuits)))
-    (destructuring-bind (count drawn) circuit
-      (let* ((circuit (mapcar #'first drawn))
-             (quantum-register (run-circuit (make-quantum-register count) circuit)))
-        (observe :length (length circuit))
-        (run-circuit quantum-register (mapcan #'inverse (reverse circuit)))
+     :claim "After a drawn quantum circuit, the inverse of each of its operations in reverse order brings the quantum register back to |0...0>")
+  (with-factors ((quantum-circuit (quantum-circuits)))
+    (destructuring-bind (count drawn) quantum-circuit
+      (let* ((quantum-circuit (mapcar #'first drawn))
+             (quantum-register (run-quantum-circuit (make-quantum-register count) quantum-circuit)))
+        (observe :length (length quantum-circuit))
+        (run-quantum-circuit quantum-register (mapcan #'inverse (reverse quantum-circuit)))
         (expect (equal-states-p (quantum-register-hyperlattice quantum-register)
                                 (quantum-register-hyperlattice (make-quantum-register count))))))))
 
 (deftest gates-keep-purity-and-probability
     (:suite quantum-register-checks :trials 150 :evidence (:max-failure-rate 1/50)
-     :claim "After a drawn circuit the state is still pure, and an event moved by the maps of one more operation has the probability in the new state that it had in the old one")
-  (with-factors ((circuit (circuits :max-qubits 3 :max-length 5))
+     :claim "After a drawn quantum circuit the state is still pure, and an event moved by the maps of one more operation has the probability in the new state that it had in the old one")
+  (with-factors ((quantum-circuit (quantum-circuits :max-qubits 3 :max-length 5))
                  (bits (list-of (integers 0 1) :min-length 3 :max-length 3)))
-    (destructuring-bind (count drawn) circuit
-      (let* ((quantum-register (run-circuit (make-quantum-register count) (mapcar #'first drawn)))
+    (destructuring-bind (count drawn) quantum-circuit
+      (let* ((quantum-register (run-quantum-circuit (make-quantum-register count) (mapcar #'first drawn)))
              (event (basis-event quantum-register (subseq bits 0 count)))
              (before (probability (quantum-register-hyperlattice quantum-register) event))
              (operation (first (draw-operation count (make-prng (reduce #'+ bits)))))

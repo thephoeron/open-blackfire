@@ -3,21 +3,22 @@
 ;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
-;;;; What is timed, and the run over all of it. To time another circuit, add a
-;;;; QUANTUM-REGISTER-WORKLOAD to the function QUANTUM-REGISTER-WORKLOADS. To time another kind of work, add a
-;;;; subclass of WORKLOAD with methods on TRIALS and FINDINGS.
+;;;; What is timed, and the run over all of it. To time another quantum circuit, add a
+;;;; QUANTUM-REGISTER-WORKLOAD to the function QUANTUM-REGISTER-WORKLOADS. To time another kind of
+;;;; work, add a subclass of WORKLOAD with methods on TRIALS and FINDINGS.
 
 (in-package #:blackfire/benchmarks)
 
 (defparameter *benchmark-number* 2
-  "The number of this benchmark. It goes up whenever a circuit or a way of timing changes, or a task
-asks for something else, and *LAST-CHANGES* then says which circuits that touched. It stays when a
-circuit is added, or when a version has a faster way to answer the same question.")
+  "The number of this benchmark. It goes up whenever a quantum circuit or a way of timing changes,
+or a task asks for something else, and *LAST-CHANGES* then says which quantum circuits that touched.
+It stays when a quantum circuit is added, or when a version has a faster way to answer the same
+question.")
 
 (defparameter *last-changes* '()
-  "An association list from the name of a workload to the benchmark number with which its circuits or
-its timing last changed. Results are comparable from version to version only since then. Those of a
-workload that is not listed are comparable since number 2.")
+  "An association list from the name of a workload to the benchmark number with which its quantum
+circuits or its timing last changed. Results are comparable from version to version only since then.
+Those of a workload that is not listed are comparable since number 2.")
 
 (defun last-change (name)
   "The benchmark number since which the results of the workload NAME are comparable."
@@ -31,11 +32,12 @@ workload that is not listed are comparable since number 2.")
 
 (defclass workload ()
   ((name :initarg :name :reader workload-name
-         :documentation "A keyword, the name of the circuit in published.sexp if it is there.")
+         :documentation "A keyword, the name of the quantum circuit in published.sexp if it is
+there.")
    (task :initarg :task :initform :state :reader workload-task
-         :documentation "What is timed after the circuit, a keyword: :STATE for nothing more,
-:AMPLITUDE for the probability of finding every qubit in |0>, :SAMPLE, :DISTRIBUTION,
-:THOUSAND-SAMPLES or :NOISY-RUNS. :MILLION-SAMPLES is timed without the circuit.")
+         :documentation "What is timed after the quantum circuit, a keyword: :STATE for nothing
+more, :AMPLITUDE for the probability of finding every qubit in |0>, :SAMPLE, :DISTRIBUTION,
+:THOUSAND-SAMPLES or :NOISY-RUNS. :MILLION-SAMPLES is timed without the quantum circuit.")
    (sizes :initarg :sizes :reader workload-sizes
           :documentation "The numbers of qubits or photons to try, in increasing order.")
    (limit :initarg :limit :initform 20 :reader workload-limit
@@ -43,29 +45,32 @@ workload that is not listed are comparable since number 2.")
   (:documentation "Work of one kind, on more and more qubits."))
 
 (defclass quantum-register-workload (workload)
-  ((circuits :initarg :circuits :reader workload-circuits
-             :documentation "A function from a number of qubits to a list of circuits.")
+  ((quantum-circuits :initarg :quantum-circuits :reader workload-quantum-circuits
+                     :documentation "A function from a number of qubits to a list of quantum
+circuits.")
    (encoding :initarg :encoding :initform 'tensor-train :reader workload-encoding
-             :documentation "The encoding of the register, TENSOR-TRAIN or FLAT-BASIS."))
-  (:documentation "Circuits on the register, gate by gate."))
+             :documentation "The encoding of the quantum register, TENSOR-TRAIN or FLAT-BASIS."))
+  (:documentation "Quantum circuits on the quantum register, gate by gate."))
 
 (defclass runs-workload (quantum-register-workload)
   ((runs :initarg :runs :initform 1 :reader workload-runs
          :documentation "The number of runs that are timed together. The page scales the time
 to the number of runs that a published result has."))
   (:default-initargs :task :sample)
-  (:documentation "Runs of a circuit on the register, each from a new register to the bits of
-all its qubits. The runs have the seeds 1, 2 and so on, so every Lisp draws the same bits."))
+  (:documentation "Runs of a quantum circuit on the quantum register, each from a new quantum
+register to the bits of all its qubits. The runs have the seeds 1, 2 and so on, so every Lisp draws
+the same bits."))
 
 (defclass runs-together-workload (runs-workload)
   ()
-  (:documentation "Runs of a circuit on the register, all in one call, from one register with the
-seed 1. The number of them is that of a published result, and nothing is scaled."))
+  (:documentation "Runs of a quantum circuit on the quantum register, all in one call, from one
+quantum register with the seed 1. The number of them is that of a published result, and nothing is
+scaled."))
 
 (defclass samples-workload (runs-workload)
   ()
   (:documentation "As many samples as there are runs, in one call, of every qubit of a state that a
-circuit has left before the clock starts. The register has the seed 1."))
+quantum circuit has left before the clock starts. The quantum register has the seed 1."))
 
 (defclass sample-workload (workload)
   ()
@@ -103,7 +108,7 @@ seconds of one call at the sizes so far, the last one first.")
     (declare (ignore workload times))
     nil))
 
-;;; Circuits on the register
+;;; Quantum circuits on the quantum register
 
 (defun product-probability (space size vector)
   "The exact probability in the state of SPACE that each of SIZE qubits is found along VECTOR."
@@ -111,47 +116,47 @@ seconds of one call at the sizes so far, the last one first.")
                (projection-onto space
                                 (product-vector space (make-list size :initial-element vector)))))
 
-(defun call-in-parts (function circuit length &optional (patience 1))
-  "Call FUNCTION on one part of the list CIRCUIT after another, LENGTH operations each, and look at
-the limits after each part. After a part that took more than PATIENCE seconds, the parts are
+(defun call-in-parts (function quantum-circuit length &optional (patience 1))
+  "Call FUNCTION on one part of the list QUANTUM-CIRCUIT after another, LENGTH operations each, and
+look at the limits after each part. After a part that took more than PATIENCE seconds, the parts are
 single operations, so that the limits are seen in time."
-  (loop while circuit
+  (loop while quantum-circuit
         do (let* ((start (get-internal-real-time))
-                  (rest (nthcdr length circuit)))
-             (funcall function (ldiff circuit rest))
+                  (rest (nthcdr length quantum-circuit)))
+             (funcall function (ldiff quantum-circuit rest))
              (check-limits)
              (when (> (seconds-since start) patience)
                (setf length 1))
-             (setf circuit rest))))
+             (setf quantum-circuit rest))))
 
-(defun run-within-limits (count circuit &optional (encoding 'tensor-train))
-  "The register that CIRCUIT leaves, from a new one of COUNT qubits in ENCODING. It does what
-RUN-CIRCUIT does, except that it gives it the circuit in parts of COUNT gates and looks at the
-limits between them."
+(defun run-within-limits (count quantum-circuit &optional (encoding 'tensor-train))
+  "The quantum register that QUANTUM-CIRCUIT leaves, from a new one of COUNT qubits in ENCODING. It
+does what RUN-QUANTUM-CIRCUIT does, except that it gives it the quantum circuit in parts of COUNT
+gates and looks at the limits between them."
   (let ((quantum-register (make-quantum-register count :encoding encoding)))
-    (call-in-parts (lambda (part) (run-circuit quantum-register part)) circuit count)
+    (call-in-parts (lambda (part) (run-quantum-circuit quantum-register part)) quantum-circuit count)
     quantum-register))
 
-(defun run-and-read (count circuit &optional (encoding 'tensor-train))
+(defun run-and-read (count quantum-circuit &optional (encoding 'tensor-train))
   "What RUN-WITHIN-LIMITS returns, after the probability of finding every qubit in |0> has
 been computed too."
-  (let ((quantum-register (run-within-limits count circuit encoding)))
+  (let ((quantum-register (run-within-limits count quantum-circuit encoding)))
     (product-probability (quantum-register-hyperlattice quantum-register) count '(1 0))
     quantum-register))
 
 (defmethod trials ((workload quantum-register-workload) size)
-  "One for each circuit."
+  "One for each quantum circuit."
   (let ((function (ecase (workload-task workload)
                     (:state #'run-within-limits)
                     (:amplitude #'run-and-read))))
-    (mapcar (lambda (circuit) (lambda () (funcall function size circuit (workload-encoding workload))))
-            (funcall (workload-circuits workload) size))))
+    (mapcar (lambda (quantum-circuit) (lambda () (funcall function size quantum-circuit (workload-encoding workload))))
+            (funcall (workload-quantum-circuits workload) size))))
 
 (defun fingerprint (space size)
   "The exact probability in the state of SPACE that each of SIZE qubits is found along
 2|0> + |1>, as its numerator and denominator modulo 2^31 - 1. The arithmetic is exact, so
-the same circuit gives the same two numbers on every Lisp. A probability p + q r, for the root r of 2,
-gives four, those of p and then those of q."
+the same quantum circuit gives the same two numbers on every Lisp. A probability p + q r, for the
+root r of 2, gives four, those of p and then those of q."
   (let ((chance (product-probability space size '(2 1))))
     (loop for part in (if (rationalp chance)
                           (list chance)
@@ -181,39 +186,39 @@ there is it kept with the state, and says what the state costs."
           :octets (state-size space)
           :fingerprint (fingerprint space size))))
 
-(defun drawn-run (count circuit seed)
-  "The bits of COUNT qubits after a run of CIRCUIT, drawn from SEED. It does what SAMPLE-CIRCUIT
-and MEASURE-QUBITS do, except that it looks at the limits after each COUNT operations and at the
-end."
+(defun drawn-run (count quantum-circuit seed)
+  "The bits of COUNT qubits after a run of QUANTUM-CIRCUIT, drawn from SEED. It does what
+SAMPLE-QUANTUM-CIRCUIT and MEASURE-QUBITS do, except that it looks at the limits after each COUNT
+operations and at the end."
   (let ((quantum-register (make-quantum-register count :seed seed)))
-    (call-in-parts (lambda (part) (sample-circuit quantum-register part)) circuit count)
+    (call-in-parts (lambda (part) (sample-quantum-circuit quantum-register part)) quantum-circuit count)
     (prog1 (values (measure-qubits quantum-register (loop for qubit below count collect qubit)))
       (check-limits))))
 
 (defmethod trials ((workload runs-workload) size)
-  "One for each circuit: a list of the bits of each run."
-  (mapcar (lambda (circuit)
+  "One for each quantum circuit: a list of the bits of each run."
+  (mapcar (lambda (quantum-circuit)
             (lambda ()
               (loop for seed from 1 to (workload-runs workload)
-                    collect (drawn-run size circuit seed))))
-          (funcall (workload-circuits workload) size)))
+                    collect (drawn-run size quantum-circuit seed))))
+          (funcall (workload-quantum-circuits workload) size)))
 
 (defmethod trials ((workload runs-together-workload) size)
-  "One for each circuit: a list of conses of the bits that runs found and how many did. A call
-can't be given up halfway, so the limits are looked at when it is done."
-  (mapcar (lambda (circuit)
+  "One for each quantum circuit: a list of conses of the bits that runs found and how many did. A
+call can't be given up halfway, so the limits are looked at when it is done."
+  (mapcar (lambda (quantum-circuit)
             (lambda ()
-              (prog1 (sample-runs (make-quantum-register size :seed 1) circuit
+              (prog1 (sample-runs (make-quantum-register size :seed 1) quantum-circuit
                                   (loop for qubit below size collect qubit)
                                   (workload-runs workload))
                 (check-limits))))
-          (funcall (workload-circuits workload) size)))
+          (funcall (workload-quantum-circuits workload) size)))
 
 (defmethod trials ((workload samples-workload) size)
-  "One for each circuit: a list of conses of the bits that samples found and how many did. A call
-can't be given up halfway, so the limits are looked at when it is done."
-  (loop for circuit in (funcall (workload-circuits workload) size)
-        for quantum-register = (run-circuit (make-quantum-register size :seed 1) circuit)
+  "One for each quantum circuit: a list of conses of the bits that samples found and how many did. A
+call can't be given up halfway, so the limits are looked at when it is done."
+  (loop for quantum-circuit in (funcall (workload-quantum-circuits workload) size)
+        for quantum-register = (run-quantum-circuit (make-quantum-register size :seed 1) quantum-circuit)
         collect (let ((quantum-register quantum-register))
                   (lambda ()
                     (prog1 (sample-qubits quantum-register (loop for qubit below size collect qubit)
@@ -309,95 +314,96 @@ the same SEED on every Lisp."
 
 ;;; All the workloads
 
-(defun one-circuit (function)
-  "The function that gives FUNCTION's circuit for a number of qubits as the only one."
+(defun one-quantum-circuit (function)
+  "The function that gives FUNCTION's quantum circuit for a number of qubits as the only one."
   (lambda (count) (list (funcall function count))))
 
 (defun drawn (gate gates-per-qubit)
-  "The function that gives three drawn circuits for a number of qubits."
-  (lambda (count) (drawn-circuits gate count (* gates-per-qubit count))))
+  "The function that gives three drawn quantum circuits for a number of qubits."
+  (lambda (count) (drawn-quantum-circuits gate count (* gates-per-qubit count))))
 
 (defun evens (from to)
   "The even numbers from FROM to TO, for an even FROM."
   (loop for size from from to to by 2 collect size))
 
 (defun google-workloads ()
-  "Google's random circuits, or none when the environment doesn't say where their files are. Every
-size has published results."
+  "Google's random quantum circuits, or none when the environment doesn't say where their files are.
+Every size has published results."
   (cond ((google-folder)
-         (flet ((up-to (cycles) (lambda (count) (google-circuits count cycles))))
+         (flet ((up-to (cycles) (lambda (count) (google-quantum-circuits count cycles))))
            (list (make-instance 'quantum-register-workload
                                 :name :google-5 :sizes (mapcar #'first *google-lattices*)
-                                :limit 60 :circuits (up-to 5))
+                                :limit 60 :quantum-circuits (up-to 5))
                  (make-instance 'quantum-register-workload
                                 :name :google-10 :task :amplitude :sizes '(16 20 25) :limit 60
-                                :circuits (up-to 10))
+                                :quantum-circuits (up-to 10))
                  (make-instance 'runs-workload
                                 :name :google-10 :sizes '(16 20 25) :limit 60
-                                :circuits (up-to 10)))))
-        (t (format t "BLACKFIRE_GRCS names no folder, so Google's random circuits are left out.~%")
+                                :quantum-circuits (up-to 10)))))
+        (t (format t "BLACKFIRE_GRCS names no folder, so Google's random quantum circuits are left out.~%")
            '())))
 
 (defun quantum-register-workloads ()
-  "The kinds of circuit for the register: those of STANDING-WORKLOADS, and Google's."
+  "The kinds of quantum circuit for the quantum register: those of STANDING-WORKLOADS, and
+Google's."
   (append (standing-workloads) (google-workloads)))
 
 (defun standing-workloads ()
-  "The kinds of circuit for the register whose circuits are in this repository. All but the last
-five have published results at these sizes."
+  "The kinds of quantum circuit for the quantum register whose quantum circuits are in this
+repository. All but the last five have published results at these sizes."
   (list (make-instance 'quantum-register-workload
                        :name :ghz :task :amplitude :sizes '(100 500 1000 5000 10000) :limit 90
-                       :circuits (one-circuit #'ghz))
+                       :quantum-circuits (one-quantum-circuit #'ghz))
         (make-instance 'quantum-register-workload
                        :name :bernstein-vazirani :task :amplitude
                        :sizes '(100 500 1000 5000 10000)
-                       :limit 90 :circuits (one-circuit #'bernstein-vazirani))
+                       :limit 90 :quantum-circuits (one-quantum-circuit #'bernstein-vazirani))
         (make-instance 'quantum-register-workload
                        :name :ghz :sizes '(100 500 1000 5000 10000) :limit 90
-                       :circuits (one-circuit #'ghz))
+                       :quantum-circuits (one-quantum-circuit #'ghz))
         (make-instance 'quantum-register-workload
                        :name :bernstein-vazirani :sizes '(80 90 100 500 1000 5000 10000)
-                       :limit 90 :circuits (one-circuit #'bernstein-vazirani))
+                       :limit 90 :quantum-circuits (one-quantum-circuit #'bernstein-vazirani))
         (make-instance 'runs-workload
                        :name :ghz :sizes '(100 500 1000 5000 10000) :limit 120
-                       :circuits (one-circuit #'ghz))
+                       :quantum-circuits (one-quantum-circuit #'ghz))
         (make-instance 'runs-workload
                        :name :bernstein-vazirani :sizes '(100 500 1000 5000 10000) :limit 120
-                       :circuits (one-circuit #'bernstein-vazirani))
+                       :quantum-circuits (one-quantum-circuit #'bernstein-vazirani))
         (make-instance 'runs-together-workload
                        :name :ghz :task :thousand-samples :sizes '(100) :runs 1000 :limit 60
-                       :circuits (one-circuit #'ghz))
+                       :quantum-circuits (one-quantum-circuit #'ghz))
         (make-instance 'runs-together-workload
                        :name :ghz :task :noisy-runs :sizes '(21 22 23 27 28 29 63 64) :runs 30000
-                       :limit 60 :circuits (one-circuit (lambda (count) (with-noise (ghz count)))))
+                       :limit 60 :quantum-circuits (one-quantum-circuit (lambda (count) (with-noise (ghz count)))))
         (make-instance 'quantum-register-workload
                        :name :linear-network :task :amplitude :sizes '(20 30 40)
-                       :circuits #'linear-networks)
+                       :quantum-circuits #'linear-networks)
         (make-instance 'runs-workload
-                       :name :linear-network :sizes '(20 30 40) :circuits #'linear-networks)
+                       :name :linear-network :sizes '(20 30 40) :quantum-circuits #'linear-networks)
         (make-instance 'quantum-register-workload
                        :name :fourier :sizes '(18 20 21 22 23 24 26 29 30 31 64)
-                       :circuits #'fouriers)
+                       :quantum-circuits #'fouriers)
         (make-instance 'samples-workload
                        :name :fourier :task :million-samples :sizes '(16) :runs 1000000 :limit 90
-                       :circuits (one-circuit (lambda (count) (first (fouriers count)))))
+                       :quantum-circuits (one-quantum-circuit (lambda (count) (first (fouriers count)))))
         (make-instance 'samples-workload
                        :name :fourier :task :million-samples :sizes '(32 48) :runs 1000 :limit 90
-                       :circuits (one-circuit (lambda (count) (first (fouriers count)))))
+                       :quantum-circuits (one-quantum-circuit (lambda (count) (first (fouriers count)))))
         (make-instance 'quantum-register-workload
                        :name :ghz-chain :sizes '(100 1000 10000)
-                       :circuits (one-circuit #'ghz-chain))
+                       :quantum-circuits (one-quantum-circuit #'ghz-chain))
         (make-instance 'quantum-register-workload
-                       :name :clifford :sizes (evens 4 30) :circuits (drawn #'clifford-gate 6))
+                       :name :clifford :sizes (evens 4 30) :quantum-circuits (drawn #'clifford-gate 6))
         (make-instance 'quantum-register-workload
-                       :name :turns-shallow :sizes (evens 4 30) :circuits (drawn #'turn-gate 6))
+                       :name :turns-shallow :sizes (evens 4 30) :quantum-circuits (drawn #'turn-gate 6))
         (make-instance 'quantum-register-workload
                        :name :turns-deep :sizes (loop for size from 3 to 20 collect size)
-                       :circuits (drawn #'turn-gate 20))
+                       :quantum-circuits (drawn #'turn-gate 20))
         (make-instance 'quantum-register-workload
                        :name :turns-deep-amplitudes :encoding 'flat-basis
                        :sizes '(3 4 5 6 7 8 10 12 14 16 18 20)
-                       :circuits (drawn #'turn-gate 20))))
+                       :quantum-circuits (drawn #'turn-gate 20))))
 
 (defun photonic-workloads ()
   "The kinds of work for photons, or none when the photonic back end can't be loaded."
@@ -505,7 +511,7 @@ has :STOPPED in place of a time when a limit was passed."
 
 (defun run-benchmark (&key (workloads (workloads)) (folder (results-folder)))
   "Time each of WORKLOADS, print each result as it comes, and write it to a new file in
-FOLDER. Last comes what happens along each kind of circuit. Returns the file."
+FOLDER. Last comes what happens along each kind of quantum circuit. Returns the file."
   (let* ((start (get-internal-real-time))
          (heading (heading))
          (file (result-file heading folder)))

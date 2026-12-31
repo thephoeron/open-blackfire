@@ -2,7 +2,7 @@ SBCL 2.6.11, hyperlattices 2.0.0 (8358b1d). Times are from one machine and diffe
 
 == actions.lisp
 
-A. One map on the projections of the whole register
+A. One map on the projections of the whole quantum register
    1 qubit, 40 drawn gates and events:
      keeps order, meet, span, complement and hyperjoin: T
      s and D of the moved state at moved events are the old values: T
@@ -111,11 +111,11 @@ H. A turn by any angle, by one exact gate near it
 
 I. Clifford + T, and controlled H, exactly, with one more qubit
    L* L = 1, L L = #2A((#C(0 1) 0) (0 #C(0 1)))
-   2 qubits, 12 drawn circuits of 30 steps, all 4 outcomes: r + s sqrt 2 agrees: T
-   3 qubits, 12 drawn circuits of 30 steps, all 8 outcomes: r + s sqrt 2 agrees: T
-   4 qubits, 12 drawn circuits of 30 steps, all 16 outcomes: r + s sqrt 2 agrees: T
+   2 qubits, 12 drawn quantum circuits of 30 steps, all 4 outcomes: r + s sqrt 2 agrees: T
+   3 qubits, 12 drawn quantum circuits of 30 steps, all 8 outcomes: r + s sqrt 2 agrees: T
+   4 qubits, 12 drawn quantum circuits of 30 steps, all 16 outcomes: r + s sqrt 2 agrees: T
 
-J. Three ways to have T, on one circuit whose answer is known
+J. Three ways to have T, on one quantum circuit whose answer is known
    4 qubits, 16 T gates: near T, 12/29: largest cut 4, 428 octets; one more qubit: cut 1, 52 octets
      the exact one is the start again: T
    6 qubits, 24 T gates: near T, 12/29: largest cut 8, 1288 octets; one more qubit: cut 1, 72 octets
@@ -125,7 +125,7 @@ J. Three ways to have T, on one circuit whose answer is known
 
 K. How the error grows with the number of T gates
    turn with tan 12/29 for each T, or that turn once, in the extra qubit; error of one: 3.59d-4
-   distance from the true probabilities, the mean and the largest of 10 drawn circuits on 3 qubits
+   distance from the true probabilities, the mean and the largest of 10 drawn quantum circuits on 3 qubits
       4 T gates: each 7.63d-5, 2.54d-4; once 2.73d-8, 9.11d-8
      16 T gates: each 7.24d-4, 1.07d-3; once 5.69d-8, 9.11d-8
      64 T gates: each 1.91d-3, 3.02d-3; once 4.83d-8, 6.83d-8
@@ -142,15 +142,15 @@ L. A gate through the exported functions of 2.0.0, and with a view of the cores
         8     194.80     7779.58        181.82          -1.00
       (-1: not run, to keep this script short)
 
-M. Drawn circuits without structure: the cut doubles for each two qubits
-   five circuits each; the least and the greatest value
+M. Drawn quantum circuits without structure: the cut doubles for each two qubits
+   five quantum circuits each; the least and the greatest value
    qubits  gates  largest cut, possible        octets  2^n numbers        seconds  as without trains
       4      28       2- 4         4      106-   170          16     0.00- 0.00  T
       6      42       5- 8         8      494-   686          64     0.00- 0.01  T
       8      56       2-16        16      122-  2874         256     0.00- 0.07  T
      10      70      12-32        32     2758- 25356        1024     0.00- 2.26  T
 
-N. Circuits with structure, on many qubits
+N. Quantum circuits with structure, on many qubits
    GHZ, a chain of CNOT                    16 qubits   16 gates: largest cut 2, 514 octets at the end, 0.00 s, in |0..0> v |1..1>
    Cluster state on a line                 16 qubits   31 gates: largest cut 2, 514 octets at the end, 0.00 s
    Bernstein-Vazirani, the last a helper   16 qubits   38 gates: largest cut 1, 162 octets at the end, 0.00 s, finds the secret
@@ -227,7 +227,7 @@ U. Room, for states of n qubits
 
 == hierarchy.lisp
 
-V. The types of a register, and what they answer
+V. The types of a quantum register, and what they answer
    projection-hyperlattice
      is a poset, hyperlattice, strong-hyperlattice, orthomodular-hyperlattice, projection-structure
    projection-quantum-hyperlattice

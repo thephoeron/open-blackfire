@@ -5,16 +5,16 @@
 
 (in-package #:open-blackfire-test)
 
-;;; Registers that keep their state in the encoding FLAT-BASIS of HYPERLATTICES.
+;;; Quantum registers that keep their state in the encoding FLAT-BASIS of HYPERLATTICES.
 
 (defsuite encoding-checks :parent all
-  :documentation "Registers in either encoding, and deep circuits.")
+  :documentation "Quantum registers in either encoding, and deep quantum circuits.")
 
 (deftest flat-quantum-registers-agree-with-whole-matrices
     (:suite encoding-checks :trials 200
-     :claim "After a drawn circuit with noise, a flat register holds the density matrix that whole matrices give, in the usual order of the qubits or a drawn one")
-  (with-factors ((circuit (noisy-circuits :max-qubits 4)) (seed (integers 0 (1- (expt 2 62)))))
-    (destructuring-bind (count steps) circuit
+     :claim "After a drawn quantum circuit with noise, a flat quantum register holds the density matrix that whole matrices give, in the usual order of the qubits or a drawn one")
+  (with-factors ((quantum-circuit (noisy-quantum-circuits :max-qubits 4)) (seed (integers 0 (1- (expt 2 62)))))
+    (destructuring-bind (count steps) quantum-circuit
       (let* ((order (draw-order count (make-prng seed)))
              (reference (reference-state count steps))
              (state (scaled (/ (trace-of reference)) reference)))
@@ -25,14 +25,14 @@
 
 (deftest one-seed-one-run-in-either-encoding
     (:suite encoding-checks :trials 200
-     :claim "With one seed, a noisy run of a drawn circuit on 1 to 6 qubits ends in the same state in both encodings, 50 samples find the same, a measurement finds the same bits with the same probability, and it leaves the same state")
-  (with-factors ((circuit (noisy-circuits :max-qubits 6 :max-length 25))
+     :claim "With one seed, a noisy run of a drawn quantum circuit on 1 to 6 qubits ends in the same state in both encodings, 50 samples find the same, a measurement finds the same bits with the same probability, and it leaves the same state")
+  (with-factors ((quantum-circuit (noisy-quantum-circuits :max-qubits 6 :max-length 25))
                  (seed (integers 0 (1- (expt 2 62)))))
-    (destructuring-bind (count steps) circuit
+    (destructuring-bind (count steps) quantum-circuit
       (let ((qubits (draw-qubits (draw (integers 1 count)) count (make-prng seed))))
         (destructuring-bind (flat train)
             (loop for encoding in '(flat-basis tensor-train)
-                  collect (let ((quantum-register (sample-circuit
+                  collect (let ((quantum-register (sample-quantum-circuit
                                                    (make-quantum-register count :seed seed :encoding encoding)
                                                    (mapcar #'first steps))))
                             (list (state-of quantum-register)
@@ -44,9 +44,9 @@
                 for b in train
                 do (expect (equalp a b))))))))
 
-(deftest deep-circuits-agree-with-amplitudes
+(deftest deep-quantum-circuits-agree-with-amplitudes
     (:suite encoding-checks :trials 25
-     :claim "A circuit of 300 to 600 drawn gates on 8 to 12 qubits, 40 of them Hadamards, gives a flat register the probabilities that the table of amplitudes gives")
+     :claim "A quantum circuit of 300 to 600 drawn gates on 8 to 12 qubits, 40 of them Hadamards, gives a flat quantum register the probabilities that the table of amplitudes gives")
   (with-factors ((count (integers 8 12)) (length (integers 300 600))
                  (seed (integers 0 (1- (expt 2 62)))))
     (let* ((prng (make-prng seed))
@@ -57,8 +57,8 @@
            (amplitudes (reference-amplitudes count drawn))
            (total (loop for a being the hash-values of amplitudes
                         sum (realpart (* a (conjugate a)))))
-           (quantum-register (run-circuit (make-quantum-register count :encoding 'flat-basis)
-                                          (mapcar #'first drawn)))
+           (quantum-register (run-quantum-circuit (make-quantum-register count :encoding 'flat-basis)
+                                                  (mapcar #'first drawn)))
            (all (loop for qubit below count collect qubit)))
       (observe :states (hash-table-count amplitudes))
       ;; TOTAL draws, of which each list of bits gets its share.

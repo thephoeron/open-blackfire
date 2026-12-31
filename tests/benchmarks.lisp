@@ -11,7 +11,7 @@
                 #:make-quantum-register
                 #:quantum-register-error-bound
                 #:quantum-register-hyperlattice
-                #:run-circuit)
+                #:run-quantum-circuit)
   (:import-from #:hyperlattices
                 #:density-matrix
                 #:exact-float)
@@ -20,12 +20,12 @@
 (in-package #:open-blackfire-benchmarks-test)
 
 ;;; The cl-falsify suite for OPEN-BLACKFIRE/BENCHMARKS. It judges no time that it measures,
-;;; since times differ from machine to machine. It checks that the circuits are the ones that
-;;; the page names, that they leave the right states, that a run stays within its limits and
+;;; since times differ from machine to machine. It checks that the quantum circuits are the ones
+;;; that the page names, that they leave the right states, that a run stays within its limits and
 ;;; can be read back, and that the page says what the data say.
 
 (defsuite all :documentation "Every test of the benchmark and of the comparison.")
-(defsuite circuits :parent all :documentation "The circuits and their states.")
+(defsuite quantum-circuits :parent all :documentation "The quantum circuits and their states.")
 (defsuite runs :parent all :documentation "Runs of the benchmark, and their limits.")
 (defsuite pages :parent all :documentation "The published figures and the page.")
 
@@ -56,12 +56,12 @@ the cosine 2/sqrt(5) and the sine 1/sqrt(5)."
           (setf (aref vector index) (+ (* a zero) (* b one))
                 (aref vector other) (+ (* c zero) (* d one))))))))
 
-(defun vector-after (count circuit)
-  "The state vector of COUNT qubits after CIRCUIT, and as a second value the square of its
+(defun vector-after (count quantum-circuit)
+  "The state vector of COUNT qubits after QUANTUM-CIRCUIT, and as a second value the square of its
 length."
   (let ((vector (make-array (expt 2 count) :initial-element 0)) (square 1))
     (setf (aref vector 0) 1)
-    (loop for (name first second) in circuit
+    (loop for (name first second) in quantum-circuit
           for place = (and (integerp first) (- count 1 first))
           do (case name
                ;; (:CONTROLLED (A B) (:Z C)) takes the sign of |...1...1...1...>.
@@ -86,9 +86,10 @@ length."
   "The square of the absolute value of NUMBER, exactly."
   (+ (* (realpart number) (realpart number)) (* (imagpart number) (imagpart number))))
 
-(defun chance-along (count circuit zero one)
-  "The exact chance that after CIRCUIT each of COUNT qubits is found along ZERO|0> + ONE|1>."
-  (multiple-value-bind (vector square) (vector-after count circuit)
+(defun chance-along (count quantum-circuit zero one)
+  "The exact chance that after QUANTUM-CIRCUIT each of COUNT qubits is found along ZERO|0> +
+ONE|1>."
+  (multiple-value-bind (vector square) (vector-after count quantum-circuit)
     (/ (square-of (loop for index below (length vector)
                         sum (* (aref vector index)
                                (expt one (logcount index))
@@ -96,39 +97,39 @@ length."
        square
        (expt (+ (* zero zero) (* one one)) count))))
 
-(defun quantum-register-after (count circuit)
-  "The hyperlattice that holds the state after CIRCUIT, by the benchmark's own function."
-  (quantum-register-hyperlattice (blackfire/benchmarks::run-within-limits count circuit)))
+(defun quantum-register-after (count quantum-circuit)
+  "The hyperlattice that holds the state after QUANTUM-CIRCUIT, by the benchmark's own function."
+  (quantum-register-hyperlattice (blackfire/benchmarks::run-within-limits count quantum-circuit)))
 
-(defun circuit-maker (kind)
-  "The function from a number of qubits and a seed to a circuit of KIND."
+(defun quantum-circuit-maker (kind)
+  "The function from a number of qubits and a seed to a quantum circuit of KIND."
   (ecase kind
     (:ghz (lambda (count seed) (declare (ignore seed)) (ghz count)))
     (:ghz-chain (lambda (count seed) (declare (ignore seed)) (ghz-chain count)))
     (:bernstein-vazirani (lambda (count seed) (declare (ignore seed)) (bernstein-vazirani count)))
-    (:clifford (lambda (count seed) (drawn-circuit #'clifford-gate count (* 6 count) seed)))
-    (:turns (lambda (count seed) (drawn-circuit #'turn-gate count (* 6 count) seed)))))
+    (:clifford (lambda (count seed) (drawn-quantum-circuit #'clifford-gate count (* 6 count) seed)))
+    (:turns (lambda (count seed) (drawn-quantum-circuit #'turn-gate count (* 6 count) seed)))))
 
-(defun drawn-circuit (gate count length seed)
-  "A circuit of LENGTH gates on COUNT qubits, drawn by GATE from SEED."
+(defun drawn-quantum-circuit (gate count length seed)
+  "A quantum circuit of LENGTH gates on COUNT qubits, drawn by GATE from SEED."
   (let ((draw (make-draw seed)))
     (loop repeat length collect (funcall gate count draw))))
 
-(deftest circuits-leave-the-right-state
-    (:suite circuits :trials 150 :evidence (:max-failure-rate 1/40)
-     :claim "After every kind of circuit in the benchmark, the register gives the exact chances of a state vector computed apart from it, along |0...0> and along 2|0> + |1> on every qubit")
+(deftest quantum-circuits-leave-the-right-state
+    (:suite quantum-circuits :trials 150 :evidence (:max-failure-rate 1/40)
+     :claim "After every kind of quantum circuit in the benchmark, the quantum register gives the exact chances of a state vector computed apart from it, along |0...0> and along 2|0> + |1> on every qubit")
   (with-factors ((kind (one-of '(:ghz :ghz-chain :bernstein-vazirani :clifford :turns)))
                  (count (integers 2 6))
                  (seed (integers 0 4294967295)))
-    (let* ((circuit (funcall (circuit-maker kind) count seed))
-           (space (quantum-register-after count circuit)))
-      (expect-equal (chance-along count circuit 1 0)
+    (let* ((quantum-circuit (funcall (quantum-circuit-maker kind) count seed))
+           (space (quantum-register-after count quantum-circuit)))
+      (expect-equal (chance-along count quantum-circuit 1 0)
                     (blackfire/benchmarks::product-probability space count '(1 0)))
-      (expect-equal (chance-along count circuit 2 1)
+      (expect-equal (chance-along count quantum-circuit 2 1)
                     (blackfire/benchmarks::product-probability space count '(2 1))))))
 
-(deftest published-circuits-are-the-published-ones
-    (:suite circuits
+(deftest published-quantum-circuits-are-the-published-ones
+    (:suite quantum-circuits
      :claim "GHZ and BERNSTEIN-VAZIRANI have the gates of FeynmanDD's files exp/GHZ/100.qasm and exp/BV/bv100.qasm, copied here in short or for fewer qubits, and as many gates as Tables 4 and 5 give")
   (expect-equal '((:h 0) (:cnot 0 1) (:cnot 0 2) (:cnot 0 3)) (subseq (ghz 100) 0 4))
   (expect-equal '((:cnot 0 98) (:cnot 0 99)) (last (ghz 100) 2))
@@ -141,23 +142,23 @@ length."
            (expect-equal count (length (ghz count)))))
 
 (deftest fourier-transforms-are-those-of-their-basis-states
-    (:suite circuits :trials 60
-     :claim "FOURIER has COUNT (COUNT + 1) / 2 gates after the X gates that set its basis state X, and leaves e^(2 pi i X K / 2^COUNT) / 2^(COUNT/2) at the basis state K read backwards, to within the bound of the register")
+    (:suite quantum-circuits :trials 60
+     :claim "FOURIER has COUNT (COUNT + 1) / 2 gates after the X gates that set its basis state X, and leaves e^(2 pi i X K / 2^COUNT) / 2^(COUNT/2) at the basis state K read backwards, to within the bound of the quantum register")
   (with-factors ((count (integers 1 7)) (seed (integers 0 4294967295)))
-    (let* ((circuit (fourier count (make-draw seed)))
-           (ones (loop for (name qubit) in circuit while (eq :x name) collect qubit))
+    (let* ((quantum-circuit (fourier count (make-draw seed)))
+           (ones (loop for (name qubit) in quantum-circuit while (eq :x name) collect qubit))
            (size (expt 2 count))
            (start (loop for qubit in ones sum (expt 2 (- count 1 qubit))))
-           (quantum-register (run-circuit (make-quantum-register count) circuit))
+           (quantum-register (run-quantum-circuit (make-quantum-register count) quantum-circuit))
            (matrix (density-matrix (quantum-register-hyperlattice quantum-register)))
            (state (make-array size)))
-      (expect-equal (/ (* count (1+ count)) 2) (- (length circuit) (length ones)))
+      (expect-equal (/ (* count (1+ count)) 2) (- (length quantum-circuit) (length ones)))
       (dotimes (index size)
         (let ((backwards (loop for qubit below count
                                sum (ash (ldb (byte 1 (- count 1 qubit)) index) qubit))))
           (setf (aref state index)
                 (cis (/ (* 2 (float pi 1d0) (mod (* start backwards) size)) size)))))
-      ;; The weight of the true state in the one of the register.
+      ;; The weight of the true state in the one of the quantum register.
       (let ((weight (loop for i below size
                           sum (loop for j below size
                                     sum (realpart (* (conjugate (aref state i))
@@ -176,31 +177,31 @@ length."
                         finally (return term)))))
 
 (deftest linear-networks-leave-the-right-state
-    (:suite circuits :trials 60 :evidence (:max-failure-rate 1/15)
-     :claim "The circuit of any list of terms of Z, CZ and CCZ gives the exact chances of a state vector computed apart from it")
+    (:suite quantum-circuits :trials 60 :evidence (:max-failure-rate 1/15)
+     :claim "The quantum circuit of any list of terms of Z, CZ and CCZ gives the exact chances of a state vector computed apart from it")
   (with-factors ((count (integers 3 6)) (length (integers 1 12)) (seed (integers 0 4294967295)))
-    (let* ((circuit (blackfire/benchmarks::linear-network-circuit
-                     (list :qubits count :terms (drawn-terms count length seed))))
-           (space (quantum-register-after count circuit)))
-      (expect-equal (chance-along count circuit 1 0)
+    (let* ((quantum-circuit (blackfire/benchmarks::linear-network-quantum-circuit
+                             (list :qubits count :terms (drawn-terms count length seed))))
+           (space (quantum-register-after count quantum-circuit)))
+      (expect-equal (chance-along count quantum-circuit 1 0)
                     (blackfire/benchmarks::product-probability space count '(1 0)))
-      (expect-equal (chance-along count circuit 2 1)
+      (expect-equal (chance-along count quantum-circuit 2 1)
                     (blackfire/benchmarks::product-probability space count '(2 1))))))
 
 (deftest linear-networks-are-the-published-ones
-    (:suite circuits
+    (:suite quantum-circuits
      :claim "A linear network is H on every qubit, Z, CZ and CCZ on its terms, and H on every qubit again, and there are ten on 20, 30 and 40 qubits each, with as many gates on average as FeynmanDD's Table 6 gives: 163, 321.1 and 531.7")
   (expect-equal '((:h 0) (:h 1) (:h 2)
                   (:z 2) (:cz 0 1) (:controlled (0 1) (:z 2))
                   (:h 0) (:h 1) (:h 2))
-                (blackfire/benchmarks::linear-network-circuit
+                (blackfire/benchmarks::linear-network-quantum-circuit
                  '(:qubits 3 :terms ((2) (0 1) (0 1 2)))))
   (loop for (count tenfold) in '((20 1630) (30 3211) (40 5317))
-        for circuits = (linear-networks count)
-        do (expect-equal 10 (length circuits))
-           (expect-equal tenfold (reduce #'+ (mapcar #'length circuits)))))
+        for quantum-circuits = (linear-networks count)
+        do (expect-equal 10 (length quantum-circuits))
+           (expect-equal tenfold (reduce #'+ (mapcar #'length quantum-circuits)))))
 
-;;; Google's circuits, from files made up here
+;;; Google's quantum circuits, from files made up here
 
 (defparameter *root-of-half* (sqrt 0.5d0)
   "1/sqrt(2), a float.")
@@ -257,14 +258,14 @@ empty line after the first."
        (expt (+ (* zero zero) (* one one)) count))))
 
 (deftest gates-that-google-has-not-are-refused
-    (:suite circuits :trials 1
-     :claim "A file with a gate that the circuits cz_v2 do not have signals an error")
+    (:suite quantum-circuits :trials 1
+     :claim "A file with a gate that the quantum circuits cz_v2 do not have signals an error")
   (expect-signals error
     (with-input-from-string (stream (google-text 2 '((0 "is" 0 1)) (string #\Newline)))
-      (blackfire/benchmarks::read-google-circuit stream 0))))
+      (blackfire/benchmarks::read-google-quantum-circuit stream 0))))
 
-(deftest google-circuits-leave-the-right-state
-    (:suite circuits :trials 100 :evidence (:max-failure-rate 1/30)
+(deftest google-quantum-circuits-leave-the-right-state
+    (:suite quantum-circuits :trials 100 :evidence (:max-failure-rate 1/30)
      :claim "A file in the form of Google's, with an empty line and with lines that end in LF or in CR LF, is read as the gates of its cycles up to the one asked for, and they give the chances that a state vector in floats gives, to 1e-12")
   (with-factors ((count (integers 2 5)) (cycles (integers 0 6)) (asked (integers 0 6))
                  (seed (integers 0 4294967295))
@@ -276,12 +277,12 @@ empty line after the first."
                                           '(#\Newline))
                                       'string)))
            (kept (remove-if (lambda (gate) (> (first gate) asked)) gates)))
-      (multiple-value-bind (circuit qubits)
+      (multiple-value-bind (quantum-circuit qubits)
           (with-input-from-string (stream text)
-            (blackfire/benchmarks::read-google-circuit stream asked))
+            (blackfire/benchmarks::read-google-quantum-circuit stream asked))
         (expect-equal count qubits)
-        (expect-equal (length kept) (length circuit))
-        (let ((space (quantum-register-after count circuit)))
+        (expect-equal (length kept) (length quantum-circuit))
+        (let ((space (quantum-register-after count quantum-circuit)))
           (loop for (zero one) in '((1 0) (2 1))
                 for chance = (exact-float
                               (blackfire/benchmarks::product-probability space count
@@ -353,22 +354,22 @@ on the qubit, then damping, then a phase flip with 0.1 %.")
     density))
 
 (deftest noise-is-the-noise-of-the-paper
-    (:suite circuits
-     :claim "The mean of the GHZ circuit WITH-NOISE is, entry for entry, a density matrix that is computed apart from it with the noise as the paper defines it, on 1, 2 and 3 qubits")
+    (:suite quantum-circuits
+     :claim "The mean of the GHZ quantum circuit WITH-NOISE is, entry for entry, a density matrix that is computed apart from it with the noise as the paper defines it, on 1, 2 and 3 qubits")
   (loop for count from 1 to 3
-        for quantum-register = (run-circuit (make-quantum-register count) (with-noise (ghz count)))
+        for quantum-register = (run-quantum-circuit (make-quantum-register count) (with-noise (ghz count)))
         do (expect (equalp (noisy-ghz-density count)
                            (density-matrix (quantum-register-hyperlattice quantum-register)))
                    (format nil "they agree on ~D qubits" count))
            (expect-equal (+ count (* 3 (1- (* 2 count)))) (length (with-noise (ghz count))))))
 
-(deftest runs-draw-what-the-circuit-gives
-    (:suite circuits :trials 100 :evidence (:max-failure-rate 1/30)
+(deftest runs-draw-what-the-quantum-circuit-gives
+    (:suite quantum-circuits :trials 100 :evidence (:max-failure-rate 1/30)
      :claim "A run of GHZ finds all bits equal, a run of BERNSTEIN-VAZIRANI finds the hidden string of 1s, and the same seed finds the same bits again")
   (with-factors ((count (integers 2 12))
                  (seed (integers 0 4294967295)))
-    (flet ((bits (circuit)
-             (blackfire/benchmarks::drawn-run count (funcall circuit count) seed)))
+    (flet ((bits (quantum-circuit)
+             (blackfire/benchmarks::drawn-run count (funcall quantum-circuit count) seed)))
       (let ((bits (bits #'ghz)))
         (expect (= 1 (length (remove-duplicates bits))) "the bits of GHZ are equal")
         (expect-equal bits (bits #'ghz)))
@@ -376,14 +377,14 @@ on the qubit, then damping, then a phase flip with 0.1 %.")
               "the hidden string is found"))))
 
 (deftest draws-are-jenkins-numbers
-    (:suite circuits
+    (:suite quantum-circuits
      :claim "With the seed 0, the draws of MAKE-DRAW are Jenkins' numbers for ISAAC-32: his rand() hands out each block of 256 words from its end, and randvect.txt starts with the second block, so its first three words are the draws 512, 511 and 510")
   (let ((draw (make-draw 0)))
     (expect-equal '(#xF650E4C8 #xE448E96D #x98DB2FB4)
                   (reverse (last (loop repeat 512 collect (funcall draw 4294967296)) 3)))))
 
 (deftest draws-stay-in-range
-    (:suite circuits :trials 200 :evidence (:max-failure-rate 1/60)
+    (:suite quantum-circuits :trials 200 :evidence (:max-failure-rate 1/60)
      :claim "MAKE-DRAW returns integers from 0 below N, and the same ones from the same seed")
   (with-factors ((seed (integers 0 4294967295))
                  (n (integers 1 5000)))
@@ -421,16 +422,16 @@ so that tests that run at the same time stay apart."
 
 (deftest parts-make-the-whole
     (:suite runs :trials 60
-     :claim "A circuit given in parts is given whole and in order, in parts of the length that was asked for while they are fast enough, and one by one after the first that is not")
+     :claim "A quantum circuit given in parts is given whole and in order, in parts of the length that was asked for while they are fast enough, and one by one after the first that is not")
   (with-factors ((length (integers 0 30)) (part-length (integers 1 12)))
-    (let ((circuit (loop for k below length collect k)))
+    (let ((quantum-circuit (loop for k below length collect k)))
       ;; Every part is faster than 1000 seconds, and none than -1.
       (loop for patience in '(1000 -1)
             for later-length in (list part-length 1)
             do (let ((parts '()))
                  (blackfire/benchmarks::call-in-parts (lambda (part) (push part parts))
-                                                      circuit part-length patience)
-                 (expect-equal circuit (reduce #'append (reverse parts)))
+                                                      quantum-circuit part-length patience)
+                 (expect-equal quantum-circuit (reduce #'append (reverse parts)))
                  (loop for (part . more) on (reverse parts)
                        for asked = part-length then later-length
                        do (expect (if more
@@ -439,11 +440,11 @@ so that tests that run at the same time stay apart."
 
 (deftest a-run-can-be-read-back
     (:suite runs
-     :claim "The file of a run holds a heading and then a record for each circuit, with positive times in order and the circuit's state")
+     :claim "The file of a run holds a heading and then a record for each quantum circuit, with positive times in order and the quantum circuit's state")
   (destructuring-bind (heading &rest records)
       (small-run (list (make-instance 'quantum-register-workload
                                       :name :ghz :task :amplitude :sizes '(2 3)
-                                      :circuits (lambda (count) (list (ghz count))))))
+                                      :quantum-circuits (lambda (count) (list (ghz count))))))
     (expect-equal *benchmark-number* (getf heading :benchmark))
     (expect (assoc "open-blackfire" (getf heading :libraries) :test #'equal)
             "the heading names the library")
@@ -509,13 +510,13 @@ so that tests that run at the same time stay apart."
           (expect (listp (findings workload size (funcall trial)))
                   (format nil "~A, ~A" (workload-name workload) (workload-task workload))))))))
 
-(deftest a-run-says-what-happens-along-a-circuit
+(deftest a-run-says-what-happens-along-a-quantum-circuit
     (:suite runs
-     :claim "After the times, a run records the slowest trial on the most qubits in ten parts, with the cut and the size of the state after each, and the size after the last is that of the whole circuit")
+     :claim "After the times, a run records the slowest trial on the most qubits in ten parts, with the cut and the size of the state after each, and the size after the last is that of the whole quantum circuit")
   (let* ((records (rest (small-run (list (make-instance
                                           'quantum-register-workload
                                           :name :ghz-chain :sizes '(20 30)
-                                          :circuits (lambda (count) (list (ghz-chain count))))))))
+                                          :quantum-circuits (lambda (count) (list (ghz-chain count))))))))
          (course (first (last records))))
     (expect-equal 3 (length records))
     (expect-equal '(:ghz-chain 30 1)
@@ -524,15 +525,15 @@ so that tests that run at the same time stay apart."
     (expect-equal '(2) (remove-duplicates (mapcar #'second (getf course :tenths))))
     (expect-equal (getf (second records) :octets) (third (first (last (getf course :tenths)))))))
 
-(deftest parts-of-a-circuit-are-even
+(deftest parts-of-a-quantum-circuit-are-even
     (:suite runs :trials 100
-     :claim "The ten parts of a circuit are the circuit in order, and their lengths differ by at most one")
+     :claim "The ten parts of a quantum circuit are the quantum circuit in order, and their lengths differ by at most one")
   (with-factors ((length (integers 0 200)))
-    (let* ((circuit (loop for k below length collect k))
-           (parts (blackfire/benchmarks::tenths circuit))
+    (let* ((quantum-circuit (loop for k below length collect k))
+           (parts (blackfire/benchmarks::tenths quantum-circuit))
            (lengths (mapcar #'length parts)))
       (expect-equal 10 (length parts))
-      (expect-equal circuit (reduce #'append parts))
+      (expect-equal quantum-circuit (reduce #'append parts))
       (expect (<= (- (reduce #'max lengths) (reduce #'min lengths)) 1)))))
 
 (deftest profiles-are-read
@@ -556,9 +557,9 @@ so that tests that run at the same time stay apart."
   (destructuring-bind (record)
       (rest (small-run (list (make-instance 'runs-workload
                                             :name :ones :sizes '(3) :runs 4
-                                            :circuits (lambda (count)
-                                                        (list (loop for qubit below count
-                                                                    collect (list :x qubit))))))))
+                                            :quantum-circuits (lambda (count)
+                                                                (list (loop for qubit below count
+                                                                            collect (list :x qubit))))))))
     (expect-equal 4 (getf record :runs))
     (expect-equal '(12 4095) (getf record :fingerprint))))
 
@@ -570,7 +571,7 @@ so that tests that run at the same time stay apart."
     (destructuring-bind (record)
         (rest (small-run (list (make-instance 'runs-together-workload
                                               :name :ones :sizes '(3) :runs 1000
-                                              :circuits #'flips))))
+                                              :quantum-circuits #'flips))))
       (expect-equal 1000 (getf record :runs))
       (expect-equal t (getf record :together))
       (expect-equal (list 3000 (+ (* 65536 7) 1000)) (getf record :fingerprint)))))
@@ -619,7 +620,7 @@ so that tests that run at the same time stay apart."
         records))
 
 (defun made-up-record (qubits median)
-  "A record of the circuit :GHZ with QUBITS qubits that took MEDIAN seconds, or was stopped
+  "A record of the quantum circuit :GHZ with QUBITS qubits that took MEDIAN seconds, or was stopped
 after 5 for :TIME."
   (list* :workload :ghz :task :state :qubits qubits
          (if (eq :time median)
@@ -628,20 +629,20 @@ after 5 for :TIME."
 
 (deftest means-stand-beside-means
     (:suite pages
-     :claim "The time of a linear network and of Google's circuits is the mean over them, as the published one is, and that of any other circuit is the median")
-  (flet ((time-of (circuit)
+     :claim "The time of a linear network and of Google's quantum circuits is the mean over them, as the published one is, and that of any other quantum circuit is the median")
+  (flet ((time-of (quantum-circuit)
            (blackfire/benchmarks::run-time
             (cons '() (loop for median in '(1 2 9)
-                            collect (list :workload circuit :task :sample :qubits 20
+                            collect (list :workload quantum-circuit :task :sample :qubits 20
                                           :median median)))
-            circuit :sample 20)))
+            quantum-circuit :sample 20)))
     (expect-equal 4 (time-of :linear-network))
     (expect-equal 4 (time-of :google-5))
     (expect-equal 2 (time-of :ghz))))
 
-(deftest changed-circuits-are-left-out
+(deftest changed-quantum-circuits-are-left-out
     (:suite pages
-     :claim "A record of a circuit that changed after its run is left out, and one of a circuit that did not stays")
+     :claim "A record of a quantum circuit that changed after its run is left out, and one of a quantum circuit that did not stays")
   (let ((blackfire/benchmarks::*last-changes* '((:clifford . 3))))
     (expect-equal '((:benchmark 2) (:workload :ghz))
                   (blackfire/benchmarks::comparable-run
@@ -671,7 +672,7 @@ after 5 for :TIME."
 (defparameter *made-up-figures*
   '((:source :paper :title "On Beads" :authors "A. Bead" :url "https://example.org/beads"
      :read "today" :published "never" :processor nil :threads nil :note "Made up.")
-    (:circuit :ghz :task :state :simulator "Beads" :numbers :exact :threads 1
+    (:quantum-circuit :ghz :task :state :simulator "Beads" :numbers :exact :threads 1
      :from :paper :place "Table 9" :times ((3 0.25) (1000 "lost"))))
   "One made-up source with one made-up simulator.")
 
@@ -690,7 +691,7 @@ after 5 for :TIME."
                     "| 3 | 0.50 | 0.25 |"
                     "| 1,000 | >5 | lost |"
                     "- Beads: Table 9 of [paper](#paper)."
-                    "| Qubits | Circuit | Task | 0.1.0, run 1 | 0.2.0, run 2 |"
+                    "| Qubits | Quantum circuit | Task | 0.1.0, run 1 | 0.2.0, run 2 |"
                     "| 3 | GHZ states, every CNOT from the first qubit | the final state | 9.0 | 0.50 |"
                     "| 1,000 | GHZ states, every CNOT from the first qubit | the final state |  | >5 |"
                     "2. 2026-02-01T00:00:00Z: SBCL 1.0, Abacus; open-blackfire 0.2.0."))
@@ -702,7 +703,7 @@ after 5 for :TIME."
      :claim "100 timed noisy runs stand beside a published time of 30,000 as 300 times as long, 30,000 in one call as they are, and the page says so of each version, and that the order of our gates is our own")
   (let ((lines (comparison
                 (list (first *made-up-figures*)
-                      '(:circuit :ghz-unknown-order :task :noisy-runs :simulator "Beads"
+                      '(:quantum-circuit :ghz-unknown-order :task :noisy-runs :simulator "Beads"
                         :numbers :exact :threads nil :from :paper :place "Table 8"
                         :times ((21 7.5))))
                 (list (made-up-run "2026-01-01T00:00:00Z" "0.4.0" "SBCL"
@@ -712,22 +713,22 @@ after 5 for :TIME."
                                    '(:workload :ghz :task :noisy-runs :qubits 21 :median 0.5d0
                                      :runs 30000 :together t))))))
     (dolist (line '("| 21 | 150 | 0.50 | 7.5 |"
-                    "- open-blackfire ran the circuit with every CNOT from the first qubit."
-                    "- open-blackfire 0.4.0's time is that of 100 runs, times 300. Each run starts from a new register, measures every qubit and uses one thread."
+                    "- open-blackfire ran the quantum circuit with every CNOT from the first qubit."
+                    "- open-blackfire 0.4.0's time is that of 100 runs, times 300. Each run starts from a new quantum register, measures every qubit and uses one thread."
                     "- open-blackfire 0.5.0's time is that of all 30,000 runs in one call, on one thread. Runs in the same state share the work, and every qubit is measured at the end."))
       (expect-equal 1 (count line lines :test #'string=)
                     :description (format nil "the page has the line ~A once" line)))))
 
 (deftest arithmetic-is-named
     (:suite pages
-     :claim "The heading of our column says exact for the register, and floating point for what cl-photonic does in double-floats, alone or in the photonic back end")
-  (loop for (circuit numbers) in '((:ghz "exact") (:turns-deep-amplitudes "exact")
-                                   (:fourier "turns to 1e-10")
-                                   (:boson-sampling "floating point")
-                                   (:photon-sample "floating point")
-                                   (:photon-exact "floating point"))
-        do (expect-equal numbers (blackfire/benchmarks::our-numbers circuit)
-                         :description (string circuit)))
+     :claim "The heading of our column says exact for the quantum register, and floating point for what cl-photonic does in double-floats, alone or in the photonic back end")
+  (loop for (quantum-circuit numbers) in '((:ghz "exact") (:turns-deep-amplitudes "exact")
+                                           (:fourier "turns to 1e-10")
+                                           (:boson-sampling "floating point")
+                                           (:photon-sample "floating point")
+                                           (:photon-exact "floating point"))
+        do (expect-equal numbers (blackfire/benchmarks::our-numbers quantum-circuit)
+                         :description (string quantum-circuit)))
   (let ((run '((:lisp ("SBCL" "1.0")
                 :libraries (("open-blackfire" "0.2.0" nil) ("cl-photonic" "0.5.0" nil))))))
     (expect-equal "**open-blackfire 0.2.0**, exact, SBCL, run 1"
@@ -789,7 +790,7 @@ after 5 for :TIME."
         (made-up-run "2026-02-02T00:00:00Z" "0.10.0" "LispWorks" (made-up-record 1000 77d0))))
 
 (defparameter *beads*
-  '((:circuit :ghz :task :state :simulator "Beads" :numbers :exact :threads 1 :from :paper
+  '((:quantum-circuit :ghz :task :state :simulator "Beads" :numbers :exact :threads 1 :from :paper
      :place "Table 9" :times ((1000 1) (5000 ">3600"))))
   "The times of one made-up simulator for the sizes of MADE-UP-RUNS.")
 
@@ -881,10 +882,10 @@ the middle of each in x and y."
     (:suite pages
      :claim "The chart of strengths names every simulator with a number once and draws a mark for each, the best at 1")
   ;; The one that failed stands before others, which must not lose their marks when it is left out.
-  (let* ((published (append '((:circuit :ghz :task :state :simulator "Lost" :numbers :exact
+  (let* ((published (append '((:quantum-circuit :ghz :task :state :simulator "Lost" :numbers :exact
                                :threads 1 :from :paper :place "Table 9" :times ((1000 "lost"))))
                             *beads*
-                            '((:circuit :ghz :task :state :simulator "Abacus" :numbers :exact
+                            '((:quantum-circuit :ghz :task :state :simulator "Abacus" :numbers :exact
                                :threads 1 :from :paper :place "Table 9" :times ((1000 1/100))))))
          (svg (chart-svg (strengths-chart published (third (made-up-runs))))))
     (loop for (name count) in '(("Beads" 1) ("Abacus" 1) ("open-blackfire" 1) ("Lost" 0))
@@ -908,17 +909,17 @@ the middle of each in x and y."
 
 (deftest headings-name-the-task
     (:suite pages
-     :claim "The heading of a chart names its circuit and its task, and the number of qubits or photons when it is given")
+     :claim "The heading of a chart names its quantum circuit and its task, and the number of qubits or photons when it is given")
   (let ((ghz "GHZ states, every CNOT from the first qubit")
         (bosons "Boson sampling, one photon in each mode")
         (sample "one sample of every qubit or photon"))
-    (loop for (circuit task qubits heading)
+    (loop for (quantum-circuit task qubits heading)
             in `((:ghz :state nil ,(format nil "~A: the final state" ghz))
                  (:ghz :sample nil ,(format nil "~A: ~A" ghz sample))
                  (:ghz :sample 1000 ,(format nil "~A, 1,000 qubits: ~A" ghz sample))
                  (:boson-sampling :sample nil ,(format nil "~A: ~A" bosons sample))
                  (:boson-sampling :sample 20 ,(format nil "~A, 20 photons: ~A" bosons sample)))
-          do (expect-equal heading (blackfire/benchmarks::chart-heading circuit task qubits)))))
+          do (expect-equal heading (blackfire/benchmarks::chart-heading quantum-circuit task qubits)))))
 
 (defun mark-shapes (svg model)
   "The shapes of the marks of MODEL, the name of a CSS class, in the string SVG: a list of :DOT,
@@ -942,7 +943,7 @@ the middle of each in x and y."
   (let* ((published (loop for (name numbers time) in '(("Exact" :exact 1) ("Rounded" :floating-point 2)
                                                        ("Unsure" :unknown 3)
                                                        ("Slow" :floating-point ">3600"))
-                          collect (list :circuit :ghz :task :noisy-runs :simulator name
+                          collect (list :quantum-circuit :ghz :task :noisy-runs :simulator name
                                         :numbers numbers :threads 1 :from :paper :place "Table 9"
                                         :times `((21 ,time) (64 ,time)))))
          (runs (loop for (version count) in '(("0.1.0" 100) ("0.2.0" 30000))
@@ -986,7 +987,7 @@ the middle of each in x and y."
                (expect-equal '() (repeated headings) :description name)
                (dolist (columns tables)
                  (expect-equal '() (repeated columns) :description name)))
-      (loop for start in '("<title>" "<details class=\"circuit\"")
+      (loop for start in '("<title>" "<details class=\"quantum-circuit\"")
             for found = (remove-if-not (lambda (line) (uiop:string-prefix-p start line))
                                        (lines "docs/benchmarks-interactive.html"))
             do (expect (rest found) start)

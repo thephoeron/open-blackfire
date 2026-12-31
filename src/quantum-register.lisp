@@ -3,15 +3,15 @@
 ;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
-;;;; A register of qubits. It holds a projection hyperlattice with a state, on one
+;;;; A quantum register of qubits. It holds a projection hyperlattice with a state, on one
 ;;;; factor of dimension 2 for each qubit, and is none itself: a gate gives a new
 ;;;; hyperlattice, with the new state in its encoding, and leaves the old one as it
-;;;; was, while the register stays the same object. Events, probabilities and the
+;;;; was, while the quantum register stays the same object. Events, probabilities and the
 ;;;; hyperjoin are those of HYPERLATTICES.
 ;;;;
 ;;;; An operation with several outcomes takes the state to a set of states, each with a
-;;;; probability. OPERATION-OUTCOMES returns the set, RUN-CIRCUIT goes on with the mean of
-;;;; it, and SAMPLE-CIRCUIT with one member, drawn.
+;;;; probability. OPERATION-OUTCOMES returns the set, RUN-QUANTUM-CIRCUIT goes on with the mean of
+;;;; it, and SAMPLE-QUANTUM-CIRCUIT with one member, drawn.
 
 (in-package #:blackfire/quantum-register)
 
@@ -20,16 +20,16 @@
 
 (defgeneric quantum-register-hyperlattice (quantum-register)
   (:documentation "The structure of HYPERLATTICES that holds the events and the present state of
-QUANTUM-REGISTER: a PROJECTION-QUANTUM-HYPERLATTICE, or a ROOT-TWO-QUANTUM-HYPERLATTICE after a gate such
-as T. Both are quantum hyperlattices with the same events. No later operation changes it."))
+QUANTUM-REGISTER: a PROJECTION-QUANTUM-HYPERLATTICE, or a ROOT-TWO-QUANTUM-HYPERLATTICE after a gate
+such as T. Both are quantum hyperlattices with the same events. No later operation changes it."))
 
 (defgeneric quantum-register-order (quantum-register)
-  (:documentation "A fresh list of the qubits of QUANTUM-REGISTER, in the order of the factors of its
-hyperlattice. It is 0, 1, 2 and so on unless MAKE-QUANTUM-REGISTER was given another."))
+  (:documentation "A fresh list of the qubits of QUANTUM-REGISTER, in the order of the factors of
+its hyperlattice. It is 0, 1, 2 and so on unless MAKE-QUANTUM-REGISTER was given another."))
 
 (defgeneric quantum-register-seed (quantum-register)
-  (:documentation "The integer that the chances of QUANTUM-REGISTER come from. A register that is made
-with it, and does the same, has the same outcomes."))
+  (:documentation "The integer that the chances of QUANTUM-REGISTER come from. A quantum register
+that is made with it, and does the same, has the same outcomes."))
 
 (defgeneric quantum-register-success-probability (quantum-register)
   (:documentation "The probability that a run gets as far as QUANTUM-REGISTER has. It is 1 until an
@@ -45,25 +45,26 @@ in a state that belongs to a result with the probability P can be off by twice t
 (defgeneric quantum-register-sampling-bound (quantum-register)
   (:documentation "The most that the trace distance between the state that QUANTUM-REGISTER began with and the true one
 can be, because it was found from a finite number of samples, and as the second value the chance that this is
-wrong. Both are 0 for a register that MAKE-QUANTUM-REGISTER made. No probability is off by more, before and after any
-operation, for whole runs. A probability in a state that belongs to a result with the probability P can be off by twice the bound over P. It stands
-apart from QUANTUM-REGISTER-ERROR-BOUND, which is never wrong. What a run finds is off by the sum of the two at most."))
+wrong. Both are 0 for a quantum register that MAKE-QUANTUM-REGISTER made. No probability is off by more, before and
+after any operation, for whole runs. A probability in a state that belongs to a result with the probability P
+can be off by twice the bound over P. It stands apart from QUANTUM-REGISTER-ERROR-BOUND, which is never wrong. What a
+run finds is off by the sum of the two at most."))
 
 (defgeneric apply-operation (quantum-register operation)
-  (:documentation "Change the state of QUANTUM-REGISTER by OPERATION, and return QUANTUM-REGISTER. When OPERATION
-has several outcomes, the new state is their mean. Signals an OPERATION-ERROR, and changes
-nothing, when OPERATION is malformed or not exact."))
+  (:documentation "Change the state of QUANTUM-REGISTER by OPERATION, and return QUANTUM-REGISTER.
+When OPERATION has several outcomes, the new state is their mean. Signals an OPERATION-ERROR, and
+changes nothing, when OPERATION is malformed or not exact."))
 
-(defgeneric run-circuit (quantum-register circuit)
-  (:documentation "Change the state of QUANTUM-REGISTER by each operation of the list CIRCUIT, from the
-first to the last, and return QUANTUM-REGISTER. When an operation has several outcomes, the state
-goes to their mean, as when nobody knows which one it was. All are checked before the first
-is applied, so an OPERATION-ERROR leaves QUANTUM-REGISTER as it was."))
+(defgeneric run-quantum-circuit (quantum-register quantum-circuit)
+  (:documentation "Change the state of QUANTUM-REGISTER by each operation of the list
+QUANTUM-CIRCUIT, from the first to the last, and return QUANTUM-REGISTER. When an operation has
+several outcomes, the state goes to their mean, as when nobody knows which one it was. All are
+checked before the first is applied, so an OPERATION-ERROR leaves QUANTUM-REGISTER as it was."))
 
-(defgeneric sample-circuit (quantum-register circuit)
-  (:documentation "Change the state of QUANTUM-REGISTER by each operation of the list CIRCUIT, as
-RUN-CIRCUIT does, but draw one outcome of each operation that has several. Return QUANTUM-REGISTER.
-An OPERATION-ERROR leaves its state as it was."))
+(defgeneric sample-quantum-circuit (quantum-register quantum-circuit)
+  (:documentation "Change the state of QUANTUM-REGISTER by each operation of the list
+QUANTUM-CIRCUIT, as RUN-QUANTUM-CIRCUIT does, but draw one outcome of each operation that has
+several. Return QUANTUM-REGISTER. An OPERATION-ERROR leaves its state as it was."))
 
 (defgeneric operation-outcomes (quantum-register operation)
   (:documentation "What OPERATION can do to QUANTUM-REGISTER, which stays as it is: a fresh list of
@@ -77,10 +78,10 @@ becomes the one that belongs to them."))
 
 (defgeneric sample-qubits (quantum-register qubits number)
   (:documentation "What NUMBER measurements of the qubits in the list QUBITS find, along z, each of
-them in the present state of QUANTUM-REGISTER: a fresh list of conses (BITS . COUNT), with the bits that
-came out, as a bit vector in the order of QUBITS, and how many times they did. The state of
-QUANTUM-REGISTER stays as it is, so this is what as many runs of one circuit without drawn noise find,
-for the work of one."))
+them in the present state of QUANTUM-REGISTER: a fresh list of conses (BITS . COUNT), with the bits
+that came out, as a bit vector in the order of QUBITS, and how many times they did. The state of
+QUANTUM-REGISTER stays as it is, so this is what as many runs of one quantum circuit without drawn
+noise find, for the work of one."))
 
 (defclass quantum-register ()
   ((qubits :initarg :qubits :reader quantum-register-qubits
@@ -101,7 +102,7 @@ chance that it is wrong.")
          :documentation "The integer that seeds the generator, or NIL before anyone needs it.")
    (generator :initform nil
               :documentation "The generator, or NIL before the first draw."))
-  (:documentation "A register of qubits, numbered from 0. Make instances with
+  (:documentation "A quantum register of qubits, numbered from 0. Make instances with
 MAKE-QUANTUM-REGISTER."))
 
 (defmethod print-object ((quantum-register quantum-register) stream)
@@ -151,12 +152,12 @@ MAKE-QUANTUM-REGISTER."))
     (%refuse order "an order of ~D qubit~:P names each of them" count)))
 
 (defun make-quantum-register (qubits &key seed order (encoding 'tensor-train))
-  "A register of QUBITS qubits, all in the state |0>. SEED, an integer from 0 and below
-2^8192, decides what SAMPLE-CIRCUIT and MEASURE-QUBITS draw. Without it the register has a
-new one. ORDER, a list of all the qubits, is the order of the factors of the hyperlattice, 0, 1, 2
-and so on without it. It changes how large the state is, and no probability. ENCODING is the name of
-the encoding that HYPERLATTICES keeps the state in: TENSOR-TRAIN, or FLAT-BASIS for deep circuits on
-up to about 25 qubits. It changes the time that things take, and nothing else."
+  "A quantum register of QUBITS qubits, all in the state |0>. SEED, an integer from 0 and below
+2^8192, decides what SAMPLE-QUANTUM-CIRCUIT and MEASURE-QUBITS draw. Without it the quantum register
+has a new one. ORDER, a list of all the qubits, is the order of the factors of the hyperlattice, 0,
+1, 2 and so on without it. It changes how large the state is, and no probability. ENCODING is the
+name of the encoding that HYPERLATTICES keeps the state in: TENSOR-TRAIN, or FLAT-BASIS for deep
+quantum circuits on up to about 25 qubits. It changes the time that things take, and nothing else."
   (%check-count qubits)
   (when seed
     (%check-seed seed))
@@ -178,22 +179,22 @@ up to about 25 qubits. It changes the time that things take, and nothing else."
                                                                    :initial-element '(1 0)))))))
 
 (defun %quantum-register-in (quantum-register hyperlattice bound chance)
-  "Give the new QUANTUM-REGISTER the state of HYPERLATTICE, that samples gave with the sampling BOUND, wrong with the
-CHANCE, and return it."
+  "Give the new QUANTUM-REGISTER the state of HYPERLATTICE, that samples gave with the sampling
+BOUND, wrong with the CHANCE, and return it."
   (setf (slot-value quantum-register 'hyperlattice) hyperlattice
         (slot-value quantum-register 'sampling-bound) (cons bound chance))
   quantum-register)
 
 (defun %take-state (quantum-register other seed)
-  "Give the new QUANTUM-REGISTER the qubits of the register OTHER, its present state and its bounds, and
-SEED, which can be NIL, and return it."
+  "Give the new QUANTUM-REGISTER the qubits of the quantum register OTHER, its present state and its
+bounds, and SEED, which can be NIL, and return it."
   (dolist (name '(qubits hyperlattice places success-probability error-bound sampling-bound))
     (setf (slot-value quantum-register name) (slot-value other name)))
   (setf (slot-value quantum-register 'seed) seed)
   quantum-register)
 
 (defun %copied-quantum-register (quantum-register)
-  "A new register in the present state of QUANTUM-REGISTER, with the seed 0."
+  "A new quantum register in the present state of QUANTUM-REGISTER, with the seed 0."
   (make-instance 'quantum-register
                  :qubits (quantum-register-qubits quantum-register)
                  :hyperlattice (quantum-register-hyperlattice quantum-register)
@@ -201,7 +202,8 @@ SEED, which can be NIL, and return it."
                  :seed 0))
 
 (defun %started-quantum-register (quantum-register)
-  "A new register with every qubit in the state |0>, the order and the encoding of QUANTUM-REGISTER, and the seed 0."
+  "A new quantum register with every qubit in the state |0>, the order and the encoding of
+QUANTUM-REGISTER, and the seed 0."
   (let ((new (%copied-quantum-register quantum-register))
         (space (quantum-register-hyperlattice quantum-register)))
     (setf (slot-value new 'hyperlattice)
@@ -274,29 +276,29 @@ have. Otherwise NIL. The weight makes the probability that of all MAPS."
                       quantum-register)
         (cons (exact-quotient total (nth position factors)) (cdr (nth position maps)))))))
 
-;;; Circuits
+;;; Quantum circuits
 
-(defclass circuit-step ()
+(defclass quantum-circuit-step ()
   ((operation :initarg :operation :reader step-operation
-              :documentation "The operation, as the circuit has it.")
+              :documentation "The operation, as the quantum circuit has it.")
    (qubits :initarg :qubits :accessor step-qubits
-           :documentation "The list of the qubits that it names, or that of the factors of a register
-that hold them.")
+           :documentation "The list of the qubits that it names, or that of the factors of a quantum
+register that hold them.")
    (maps :initarg :maps :accessor step-maps
          :documentation "The outcomes that are left, as a list of conses (WEIGHT . MAP), each on those
 qubits only.")
    (error-bound :initarg :error-bound :reader step-error-bound
                 :documentation "The GATE-ERROR-BOUND of a gate, and 0 for noise."))
-  (:documentation "An operation of a circuit, checked."))
+  (:documentation "An operation of a quantum circuit, checked."))
 
-(defun %circuit-steps (circuit count)
-  "The CIRCUIT-STEPs of CIRCUIT on COUNT qubits. Signals an OPERATION-ERROR when an operation is
-malformed or not exact."
-  (unless (%proper-list-p circuit)
-    (%refuse circuit "a circuit is a list of operations"))
-  (loop for operation in circuit
+(defun %quantum-circuit-steps (quantum-circuit count)
+  "The QUANTUM-CIRCUIT-STEPs of QUANTUM-CIRCUIT on COUNT qubits. Signals an OPERATION-ERROR when an
+operation is malformed or not exact."
+  (unless (%proper-list-p quantum-circuit)
+    (%refuse quantum-circuit "a quantum circuit is a list of operations"))
+  (loop for operation in quantum-circuit
         collect (multiple-value-bind (found qubits) (%quantum-operation operation count)
-                  (make-instance 'circuit-step
+                  (make-instance 'quantum-circuit-step
                                  :operation operation
                                  :qubits qubits
                                  :maps (quantum-operation-maps found)
@@ -304,9 +306,10 @@ malformed or not exact."
                                                   (gate-error-bound found)
                                                   0)))))
 
-(defun %quantum-register-steps (circuit quantum-register)
-  "The CIRCUIT-STEPs of CIRCUIT on QUANTUM-REGISTER, with factors in place of qubits."
-  (let ((steps (%circuit-steps circuit (quantum-register-qubits quantum-register))))
+(defun %quantum-register-steps (quantum-circuit quantum-register)
+  "The QUANTUM-CIRCUIT-STEPs of QUANTUM-CIRCUIT on QUANTUM-REGISTER, with factors in place of
+qubits."
+  (let ((steps (%quantum-circuit-steps quantum-circuit (quantum-register-qubits quantum-register))))
     (when (%quantum-register-places quantum-register)
       (dolist (step steps)
         (setf (step-qubits step) (%factors-of quantum-register (step-qubits step)))))
@@ -335,14 +338,14 @@ all of them. The state is NIL when that is 0."
     (setf hyperlattice (or (%after-all hyperlattice (list step))
                            (return step)))))
 
-(defun %advance (quantum-register circuit settle choose)
-  "Change the state of QUANTUM-REGISTER by CIRCUIT. SETTLE takes the outcomes of an operation, conses
-(WEIGHT . MAP), and returns the one to go on with when it needs no state for that, or NIL.
-Otherwise CHOOSE takes the present hyperlattice and the outcomes, and returns the state to go on
-with, or NIL when nothing can happen, and the sum of the probabilities. All settled operations
+(defun %advance (quantum-register quantum-circuit settle choose)
+  "Change the state of QUANTUM-REGISTER by QUANTUM-CIRCUIT. SETTLE takes the outcomes of an
+operation, conses (WEIGHT . MAP), and returns the one to go on with when it needs no state for that,
+or NIL. Otherwise CHOOSE takes the present hyperlattice and the outcomes, and returns the state to
+go on with, or NIL when nothing can happen, and the sum of the probabilities. All settled operations
 between two others are done in one call. Check every operation first, and set the state once."
   (let* ((count (quantum-register-qubits quantum-register))
-         (steps (%quantum-register-steps circuit quantum-register))
+         (steps (%quantum-register-steps quantum-circuit quantum-register))
          (hyperlattice (quantum-register-hyperlattice quantum-register))
          (success (quantum-register-success-probability quantum-register))
          (settled '())
@@ -381,13 +384,13 @@ between two others are done in one call. Check every operation first, and set th
     (incf (slot-value quantum-register 'error-bound) (reduce #'+ steps :key #'step-error-bound))
     quantum-register))
 
-(defmethod run-circuit ((quantum-register quantum-register) circuit)
+(defmethod run-quantum-circuit ((quantum-register quantum-register) quantum-circuit)
   "Go on with the mean."
-  (%advance quantum-register circuit #'%certain #'%mean))
+  (%advance quantum-register quantum-circuit #'%certain #'%mean))
 
-(defmethod sample-circuit ((quantum-register quantum-register) circuit)
+(defmethod sample-quantum-circuit ((quantum-register quantum-register) quantum-circuit)
   "Go on with one outcome."
-  (%advance quantum-register circuit
+  (%advance quantum-register quantum-circuit
             (lambda (maps) (or (%certain maps) (%drawn-ahead maps quantum-register)))
             (lambda (hyperlattice maps) (%drawn hyperlattice maps quantum-register))))
 
@@ -401,8 +404,8 @@ between two others are done in one call. Check every operation first, and set th
                                count)))))
 
 (defmethod apply-operation ((quantum-register quantum-register) operation)
-  "A circuit of one operation."
-  (run-circuit quantum-register (list operation)))
+  "A quantum circuit of one operation."
+  (run-quantum-circuit quantum-register (list operation)))
 
 ;;; Measurement
 
@@ -452,7 +455,7 @@ probability and the state that belongs to them."
   (%check-measured quantum-register qubits)
   (let* ((hyperlattice (quantum-register-hyperlattice quantum-register))
          (factors (%factors-of quantum-register qubits))
-         ;; Without an order of its own, a register draws the bits in the order of QUBITS.
+         ;; Without an order of its own, a quantum register draws the bits in the order of QUBITS.
          (runs (cond ((null qubits) '())
                      ((%quantum-register-places quantum-register) (list (sort (copy-list factors) #'<)))
                      (t (%ascending-runs qubits))))
@@ -484,8 +487,8 @@ order of the list FACTORS, which holds the same numbers."
         (%bit-vector (loop for factor in factors collect (sbit all (gethash factor places))))))))
 
 (defun %samples (quantum-register hyperlattice qubits number)
-  "What NUMBER measurements of the list QUBITS of QUANTUM-REGISTER find in the state of HYPERLATTICE, as
-SAMPLE-QUBITS returns it."
+  "What NUMBER measurements of the list QUBITS of QUANTUM-REGISTER find in the state of
+HYPERLATTICE, as SAMPLE-QUBITS returns it."
   (cond ((zerop number) '())
         ((null qubits) (list (cons (%bit-vector '()) number)))
         (t (let* ((factors (%factors-of quantum-register qubits))

@@ -163,12 +163,12 @@ vectors, in this order."
     (dolist (vectors planes) (store-element index (projection-onto space vectors)))
     index))
 
-(defun probability-note (index qubits &rest circuits)
+(defun probability-note (index qubits &rest quantum-circuits)
   "A function that gives the probability of the event at a place of INDEX, on QUBITS qubits, after each of
-CIRCUITS, as text."
-  (let ((states (loop for circuit in circuits
+QUANTUM-CIRCUITS, as text."
+  (let ((states (loop for quantum-circuit in quantum-circuits
                       collect (quantum-register-hyperlattice
-                               (run-circuit (make-quantum-register qubits) circuit)))))
+                               (run-quantum-circuit (make-quantum-register qubits) quantum-circuit)))))
     (lambda (x)
       (format nil "~{~A~^, ~}"
               (loop for state in states

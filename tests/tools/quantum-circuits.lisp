@@ -1,13 +1,13 @@
-;;;; tests/tools/circuits.lisp
+;;;; tests/tools/quantum-circuits.lisp
 
 ;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
-;;;; Times whole circuits, from a new register to the last state, and the making of their
-;;;; linear maps alone, and then noise and measurement. From the repository root:
-;;;;   sbcl --non-interactive --no-userinit --load tests/tools/circuits.lisp
+;;;; Times whole quantum circuits, from a new quantum register to the last state, and the making of
+;;;; their linear maps alone, and then noise and measurement. From the repository root:
+;;;;   sbcl --non-interactive --no-userinit --load tests/tools/quantum-circuits.lisp
 ;;;; With HL in the environment, the folder of a version of HYPERLATTICES, it uses that one.
-;;;; The circuits need only names of version 0.2.0, and that version has no noise.
+;;;; The quantum circuits need only names of version 0.2.0, and that version has no noise.
 
 (load (merge-pathnames "quicklisp/setup.lisp" (user-homedir-pathname)))
 (push (uiop:getcwd) asdf:*central-registry*)
@@ -26,13 +26,13 @@
                    (/ (* 1000.0 (- (get-internal-real-time) start))
                       internal-time-units-per-second calls))))
 
-(defun report (name count circuit)
-  "Print the time of CIRCUIT and that of making its maps."
-  (let ((end (quantum-register-hyperlattice (run-circuit (make-quantum-register count) circuit))))
+(defun report (name count quantum-circuit)
+  "Print the time of QUANTUM-CIRCUIT and that of making its maps."
+  (let ((end (quantum-register-hyperlattice (run-quantum-circuit (make-quantum-register count) quantum-circuit))))
     (format t "~24A ~3D gates, cut ~2D: ~8,3F ms, of which the maps ~7,3F ms~%"
-            name (length circuit) (reduce #'max (schmidt-ranks end) :initial-value 1)
-            (milliseconds (lambda () (run-circuit (make-quantum-register count) circuit)))
-            (milliseconds (lambda () (dolist (operation circuit) (operation-maps operation count)))))))
+            name (length quantum-circuit) (reduce #'max (schmidt-ranks end) :initial-value 1)
+            (milliseconds (lambda () (run-quantum-circuit (make-quantum-register count) quantum-circuit)))
+            (milliseconds (lambda () (dolist (operation quantum-circuit) (operation-maps operation count)))))))
 
 (format t "OPEN-BLACKFIRE ~A on HYPERLATTICES ~A~%"
         (asdf:component-version (asdf:find-system "open-blackfire"))
@@ -59,12 +59,12 @@
           (loop repeat 30 collect (first (draw-operation 10 prng '(:h :cnot :cz :s :x :y :swap :toffoli))))))
 
 (defun ghz (count)
-  "A circuit that takes COUNT qubits to the state |0...0> + |1...1>."
+  "A quantum circuit that takes COUNT qubits to the state |0...0> + |1...1>."
   (cons '(:h 0) (loop for q from 1 below count collect (list :cnot (1- q) q))))
 
 (defun report-mean (count flips)
   "Print how the mean grows on a GHZ state of COUNT qubits, with FLIPS flips one after another."
-  (let ((quantum-register (run-circuit (make-quantum-register count) (ghz count))))
+  (let ((quantum-register (run-quantum-circuit (make-quantum-register count) (ghz count))))
     (dotimes (qubit flips)
       (let ((start (get-internal-real-time)))
         (apply-operation quantum-register (list :bit-flip qubit 1/100))
@@ -77,10 +77,10 @@
   "Print the times of drawn runs on a GHZ state of COUNT qubits, all of them measured."
   (let ((qubits (loop for q below count collect q))
         (seed 0))
-    (flet ((time-of (circuit)
+    (flet ((time-of (quantum-circuit)
              (milliseconds (lambda ()
                              (measure-qubits
-                              (sample-circuit (make-quantum-register count :seed (incf seed)) circuit)
+                              (sample-quantum-circuit (make-quantum-register count :seed (incf seed)) quantum-circuit)
                               qubits)))))
       (format t "one run on ~D qubits, all measured: ~,2F ms without noise, ~,2F ms with a flip on each, ~,2F ms with damping on each~%"
               count

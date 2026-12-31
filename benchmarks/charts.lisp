@@ -49,18 +49,19 @@ repeat them."
                       :key #'run-version :test #'string=))
           #'uiop:version< :key #'run-version)))
 
-(defun published-for (circuit task published)
-  "The series in PUBLISHED of TASK on CIRCUIT, or on a circuit that ours stands in for."
+(defun published-for (quantum-circuit task published)
+  "The series in PUBLISHED of TASK on QUANTUM-CIRCUIT, or on a quantum circuit that ours stands in
+for."
   (remove-if-not (lambda (series)
                    (and (eq task (getf series :task))
-                        (or (eq circuit (getf series :circuit))
-                            (eq circuit (cdr (assoc (getf series :circuit) *stand-ins*))))))
+                        (or (eq quantum-circuit (getf series :quantum-circuit))
+                            (eq quantum-circuit (cdr (assoc (getf series :quantum-circuit) *stand-ins*))))))
                  (series published)))
 
 (defun plain-number (time)
   "The number that TIME, a cell of a published or of our own table, gives, and as a second value true
 when the time is more than that. A string is a number with a remark, such as >3600 or 1065.42 with
-the number of circuits that failed. Without a number the value is NIL."
+the number of quantum circuits that failed. Without a number the value is NIL."
   (cond ((realp time) (values time nil))
         ((null time) nil)
         (t (let* ((start (if (uiop:string-prefix-p ">" time) 1 0))
@@ -85,17 +86,18 @@ the number of circuits that failed. Without a number the value is NIL."
         (all (cdr (assoc task *run-counts*))))
     (and all record (/= all (getf record :runs all)))))
 
-(defun our-name (circuit)
-  "The library that a time on CIRCUIT is of."
-  (if (eq :boson-sampling circuit) "cl-photonic" "open-blackfire"))
+(defun our-name (quantum-circuit)
+  "The library that a time on QUANTUM-CIRCUIT is of."
+  (if (eq :boson-sampling quantum-circuit) "cl-photonic" "open-blackfire"))
 
-(defun our-version (run circuit)
-  "The version in RUN of the library that a time on CIRCUIT is of."
-  (library-version run (our-name circuit)))
+(defun our-version (run quantum-circuit)
+  "The version in RUN of the library that a time on QUANTUM-CIRCUIT is of."
+  (library-version run (our-name quantum-circuit)))
 
-(defun our-commit (run circuit)
-  "The first seven digits of the commit in RUN of the library that a time on CIRCUIT is of, or NIL."
-  (let ((commit (third (assoc (our-name circuit) (getf (first run) :libraries) :test #'string=))))
+(defun our-commit (run quantum-circuit)
+  "The first seven digits of the commit in RUN of the library that a time on QUANTUM-CIRCUIT is of,
+or NIL."
+  (let ((commit (third (assoc (our-name quantum-circuit) (getf (first run) :libraries) :test #'string=))))
     (and commit (subseq commit 0 7))))
 
 (defun time-shape (time estimated)
@@ -173,7 +175,7 @@ Returns the heights."
            (draw-text (- left 8) (+ y 4) (power-label power) :anchor "end")
         collect y))
 
-;;; Progress: our time on one circuit in each version, beside the published times
+;;; Progress: our time on one quantum circuit in each version, beside the published times
 
 (defparameter *charted-sizes*
   '((:ghz . 1000) (:bernstein-vazirani . 1000) (:ghz-chain . 1000) (:clifford . 20)
@@ -182,11 +184,11 @@ Returns the heights."
   "The number of qubits or photons at which progress is charted. It is one that the first version
 finished, where it can be.")
 
-(defun charted-size (circuit task runs)
-  "The size at which progress of TASK on CIRCUIT is charted: that of *CHARTED-SIZES*, or the largest
-that the last of RUNS timed when it did not time that."
-  (let ((sizes (sizes-of circuit task '() (last runs)))
-        (size (cdr (assoc circuit *charted-sizes*))))
+(defun charted-size (quantum-circuit task runs)
+  "The size at which progress of TASK on QUANTUM-CIRCUIT is charted: that of *CHARTED-SIZES*, or the
+largest that the last of RUNS timed when it did not time that."
+  (let ((sizes (sizes-of quantum-circuit task '() (last runs)))
+        (size (cdr (assoc quantum-circuit *charted-sizes*))))
     (if (member size sizes) size (first (last sizes)))))
 
 (defun draw-rivals (rivals scale left right)
@@ -248,49 +250,50 @@ RIVALS as DRAW-RIVALS takes them."
     (:floating-point "floating point")
     (:unknown "not checked")))
 
-(defun version-runs (runs circuit)
-  "The last of RUNS, the oldest first, with each version of the library that a time on CIRCUIT is of."
-  (remove-duplicates runs :key (lambda (run) (our-version run circuit)) :test #'equal))
+(defun version-runs (runs quantum-circuit)
+  "The last of RUNS, the oldest first, with each version of the library that a time on
+QUANTUM-CIRCUIT is of."
+  (remove-duplicates runs :key (lambda (run) (our-version run quantum-circuit)) :test #'equal))
 
-(defun version-point (run column circuit task qubits)
+(defun version-point (run column quantum-circuit task qubits)
   "The point of RUN in COLUMN on a chart of progress, or NIL when it has no time."
-  (let ((time (run-time run circuit task qubits)))
+  (let ((time (run-time run quantum-circuit task qubits)))
     (when (plain-number time)
       (let ((estimated (estimated-p run task qubits)))
         (list column time (time-shape time estimated)
               (format nil "~A ~A: ~A~:[~;, estimated~], ~A~@[, commit ~A~]"
-                      (our-name circuit) (our-version run circuit) (time-words time) estimated
+                      (our-name quantum-circuit) (our-version run quantum-circuit) (time-words time) estimated
                       (subseq (getf (first run) :date) 0 10)
-                      (our-commit run circuit)))))))
+                      (our-commit run quantum-circuit)))))))
 
 (defun file-name (&rest words)
   "WORDS, symbols, strings and numbers, as the name of a file."
   (format nil "~(~{~A~^-~}~)" words))
 
-(defun chart-heading (circuit task &optional qubits)
-  "What a chart of TASK on CIRCUIT is about, with the number of qubits when it is given."
-  (format nil "~A~@[, ~A~]: ~A" (title-of circuit *titles*)
+(defun chart-heading (quantum-circuit task &optional qubits)
+  "What a chart of TASK on QUANTUM-CIRCUIT is about, with the number of qubits when it is given."
+  (format nil "~A~@[, ~A~]: ~A" (title-of quantum-circuit *titles*)
           (and qubits
-               (format nil "~:D ~:[qubits~;photons~]" qubits (eq :boson-sampling circuit)))
+               (format nil "~:D ~:[qubits~;photons~]" qubits (eq :boson-sampling quantum-circuit)))
           (title-of task *tasks*)))
 
-(defun progress-chart (circuit task published runs)
-  "The chart of our time for TASK on CIRCUIT in each version of RUNS, beside the PUBLISHED times, or
-NIL when no run has any."
-  (let* ((qubits (charted-size circuit task runs))
-         (runs (version-runs runs circuit))
-         (names (mapcar (lambda (run) (our-version run circuit)) runs))
+(defun progress-chart (quantum-circuit task published runs)
+  "The chart of our time for TASK on QUANTUM-CIRCUIT in each version of RUNS, beside the PUBLISHED
+times, or NIL when no run has any."
+  (let* ((qubits (charted-size quantum-circuit task runs))
+         (runs (version-runs runs quantum-circuit))
+         (names (mapcar (lambda (run) (our-version run quantum-circuit)) runs))
          (points (loop for run in runs for column from 0
-                       for point = (version-point run column circuit task qubits)
+                       for point = (version-point run column quantum-circuit task qubits)
                        when point collect point))
-         (rivals (loop for series in (published-for circuit task published)
+         (rivals (loop for series in (published-for quantum-circuit task published)
                        for time = (second (assoc qubits (getf series :times)))
                        when time collect (cons time series))))
     (when points
       (make-instance
        'chart
-       :name (file-name "progress" circuit task qubits)
-       :title (format nil "Progress. ~A" (chart-heading circuit task qubits))
+       :name (file-name "progress" quantum-circuit task qubits)
+       :title (format nil "Progress. ~A" (chart-heading quantum-circuit task qubits))
        :height 206
        :draw (lambda ()
                (draw-progress points
@@ -303,13 +306,13 @@ NIL when no run has any."
        :headings '("Simulator" "Seconds" "Numbers" "From")
        :rows (append
               (loop for run in runs
-                    for time = (run-time run circuit task qubits)
+                    for time = (run-time run quantum-circuit task qubits)
                     when time
-                      collect (list (format nil "**~A ~A**" (our-name circuit)
-                                            (our-version run circuit))
+                      collect (list (format nil "**~A ~A**" (our-name quantum-circuit)
+                                            (our-version run quantum-circuit))
                                     (format nil "~A~:[~;, estimated~]" (cell time #'two-digits)
                                             (estimated-p run task qubits))
-                                    (our-numbers circuit)
+                                    (our-numbers quantum-circuit)
                                     (subseq (getf (first run) :date) 0 10)))
               (loop for (time . series) in rivals
                     collect (list (getf series :simulator) (cell time #'published-digits)
@@ -319,11 +322,11 @@ NIL when no run has any."
 
 ;;; Growth: the time against the number of qubits
 
-(defun growth-curves (circuit task published runs)
-  "What a chart of growth of TASK on CIRCUIT shows: a list of lists of a model, the name at the end of
-its line, its points, lists of a number of qubits, a time and a shape, and the width of the line. The
-first are the newest and the oldest of RUNS with more than one size, and then come the PUBLISHED
-series."
+(defun growth-curves (quantum-circuit task published runs)
+  "What a chart of growth of TASK on QUANTUM-CIRCUIT shows: a list of lists of a model, the name at
+the end of its line, its points, lists of a number of qubits, a time and a shape, and the width of
+the line. The first are the newest and the oldest of RUNS with more than one size, and then come the
+PUBLISHED series."
   (flet ((points (sizes time-at shape-at)
            (loop for size in sizes
                  for time = (funcall time-at size)
@@ -332,23 +335,23 @@ series."
     (append
      (loop for run in (remove-duplicates (append (last runs)
                                                  (list (find-if (lambda (run)
-                                                                  (rest (sizes-of circuit task '()
+                                                                  (rest (sizes-of quantum-circuit task '()
                                                                                   (list run))))
                                                                 runs)))
                                          :from-end t)
            for curve = (and run
-                            (points (sizes-of circuit task '() (list run))
-                                    (lambda (size) (run-time run circuit task size))
+                            (points (sizes-of quantum-circuit task '() (list run))
+                                    (lambda (size) (run-time run quantum-circuit task size))
                                     (lambda (size time)
                                       (time-shape time (estimated-p run task size)))))
            when curve
              collect (list "open-blackfire"
                            (if (eq run (first (last runs)))
-                               (format nil "~A ~A" (our-name circuit) (our-version run circuit))
-                               (format nil "ours, ~A" (our-version run circuit)))
+                               (format nil "~A ~A" (our-name quantum-circuit) (our-version run quantum-circuit))
+                               (format nil "ours, ~A" (our-version run quantum-circuit)))
                            curve
                            (if (eq run (first (last runs))) 2 1)))
-     (loop for series in (published-for circuit task published)
+     (loop for series in (published-for quantum-circuit task published)
            for curve = (points (mapcar #'first (getf series :times))
                                (lambda (size) (second (assoc size (getf series :times))))
                                (lambda (size time)
@@ -417,31 +420,32 @@ apart on a scale of equal factors."
                                :color (first (model-look model)) :faint t)
                     (draw-text (+ right 14) (+ place 4) name))))))))
 
-(defun growth-chart (circuit task published runs)
-  "The chart of the time for TASK on CIRCUIT against the number of qubits, ours in the oldest and the
-newest version of RUNS and the PUBLISHED ones, or NIL when there are not two sizes to chart."
-  (let* ((runs (version-runs runs circuit))
-         (curves (growth-curves circuit task published runs))
+(defun growth-chart (quantum-circuit task published runs)
+  "The chart of the time for TASK on QUANTUM-CIRCUIT against the number of qubits, ours in the
+oldest and the newest version of RUNS and the PUBLISHED ones, or NIL when there are not two sizes to
+chart."
+  (let* ((runs (version-runs runs quantum-circuit))
+         (curves (growth-curves quantum-circuit task published runs))
          (columns (append (loop for run in runs
-                                when (sizes-of circuit task '() (list run))
-                                  collect (cons (format nil "~A ~A" (our-name circuit)
-                                                        (our-version run circuit))
+                                when (sizes-of quantum-circuit task '() (list run))
+                                  collect (cons (format nil "~A ~A" (our-name quantum-circuit)
+                                                        (our-version run quantum-circuit))
                                                 (let ((run run))
                                                   (lambda (size)
-                                                    (cell (run-time run circuit task size)
+                                                    (cell (run-time run quantum-circuit task size)
                                                           #'two-digits)))))
-                          (loop for series in (published-for circuit task published)
+                          (loop for series in (published-for quantum-circuit task published)
                                 collect (cons (getf series :simulator)
                                               (let ((times (getf series :times)))
                                                 (lambda (size)
                                                   (cell (second (assoc size times))
                                                         #'published-digits)))))))
-         (sizes (sizes-of circuit task (published-for circuit task published) runs))
-         (unit (if (eq :boson-sampling circuit) "photons" "qubits")))
+         (sizes (sizes-of quantum-circuit task (published-for quantum-circuit task published) runs))
+         (unit (if (eq :boson-sampling quantum-circuit) "photons" "qubits")))
     (when (and curves (rest sizes))
       (make-instance 'chart
-                     :name (file-name "growth" circuit task)
-                     :title (format nil "Growth. ~A" (chart-heading circuit task))
+                     :name (file-name "growth" quantum-circuit task)
+                     :title (format nil "Growth. ~A" (chart-heading quantum-circuit task))
                      :height 256
                      :draw (lambda () (draw-growth curves unit))
                      :headings (cons (string-capitalize unit) (mapcar #'car columns))
@@ -450,23 +454,23 @@ newest version of RUNS and the PUBLISHED ones, or NIL when there are not two siz
                                                (loop for (nil . time) in columns
                                                      collect (funcall time size))))))))
 
-;;; Change: the newer time over the older, for every circuit and size
+;;; Change: the newer time over the older, for every quantum circuit and size
 
 (defparameter *rows-of-change*
-  '(("GHZ states, whole circuit" (:ghz :state) (:ghz :amplitude) (:ghz :sample))
+  '(("GHZ states, whole quantum circuit" (:ghz :state) (:ghz :amplitude) (:ghz :sample))
     ("Bernstein-Vazirani" (:bernstein-vazirani :state) (:bernstein-vazirani :amplitude)
      (:bernstein-vazirani :sample))
     ("Many runs in one call" (:ghz :thousand-samples) (:ghz :noisy-runs))
     ("Linear networks" (:linear-network :amplitude) (:linear-network :sample))
     ("Fourier transform" (:fourier :state) (:fourier :million-samples))
-    ("Google's random circuits" (:google-5 :state) (:google-10 :amplitude) (:google-10 :sample))
+    ("Google's random quantum circuits" (:google-5 :state) (:google-10 :amplitude) (:google-10 :sample))
     ("GHZ, each CNOT from the qubit before" (:ghz-chain :state))
-    ("Drawn Clifford circuits" (:clifford :state))
+    ("Drawn Clifford quantum circuits" (:clifford :state))
     ("Drawn turns, 6 gates for each qubit" (:turns-shallow :state))
     ("Drawn turns, 20 gates for each qubit" (:turns-deep :state))
     ("The same, every amplitude kept" (:turns-deep-amplitudes :state))
     ("Photons" (:photon-sample :sample) (:photon-exact :distribution) (:boson-sampling :sample)))
-  "The rows of a chart of change: a name, and the circuits and tasks that stand in it.")
+  "The rows of a chart of change: a name, and the quantum circuits and tasks that stand in it.")
 
 (defun ratio-label (power)
   "10^POWER as a factor of time."
@@ -489,10 +493,10 @@ edge, so that what got slower keeps room.")
 
 (defun change-mark (x y change)
   "Draw the mark of CHANGE at X and Y."
-  (destructuring-bind (circuit task qubits ratio) change
+  (destructuring-bind (quantum-circuit task qubits ratio) change
     (draw-mark x y "open-blackfire" (if (< ratio (expt 10 *most-change*)) :beyond :dot)
                (format nil "~A, ~A, ~:D: ~A"
-                       (string-capitalize (substitute #\Space #\- (string circuit)) :end 1)
+                       (string-capitalize (substitute #\Space #\- (string quantum-circuit)) :end 1)
                        (substitute #\Space #\- (string-downcase task)) qubits
                        (factor-words ratio))
                (- y 16))))
@@ -539,15 +543,15 @@ edge, so that what got slower keeps room.")
                       (run-version old) (run-version new))
        :height (+ 34 (* 44 (length rows)))
        :draw (lambda () (draw-change changes band))
-       :headings '("Qubits" "Circuit" "Task" "Before" "After" "Change")
-       :rows (loop for (circuit task qubits ratio) in changes
-                   collect (list (format nil "~:D" qubits) (title-of circuit *titles*)
+       :headings '("Qubits" "Quantum circuit" "Task" "Before" "After" "Change")
+       :rows (loop for (quantum-circuit task qubits ratio) in changes
+                   collect (list (format nil "~:D" qubits) (title-of quantum-circuit *titles*)
                                  (title-of task *tasks*)
-                                 (two-digits (run-time old circuit task qubits))
-                                 (two-digits (run-time new circuit task qubits))
+                                 (two-digits (run-time old quantum-circuit task qubits))
+                                 (two-digits (run-time new quantum-circuit task qubits))
                                  (if (<= (/ band) ratio band) "none" (factor-words ratio))))))))
 
-;;; Inside: what happens along a circuit
+;;; Inside: what happens along a quantum circuit
 
 (defun octets-words (octets)
   "OCTETS in a unit that keeps the number short."
@@ -556,8 +560,8 @@ edge, so that what got slower keeps room.")
         (t (format nil "~A MB" (two-digits (/ octets 1000000))))))
 
 (defun draw-course-half (values words top bottom label)
-  "Draw VALUES, one positive number for each tenth of a circuit, between the heights TOP and BOTTOM.
-WORDS is the function that says one of them, and LABEL what they are."
+  "Draw VALUES, one positive number for each tenth of a quantum circuit, between the heights TOP and
+BOTTOM. WORDS is the function that says one of them, and LABEL what they are."
   (multiple-value-bind (low high) (decades values)
     (let ((up (log-scale low high bottom top)) (left 78) (right 488))
       (flet ((along (tenth) (round (+ left 20 (* (- tenth 1/2) (/ (- right left 40) 10))))))
@@ -574,17 +578,18 @@ WORDS is the function that says one of them, and LABEL what they are."
                             (format nil "Tenth ~D: ~A" tenth (funcall words value))))))))
 
 (defun course-chart (record)
-  "The chart of RECORD, what COURSE-RECORD made: the time that each tenth of a circuit takes, and
-the size of the state after it."
-  (destructuring-bind (&key ((:course circuit)) qubits trial tenths) record
+  "The chart of RECORD, what COURSE-RECORD made: the time that each tenth of a quantum circuit
+takes, and the size of the state after it."
+  (destructuring-bind (&key ((:course quantum-circuit)) qubits trial tenths) record
     ;; A tenth can be too short for the clock. Its time is then drawn as the shortest one seen.
     (let* ((shortest (loop for (seconds) in tenths when (plusp seconds) minimize seconds))
            (seconds (mapcar (lambda (tenth) (max (first tenth) (or shortest 1d-6))) tenths))
            (cuts (mapcar #'second tenths)))
       (make-instance
        'chart
-       :name (file-name "inside" circuit)
-       :title (format nil "Along the circuit. ~A, ~:D qubits, circuit ~D" (title-of circuit *titles*)
+       :name (file-name "inside" quantum-circuit)
+       :title (format nil "Along the quantum circuit. ~A, ~:D qubits, quantum circuit ~D"
+                      (title-of quantum-circuit *titles*)
                       qubits trial)
        :height 268
        :draw (lambda ()
@@ -592,7 +597,7 @@ the size of the state after it."
                                  (lambda (value) (if (rationalp value)
                                                      (power-label (power-below value))
                                                      (seconds-label value)))
-                                 30 116 "Time of each tenth of the circuit")
+                                 30 116 "Time of each tenth of the quantum circuit")
                (draw-course-half (mapcar #'third tenths) #'octets-words
                                  156 242 "Size of the state after it"))
        :headings (append '("Tenth" "Seconds") (and (first cuts) '("Largest cut")) '("Bytes"))
@@ -632,14 +637,14 @@ the size of the state after it."
 
 (defun profile-chart (record)
   "The chart of RECORD, one that PROFILE-WORKLOADS wrote: the six costliest functions."
-  (destructuring-bind (&key ((:profile circuit)) qubits trial functions &allow-other-keys) record
+  (destructuring-bind (&key ((:profile quantum-circuit)) qubits trial functions &allow-other-keys) record
     (let ((shown (subseq functions 0 (min 6 (length functions)))))
       (when shown
         (make-instance
          'chart
-         :name (file-name "functions" circuit)
-         :title (format nil "The costliest functions. ~A, ~:D qubits, circuit ~D"
-                        (title-of circuit *titles*) qubits trial)
+         :name (file-name "functions" quantum-circuit)
+         :title (format nil "The costliest functions. ~A, ~:D qubits, quantum circuit ~D"
+                        (title-of quantum-circuit *titles*) qubits trial)
          :height (+ 4 (* 34 (length shown)))
          :draw (lambda ()
                  (draw-profile (loop for (name share) in shown
@@ -650,15 +655,15 @@ the size of the state after it."
 
 ;;; Strengths and weaknesses: how many times the best time each model takes
 
-(defun standings (circuit task published run)
-  "What each model takes for TASK on CIRCUIT at the charted size: the number of qubits, and a list of
-lists of a model, its time or remark, that over the best time, or NIL without a number, and the shape
-of its mark."
-  (let* ((qubits (charted-size circuit task (list run)))
-         (ours (run-time run circuit task qubits))
-         (times (cons (list (our-name circuit) ours
+(defun standings (quantum-circuit task published run)
+  "What each model takes for TASK on QUANTUM-CIRCUIT at the charted size: the number of qubits, and a
+list of lists of a model, its time or remark, that over the best time, or NIL without a number, and
+the shape of its mark."
+  (let* ((qubits (charted-size quantum-circuit task (list run)))
+         (ours (run-time run quantum-circuit task qubits))
+         (times (cons (list (our-name quantum-circuit) ours
                             (time-shape ours (estimated-p run task qubits)))
-                      (loop for series in (published-for circuit task published)
+                      (loop for series in (published-for quantum-circuit task published)
                             for time = (second (assoc qubits (getf series :times)))
                             when time
                               collect (list (getf series :simulator) time
@@ -736,12 +741,12 @@ its mark and beside the last one. ALONG is the scale."
                   (draw-text (+ x 10) y model)))))))
 
 (defun strengths-chart (published run)
-  "The chart of how far each model is from the best time, for each circuit and task that has
+  "The chart of how far each model is from the best time, for each quantum circuit and task that has
 PUBLISHED times at the charted size and that RUN timed."
-  (let ((rows (loop for (circuit task) in (run-tasks run)
-                    for (qubits standings) = (standings circuit task published run)
+  (let ((rows (loop for (quantum-circuit task) in (run-tasks run)
+                    for (qubits standings) = (standings quantum-circuit task published run)
                     when (rest standings)
-                      collect (list circuit task qubits standings))))
+                      collect (list quantum-circuit task qubits standings))))
     (when rows
       (make-instance
        'chart
@@ -750,31 +755,31 @@ PUBLISHED times at the charted size and that RUN timed."
        :title "Strengths and weaknesses: how many times the best time each simulator takes"
        :height (+ 34 (* 58 (length rows)))
        :draw (lambda ()
-               (draw-standings (loop for (circuit task qubits standings) in rows
-                                     collect (list (short-heading circuit task qubits)
+               (draw-standings (loop for (quantum-circuit task qubits standings) in rows
+                                     collect (list (short-heading quantum-circuit task qubits)
                                                    standings))))
-       :headings '("Circuit" "Simulator" "Seconds" "Times the best")
-       :rows (loop for (circuit task qubits standings) in rows
+       :headings '("Quantum circuit" "Simulator" "Seconds" "Times the best")
+       :rows (loop for (quantum-circuit task qubits standings) in rows
                    append (loop for (model time ratio) in standings
-                                collect (list (short-heading circuit task qubits) model
+                                collect (list (short-heading quantum-circuit task qubits) model
                                               (if (realp time) (two-digits time) time)
                                               (cond ((null ratio) "")
                                                     ((realp time) (two-digits ratio))
                                                     (t (format nil ">~A" (two-digits ratio)))))))))))
 
 (defun run-tasks (run)
-  "Each circuit and task that RUN timed, once and in order, as lists."
+  "Each quantum circuit and task that RUN timed, once and in order, as lists."
   (remove-duplicates (mapcar (lambda (key) (subseq key 0 2)) (run-keys run))
                      :test #'equal :from-end t))
 
-(defun short-heading (circuit task qubits)
-  "TASK on CIRCUIT with QUBITS qubits in few words, for a chart that has many of them."
+(defun short-heading (quantum-circuit task qubits)
+  "TASK on QUANTUM-CIRCUIT with QUBITS qubits in few words, for a chart that has many of them."
   (format nil "~A, ~:D ~A, ~A"
-          (ecase circuit
+          (ecase quantum-circuit
             (:ghz "GHZ") (:bernstein-vazirani "Bernstein-Vazirani")
             (:linear-network "Linear networks") (:fourier "Fourier transform") (:google-5 "Google, 5 cycles")
             (:google-10 "Google, 10 cycles") (:boson-sampling "Boson sampling"))
-          qubits (if (eq :boson-sampling circuit) "photons" "qubits")
+          qubits (if (eq :boson-sampling quantum-circuit) "photons" "qubits")
           (ecase task
             (:state "the state") (:amplitude "one amplitude") (:sample "one sample")
             (:thousand-samples "1,000 samples") (:million-samples "1,000,000 samples")
