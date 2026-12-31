@@ -201,3 +201,85 @@ least: what it does to a qubit is done to the partner with the complex conjugate
         (append quantum-circuit
                 (%conjugate-quantum-circuit (loop for operation in quantum-circuit
                                                   collect (%move-operation operation #'partner))))))))
+
+;;; QUANTUM-CHAOTIC
+;;;
+;;; The functor adds measured noise, and its name makes no claim that a system is chaotic. The noise is that of the system, which
+;;; BLACKFIRE/NOISE has as an object, and is asked for when the result is called.
+
+(defclass noisy-function (derived-function)
+  ()
+  (:metaclass c2mop:funcallable-standard-class)
+  (:documentation "Its base as noisy operators: each gate, and then the noise of the system on the qubits of that gate."))
+
+(defclass noisy-system-function (noisy-function)
+  ((signature :initarg :signature :reader noisy-system-function-signature
+              :documentation "The list of the classes of its arguments that were given, that of the system first."))
+  (:metaclass c2mop:funcallable-standard-class)
+  (:documentation "Its base on a noisy system: after each step of gates all qubits have the noise of the system."))
+
+(defun %signature-class (designator)
+  "The class with DESIGNATOR, a class or its name."
+  (cond ((typep designator 'class) designator)
+        ((and designator (symbolp designator) (find-class designator nil)))
+        (t (%refuse designator "a signature is a class of quantum systems, or a list of classes that begins with one"))))
+
+(defun %signature-classes (signature)
+  "The list of the classes in SIGNATURE, a class of quantum systems or its name, or a list of classes that begins with one."
+  (unless (or (atom signature) (%proper-list-p signature))
+    (%refuse signature "a signature that is a list ends in NIL"))
+  (let ((classes (mapcar #'%signature-class (if (consp signature) signature (list signature)))))
+    (unless (subtypep (first classes) 'phi:quantum-system)
+      (%refuse signature "a signature begins with a class of quantum systems, and ~S is none" (first classes)))
+    classes))
+
+(defun %method-for-p (function classes)
+  "True if a method of the generic FUNCTION takes instances of the list CLASSES as its first arguments."
+  (flet ((covers-p (specializers)
+           (and (<= (length classes) (length specializers))
+                (loop for class in classes
+                      for specializer in specializers
+                      always (and (typep specializer 'class) (subtypep class specializer))))))
+    (some (lambda (method) (covers-p (c2mop:method-specializers method)))
+          (c2mop:generic-function-methods function))))
+
+(defmethod phi:quantum-chaotic ((quantum-function function) &rest args)
+  "A function that does QUANTUM-FUNCTION with the noise of the system that it is called with, as SYSTEM-NOISE returns it. Without ARGS
+the result is a noisy operator: each gate is followed by the noise on its own qubits, and the others stay as they are. ARGS can have one member, a
+signature: the class of the system or its name, or a list of classes for the first arguments, the system's being the first. Then the result is an
+operator on a noisy system: after each step of gates every qubit has the noise, those that wait included. An OPERATION-ERROR is signalled when
+the signature has no such class, or QUANTUM-FUNCTION is generic and has no method for it, and later when the system is no
+instance of the class, or has no noise."
+  (destructuring-bind (&optional (signature nil signature-p) &rest more) args
+    (when more
+      (%refuse args "~A takes a function and one signature" 'phi:quantum-chaotic))
+    (if signature-p
+        (let ((classes (%signature-classes signature)))
+          ;; Dispatch finds the method when the result is called. This is only to find a wrong signature early.
+          (when (and (typep quantum-function 'generic-function)
+                     (not (%method-for-p quantum-function classes)))
+            (%refuse signature "~S has no method for this signature" quantum-function))
+          (make-instance 'noisy-system-function :base quantum-function :signature classes))
+        (make-instance 'noisy-function :base quantum-function))))
+
+(defmethod phi:quantum-chaotic ((quantum-function noisy-function) &rest args)
+  "Refuse QUANTUM-FUNCTION, which has the noise already."
+  (declare (ignore args))
+  (%refuse quantum-function "it has the noise of its system already"))
+
+(defmethod derived-quantum-circuit ((function noisy-function) system arguments)
+  "Put the noise of SYSTEM after each gate, on its qubits."
+  (let ((quantum-circuit (%base-quantum-circuit function system arguments)))
+    (%with-tolerance system
+      (lambda ()
+        (%noisy-operators quantum-circuit (system-noise system) (quantum-register-qubits system))))))
+
+(defmethod derived-quantum-circuit ((function noisy-system-function) system arguments)
+  "Put the noise of SYSTEM after each step, on all qubits."
+  (let ((class (first (noisy-system-function-signature function))))
+    (unless (typep system class)
+      (%refuse system "~S is for systems of ~S" function class))
+    (let ((quantum-circuit (%base-quantum-circuit function system arguments)))
+      (%with-tolerance system
+        (lambda ()
+          (%noisy-system quantum-circuit (system-noise system) (quantum-register-qubits system)))))))

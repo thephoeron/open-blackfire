@@ -928,8 +928,8 @@ CLASS."
            (apply #'call-next-method name (append (butlast angles) '(0))))
          '(gates-have-textbook-matrices phi-gates-have-their-documented-matrices))
    (list "U is the operation :U3, which has another phase"
-         '(setf (fdefinition 'blackfire/system::%three-turns)
-           (lambda (qubit theta phi lamda) (list (list :u3 qubit theta phi lamda))))
+         '(defmethod phi:u ((system virtual-quantum-system) qubit theta phi lamda)
+           (apply-operation system (list :u3 qubit theta phi lamda)))
          '(phi-gates-have-their-documented-matrices functors-have-their-matrices))
    (list "the square root of NOT is QGAME's"
          '(defmethod phi:square-root-of-not ((system virtual-quantum-system) qubit)

@@ -4,7 +4,7 @@
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
 ;;;; The 36 gates of PROTOCOL-PHI and its two measurements on a virtual quantum system. Each gate does an
-;;;; operation of the quantum register, or three, and returns the system. Its other names need nothing
+;;;; operation of the quantum register and returns the system. Its other names need nothing
 ;;;; here: the methods of PROTOCOL-PHI pass them on.
 
 (in-package #:blackfire/system)
@@ -78,19 +78,16 @@
 
 (defmethod phi:u[2] ((system virtual-quantum-system) qubit phi lamda)
   "What PHI:U does with a quarter turn for THETA."
-  (run-quantum-circuit system (%three-turns qubit '(:pi 1/2) phi lamda)))
+  (apply-operation system (list :u qubit '(:pi 1/2) phi lamda)))
 
 (defmethod phi:u[3] ((system virtual-quantum-system) qubit theta phi lamda)
-  "What PHI:U does."
-  (run-quantum-circuit system (%three-turns qubit theta phi lamda)))
+  "The operation :U."
+  (apply-operation system (list :u qubit theta phi lamda)))
 
 (defmethod phi:u ((system virtual-quantum-system) qubit theta phi lamda)
-  "Three turns: :RZ by LAMDA, :RY by THETA and :RZ by PHI."
-  (run-quantum-circuit system (%three-turns qubit theta phi lamda)))
-
-(defun %three-turns (qubit theta phi lamda)
-  "The operations of PHI:U. The operation :U3 has another phase, which shows when the gate gets a control."
-  (list (list :rz qubit lamda) (list :ry qubit theta) (list :rz qubit phi)))
+  "The operation :U: turns about z by LAMDA, y by THETA and z by PHI. The operation :U3 has another phase, which shows
+when the gate gets a control."
+  (apply-operation system (list :u qubit theta phi lamda)))
 
 (defmethod phi:r[x] ((system virtual-quantum-system) qubit theta)
   "The operation :RX."

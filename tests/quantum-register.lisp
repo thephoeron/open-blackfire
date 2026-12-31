@@ -134,6 +134,8 @@ half of each. For :H it is the root of 2 times the unitary matrix."
       (:rx (rows (list c (* -1 i s)) (list (* -1 i s) c)))
       (:ry (rows (list c (- s)) (list s c)))
       (:rz (rows (list (- c (* i s)) 0) (list 0 (+ c (* i s)))))
+      (:u (times (textbook-matrix :rz (list (second angles)))
+                 (times (textbook-matrix :ry (list angle)) (textbook-matrix :rz (list (third angles))))))
       (:u3 (let ((phi (phase-of (second angles)))
                  (lam (phase-of (third angles))))
              (rows (list c (* -1 lam s)) (list (* phi s) (* phi lam c)))))
@@ -172,7 +174,7 @@ half of each. For :H it is the root of 2 times the unitary matrix."
 
 (defparameter *signatures*
   '((:id 1 0) (:x 1 0) (:y 1 0) (:z 1 0) (:h 1 0) (:s 1 0) (:sdg 1 0) (:sqrt-x 1 0)
-    (:phase 1 1) (:rx 1 1) (:ry 1 1) (:rz 1 1) (:u3 1 3)
+    (:phase 1 1) (:rx 1 1) (:ry 1 1) (:rz 1 1) (:u 1 3) (:u3 1 3)
     (:u-theta 1 1) (:u2 1 4)
     (:swap 2 0) (:sqrt-swap 2 0) (:ising 2 1) (:cnot 2 0) (:cz 2 0) (:barenco 2 3)
     (:toffoli 3 0) (:fredkin 3 0) (:nand 3 0) (:deutsch 3 1))
@@ -327,7 +329,7 @@ rational."
 (deftest gates-have-textbook-matrices
     (:suite quantum-register-checks
      :claim "Every gate, for angles 0, a quarter turn, a half turn and two others, has a positive multiple of its textbook matrix, phase included, and the names are those documented")
-  (expect-equal '(:id :x :y :z :h :s :sdg :t :tdg :sqrt-x :phase :rx :ry :rz :u3 :u-theta :u2
+  (expect-equal '(:id :x :y :z :h :s :sdg :t :tdg :sqrt-x :phase :rx :ry :rz :u :u3 :u-theta :u2
                   :swap :sqrt-swap :ising :cnot :cz :ch :barenco :toffoli :fredkin :nand :deutsch)
                 (gate-names))
   (expect-equal '(:t :tdg :ch) (remove-if (lambda (name) (assoc name *signatures*)) (gate-names)))
@@ -628,6 +630,8 @@ rational."
              (list operation operation operation)
              (list (append (butlast operation) (list (opposite angle)))))))
       ((:sqrt-x :sqrt-swap) (list operation operation operation))
+      (:u (destructuring-bind (qubit theta phi lam) arguments
+            (append (inverse (list :rz qubit phi)) (inverse (list :ry qubit theta)) (inverse (list :rz qubit lam)))))
       (:u3 (destructuring-bind (qubit theta phi lam) arguments
              (list (list :u3 qubit theta (supplement lam) (supplement phi)))))
       (:u-theta (list (list :u-theta (first arguments) (opposite (second arguments)))))

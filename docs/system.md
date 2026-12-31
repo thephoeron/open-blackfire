@@ -99,7 +99,7 @@ operations of [the quantum register](quantum-register.md#the-gates):
 | `square-root-of-not`, `pi/4`, `sdg`, `pi/8`, `t-dagger` | `:sqrt-x`, `:s`, `:sdg`, `:t`, `:tdg` |
 | `rotation`, `u[1]` | `:phase` |
 | `r[x]`, `r[y]`, `r[z]` | `:rx`, `:ry`, `:rz` |
-| `u`, `u[3]` with θ, φ and λ | `:rz` by λ, `:ry` by θ, `:rz` by φ |
+| `u`, `u[3]` with θ, φ and λ | `:u` |
 | `u[2]` with φ and λ | the same, with a quarter turn for θ |
 | `u-theta`, `u2` | `:u-theta`, `:u2` |
 | `u[0]` | `:id` |
@@ -119,7 +119,7 @@ phase included. It leaves a few things open, and this is how they are read here:
 - **`u[0]`** is the idle gate `u0` in the header of OpenQASM 2.0,
   [qelib1.inc](https://github.com/Qiskit/qiskit/blob/main/qiskit/qasm/libs/qelib1.inc). Its angle is a length of time there, and is ignored.
 - **`nand`** leaves its result in the third qubit, as QGAME's does.
-- **`u`** is three turns and not `:u3`, which has another phase. An event doesn't show it, but a control does.
+- **`u`** is `:u`, the product of three turns, and not `:u3`, which has another phase. An event doesn't show it, but a control does.
 - **`square-root-of-not`** is √X, as PROTOCOL-PHI documents it. The `srn` of QGAME is another gate, a quarter turn about Y.
 
 ## Angles in radians

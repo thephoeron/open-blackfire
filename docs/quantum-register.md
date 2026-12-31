@@ -272,6 +272,7 @@ On one qubit:
 | `(:rx q A)` | [[cos(A/2), −i sin(A/2)], [−i sin(A/2), cos(A/2)]] |
 | `(:ry q A)` | [[cos(A/2), −sin(A/2)], [sin(A/2), cos(A/2)]] |
 | `(:rz q A)` | [[e^(−iA/2), 0], [0, e^(iA/2)]] |
+| `(:u q θ φ λ)` | `:rz` by λ, then `:ry` by θ, then `:rz` by φ, as one gate |
 | `(:u3 q θ φ λ)` | [[cos(θ/2), −e^(iλ) sin(θ/2)], [e^(iφ) sin(θ/2), e^(i(φ+λ)) cos(θ/2)]] |
 | `(:u-theta q θ)` | [[cos θ, sin θ], [−sin θ, cos θ]], which is `(:ry q −2θ)` |
 | `(:u2 q φ θ ψ α)` | e^(iα) D(φ) [[cos θ, −sin θ], [sin θ, cos θ]] D(ψ), with D(A) = [[e^(−iA), 0], [0, e^(iA)]] |
@@ -625,7 +626,7 @@ noise. A gate is the quantum operation with one outcome, which is certain.
 ### `gate`
 
 The class of all gates, and of those that have none of the forms below: `:h`, `:sqrt-x`,
-`:rx`, `:ry`, `:u3`, `:u-theta`, `:u2`, `:sqrt-swap`, `:ising`, `:ch`, `:barenco` and `:deutsch`, for most angles.
+`:rx`, `:ry`, `:u`, `:u3`, `:u-theta`, `:u2`, `:sqrt-swap`, `:ising`, `:ch`, `:barenco` and `:deutsch`, for most angles.
 
 ### `monomial-gate`
 

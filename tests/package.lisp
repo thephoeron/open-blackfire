@@ -26,6 +26,15 @@
                 #:sampled-quantum-register
                 #:undetermined-state
                 #:unseen-axes)
+  (:import-from #:blackfire/noise
+                #:make-noise-map
+                #:make-noise-model
+                #:move-noise-model
+                #:noise-map
+                #:noise-model
+                #:noise-model-parts
+                #:quantum-circuit-steps
+                #:system-noise)
   (:import-from #:blackfire/system
                 #:function-quantum-circuit
                 #:make-virtual-quantum-system

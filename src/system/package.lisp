@@ -15,6 +15,7 @@
                 #:quantum-register
                 #:make-quantum-register
                 #:quantum-register-hyperlattice
+                #:quantum-register-qubits
                 #:run-quantum-circuit
                 #:sample-quantum-circuit
                 #:sample-runs
@@ -28,6 +29,12 @@
                 #:%rational-of
                 #:%refuse
                 #:%take-state)
+  (:import-from #:blackfire/noise
+                #:noise-model
+                #:noise-model-parts
+                #:system-noise
+                #:%noisy-operators
+                #:%noisy-system)
   (:export #:virtual-quantum-system
            #:make-virtual-quantum-system
            #:system-angle-tolerance

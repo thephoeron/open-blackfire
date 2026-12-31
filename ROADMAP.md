@@ -603,7 +603,7 @@ system to it. The noise is measured: it comes from samples of a machine, or from
 - **From samples.** Prepared states take the place of Bell pairs. The estimate keeps its small parts, and is repaired to be exactly
   noise. The proved bound T covers the repair, and holds when no noise fits the samples. A program of *s* steps is off by about *s* times the
   sum of *d* T over the parts at most, for the dimension *d* of each. Parts that neighbors share have no proved bound yet.
-- **Errors of preparing and reading** are divided out by samples of an empty circuit. What is left of them can't be told from noise.
+- **Errors of preparing and reading** are divided out by samples of an empty quantum circuit. What is left of them can't be told from noise.
 - **Another machine** can have the noise of this one when the program, its layout and its steps move along.
 - **Not in it:** noise with memory, for which there is only a test.
 

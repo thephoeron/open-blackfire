@@ -24,6 +24,8 @@ the state on the way, and an OPERATION-ERROR is signalled when it tries, or when
 (defclass virtual-quantum-system (phi:quantum-system quantum-register)
   ((angle-tolerance :initarg :angle-tolerance :initform nil :reader system-angle-tolerance
                     :documentation "The tolerance of an angle that brings none, in radians, or NIL.")
+   (noise :initarg :noise :initform nil
+          :documentation "The NOISE-MODEL that QUANTUM-CHAOTIC applies, or NIL.")
    (written :initform :nothing :accessor %written
             :documentation "The operations that were written down so far, the last one first, or :NOTHING while
 operations are done."))
@@ -54,21 +56,34 @@ qubits."
     (unless (or (null tolerance)
                 (and (realp tolerance) (plusp tolerance) (%rational-of tolerance)))
       (%refuse tolerance "an angle tolerance is a positive number of radians, or NIL")))
+  (with-slots (noise) system
+    (unless (typep noise '(or null noise-model))
+      (%refuse noise "the noise of a system is what MAKE-NOISE-MODEL of BLACKFIRE/NOISE returns, or NIL")))
   (when seed
     (%check-seed seed))
   (%take-state system (apply #'%starting-quantum-register start
                              (append (when order-p (list :order order))
                                      (when encoding-p (list :encoding encoding))))
-               seed))
+               seed)
+  (with-slots (noise) system
+    (when noise
+      ;; This refuses a part on a qubit that SYSTEM has not.
+      (noise-model-parts noise (quantum-register-qubits system)))))
 
-(defun make-virtual-quantum-system (start &rest options &key seed order encoding angle-tolerance)
+(defun make-virtual-quantum-system (start &rest options &key seed order encoding angle-tolerance noise)
   "A virtual quantum system. START is a number of qubits, which are then all in the state |0>, or a quantum
 register, whose state and bounds the new system takes and which stays as it is. SEED, ORDER and ENCODING are
 those of MAKE-QUANTUM-REGISTER, and only a number of qubits takes the last two. ANGLE-TOLERANCE is how far off,
 in radians, a turn may be that stands for an angle without a tolerance of its own. Without it such an
-angle is refused unless it is exact, or *ANGLE-TOLERANCE* has a value."
-  (declare (ignore seed order encoding angle-tolerance))
+angle is refused unless it is exact, or *ANGLE-TOLERANCE* has a value. NOISE is a NOISE-MODEL of BLACKFIRE/NOISE. It acts
+only where QUANTUM-CHAOTIC puts it: the gates of the system stay exact."
+  (declare (ignore seed order encoding angle-tolerance noise))
   (apply #'make-instance 'virtual-quantum-system :start start options))
+
+(defmethod system-noise ((system virtual-quantum-system))
+  "The one that SYSTEM was made with."
+  (or (slot-value system 'noise)
+      (%refuse system "it has no noise: make it with :NOISE and a model of MAKE-NOISE-MODEL")))
 
 ;;; Doing operations, or writing them down
 

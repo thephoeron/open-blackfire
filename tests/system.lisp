@@ -103,8 +103,9 @@ angles that returns its unitary matrix.")
   "The other names of PROTOCOL-PHI, each with the name that it stands for.")
 
 (defparameter *phi-functors*
-  '(phi:adjoint phi:controlled phi:double-controlled phi:controlled-adjoint phi:hermitian phi:doubled)
-  "The functors of PROTOCOL-PHI that have a method.")
+  '(phi:adjoint phi:controlled phi:double-controlled phi:controlled-adjoint phi:hermitian phi:doubled
+    phi:quantum-chaotic)
+  "The functors of PROTOCOL-PHI.")
 
 (defun sparse-times (a b)
   "The product of the matrices A and B of polynomials, fast when most entries of A are 0."
@@ -251,22 +252,20 @@ angles that returns its unitary matrix.")
 
 (deftest every-function-of-the-interface-is-covered
     (:suite system-checks
-     :claim "PROTOCOL-PHI has 71 generic functions. 36 gates, 2 measurements, 26 other names and 6 functors have a method for a virtual quantum system, and only QUANTUM-CHAOTIC has none, so that a call signals an error. The gates have methods on the class itself")
+     :claim "PROTOCOL-PHI has 71 generic functions. 36 gates, 2 measurements, 26 other names and 7 functors have a method for a virtual quantum system. The gates have methods on the class itself")
   (let ((covered (append (mapcar #'first *phi-gates*) (mapcar #'first *phi-other-names*) *phi-functors*
                          '(phi:measure phi:non-demolition-measurement)))
         (system (make-virtual-quantum-system 1)))
     (expect-equal 71 (length (phi-functions)))
     (expect-equal 36 (length *phi-gates*))
     (expect-equal 26 (length *phi-other-names*))
-    (expect-equal 70 (length covered))
-    (expect-equal '(phi:quantum-chaotic) (set-difference (phi-functions) covered))
+    (expect-equal 71 (length covered))
+    (expect-equal '() (set-difference (phi-functions) covered))
     (expect-equal '() (set-difference covered (phi-functions)))
     (loop for (name arity number) in *phi-gates*
           for others = (make-list (+ arity number) :initial-element (find-class t))
           do (expect (find-method (fdefinition name) '() (cons (find-class 'virtual-quantum-system) others) nil)
-                     (format nil "~S has a method" name)))
-    (expect-signals error (phi:quantum-chaotic #'phi:h))
-    (expect-signals error (phi:quantum-chaotic #'phi:h system 0))))
+                     (format nil "~S has a method" name)))))
 
 (deftest system-package-api
     (:suite system-checks

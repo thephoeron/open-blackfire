@@ -387,6 +387,7 @@ unitary matrix in double floats. About half have a control, when there is a qubi
         for (name angles qubits state)
           in `((:rx (,angle) 1 (1 0)) (:ry (,angle) 1 (1 0)) (:rz (,angle) 1 (1 1))
                (:phase (,angle) 1 (1 1)) (:ising (,angle) 2 (1 0 0 0))
+               (:u (,angle 0 0) 1 (1 0)) (:u (0 ,angle 0) 1 (1 1)) (:u (0 0 ,angle) 1 (1 1))
                (:u3 (,angle 0 0) 1 (1 0)) (:u3 (0 ,angle 0) 1 (1 1)) (:u3 (0 0 ,angle) 1 (1 1))
                (:u-theta (,angle) 1 (1 0)) (:u2 (,angle 0 0 0) 1 (1 1)) (:u2 (0 ,angle 0 0) 1 (1 0))
                (:u2 (0 0 ,angle 0) 1 (1 1))
@@ -418,7 +419,7 @@ unitary matrix in double floats. About half have a control, when there is a qubi
                          collect (if (eq :half-turn angle) '(:pi -1) (back angle))))
            (undone (append (list (first inner)) qubits
                            (case (first inner)
-                             (:u3 (list (first angles) (third angles) (second angles)))
+                             ((:u :u3) (list (first angles) (third angles) (second angles)))
                              (:u2 (list (third angles) (second angles) (first angles) (fourth angles)))
                              ;; The first angle of :BARENCO says around which axis it turns.
                              (:barenco (cons (back (first angles)) (rest angles)))

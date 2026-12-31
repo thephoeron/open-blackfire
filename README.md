@@ -55,7 +55,7 @@ rationals and √2:
 (probability *space* (projection-onto *space* '((1 0 0 1))))  ; => 1
 ```
 
-There are 28 gates on one to three qubits, and `(:controlled (0 1) (:y 2))` adds any
+There are 29 gates on one to three qubits, and `(:controlled (0 1) (:y 2))` adds any
 number of controls to one. A gate is an object, made from its matrix by `make-gate`, and one
 method on `find-gate` adds a gate of your own. A turn is exact when it is given by the tangent of half
 its angle, as in `(:rx 0 (:half-tangent 1/3))`, or is a multiple of π/4. After the gate T a probability

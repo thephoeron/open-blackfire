@@ -49,6 +49,11 @@
                                            (:file "layout")
                                            (:file "confirm")
                                            (:file "images")))
+                             (:module "measured-noise"
+                              :serial t
+                              :components ((:file "package")
+                                           (:file "noise-map")
+                                           (:file "model")))
                              (:module "system"
                               :serial t
                               :components ((:file "package")
@@ -89,7 +94,8 @@
                (:file "angles")
                (:file "states")
                (:file "samples")
-               (:file "system"))
+               (:file "system")
+               (:file "measured-noise"))
   :perform (asdf:test-op (op c)
              (uiop:symbol-call '#:cl-falsify '#:test-system "OPEN-BLACKFIRE-TEST:ALL")))
 
