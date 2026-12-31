@@ -18,11 +18,11 @@
 (defun timed-tenths (count parts encoding)
   "A new register of COUNT qubits in ENCODING after PARTS, the TENTHS of a circuit, and as a second
 value the seconds that each part took."
-  (let ((register (make-register count :encoding encoding)))
-    (values register
+  (let ((quantum-register (make-quantum-register count :encoding encoding)))
+    (values quantum-register
             (loop for part in parts
                   collect (let ((start (get-internal-real-time)))
-                            (run-circuit register part)
+                            (run-circuit quantum-register part)
                             (seconds-since start))))))
 
 (defun mean-tenths (count parts encoding least)
@@ -42,10 +42,10 @@ it. The times are MEAN-TENTHS over LEAST seconds. The cuts and octets are looked
 their own."
   (let* ((parts (tenths circuit))
          (seconds (mean-tenths count parts encoding least))
-         (register (make-register count :encoding encoding)))
+         (quantum-register (make-quantum-register count :encoding encoding)))
     (loop for part in parts for time in seconds
-          do (run-circuit register part)
-          collect (let ((space (register-hyperlattice register)))
+          do (run-circuit quantum-register part)
+          collect (let ((space (quantum-register-hyperlattice quantum-register)))
                     (list time (largest-cut space encoding) (state-size space))))))
 
 (defun largest-finished (workload records)
@@ -67,7 +67,7 @@ their own."
 
 (defun one-of-each-kind (workloads)
   "The first of WORKLOADS with each name that is circuits on the register and not runs of them."
-  (remove-duplicates (remove 'register-workload workloads :key #'type-of :test-not #'eq)
+  (remove-duplicates (remove 'quantum-register-workload workloads :key #'type-of :test-not #'eq)
                      :key #'workload-name :from-end t))
 
 (defun course-record (workload records)
@@ -134,7 +134,7 @@ SECONDS: a list of lists of a name and a percentage of the time. It needs SBCL's
               collect (list name percentage) into functions
             finally (return functions)))))
 
-(defun profile-workloads (records &key (seconds 3) (workloads (register-workloads))
+(defun profile-workloads (records &key (seconds 3) (workloads (quantum-register-workloads))
                                        (folder (merge-pathnames "profiles/" (results-folder))))
   "Take the PROFILE of each kind of circuit among WORKLOADS on the most qubits that it finished in
 RECORDS, for the trial that took longest there, and write them to a new file in FOLDER. Returns the

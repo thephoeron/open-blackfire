@@ -8,7 +8,7 @@
 ;;;; which as many digits are drawn as it takes to tell. The integers come from ISAAC-32 of
 ;;;; CL-ISAAC, which gives one sequence for one seed on every Lisp.
 
-(in-package #:blackfire/register)
+(in-package #:blackfire/quantum-register)
 
 (defconstant +seed-bits+ (* 32 256)
   "The number of bits that ISAAC-32 is seeded with.")
@@ -31,10 +31,10 @@ may come from a slow clock."
     (dotimes (k 256 (scramble context))
       (setf (aref (isaac-ctx-randrsl context) k) (ldb (byte 32 (* 32 k)) seed)))))
 
-(defun %generator (register)
-  "The generator of REGISTER, made when it is first needed."
-  (with-slots (generator) register
-    (or generator (setf generator (%seeded-generator (register-seed register))))))
+(defun %generator (quantum-register)
+  "The generator of QUANTUM-REGISTER, made when it is first needed."
+  (with-slots (generator) quantum-register
+    (or generator (setf generator (%seeded-generator (quantum-register-seed quantum-register))))))
 
 (defun %random-below (bound generator)
   "An integer from 0 and below BOUND, each as likely. Draw as many bits as BOUND - 1 has, and

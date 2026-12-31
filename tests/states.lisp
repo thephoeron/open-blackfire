@@ -18,7 +18,7 @@
 
 (defun state-from (count circuit)
   "The hyperlattice with the state of COUNT qubits after CIRCUIT."
-  (register-hyperlattice (run-circuit (make-register count) circuit)))
+  (quantum-register-hyperlattice (run-circuit (make-quantum-register count) circuit)))
 
 (defun event-of (&rest vectors)
   "The event of qubits that the VECTORS span."
@@ -364,9 +364,9 @@ share a node when one is a multiple of the other."
     (:suite state-checks :trials 25
      :claim "The sum and the difference of two products have cuts of 2, and a decision diagram with every node that there can be, in any drawn order of the qubits")
   (with-factors ((count (integers 3 6)) (seed (integers 0 (1- (expt 2 62)))))
-    (let ((state (register-hyperlattice
-                  (run-circuit (make-register count
-                                              :order (draw-qubits count count (make-prng seed)))
+    (let ((state (quantum-register-hyperlattice
+                  (run-circuit (make-quantum-register count
+                                                      :order (draw-qubits count count (make-prng seed)))
                                (two-products-circuit count)))))
       (expect (every (lambda (cut) (= 2 cut)) (schmidt-ranks state)))
       (expect-equal (loop for k below count collect (expt 2 k))
@@ -388,8 +388,8 @@ share a node when one is a multiple of the other."
                  when order
                    do (expect (every (lambda (cut) (<= cut 2))
                                      (schmidt-ranks
-                                      (register-hyperlattice
-                                       (run-circuit (make-register (* 2 count) :order order)
+                                      (quantum-register-hyperlattice
+                                       (run-circuit (make-quantum-register (* 2 count) :order order)
                                                     circuit))))))))
 
 (deftest noise-on-every-qubit-of-ghz

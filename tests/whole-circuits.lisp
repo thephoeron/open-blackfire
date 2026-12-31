@@ -84,12 +84,12 @@ Hadamard leaves a factor of the root of 2."
      :claim "A drawn circuit of up to 40 gates on 2 to 4 qubits, many of them on one shared qubit, gives the density matrix that whole matrices give")
   (with-factors ((circuit (long-circuits 2 4 40 12)))
     (destructuring-bind (count drawn) circuit
-      (let ((expected (state-of (make-register count))))
+      (let ((expected (state-of (make-quantum-register count))))
         (loop for (nil qubits matrix) in drawn
               do (setf expected (moved-state expected (embedded matrix qubits count))))
         (observe :length (length drawn))
         (expect (equalp expected
-                        (state-of (run-circuit (make-register count) (mapcar #'first drawn)))))))))
+                        (state-of (run-circuit (make-quantum-register count) (mapcar #'first drawn)))))))))
 
 (deftest long-circuits-agree-with-amplitudes
     (:suite whole-circuit-checks :trials 60
@@ -100,13 +100,13 @@ Hadamard leaves a factor of the root of 2."
              (weights (loop for index being the hash-keys of amplitudes using (hash-value a)
                             collect (cons index (realpart (* a (conjugate a))))))
              (total (reduce #'+ weights :key #'cdr))
-             (register (run-circuit (make-register count) (mapcar #'first drawn)))
-             (space (register-hyperlattice register)))
+             (quantum-register (run-circuit (make-quantum-register count) (mapcar #'first drawn)))
+             (space (quantum-register-hyperlattice quantum-register)))
         (observe :states (length weights))
         (loop for (index . weight) in weights
               for bits = (bits-at index (loop for qubit below count collect qubit) count)
-              do (expect-equal (/ weight total) (probability space (basis-event register bits))))
-        (expect-equal 1 (register-success-probability register))))))
+              do (expect-equal (/ weight total) (probability space (basis-event quantum-register bits))))
+        (expect-equal 1 (quantum-register-success-probability quantum-register))))))
 
 (deftest a-thousand-qubits
     (:suite whole-circuit-checks
@@ -116,10 +116,10 @@ Hadamard leaves a factor of the root of 2."
     (dolist (circuit (list (cons '(:h 0) star)
                            (cons '(:h 0) chain)
                            (cons '(:h 0) (append star (reverse star) chain))))
-      (let* ((register (run-circuit (make-register 1000) circuit))
-             (space (register-hyperlattice register)))
+      (let* ((quantum-register (run-circuit (make-quantum-register 1000) circuit))
+             (space (quantum-register-hyperlattice quantum-register)))
         (dolist (bit '(0 1))
-          (expect-equal 1/2 (probability space (basis-event register
+          (expect-equal 1/2 (probability space (basis-event quantum-register
                                                             (make-list 1000 :initial-element bit)))))
         (expect-equal 2 (reduce #'max (schmidt-ranks space)))))))
 
@@ -146,11 +146,11 @@ in eight, a projection onto a bit, which may be impossible."
                      collect operation))))
      "drawn circuits with projections")))
 
-(defun next-draws (register)
-  "What the generator of REGISTER draws next."
+(defun next-draws (quantum-register)
+  "What the generator of QUANTUM-REGISTER draws next."
   (loop repeat 3
-        collect (blackfire/register::%random-below (expt 2 40)
-                                                   (blackfire/register::%generator register))))
+        collect (blackfire/quantum-register::%random-below (expt 2 40)
+                                                           (blackfire/quantum-register::%generator quantum-register))))
 
 (deftest whole-circuits-are-their-operations
     (:suite whole-circuit-checks :trials 300 :evidence (:max-failure-rate 1/50)
@@ -158,22 +158,22 @@ in eight, a projection onto a bit, which may be impossible."
   (with-factors ((circuit (projected-circuits)) (seed (integers 0 (1- (expt 2 62)))))
     (destructuring-bind (count operations) circuit
       (dolist (run (list #'run-circuit #'sample-circuit))
-        (flet ((refused (register circuit)
-                 (handler-case (progn (funcall run register circuit) nil)
+        (flet ((refused (quantum-register circuit)
+                 (handler-case (progn (funcall run quantum-register circuit) nil)
                    (operation-error (condition) (operation-error-operation condition)))))
-          (let* ((whole (make-register count :seed seed))
-                 (single (make-register count :seed seed))
-                 (start (register-hyperlattice whole))
+          (let* ((whole (make-quantum-register count :seed seed))
+                 (single (make-quantum-register count :seed seed))
+                 (start (quantum-register-hyperlattice whole))
                  (expected (loop for operation in operations
                                    thereis (refused single (list operation))))
                  (found (refused whole operations)))
             (observe :refused (if found 1 0))
             (expect (eq expected found) (format nil "~S is refused, and not ~S" found expected))
             (cond (found
-                   (expect (eq start (register-hyperlattice whole)))
-                   (expect-equal 1 (register-success-probability whole)))
+                   (expect (eq start (quantum-register-hyperlattice whole)))
+                   (expect-equal 1 (quantum-register-success-probability whole)))
                   (t
                    (expect (equalp (state-of single) (state-of whole)))
-                   (expect-equal (register-success-probability single)
-                                 (register-success-probability whole))))
+                   (expect-equal (quantum-register-success-probability single)
+                                 (quantum-register-success-probability whole))))
             (expect-equal (next-draws single) (next-draws whole))))))))

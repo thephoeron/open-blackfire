@@ -98,23 +98,23 @@ rows, by Jacobi's method."
   "The list of COUNT qubits."
   (loop for qubit below count collect qubit))
 
-(defun context-of (register axes number)
-  "NUMBER samples of the state of REGISTER along AXES, as a context. REGISTER is changed."
-  (run-circuit register (axes-circuit axes))
-  (make-sample-context axes (sample-qubits register (all-qubits (register-qubits register)) number)))
+(defun context-of (quantum-register axes number)
+  "NUMBER samples of the state of QUANTUM-REGISTER along AXES, as a context. QUANTUM-REGISTER is changed."
+  (run-circuit quantum-register (axes-circuit axes))
+  (make-sample-context axes (sample-qubits quantum-register (all-qubits (quantum-register-qubits quantum-register)) number)))
 
 (defun samples-after (count circuit number seed &key (settings (all-axes count)) order)
   "NUMBER samples along each of SETTINGS of the state of COUNT qubits after CIRCUIT."
   (make-state-samples
    (loop for axes in settings
          for k from 0
-         collect (context-of (run-circuit (make-register count :seed (+ seed k) :order order) circuit)
+         collect (context-of (run-circuit (make-quantum-register count :seed (+ seed k) :order order) circuit)
                              axes number))))
 
 (defun exact-context (count circuit axes &optional (least 1))
   "A context of LEAST samples or more whose shares are exactly the probabilities along AXES after CIRCUIT, which are
 rational."
-  (let* ((state (state-of (run-circuit (make-register count) (append circuit (axes-circuit axes)))))
+  (let* ((state (state-of (run-circuit (make-quantum-register count) (append circuit (axes-circuit axes)))))
          (shares (loop for i below (expt 2 count) collect (aref state i i)))
          (size (* least (reduce #'lcm shares :key #'denominator))))
     (make-sample-context axes
@@ -147,18 +147,18 @@ rational."
 
 (deftest samples-package-api
     (:suite sample-checks
-     :claim "BLACKFIRE/SAMPLES exports the names its documentation lists, each with a docstring, and none is a name that HYPERLATTICES or BLACKFIRE/REGISTER exports")
+     :claim "BLACKFIRE/SAMPLES exports the names its documentation lists, each with a docstring, and none is a name that HYPERLATTICES or BLACKFIRE/QUANTUM-REGISTER exports")
   (let ((names '()))
     (do-external-symbols (symbol "BLACKFIRE/SAMPLES") (push symbol names))
     (expect-equal '("ADD-CONTEXT" "AGREES-P" "ALL-AXES" "AXES-CIRCUIT" "CIRCUIT-GROUPS"
-                    "CONFIRM-REGISTER" "CONFIRMING-AXES" "CONTEXT-AXES"
+                    "CONFIRM-QUANTUM-REGISTER" "CONFIRMING-AXES" "CONTEXT-AXES"
                     "CONTEXT-COUNTS" "CONTEXT-SIZE" "MAKE-SAMPLE-CONTEXT" "MAKE-STATE-SAMPLES" "PART-SAMPLES"
-                    "SAMPLE-CONTEXT" "SAMPLED-GROUPS" "SAMPLED-ORDER" "SAMPLED-REGISTER" "STATE-SAMPLES" "UNDETERMINED-STATE" "UNSEEN-AXES")
+                    "SAMPLE-CONTEXT" "SAMPLED-GROUPS" "SAMPLED-ORDER" "SAMPLED-QUANTUM-REGISTER" "STATE-SAMPLES" "UNDETERMINED-STATE" "UNSEEN-AXES")
                   (sort (mapcar #'symbol-name names) #'string<))
     (dolist (symbol names)
       (expect (or (documentation symbol 'function) (documentation symbol 'type))
               (format nil "~S has a docstring" symbol))
-      (dolist (package '("HYPERLATTICES" "BLACKFIRE/REGISTER"))
+      (dolist (package '("HYPERLATTICES" "BLACKFIRE/QUANTUM-REGISTER"))
         (expect (not (eq :external (nth-value 1 (find-symbol (symbol-name symbol) package))))
                 (format nil "~S is no name of ~A" symbol package)))))
   (expect (documentation (find-package "BLACKFIRE/SAMPLES") t) "the package has a docstring"))
@@ -195,13 +195,13 @@ rational."
     (expect-signals operation-error (add-context samples two))
     (expect-signals operation-error (unseen-axes samples :limit -1))
     (dolist (chance '(0 1 -1/2 2 0.5 nil))
-      (expect-signals operation-error (blackfire/samples:agrees-p (make-register 1) samples chance))
-      (expect-signals operation-error (sampled-register samples :chance chance))
-      (expect-signals operation-error (confirm-register (make-register 1) samples :chance chance)))
-    (expect-signals operation-error (blackfire/samples:agrees-p (make-register 2) samples 1/20))
+      (expect-signals operation-error (blackfire/samples:agrees-p (make-quantum-register 1) samples chance))
+      (expect-signals operation-error (sampled-quantum-register samples :chance chance))
+      (expect-signals operation-error (confirm-quantum-register (make-quantum-register 1) samples :chance chance)))
+    (expect-signals operation-error (blackfire/samples:agrees-p (make-quantum-register 2) samples 1/20))
     (expect-signals operation-error
-      (blackfire/samples:agrees-p (register-hyperlattice (make-register 2)) samples 1/20))
-    (expect-signals operation-error (confirm-register (make-register 2) samples))))
+      (blackfire/samples:agrees-p (quantum-register-hyperlattice (make-quantum-register 2)) samples 1/20))
+    (expect-signals operation-error (confirm-quantum-register (make-quantum-register 2) samples))))
 
 (deftest settings-are-all-of-them-once
     (:suite sample-checks
@@ -221,15 +221,15 @@ rational."
     (multiple-value-bind (axes number) (unseen-axes samples :limit 1)
       (expect-equal (list (append (make-list 63 :initial-element :x) '(:y))) axes)
       (expect-equal (1- (expt 3 64)) number))
-    (expect-signals operation-error (blackfire/samples:agrees-p (make-register 64) samples 1/20))
-    (expect-signals undetermined-state (sampled-register samples))))
+    (expect-signals operation-error (blackfire/samples:agrees-p (make-quantum-register 64) samples 1/20))
+    (expect-signals undetermined-state (sampled-quantum-register samples))))
 
 (deftest means-are-those-of-pauli-matrices
     (:suite sample-checks :trials 150 :evidence (:max-failure-rate 1/20)
      :claim "With counts in the exact shares of a drawn state, each product of Pauli matrices that a setting shows has the mean tr(R P), and the matrix of all of them is the density matrix")
   (with-factors ((drawn (noisy-circuits :max-qubits 2)))
     (multiple-value-bind (count circuit) (operations-of drawn)
-      (let* ((state (state-of (run-circuit (make-register count) circuit)))
+      (let* ((state (state-of (run-circuit (make-quantum-register count) circuit)))
              (size (expt 2 count))
              (means (blackfire/samples::%seen-means (exact-samples count circuit)))
              (matrix (blackfire/samples::%matrix-of-means means)))
@@ -252,14 +252,14 @@ rational."
   (with-factors ((first (noisy-circuits :max-qubits 2 :lossless t))
                  (second (noisy-circuits :max-qubits 2 :lossless t)))
     (multiple-value-bind (count circuit) (operations-of first)
-      (let ((register (run-circuit (make-register count) circuit))
+      (let ((quantum-register (run-circuit (make-quantum-register count) circuit))
             (samples (exact-samples count circuit))
             (some (exact-samples count circuit :settings (list (first (all-axes count))))))
-        (expect-equal '(t 0) (subseq (multiple-value-list (blackfire/samples:agrees-p register samples 1/20)) 0 2))
-        (expect-equal '(t 0) (subseq (multiple-value-list (blackfire/samples:agrees-p register some 1/20)) 0 2))
+        (expect-equal '(t 0) (subseq (multiple-value-list (blackfire/samples:agrees-p quantum-register samples 1/20)) 0 2))
+        (expect-equal '(t 0) (subseq (multiple-value-list (blackfire/samples:agrees-p quantum-register some 1/20)) 0 2))
         (when (= count (first second))
-          (let ((other (run-circuit (make-register count) (nth-value 1 (operations-of second)))))
-            (expect (eq (equal-states-p (register-hyperlattice register) (register-hyperlattice other))
+          (let ((other (run-circuit (make-quantum-register count) (nth-value 1 (operations-of second)))))
+            (expect (eq (equal-states-p (quantum-register-hyperlattice quantum-register) (quantum-register-hyperlattice other))
                         (zerop (nth-value 1 (blackfire/samples:agrees-p other samples 1/20)))))))))))
 
 (deftest true-states-agree-and-others-are-refuted
@@ -271,15 +271,15 @@ rational."
     (multiple-value-bind (count circuit) (operations-of drawn)
       (let* ((order (loop for k below count collect (mod (+ k turn) count)))
              (samples (samples-after count circuit 3000 seed :order order))
-             (state (state-of (run-circuit (make-register count) circuit)))
+             (state (state-of (run-circuit (make-quantum-register count) circuit)))
              (other (append circuit '((:x 0)))))
         (dolist (order (list nil (reverse order)))
-          (expect (blackfire/samples:agrees-p (run-circuit (make-register count :order order) circuit)
+          (expect (blackfire/samples:agrees-p (run-circuit (make-quantum-register count :order order) circuit)
                                               samples 1/1000)))
         (when (> (trace-distance (as-floats state)
-                                 (as-floats (state-of (run-circuit (make-register count) other))))
+                                 (as-floats (state-of (run-circuit (make-quantum-register count) other))))
                  0.6d0)
-          (expect (not (blackfire/samples:agrees-p (run-circuit (make-register count) other)
+          (expect (not (blackfire/samples:agrees-p (run-circuit (make-quantum-register count) other)
                                                    samples 1/1000))))))))
 
 (deftest counts-along-one-axis-leave-a-set
@@ -288,9 +288,9 @@ rational."
   (let ((some (samples-after 3 *ghz* 4000 1 :settings '((:z :z :z))))
         (all (samples-after 3 *ghz* 4000 1)))
     (loop for more in '(() ((:z 0)) ((:phase-flip 0 1/2)))
-          for register = (run-circuit (make-register 3) (append *ghz* more))
-          do (expect (blackfire/samples:agrees-p register some 1/1000))
-             (expect (eq (null more) (blackfire/samples:agrees-p register all 1/1000))))))
+          for quantum-register = (run-circuit (make-quantum-register 3) (append *ghz* more))
+          do (expect (blackfire/samples:agrees-p quantum-register some 1/1000))
+             (expect (eq (null more) (blackfire/samples:agrees-p quantum-register all 1/1000))))))
 
 ;;; ------------------------------------------------------------------
 ;;; Numbers
@@ -383,23 +383,23 @@ rational."
 
 (deftest estimates-are-within-their-bound
     (:suite sample-checks :trials 120 :evidence (:max-failure-rate 1/20)
-     :claim "The state of SAMPLED-REGISTER is no farther from the true one than REGISTER-SAMPLING-BOUND, for drawn noisy circuits and numbers of samples, all settings alike or not, and it is within 1/100 with 100,000,000 samples or more in the exact shares")
+     :claim "The state of SAMPLED-QUANTUM-REGISTER is no farther from the true one than QUANTUM-REGISTER-SAMPLING-BOUND, for drawn noisy circuits and numbers of samples, all settings alike or not, and it is within 1/100 with 100,000,000 samples or more in the exact shares")
   (with-factors ((drawn (noisy-circuits :max-qubits 3 :lossless t))
                  (number (one-of '(5 100 2000)))
                  (seed (integers 0 1000000)))
     (multiple-value-bind (count circuit) (operations-of drawn)
-      (let* ((state (state-of (run-circuit (make-register count) circuit)))
+      (let* ((state (state-of (run-circuit (make-quantum-register count) circuit)))
              (samples (samples-after count circuit number seed)))
         (dolist (samples (list samples
                                (add-context samples
-                                            (context-of (run-circuit (make-register count :seed seed) circuit)
+                                            (context-of (run-circuit (make-quantum-register count :seed seed) circuit)
                                                         (first (all-axes count)) 3000))))
-          (let ((register (sampled-register samples :chance 1/1000)))
-            (multiple-value-bind (bound chance) (register-sampling-bound register)
+          (let ((quantum-register (sampled-quantum-register samples :chance 1/1000)))
+            (multiple-value-bind (bound chance) (quantum-register-sampling-bound quantum-register)
               (expect-equal 1/1000 chance)
-              (expect (<= (trace-distance state (state-of register)) (+ bound 1d-9))))))
+              (expect (<= (trace-distance state (state-of quantum-register)) (+ bound 1d-9))))))
         (when (< count 3)
-          (expect (< (trace-distance state (state-of (sampled-register
+          (expect (< (trace-distance state (state-of (sampled-quantum-register
                                                       (exact-samples count circuit :least (expt 10 8)))))
                      1/100)))))))
 
@@ -408,33 +408,33 @@ rational."
      :claim "The bound for a Bell state and one for |0> and |1> alike go down with the root of the number of samples, and few samples give 1 at most")
   (loop for circuit in '(((:h 0) (:cnot 0 1)) ((:h 0) (:cnot 0 1) (:phase-flip 0 1/2)))
         for bounds = (loop for number in '(1 1000 100000)
-                           collect (register-sampling-bound
-                                    (sampled-register (samples-after 2 circuit number 5))))
+                           collect (quantum-register-sampling-bound
+                                    (sampled-quantum-register (samples-after 2 circuit number 5))))
         do (expect (<= 9/10 (first bounds) 1))
            (expect (< 6 (/ (second bounds) (third bounds)) 14))))
 
-(deftest sampled-registers-are-registers
+(deftest sampled-quantum-registers-are-quantum-registers
     (:suite sample-checks
-     :claim "A sampled register has an exact state and goes on like any other, keeps its sampling bound, and has no error bound of gates, and a register from MAKE-REGISTER has the sampling bound 0 with the chance 0")
-  (expect-equal '(0 0) (multiple-value-list (register-sampling-bound (make-register 2))))
+     :claim "A sampled register has an exact state and goes on like any other, keeps its sampling bound, and has no error bound of gates, and a register from MAKE-QUANTUM-REGISTER has the sampling bound 0 with the chance 0")
+  (expect-equal '(0 0) (multiple-value-list (quantum-register-sampling-bound (make-quantum-register 2))))
   (let* ((samples (samples-after 2 *bell-pair* 2000 3))
-         (register (sampled-register samples :seed 17))
-         (bound (multiple-value-list (register-sampling-bound register))))
+         (quantum-register (sampled-quantum-register samples :seed 17))
+         (bound (multiple-value-list (quantum-register-sampling-bound quantum-register))))
     (expect-equal 1/1000 (second bound))
-    (expect-equal 1 (projection-rank (state-support (register-hyperlattice register))))
-    (expect-equal 17 (register-seed register))
-    (expect-equal 1 (trace-of (state-of register)))
-    (expect-equal 0 (register-error-bound register))
-    (run-circuit register '((:t 0) (:cnot 0 1) (:depolarize 1 1/10)))
-    (measure-qubits register '(0))
-    (expect-equal bound (multiple-value-list (register-sampling-bound register)))))
+    (expect-equal 1 (projection-rank (state-support (quantum-register-hyperlattice quantum-register))))
+    (expect-equal 17 (quantum-register-seed quantum-register))
+    (expect-equal 1 (trace-of (state-of quantum-register)))
+    (expect-equal 0 (quantum-register-error-bound quantum-register))
+    (run-circuit quantum-register '((:t 0) (:cnot 0 1) (:depolarize 1 1/10)))
+    (measure-qubits quantum-register '(0))
+    (expect-equal bound (multiple-value-list (quantum-register-sampling-bound quantum-register)))))
 
 (deftest missing-settings-are-named
     (:suite sample-checks
      :claim "Samples without some settings signal an UNDETERMINED-STATE error, an OPERATION-ERROR with the samples and up to three of the settings")
   (loop for (settings count) in '((((:x :x)) 8) (((:x :x) (:x :y) (:x :z) (:y :x) (:y :y) (:y :z) (:z :x)) 2))
         for samples = (samples-after 2 '() 10 1 :settings settings)
-        do (handler-case (progn (sampled-register samples) (expect nil "an error"))
+        do (handler-case (progn (sampled-quantum-register samples) (expect nil "an error"))
              (undetermined-state (condition)
                (expect (typep condition 'operation-error))
                (expect (eq samples (operation-error-operation condition)))
@@ -464,14 +464,14 @@ rational."
      :claim "10,000 samples along x and as many along z confirm GHZ states of 2, 3 and 16 qubits to 0.039, leave the register as it was, and are not enough for the state with the other sign")
   (dolist (count '(2 3 16))
     (let* ((samples (samples-after count (chain count) 10000 1 :settings (along count '(:x :z))))
-           (register (run-circuit (make-register count :seed 4) (chain count)))
-           (state (register-hyperlattice register)))
-      (expect-equal '(4873/125000 19/12500) (multiple-value-list (confirm-register register samples)))
-      (expect (eq state (register-hyperlattice register)))
-      (expect-equal (sample-qubits (run-circuit (make-register count :seed 4) (chain count)) '(0) 100)
-                    (sample-qubits register '(0) 100))
-      (expect-equal 1 (confirm-register (run-circuit (make-register count) (append (chain count) '((:z 0))))
-                                        samples)))))
+           (quantum-register (run-circuit (make-quantum-register count :seed 4) (chain count)))
+           (state (quantum-register-hyperlattice quantum-register)))
+      (expect-equal '(4873/125000 19/12500) (multiple-value-list (confirm-quantum-register quantum-register samples)))
+      (expect (eq state (quantum-register-hyperlattice quantum-register)))
+      (expect-equal (sample-qubits (run-circuit (make-quantum-register count :seed 4) (chain count)) '(0) 100)
+                    (sample-qubits quantum-register '(0) 100))
+      (expect-equal 1 (confirm-quantum-register (run-circuit (make-quantum-register count) (append (chain count) '((:z 0))))
+                                                samples)))))
 
 (deftest confirmations-that-fail-say-why
     (:suite sample-checks
@@ -483,9 +483,9 @@ rational."
                                            (((:h 0) (:cnot 0 1)) ((:x :y)) "0 of the 2 "))
         do (destructuring-bind (bound why)
                (multiple-value-list
-                (confirm-register (run-circuit (make-register 2) circuit)
-                                  (samples-after 2 circuit 50 1 :settings settings)
-                                  :chance 1/20))
+                (confirm-quantum-register (run-circuit (make-quantum-register 2) circuit)
+                                          (samples-after 2 circuit 50 1 :settings settings)
+                                          :chance 1/20))
              (expect-equal nil bound)
              (expect (search reason why) why))))
 
@@ -498,17 +498,17 @@ rational."
                  (number (one-of '(20 400)))
                  (seed (integers 0 1000000)))
     (destructuring-bind (count circuit) known
-      (let* ((register (run-circuit (make-register count :order (reverse (all-qubits count))) circuit))
-             (state (state-of (run-circuit (make-register count) circuit)))
-             (own (nth-value 1 (confirm-register register (samples-after count circuit number seed)
-                                                 :chance 1/1000000)))
+      (let* ((quantum-register (run-circuit (make-quantum-register count :order (reverse (all-qubits count))) circuit))
+             (state (state-of (run-circuit (make-quantum-register count) circuit)))
+             (own (nth-value 1 (confirm-quantum-register quantum-register (samples-after count circuit number seed)
+                                                         :chance 1/1000000)))
              (parts (min 1 (* (expt 3 count) (blackfire/samples::%failure-bound
                                               0 number (/ 1/1000000 (expt 3 count)))))))
         (expect (and (rationalp own) (<= own (+ parts 1/1000000))))
         (dolist (true (list* (append circuit (loop for q below count collect (list :depolarize q noise)))
                              (when (= count (first other)) (list (second other)))))
-          (expect (<= (trace-distance state (state-of (run-circuit (make-register count) true)))
-                      (+ (confirm-register register (samples-after count true number seed)
+          (expect (<= (trace-distance state (state-of (run-circuit (make-quantum-register count) true)))
+                      (+ (confirm-quantum-register quantum-register (samples-after count true number seed)
                                             :chance 1/1000000)
                          1d-9))))))))
 
@@ -517,8 +517,8 @@ rational."
      :claim "Of 400 confirmations of |0> by samples of |+>, with the chance 1/4 to be wrong, about as many have too small a bound: no more than 1/4 allows, and more than 1/8 does")
   ;; Along z alone the bound is that on the chance of a failure, 1/2, and the distance is the root of it.
   (let ((wrong (loop for seed below 400
-                     count (< (nth-value 1 (confirm-register
-                                            (make-register 1)
+                     count (< (nth-value 1 (confirm-quantum-register
+                                            (make-quantum-register 1)
                                             (samples-after 1 '((:h 0)) 1000 seed :settings '((:z)))
                                             :chance 1/4))
                               1/2))))
@@ -554,9 +554,9 @@ rational."
              (part (subseq order 0 (min length count)))
              (samples (part-samples (exact-samples count circuit) part))
              ;; The first qubits of a register whose first qubits are those of PART.
-             (whole (run-circuit (make-register count :order (append part (set-difference (all-qubits count) part)))
+             (whole (run-circuit (make-quantum-register count :order (append part (set-difference (all-qubits count) part)))
                                  circuit))
-             (state (reduced-state (register-hyperlattice whole) (all-qubits (length part)))))
+             (state (reduced-state (quantum-register-hyperlattice whole) (all-qubits (length part)))))
         (expect-equal 0 (nth-value 1 (unseen-axes samples)))
         (expect-equal '(t 0) (subseq (multiple-value-list (blackfire/samples:agrees-p state samples 1/20)) 0 2))))))
 
@@ -567,12 +567,12 @@ rational."
     (dolist (part '(() 0 (0 0) (2) (0 . 1)))
       (expect-signals operation-error (part-samples samples part)))
     (dolist (groups '(((0)) ((0) (0 1)) ((0) (2)) ((0 1) ()) 1 ((0) . 1)))
-      (expect-signals operation-error (sampled-register samples :groups groups)))
-    (expect-signals operation-error (sampled-register samples :apart t))
+      (expect-signals operation-error (sampled-quantum-register samples :groups groups)))
+    (expect-signals operation-error (sampled-quantum-register samples :apart t))
     (expect-signals operation-error (sampled-groups samples :chance 2))
     (expect-signals operation-error (circuit-groups '((:h 2)) 2)))
-  (handler-case (progn (sampled-register (exact-samples 2 '() :settings '((:x :x) (:y :x) (:z :x)))
-                                         :groups '((0) (1)))
+  (handler-case (progn (sampled-quantum-register (exact-samples 2 '() :settings '((:x :x) (:y :x) (:z :x)))
+                                                 :groups '((0) (1)))
                        (expect nil "an error"))
     (undetermined-state (condition)
       (expect-equal '(((:y) (:z)) 2)
@@ -603,12 +603,12 @@ rational."
                  (number (one-of '(100 1000 3000)))
                  (seed (integers 0 1000000)))
     (flet ((check (count circuit groups apart)
-             (let ((register (sampled-register (samples-after count circuit number seed)
-                                               :groups groups :apart apart)))
-               (expect-equal (reduce #'append groups) (register-order register))
-               (expect (<= (trace-distance (ordered-state count circuit (register-order register))
-                                           (state-of register))
-                           (+ (register-sampling-bound register) 1d-9))))))
+             (let ((quantum-register (sampled-quantum-register (samples-after count circuit number seed)
+                                                               :groups groups :apart apart)))
+               (expect-equal (reduce #'append groups) (quantum-register-order quantum-register))
+               (expect (<= (trace-distance (ordered-state count circuit (quantum-register-order quantum-register))
+                                           (state-of quantum-register))
+                           (+ (quantum-register-sampling-bound quantum-register) 1d-9))))))
       (multiple-value-bind (count circuit) (operations-of left)
         (let ((apart (append circuit (list (list :ry count '(:half-tangent 1/3)) (list :bit-flip count 1/10))))
               (groups (list (list count) (reverse (all-qubits count)))))
@@ -620,7 +620,7 @@ rational."
 
 (defun ordered-state (count circuit order)
   "The density matrix of COUNT qubits after CIRCUIT, with the qubits in ORDER."
-  (state-of (run-circuit (make-register count :order order) circuit)))
+  (state-of (run-circuit (make-quantum-register count :order order) circuit)))
 
 (defun apart-samples (count circuit number)
   "NUMBER samples of COUNT qubits along each of three settings, with the same axis everywhere. Each qubit is on its own after
@@ -628,12 +628,12 @@ CIRCUIT, one of a single qubit."
   (make-state-samples
    (loop for axis in '(:x :y :z)
          collect (loop with counts = '()
-                       with registers = (loop for seed below count
-                                              collect (run-circuit (make-register 1 :seed seed)
-                                                                   (append circuit (axes-circuit (list axis)))))
-                       with drawn = (loop for register in registers
+                       with quantum-registers = (loop for seed below count
+                                                      collect (run-circuit (make-quantum-register 1 :seed seed)
+                                                                           (append circuit (axes-circuit (list axis)))))
+                       with drawn = (loop for quantum-register in quantum-registers
                                           collect (loop repeat number
-                                                        collect (sbit (first (first (sample-qubits register '(0) 1))) 0)))
+                                                        collect (sbit (first (first (sample-qubits quantum-register '(0) 1))) 0)))
                        repeat number
                        for bits = (coerce (mapcar #'first drawn) 'simple-bit-vector)
                        do (setf drawn (mapcar #'rest drawn))
@@ -650,26 +650,26 @@ CIRCUIT, one of a single qubit."
 (deftest groups-reach-many-qubits
     (:suite sample-checks
      :claim "Three settings give 12 mixed qubits that are apart, with a state of few parts, and nine give six pairs, with a bound that is good without assuming anything")
-  (let ((register (sampled-register (apart-samples 12 '((:ry 0 (:half-tangent 1/3)) (:bit-flip 0 1/10)) 1000)
-                                     :groups (loop for qubit below 12 collect (list qubit)) :apart t)))
-    (expect-equal 1 (projection-rank (state-support (register-hyperlattice register))))
-    (expect-equal 1 (register-sampling-bound register)))
+  (let ((quantum-register (sampled-quantum-register (apart-samples 12 '((:ry 0 (:half-tangent 1/3)) (:bit-flip 0 1/10)) 1000)
+                                                    :groups (loop for qubit below 12 collect (list qubit)) :apart t)))
+    (expect-equal 1 (projection-rank (state-support (quantum-register-hyperlattice quantum-register))))
+    (expect-equal 1 (quantum-register-sampling-bound quantum-register)))
   (let* ((pairs '((0 6) (1 7) (2 8) (3 9) (4 10) (5 11)))
          (circuit (loop for (a b) in pairs append `((:h ,a) (:cnot ,a ,b))))
          (settings (loop for (a b) in (all-axes 2)
                          collect (append (make-list 6 :initial-element a) (make-list 6 :initial-element b))))
          (samples (samples-after 12 circuit 10000 1 :settings settings)))
     (expect-equal pairs (circuit-groups circuit 12))
-    (let ((state (register-hyperlattice (sampled-register samples :groups pairs))))
+    (let ((state (quantum-register-hyperlattice (sampled-quantum-register samples :groups pairs))))
       (expect-equal 1 (projection-rank (state-support state))))
-    (expect (< (register-sampling-bound (sampled-register samples :groups pairs :apart t)) 2/5))
-    (expect (< (register-sampling-bound (sampled-register samples :groups pairs)) 2/3))
+    (expect (< (quantum-register-sampling-bound (sampled-quantum-register samples :groups pairs :apart t)) 2/5))
+    (expect (< (quantum-register-sampling-bound (sampled-quantum-register samples :groups pairs)) 2/3))
     ;; The halves of a pair look like independent coins, but nothing is proved for groups that cut it.
     (let ((pair (part-samples samples '(0 6))))
-      (expect-equal 1 (register-sampling-bound (sampled-register pair :groups '((0) (1)))))
-      (expect (< (register-sampling-bound (sampled-register pair :groups '((0) (1)) :apart t)) 1/5)))
-    (expect-equal 1 (register-sampling-bound
-                     (sampled-register samples :groups (loop for qubit below 12 collect (list qubit)))))))
+      (expect-equal 1 (quantum-register-sampling-bound (sampled-quantum-register pair :groups '((0) (1)))))
+      (expect (< (quantum-register-sampling-bound (sampled-quantum-register pair :groups '((0) (1)) :apart t)) 1/5)))
+    (expect-equal 1 (quantum-register-sampling-bound
+                     (sampled-quantum-register samples :groups (loop for qubit below 12 collect (list qubit)))))))
 
 ;;; ------------------------------------------------------------------
 ;;; The layout
@@ -704,8 +704,8 @@ CIRCUIT, one of a single qubit."
                                                           collect (list (nth a axes) (nth b axes) (nth c axes)))
                                                     :test #'equal))))))
       (expect-equal (all-qubits count) (sort (copy-list found) #'<))
-      (expect (<= (reduce #'max (schmidt-ranks (register-hyperlattice
-                                                (run-circuit (make-register count :order found) circuit))))
+      (expect (<= (reduce #'max (schmidt-ranks (quantum-register-hyperlattice
+                                                (run-circuit (make-quantum-register count :order found) circuit))))
                   2))
       (expect-equal (list (all-qubits count)) (sampled-groups samples)))))
 
@@ -778,15 +778,15 @@ CIRCUIT, one of a single qubit."
                  (number (one-of '(30 1000)))
                  (seed (integers 0 1000000)))
     (multiple-value-bind (count circuit) (operations-of known)
-      (let* ((register (run-circuit (make-register count :order (reverse (all-qubits count))) circuit))
-             (state (as-floats (state-of (run-circuit (make-register count) circuit))))
+      (let* ((quantum-register (run-circuit (make-quantum-register count :order (reverse (all-qubits count))) circuit))
+             (state (as-floats (state-of (run-circuit (make-quantum-register count) circuit))))
              (settings (confirming-axes circuit count)))
         (dolist (true (list* (append circuit (loop for q below count collect (list :depolarize q noise)))
                              (when (= count (first other)) (list (nth-value 1 (operations-of other))))))
           (multiple-value-bind (bound missed)
-              (confirm-register register (samples-after count true number seed :settings settings) :circuit circuit)
+              (confirm-quantum-register quantum-register (samples-after count true number seed :settings settings) :circuit circuit)
             (expect (<= 0 missed bound 1))
-            (expect (<= (trace-distance state (as-floats (state-of (run-circuit (make-register count) true))))
+            (expect (<= (trace-distance state (as-floats (state-of (run-circuit (make-quantum-register count) true))))
                         (+ bound 1d-9)))))))))
 
 (deftest circuits-confirm-what-parities-do-not
@@ -794,23 +794,23 @@ CIRCUIT, one of a single qubit."
      :claim "Eight qubits after T gates and CZ are refused without the circuit, and confirmed with it from two settings, better by more samples and by uneven ones, and a register in another state, noise in the circuit and missing settings are told apart")
   (let* ((circuit (append (loop for q below 8 append `((:h ,q) (:t ,q) (:h ,q)))
                           (loop for q below 7 collect (list :cz q (1+ q)))))
-         (register (run-circuit (make-register 8) circuit))
+         (quantum-register (run-circuit (make-quantum-register 8) circuit))
          (settings (confirming-axes circuit 8))
          (few (samples-after 8 circuit 2000 1 :settings settings))
-         (many (add-context few (context-of (run-circuit (make-register 8 :seed 9) circuit) (first settings) 6000)))
+         (many (add-context few (context-of (run-circuit (make-quantum-register 8 :seed 9) circuit) (first settings) 6000)))
          (most (samples-after 8 circuit 30000 1 :settings settings)))
     (expect-equal 2 (length settings))
-    (expect-equal nil (confirm-register register few))
+    (expect-equal nil (confirm-quantum-register quantum-register few))
     (let ((bounds (loop for samples in (list few many most)
-                        collect (confirm-register register samples :circuit circuit))))
+                        collect (confirm-quantum-register quantum-register samples :circuit circuit))))
       (expect (< (third bounds) (second bounds) (first bounds) 1/2)))
-    (expect-equal 1 (confirm-register register (samples-after 8 circuit 1 1 :settings settings) :circuit circuit))
+    (expect-equal 1 (confirm-quantum-register quantum-register (samples-after 8 circuit 1 1 :settings settings) :circuit circuit))
     (multiple-value-bind (bound why)
-        (confirm-register register (samples-after 8 circuit 10 1 :settings (last settings)) :circuit circuit)
+        (confirm-quantum-register quantum-register (samples-after 8 circuit 10 1 :settings (last settings)) :circuit circuit)
       (expect-equal nil bound)
       (expect (search "leave out 8 of the 16 products" why)))
-    (expect-signals operation-error (confirm-register (make-register 8) few :circuit circuit))
-    (expect-signals operation-error (confirm-register register few :circuit '((:bit-flip 0 1/10))))
+    (expect-signals operation-error (confirm-quantum-register (make-quantum-register 8) few :circuit circuit))
+    (expect-signals operation-error (confirm-quantum-register quantum-register few :circuit '((:bit-flip 0 1/10))))
     (expect-signals operation-error (confirming-axes '((:bit-flip 0 1/10)) 1))
     (expect-signals operation-error (confirming-axes '() 0))
     (expect-equal '((:z :z)) (confirming-axes '() 2))))

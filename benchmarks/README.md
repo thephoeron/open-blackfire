@@ -1,6 +1,6 @@
 # Benchmarks of OPEN-BLACKFIRE
 
-This folder times the register on fixed circuits, and puts the times beside published times of
+This folder times the quantum register on fixed circuits, and puts the times beside published times of
 other simulators. [comparison.md](comparison.md) is the page to read. This one says how to run
 the benchmark, how to read the page, and how to add to it.
 
@@ -111,7 +111,7 @@ The charts are in [docs/benchmarks.md](../docs/benchmarks.md), and with a value 
    runs, which others spread over many.
 5. **Many runs are one call.** Where a published time is that of 1,000 samples or 30,000 noisy
    runs, ours is that of as many runs by
-   [`sample-runs`](../docs/noise.md#sample-runs-register-circuit-qubits-number), in which runs in
+   [`sample-runs`](../docs/noise.md#sample-runs-quantum-register-circuit-qubits-number), in which runs in
    the same state share the work. Before version 0.6.0 there was no such call, so older results
    are for 100 runs, each from a new register, and the page multiplies them. A million samples of
    the Fourier transform are timed whole on 16 qubits. On more, where nearly every sample is new, the
@@ -137,7 +137,7 @@ circuits, its time is their median.
 ## Add to it
 
 - **A circuit:** write a function of the number of qubits in `circuits.lisp`, make a
-  `register-workload` of it in `workloads.lisp`, and give its state to the test
+  `quantum-register-workload` of it in `workloads.lisp`, and give its state to the test
   `circuits-leave-the-right-state`.
 - **A published time:** add a record to `published.sexp`, and its source if it is new. Give the
   table or figure it was read in, and say so when it was read off a graph. Then write the pages

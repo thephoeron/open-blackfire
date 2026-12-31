@@ -10,10 +10,10 @@
 
 (defpackage #:blackfire/system
   (:use #:cl)
-  (:import-from #:blackfire/register
-                #:register
-                #:make-register
-                #:register-hyperlattice
+  (:import-from #:blackfire/quantum-register
+                #:quantum-register
+                #:make-quantum-register
+                #:quantum-register-hyperlattice
                 #:run-circuit
                 #:sample-circuit
                 #:sample-runs

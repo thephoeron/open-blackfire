@@ -6,7 +6,7 @@
 (in-package #:open-blackfire-test)
 
 ;;; Tests of the gates as objects. The whole matrices and the textbook's gates are those of
-;;; register.lisp, and the definitions of the classes are written out here again.
+;;; quantum-register.lisp, and the definitions of the classes are written out here again.
 
 (defsuite gate-checks :parent all
   :documentation "Gates as objects, their classes, and gates that a user adds.")
@@ -322,12 +322,12 @@ the number of points minus 1."
              (prng (make-prng seed))
              (circuit (loop repeat 4 collect (first (draw-operation qubits prng))))
              (basis (tuples qubits '(0 1))))
-        (flet ((counts (register)
+        (flet ((counts (quantum-register)
                  (loop for bits in basis
-                       collect (probability (register-hyperlattice register)
-                                            (basis-event register bits))))
+                       collect (probability (quantum-register-hyperlattice quantum-register)
+                                            (basis-event quantum-register bits))))
                (after (circuit)
-                 (run-circuit (make-register qubits) circuit)))
+                 (run-circuit (make-quantum-register qubits) circuit)))
           (observe :class (class-name-of gate))
           (when (typep gate 'diagonal-gate)
             (expect-equal (counts (after circuit))
@@ -384,11 +384,11 @@ the number of points minus 1."
       (expect (equalp (embedded (moves 3 0 1 2) '(2 0) 3) (matrix '(shift 2 0 3) 3)))
       (expect (equalp (embedded (controlled (moves 1 2 3 0)) '(1 2 0) 3)
                       (matrix '(:controlled (1) (shift 2 0 1)) 3)))
-      (let ((register (run-circuit (make-register 3) (list '(shift 0 2 3) (list *mixer* 1)))))
+      (let ((quantum-register (run-circuit (make-quantum-register 3) (list '(shift 0 2 3) (list *mixer* 1)))))
         (expect-equal '(9/25 16/25)
                       (loop for bits in '((1 0 1) (1 1 1))
-                            collect (probability (register-hyperlattice register)
-                                                 (basis-event register bits)))))))
+                            collect (probability (quantum-register-hyperlattice quantum-register)
+                                                 (basis-event quantum-register bits)))))))
   (expect-equal 'permutation-gate (class-name-of (find-gate 'shift 1)))
   (expect (not (member 'mixer (gate-names))) "GATE-NAMES lists the gates of the library"))
 

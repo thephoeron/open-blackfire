@@ -5,7 +5,7 @@
 
 ;;;; The packages of the OPEN-BLACKFIRE system.  BLACKFIRE exports nothing yet
 ;;;; (version 0.1.0 removed everything 0.0.1 held, see CHANGELOG.md).
-;;;; BLACKFIRE/REGISTER is the first part of the hyperlattice virtual quantum
+;;;; BLACKFIRE/QUANTUM-REGISTER is the first part of the hyperlattice virtual quantum
 ;;;; system: a register of qubits with its exact gates, measurement and noise.
 ;;;; BLACKFIRE/SAMPLES is the second: states from samples.  BLACKFIRE/SYSTEM is the third: a register that also
 ;;;; answers to the generic interface of PROTOCOL-PHI.
@@ -21,10 +21,10 @@
 (setf (documentation (find-package '#:blackfire) t)
       "OPEN-BLACKFIRE, a vendor-agnostic quantum computing framework for
 Common Lisp.  It exports nothing yet: its virtual quantum system is in
-BLACKFIRE/SYSTEM, the register under it in BLACKFIRE/REGISTER, states from samples in
+BLACKFIRE/SYSTEM, the register under it in BLACKFIRE/QUANTUM-REGISTER, states from samples in
 BLACKFIRE/SAMPLES, and each back end in a package of its own.")
 
-(defpackage #:blackfire/register
+(defpackage #:blackfire/quantum-register
   (:use #:cl)
   (:import-from #:hyperlattices
                 #:tensor-train
@@ -57,16 +57,16 @@ BLACKFIRE/SAMPLES, and each back end in a package of its own.")
                 #:isaac-ctx-randrsl
                 #:scramble
                 #:rand-bits)
-  (:export #:register
-           #:make-register
-           #:register-qubits
-           #:register-hyperlattice
-           #:register-order
+  (:export #:quantum-register
+           #:make-quantum-register
+           #:quantum-register-qubits
+           #:quantum-register-hyperlattice
+           #:quantum-register-order
            #:suggest-order
-           #:register-seed
-           #:register-success-probability
-           #:register-error-bound
-           #:register-sampling-bound
+           #:quantum-register-seed
+           #:quantum-register-success-probability
+           #:quantum-register-error-bound
+           #:quantum-register-sampling-bound
            #:apply-operation
            #:run-circuit
            #:sample-circuit
@@ -104,7 +104,7 @@ BLACKFIRE/SAMPLES, and each back end in a package of its own.")
            #:operation-error-reason
            #:inexact-operation))
 
-(setf (documentation (find-package '#:blackfire/register) t)
+(setf (documentation (find-package '#:blackfire/quantum-register) t)
       "A register of qubits on a projection hyperlattice of HYPERLATTICES, with
 the quantum gates that are exact over the complex rationals and the root of 2, turns by any angle to an
 error that is known, measurement, and noise with exact chances.")

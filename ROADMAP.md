@@ -5,7 +5,7 @@ virtual quantum system, with quantum gates and worked examples of quantum
 states, on the projection hyperlattices of [HYPERLATTICES][]. Nothing here
 is a promise of a release date.
 
-1. [A register and its exact gates](#1-a-register-and-its-exact-gates)
+1. [A quantum register and its exact gates](#1-a-quantum-register-and-its-exact-gates)
 2. [Gates as objects](#2-gates-as-objects)
 3. [Operations with several outcomes](#3-operations-with-several-outcomes)
 4. [T, controlled Hadamard and turns by any angle](#4-t-controlled-hadamard-and-turns-by-any-angle)
@@ -17,7 +17,7 @@ is a promise of a release date.
 10. [Full review of the code](#10-full-review-of-the-code)
 
 **Status.** Milestones 1 to 3 are built, in versions 0.2.0, 0.3.0 and 0.4.0, on the linear
-maps of HYPERLATTICES: see [The register and its gates](docs/register.md) and [Measurement
+maps of HYPERLATTICES: see [The quantum register and its gates](docs/quantum-register.md) and [Measurement
 and noise](docs/noise.md). Milestone 4 is built too: T and controlled Hadamard in version 0.8.0, and
 turns by any angle in 0.9.0. Milestone 5 is built in version 0.9.1: see [Examples of quantum
 states](docs/states.md). Milestone 6 is built in version 0.10.0: see [States from samples](docs/samples.md). Milestone 7
@@ -221,7 +221,7 @@ fast. No exact encoding is small for every state.
 
 ### Choosing the order
 
-*Built, in version 0.6.0: [`suggest-order`](docs/register.md#the-order-of-the-qubits) looks for an
+*Built, in version 0.6.0: [`suggest-order`](docs/quantum-register.md#the-order-of-the-qubits) looks for an
 order before any gate is done.*
 
 It compares orders by a bound on their cuts. Let a linear map be a sum of *t* products of
@@ -245,17 +245,17 @@ it. The search starts from each qubit in turn, goes on with the one that leaves 
 the cut, and then moves qubits in the ten best orders while that makes the sum of the bounds
 smaller. It finds good orders, not always the best.
 
-## 1. A register and its exact gates
+## 1. A quantum register and its exact gates
 
 *Built, in version 0.2.0. The system `open-blackfire` depends on `hyperlattices`, and the
-package is `blackfire/register`. [Its documentation](docs/register.md) has the gates by
+package is `blackfire/quantum-register`. [Its documentation](docs/quantum-register.md) has the gates by
 name. An exact angle is given by its half-tangent, where the photonic back end takes
 radians, so one circuit runs on both when it has no angles, or, since 0.9.0, when
 `*angle-tolerance*` says how near its angles have to be.*
 
-- A **`register`** of *n* qubits, made by `make-register`: it holds a
+- A **`quantum-register`** of *n* qubits, made by `make-quantum-register`: it holds a
   `projection-quantum-hyperlattice` on *n* factors of dimension 2, whose state starts
-  as |0…0⟩. `register-qubits` and `register-hyperlattice` read it. It holds the
+  as |0…0⟩. `quantum-register-qubits` and `quantum-register-hyperlattice` read it. It holds the
   hyperlattice and does not inherit from it: a gate gives a new hyperlattice, with the
   new state in its encoding, and leaves the old one as it was (V), while the register
   stays the same object.
@@ -278,7 +278,7 @@ U\* gives the start back; the photonic back end; circuits of 64 qubits.
 ## 2. Gates as objects
 
 *Built, in version 0.3.0, on HYPERLATTICES 2.2.0. [Its
-documentation](docs/register.md#gates-as-objects) has every name with examples.*
+documentation](docs/quantum-register.md#gates-as-objects) has every name with examples.*
 
 In 0.2.0 each operation made the matrices of its gate, and their linear map on the whole
 register, every time it was applied. Here a gate is an object, made from its matrix once, and
@@ -391,7 +391,7 @@ eighth takes 0.07 s, where a whole run that is drawn takes a third of a millisec
 - **Noise**, as operations with several outcomes: flips, dephasing, depolarizing
   and loss, with any rational chance. A chance *p* of depolarizing is the chance that an
   error happens. A run with a lost qubit does not count, as in the photonic back end, and
-  `register-success-probability` is the chance of a run that does. Amplitude damping with the rate *g* has √(1 − *g*)
+  `quantum-register-success-probability` is the chance of a run that does. Amplitude damping with the rate *g* has √(1 − *g*)
   among the numbers of the mean itself, so it is exact only when that is rational.
 
 *Not claimed:* different lists of matrices can give the same mean, so two
@@ -406,7 +406,7 @@ tails.
 ### Many noisy runs
 
 *Built, in version 0.6.0:
-[`sample-runs`](docs/noise.md#sample-runs-register-circuit-qubits-number) counts what many runs find.*
+[`sample-runs`](docs/noise.md#sample-runs-quantum-register-circuit-qubits-number) counts what many runs find.*
 
 Runs in one state are a group, and one run stands for all of them until they part. A group at an
 operation with the outcomes *K*₁, *K*₂ … of weights *w*₁, *w*₂ … has to be split with the
@@ -439,11 +439,11 @@ of runs that get to the end against their trace.
 ## 4. T, controlled Hadamard and turns by any angle
 
 *T, its inverse and controlled Hadamard are built, in version 0.8.0:
-[the root of 2](docs/register.md#the-root-of-2). HYPERLATTICES 2.4.0 has the added qubit inside its
+[the root of 2](docs/quantum-register.md#the-root-of-2). HYPERLATTICES 2.4.0 has the added qubit inside its
 states with √2, and its functions return the true numbers. The proofs are in
 [its roadmap](https://github.com/thephoeron/hyperlattices/blob/main/ROADMAP.md). Turns by any angle
-are built in version 0.9.0: [angles](docs/register.md#angles) and
-[how far off a run can be](docs/register.md#how-far-off-a-run-can-be).*
+are built in version 0.9.0: [angles](docs/quantum-register.md#angles) and
+[how far off a run can be](docs/quantum-register.md#how-far-off-a-run-can-be).*
 
 **T exactly, with one more qubit.** Let ω = e^(iπ/4) and L = [[0, 1], [i, 0]], a
 unitary with L² = i. Replace each matrix M₀ + M₁ω by M₀ ⊗ 1 + M₁ ⊗ L. The result
@@ -553,10 +553,10 @@ be confirmed by far fewer samples.
   stays apart from the bound on inexact gates.
 - **That is for about 6 qubits at most, when nothing is known about the state.** Each more takes three to ten times
   the samples. It is a limit of measuring single qubits along x, y and z, so no encoding changes it.
-- **Some settings leave a set of states.** `sampled-register` then signals an error that names what is missing, and
+- **Some settings leave a set of states.** `sampled-quantum-register` then signals an error that names what is missing, and
   `agrees-p` says whether a state is in the set.
 - **A GHZ or cluster state of any size is confirmed by two settings,** by parities that are certain in it. States with T
-  gates or turns seldom have enough of these. `confirm-register` then goes by the circuit, as long as that is shallow.
+  gates or turns seldom have enough of these. `confirm-quantum-register` then goes by the circuit, as long as that is shallow.
 - **Groups of qubits that are entangled only among themselves are estimated one by one.** When they are known to be
   independent the bounds add up. Without knowing it there is still a bound, for groups that are nearly pure.
 - **Which qubits those are, samples can suggest.** `sampled-groups` and `sampled-order` place the qubits by how much they

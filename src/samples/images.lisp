@@ -174,7 +174,7 @@ when there are too many."
     (reverse settings)))
 
 (defun confirming-axes (circuit qubits)
-  "Settings whose samples CONFIRM-REGISTER can confirm the state after CIRCUIT on QUBITS qubits with, given the circuit: a
+  "Settings whose samples CONFIRM-QUANTUM-REGISTER can confirm the state after CIRCUIT on QUBITS qubits with, given the circuit: a
 fresh list of lists of axes. There are few for a shallow circuit, whatever its gates. Signals an OPERATION-ERROR for an
 operation that is no gate, and for a circuit that needs too many products of Pauli matrices."
   (%check-count qubits)
@@ -263,12 +263,13 @@ it. The second value is NIL, or how many of PRODUCTS none shows, and then the fi
                         (+ 1/3 (* 2 (%root-above (/ least (1- least)))))))))
       (values (max 0 (/ (+ (- count (/ (- mean off) +unit+)) slack) 2)) nil))))
 
-(defun %confirmed-by-circuit (register samples circuit chance)
-  "The values of CONFIRM-REGISTER for REGISTER, which has to be in the state after CIRCUIT."
-  (let* ((count (register-qubits register))
+(defun %confirmed-by-circuit (quantum-register samples circuit chance)
+  "The values of CONFIRM-QUANTUM-REGISTER for QUANTUM-REGISTER, which has to be in the state after CIRCUIT."
+  (let* ((count (quantum-register-qubits quantum-register))
          (products (%circuit-products circuit count)))
-    (unless (equal-states-p (register-hyperlattice (run-circuit (%started-register register) circuit))
-                            (register-hyperlattice register))
+    (unless (equal-states-p (quantum-register-hyperlattice
+                             (run-circuit (%started-quantum-register quantum-register) circuit))
+                            (quantum-register-hyperlattice quantum-register))
       (%refuse circuit "the register is not in the state that this circuit makes"))
     (if (null products)
         (values nil (format nil "The circuit needs more than ~D products of Pauli matrices." +most-products+))

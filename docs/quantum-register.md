@@ -1,8 +1,8 @@
-# The register and its gates
+# The quantum register and its gates
 
-Package: `blackfire/register`, in the system `open-blackfire`.
+Package: `blackfire/quantum-register`, in the system `open-blackfire`.
 
-A **register** is a number of qubits in a joint state. It holds a
+A **quantum register** is a number of qubits in a joint state. It holds a
 [projection hyperlattice](https://github.com/thephoeron/hyperlattices/blob/main/docs/projection-hyperlattice.md)
 of [HYPERLATTICES](https://github.com/thephoeron/hyperlattices), and quantum gates move
 its state. A gate is a matrix of complex rationals and their multiples of √2, and all that follows
@@ -10,7 +10,7 @@ from it is exact. A gate that has no such matrix is refused, never rounded, unle
 is near enough. Then the register says how far off its probabilities can be.
 
 - [Quick start](#quick-start)
-- [Registers](#registers)
+- [Quantum registers](#quantum-registers)
 - [Operations](#operations)
 - [The gates](#the-gates)
 - [The root of 2](#the-root-of-2)
@@ -32,7 +32,7 @@ is near enough. Then the register says how far off its probabilities can be.
 (ql:quickload "open-blackfire")
 
 (defpackage #:my-circuits
-  (:use #:cl #:blackfire/register #:hyperlattices))
+  (:use #:cl #:blackfire/quantum-register #:hyperlattices))
 
 (in-package #:my-circuits)
 ```
@@ -41,17 +41,17 @@ A new register has every qubit in the state |0⟩. A Hadamard gate and a CNOT ma
 pair:
 
 ```lisp
-(defparameter *bell* (make-register 2))
+(defparameter *bell* (make-quantum-register 2))
 
 (run-circuit *bell* '((:h 0) (:cnot 0 1)))
-(density-matrix (register-hyperlattice *bell*))
+(density-matrix (quantum-register-hyperlattice *bell*))
 ;; => #2A((1/2 0 0 1/2) (0 0 0 0) (0 0 0 0) (1/2 0 0 1/2))
 ```
 
 Events, probabilities, decoherence and the hyperjoin are those of HYPERLATTICES:
 
 ```lisp
-(defparameter *space* (register-hyperlattice *bell*))
+(defparameter *space* (quantum-register-hyperlattice *bell*))
 (defparameter *e00* (projection-onto *space* '((1 0 0 0))))
 (defparameter *e11* (projection-onto *space* '((0 0 0 1))))
 (defparameter *phi+* (projection-onto *space* '((1 0 0 1))))
@@ -65,15 +65,15 @@ Events, probabilities, decoherence and the hyperjoin are those of HYPERLATTICES:
 The last line says that the Bell event is in the hyperjoin of 00 and 11: it is a
 superposition of the two.
 
-## Registers
+## Quantum registers
 
-### `register`
+### `quantum-register`
 
-The class of registers. It holds a hyperlattice and is none itself: a gate gives a new hyperlattice
+The class of quantum registers. A register holds a hyperlattice and is none itself: a gate gives a new hyperlattice
 with the new state, and leaves the old one as it was, while the register stays the same
 object. A register prints its number of qubits.
 
-### `make-register` *qubits* `&key` *seed order encoding*
+### `make-quantum-register` *qubits* `&key` *seed order encoding*
 
 A register of *qubits* qubits, all in the state |0⟩. The qubits are numbered from 0, and
 qubit 0 is the leftmost in |01…⟩ and in a vector. The [*seed*](noise.md#seeds) decides what is
@@ -82,11 +82,11 @@ all the qubits, says which of them is in the first factor of the hyperlattice, w
 second, and so on. Without it, that is the order of their numbers. The
 [*encoding*](#a-flat-state-for-deep-circuits) says how the state is kept.
 
-### `register-qubits` *register*
+### `quantum-register-qubits` *quantum-register*
 
 The number of qubits.
 
-### `register-hyperlattice` *register*
+### `quantum-register-hyperlattice` *quantum-register*
 
 The quantum hyperlattice that holds the events and the present state: a
 `projection-quantum-hyperlattice`, or [after a gate such as T](#the-root-of-2) a
@@ -94,22 +94,22 @@ The quantum hyperlattice that holds the events and the present state: a
 with:
 
 ```lisp
-(defparameter *one* (make-register 1))
-(defparameter *before* (register-hyperlattice *one*))
-(register-qubits *one*)            ; => 1
-(progn (apply-operation *one* '(:x 0)) (density-matrix (register-hyperlattice *one*)))
+(defparameter *one* (make-quantum-register 1))
+(defparameter *before* (quantum-register-hyperlattice *one*))
+(quantum-register-qubits *one*)            ; => 1
+(progn (apply-operation *one* '(:x 0)) (density-matrix (quantum-register-hyperlattice *one*)))
 ;; => #2A((0 0) (0 1))
 (density-matrix *before*)          ; => #2A((1 0) (0 0))
 ```
 
-### `apply-operation` *register operation*
+### `apply-operation` *quantum-register operation*
 
-Changes the state of *register* by one operation and returns *register*.
+Changes the state of *quantum-register* by one operation and returns *quantum-register*.
 
-### `run-circuit` *register circuit*
+### `run-circuit` *quantum-register circuit*
 
-Changes the state of *register* by each operation of the list *circuit*, from the first to
-the last, and returns *register*. All the operations are checked before the first is
+Changes the state of *quantum-register* by each operation of the list *circuit*, from the first to
+the last, and returns *quantum-register*. All the operations are checked before the first is
 applied, so an error leaves the register as it was.
 
 One call with a whole circuit gives the same state as one call for each operation, in less
@@ -117,7 +117,7 @@ time. The gates go to HYPERLATTICES together, which joins those that share a qub
 map where that map is no larger. Only an operation with several outcomes stands between them,
 and in `sample-circuit` not even that, when its probabilities are the same in every state.
 
-These two and the readers are generic functions, with methods on `register`.
+These two and the readers are generic functions, with methods on `quantum-register`.
 
 ## The order of the qubits
 
@@ -130,14 +130,14 @@ partners are neighbours:
 (defparameter *pairs*
   (loop for k below 6 collect (list :h k) collect (list :cnot k (+ k 6))))
 
-(defun largest-cut (register)
-  "The largest cut of the state of REGISTER."
-  (reduce #'max (schmidt-ranks (register-hyperlattice register))))
+(defun largest-cut (quantum-register)
+  "The largest cut of the state of QUANTUM-REGISTER."
+  (reduce #'max (schmidt-ranks (quantum-register-hyperlattice quantum-register))))
 
-(largest-cut (run-circuit (make-register 12) *pairs*))  ; => 64
+(largest-cut (run-circuit (make-quantum-register 12) *pairs*))  ; => 64
 (suggest-order *pairs* 12)  ; => (0 6 1 7 2 8 3 9 4 10 5 11)
 (defparameter *ordered*
-  (run-circuit (make-register 12 :order (suggest-order *pairs* 12)) *pairs*))
+  (run-circuit (make-quantum-register 12 :order (suggest-order *pairs* 12)) *pairs*))
 (largest-cut *ordered*)  ; => 2
 ```
 
@@ -146,9 +146,9 @@ bits, samples. Only the hyperlattice has its factors in the new order, so events
 `reduced-state` need the place of a qubit there:
 
 ```lisp
-(density-matrix (reduced-state (register-hyperlattice *ordered*)
-                               (list (position 0 (register-order *ordered*))
-                                     (position 6 (register-order *ordered*)))))
+(density-matrix (reduced-state (quantum-register-hyperlattice *ordered*)
+                               (list (position 0 (quantum-register-order *ordered*))
+                                     (position 6 (quantum-register-order *ordered*)))))
 ;; => #2A((1/2 0 0 1/2) (0 0 0 0) (0 0 0 0) (1/2 0 0 1/2))
 ```
 
@@ -156,7 +156,7 @@ The order changes no probability. A seed draws the same outcomes in `sample-circ
 `measure-qubits` and `sample-qubits` draw the bits in the order of the factors, so there it can
 find others.
 
-### `register-order` *register*
+### `quantum-register-order` *quantum-register*
 
 The list of the qubits in the order of the factors.
 
@@ -189,7 +189,7 @@ A circuit whose gates join neighbours in a line keeps the usual order.
 ## A flat state for deep circuits
 
 A state is kept as a [tensor train](https://github.com/thephoeron/hyperlattices/blob/main/docs/tensor-train.md)
-unless `make-register` is told otherwise. That suits circuits of any depth whose qubits stay nearly
+unless `make-quantum-register` is told otherwise. That suits circuits of any depth whose qubits stay nearly
 independent, and shallow ones on many qubits. A deep circuit in which every qubit comes to depend on
 every other makes it as large as the whole space, and much slower than a list of all amplitudes
 is. The encoding `flat-basis` of HYPERLATTICES is such a list, still exact:
@@ -203,10 +203,10 @@ is. The encoding `flat-basis` of HYPERLATTICES is such a list, still exact:
                      collect `(:controlled (,q ,(1+ q)) (:z ,(+ q 2))))))
 
 (defparameter *flat*
-  (run-circuit (make-register 9 :encoding 'flat-basis) (layers 9 5)))
-(defparameter *train* (run-circuit (make-register 9) (layers 9 5)))
-(equalp (density-matrix (reduced-state (register-hyperlattice *flat*) '(0 4)))
-        (density-matrix (reduced-state (register-hyperlattice *train*) '(0 4))))  ; => T
+  (run-circuit (make-quantum-register 9 :encoding 'flat-basis) (layers 9 5)))
+(defparameter *train* (run-circuit (make-quantum-register 9) (layers 9 5)))
+(equalp (density-matrix (reduced-state (quantum-register-hyperlattice *flat*) '(0 4)))
+        (density-matrix (reduced-state (quantum-register-hyperlattice *train*) '(0 4))))  ; => T
 ```
 
 Here are the times of `layers`, from a new register to its last state (milliseconds, SBCL 2.6.11 on
@@ -301,10 +301,10 @@ On three:
 | `(:deutsch a b target θ)` | [[i cos θ, sin θ], [sin θ, i cos θ]] on the target when *a* and *b* are 1 |
 
 ```lisp
-(defparameter *nand* (run-circuit (make-register 3) '((:x 0) (:nand 0 1 2))))
-(probability (register-hyperlattice *nand*)
-             (projection-onto (register-hyperlattice *nand*)
-                              (product-vector (register-hyperlattice *nand*)
+(defparameter *nand* (run-circuit (make-quantum-register 3) '((:x 0) (:nand 0 1 2))))
+(probability (quantum-register-hyperlattice *nand*)
+             (projection-onto (quantum-register-hyperlattice *nand*)
+                              (product-vector (quantum-register-hyperlattice *nand*)
                                               '((0 1) (1 0) (0 1)))))  ; => 1
 ```
 
@@ -327,10 +327,10 @@ entries. The state after it holds √2 too, and so do the probabilities. They st
 of HYPERLATTICES:
 
 ```lisp
-(defparameter *t* (run-circuit (make-register 1) '((:h 0) (:t 0) (:h 0))))
-(defparameter *zero* (projection-onto (register-hyperlattice *t*) '((1 0))))
-(probability (register-hyperlattice *t*) *zero*)  ; => #<1/2+1/4*sqrt(2)>
-(exact-float (probability (register-hyperlattice *t*) *zero*))  ; => 0.8535533905932737d0
+(defparameter *t* (run-circuit (make-quantum-register 1) '((:h 0) (:t 0) (:h 0))))
+(defparameter *zero* (projection-onto (quantum-register-hyperlattice *t*) '((1 0))))
+(probability (quantum-register-hyperlattice *t*) *zero*)  ; => #<1/2+1/4*sqrt(2)>
+(exact-float (probability (quantum-register-hyperlattice *t*) *zero*))  ; => 0.8535533905932737d0
 ```
 
 The hyperlattice of such a register is a
@@ -342,10 +342,10 @@ as always. Once √2 has been in a state, the hyperlattice keeps that class, als
 it is a rational again. `equal-states-p` compares the states whatever their classes are:
 
 ```lisp
-(class-name (class-of (register-hyperlattice *t*)))  ; => ROOT-TWO-QUANTUM-HYPERLATTICE
+(class-name (class-of (quantum-register-hyperlattice *t*)))  ; => ROOT-TWO-QUANTUM-HYPERLATTICE
 (run-circuit *t* '((:h 0) (:tdg 0) (:h 0)))
-(density-matrix (register-hyperlattice *t*))  ; => #2A((1 0) (0 0))
-(equal-states-p (register-hyperlattice *t*) (register-hyperlattice (make-register 1)))  ; => T
+(density-matrix (quantum-register-hyperlattice *t*))  ; => #2A((1 0) (0 0))
+(equal-states-p (quantum-register-hyperlattice *t*) (quantum-register-hyperlattice (make-quantum-register 1)))  ; => T
 ```
 
 Common Lisp's `+`, `=` and `<` don't take these numbers. `exact-sum`, `exact-equal-p`,
@@ -360,8 +360,8 @@ is e^(iπ/4):
   (let ((a (exact-quotient (exact-sum 1 *w*) 2))
         (b (exact-quotient (exact-difference 1 *w*) 2)))
     (make-gate (make-array '(2 2) :initial-contents (list (list a b) (list b a))))))
-(defparameter *four* (run-circuit (make-register 1) (loop repeat 4 collect (list *root-of-sqrt-x* 0))))
-(density-matrix (register-hyperlattice *four*))  ; => #2A((0 0) (0 1))
+(defparameter *four* (run-circuit (make-quantum-register 1) (loop repeat 4 collect (list *root-of-sqrt-x* 0))))
+(density-matrix (quantum-register-hyperlattice *four*))  ; => #2A((0 0) (0 1))
 ```
 
 **What it costs.** Each number in the state becomes two, and a cut at most doubles, however many
@@ -385,18 +385,18 @@ The first three are exact. A turn by A is exact when tan(A/2) is *p* + *q*√2 f
 cosine 3/5 and the sine 4/5:
 
 ```lisp
-(defparameter *turned* (run-circuit (make-register 1) '((:ry 0 (:half-tangent 1/2)))))
-(density-matrix (register-hyperlattice *turned*))  ; => #2A((4/5 2/5) (2/5 1/5))
+(defparameter *turned* (run-circuit (make-quantum-register 1) '((:ry 0 (:half-tangent 1/2)))))
+(density-matrix (quantum-register-hyperlattice *turned*))  ; => #2A((4/5 2/5) (2/5 1/5))
 ```
 
 **Any other angle needs a tolerance,** a positive number of radians. It stands for the *simplest*
 exact turn within that: the one whose tan(A/2) is the fraction with the least denominator.
 
 ```lisp
-(defparameter *third* (run-circuit (make-register 1) '((:ry 0 (:pi 1/3 1/1000000)))))
-(density-matrix (register-hyperlattice *third*))
+(defparameter *third* (run-circuit (make-quantum-register 1) '((:ry 0 (:pi 1/3 1/1000000)))))
+(density-matrix (quantum-register-hyperlattice *third*))
 ;; => #2A((978121/1304162 564719/1304162) (564719/1304162 326041/1304162))
-(exact-float (aref (density-matrix (register-hyperlattice *third*)) 1 1))  ; => 0.25000038338795333d0
+(exact-float (aref (density-matrix (quantum-register-hyperlattice *third*)) 1 1))  ; => 0.25000038338795333d0
 ```
 
 Without one it is refused:
@@ -415,7 +415,7 @@ both have one tolerance:
 
 ```lisp
 (run-circuit *third* '((:ry 0 (:pi -1/3 1/1000000))))
-(density-matrix (register-hyperlattice *third*))  ; => #2A((1 0) (0 0))
+(density-matrix (quantum-register-hyperlattice *third*))  ; => #2A((1 0) (0 0))
 ```
 
 **How small should the tolerance be?** The fraction has about 3.3 binary digits more, in both its
@@ -449,7 +449,7 @@ unless it is exact. Bind it to run a circuit whose angles are plain radians, as 
 
 ```lisp
 (let ((*angle-tolerance* 1/1000000))
-  (run-circuit (make-register 2) '((:rx 0 0.3d0) (:rz 1 1/2) (:cz 0 1))))
+  (run-circuit (make-quantum-register 2) '((:rx 0 0.3d0) (:rz 1 1/2) (:cz 0 1))))
 ```
 
 A number near an exact angle is not taken for it: 0.785398 is not π/4. Write `(:pi 1/4)`.
@@ -476,23 +476,23 @@ is in the triangle or on the line with these corners, which is cos(δ/2) or more
 the inner product *a* give an event probabilities that differ by √(1 − |*a*|²) at most, here
 sin(δ/2). A mixed state is a mean of pure ones. ∎
 
-### `register-error-bound` *register*
+### `quantum-register-error-bound` *quantum-register*
 
 The sum of the bounds of all gates so far. Nothing that a run can find has a probability that is off by
 more.
 
 ```lisp
-(float (register-error-bound *third*) 1d0)  ; => 8.853963429089617d-7
+(float (quantum-register-error-bound *third*) 1d0)  ; => 8.853963429089617d-7
 ```
 
 That was one turn there and one back. The bound can't know that they undo each other.
-[`sample-runs`](noise.md#sample-runs-register-circuit-qubits-number) and `operation-outcomes` leave the
+[`sample-runs`](noise.md#sample-runs-quantum-register-circuit-qubits-number) and `operation-outcomes` leave the
 register as it was, and its bound too. The bound for what they return is the one that `run-circuit`
 leaves after the same circuit.
 
 *Why the sum is enough.* The largest difference in the probability of any event is a distance between
 two states. Gates, noise and measurements never make it larger, and each gate that is not exact adds
-its own bound at most. ∎ Lost runs count too: `register-success-probability`, and the probability of a result
+its own bound at most. ∎ Lost runs count too: `quantum-register-success-probability`, and the probability of a result
 in a run that is not lost, are off by no more than the bound.
 
 **After a rare result a state can be farther off.** The bound is about all that a run finds: that a
@@ -501,17 +501,17 @@ happened* is a quotient. When the first has the probability *P*, that is off by 
 the bound *B*. [An experiment](#experiments) shows a case. So give a small tolerance to circuits that
 go on after something rare, or that count only runs with a rare result.
 
-### `register-sampling-bound` *register*
+### `quantum-register-sampling-bound` *quantum-register*
 
 How far off the state can be that a register began with, because it was
-[found from samples](samples.md#sampled-register-samples-key-chance-seed-groups-apart), and as the second value the chance that this
-is wrong. Both are 0 for a register that `make-register` made. Operations leave them as they are, for the same reason.
+[found from samples](samples.md#sampled-quantum-register-samples-key-chance-seed-groups-apart), and as the second value the chance that this
+is wrong. Both are 0 for a register that `make-quantum-register` made. Operations leave them as they are, for the same reason.
 
 ```lisp
-(register-sampling-bound *third*)  ; => 0, 0
+(quantum-register-sampling-bound *third*)  ; => 0, 0
 ```
 
-It stands apart from `register-error-bound`, which is never wrong. What a run finds is off by the sum of the two at most, but
+It stands apart from `quantum-register-error-bound`, which is never wrong. What a run finds is off by the sum of the two at most, but
 for that chance.
 
 ## Controls
@@ -533,8 +533,8 @@ factor counts, and the first is then an S on the control as well, backwards:
 ```lisp
 (defun after (&rest operations)
   "The density matrix of two qubits, each in the state |+>, after OPERATIONS."
-  (density-matrix (register-hyperlattice
-                   (run-circuit (make-register 2) (list* '(:h 0) '(:h 1) operations)))))
+  (density-matrix (quantum-register-hyperlattice
+                   (run-circuit (make-quantum-register 2) (list* '(:h 0) '(:h 1) operations)))))
 
 (equalp (after '(:rz 1 :half-turn)) (after '(:z 1)))  ; => T
 (equalp (after '(:controlled (0) (:rz 1 :half-turn))) (after '(:cz 0 1)))  ; => NIL
@@ -557,7 +557,7 @@ T = p/q the condition is that p² + q² is a square or twice a square:
 
 ```lisp
 (apply-operation *bell* '(:controlled (0) (:rx 1 (:half-tangent 3/4))))
-(probability (register-hyperlattice *bell*) *phi+*)  ; => 81/100
+(probability (quantum-register-hyperlattice *bell*) *phi+*)  ; => 81/100
 (apply-operation *bell* '(:controlled (0) (:rx 1 (:half-tangent 1/2))))
 ;; signals INEXACT-OPERATION: The register refused (:CONTROLLED (0) (:RX 1 (:HALF-TANGENT 1/2))): with a control the gate needs a root that is not exact
 ```
@@ -603,7 +603,7 @@ The operation inside can have controls or be one of these itself, and they can s
 same: the controls inside or outside, and in any order. Noise can't be undone, and is refused.
 
 ```lisp
-(run-circuit (make-register 1) '((:adjoint (:reset 0 1/2))))
+(run-circuit (make-quantum-register 1) '((:adjoint (:reset 0 1/2))))
 ;; signals OPERATION-ERROR: The register refused (:ADJOINT (:RESET 0 1/2)): only a gate has an adjoint or a conjugate: what noise did to a state can't be undone
 ```
 
@@ -669,8 +669,8 @@ probability. It is 0 unless it is given.
 An operation can begin with a gate:
 
 ```lisp
-(defparameter *mixed* (run-circuit (make-register 1) (list (list *mixer* 0))))
-(density-matrix (register-hyperlattice *mixed*))
+(defparameter *mixed* (run-circuit (make-quantum-register 1) (list (list *mixer* 0))))
+(density-matrix (quantum-register-hyperlattice *mixed*))
 ;; => #2A((9/25 #C(0 -12/25)) (#C(0 12/25) 16/25))
 ```
 
@@ -723,7 +723,7 @@ and the error bound of *gate*, and [needs a root](#controls) as `:controlled` do
 ```lisp
 (defparameter *back* (gate-adjoint *mixer*))
 (run-circuit *mixed* (list (list *back* 0)))
-(density-matrix (register-hyperlattice *mixed*))  ; => #2A((1 0) (0 0))
+(density-matrix (quantum-register-hyperlattice *mixed*))  ; => #2A((1 0) (0 0))
 (gate-map (controlled-gate *mixer* 5))  ; => #<LINEAR-MAP on 2^6, 2 terms>
 ```
 
@@ -744,8 +744,8 @@ on any qubits:
   (declare (ignore angles))
   *mixer*)
 
-(defparameter *three* (run-circuit (make-register 3) '((:x 2) (:controlled (2) (:mixer 0)))))
-(density-matrix (reduced-state (register-hyperlattice *three*) '(0)))
+(defparameter *three* (run-circuit (make-quantum-register 3) '((:x 2) (:controlled (2) (:mixer 0)))))
+(density-matrix (reduced-state (quantum-register-hyperlattice *three*) '(0)))
 ;; => #2A((9/25 #C(0 -12/25)) (#C(0 12/25) 16/25))
 ```
 
@@ -763,8 +763,8 @@ angle. This one adds a number to two qubits, modulo 4:
     (dotimes (j 4 (make-gate matrix))
       (setf (aref matrix (mod (+ j (first angles)) 4) j) 1))))
 
-(defparameter *sum* (run-circuit (make-register 2) '((:x 1) (:add 0 1 2))))
-(density-matrix (register-hyperlattice *sum*))
+(defparameter *sum* (run-circuit (make-quantum-register 2) '((:x 1) (:add 0 1 2))))
+(density-matrix (quantum-register-hyperlattice *sum*))
 ;; => #2A((0 0 0 0) (0 0 0 0) (0 0 0 0) (0 0 0 1))
 ```
 
@@ -801,7 +801,7 @@ outcomes. A map with √2 in it is a `root-two-map`, and a weight can have √2 
 `transform` applies such a map to an event:
 
 ```lisp
-(defparameter *pair* (register-hyperlattice (make-register 2)))
+(defparameter *pair* (quantum-register-hyperlattice (make-quantum-register 2)))
 (equal-elements-p *pair*
                   (transform *cnot* (projection-onto *pair* '((1 0 1 0))))  ; |+0>
                   (projection-onto *pair* '((1 0 0 1))))  ; => T
@@ -829,9 +829,9 @@ An `operation-error` for a gate that exists and that no exact matrix gives: a tu
 radians without a tolerance, a float in a matrix, a control on a gate with another root than √2.
 
 ```lisp
-(handler-case (run-circuit (make-register 2) '((:h 0) (:rz 0 1/2)))
+(handler-case (run-circuit (make-quantum-register 2) '((:h 0) (:rz 0 1/2)))
   (inexact-operation (condition) (operation-error-operation condition)))  ; => (:RZ 0 1/2)
-(run-circuit (make-register 2) '((:h 0) (:cnot 0 2)))
+(run-circuit (make-quantum-register 2) '((:h 0) (:cnot 0 2)))
 ;; signals OPERATION-ERROR: The register refused (:CNOT 0 2): 2 is no qubit: the qubits are the integers from 0 below 2
 ```
 
@@ -855,10 +855,10 @@ qubits, and states without it double with every two qubits. Here are 64 qubits i
 ```lisp
 (defun ghz (count)
   "A register of COUNT qubits in the state |0...0> + |1...1>."
-  (run-circuit (make-register count)
+  (run-circuit (make-quantum-register count)
                (cons '(:h 0) (loop for q from 1 below count collect (list :cnot (1- q) q)))))
 
-(defparameter *ghz* (register-hyperlattice (ghz 64)))
+(defparameter *ghz* (quantum-register-hyperlattice (ghz 64)))
 (reduce #'max (schmidt-ranks *ghz*))  ; => 2
 (density-matrix (reduced-state *ghz* '(5 40)))
 ;; => #2A((1/2 0 0 0) (0 0 0 0) (0 0 0 0) (0 0 0 1/2))
@@ -880,8 +880,8 @@ use of the CNOTs that hide it:
   "The bits of the basis state in which the circuit that hides BITS ends."
   (let* ((count (length bits))
          (all (loop for q below count collect (list :h q)))
-         (space (register-hyperlattice
-                 (run-circuit (make-register (1+ count))
+         (space (quantum-register-hyperlattice
+                 (run-circuit (make-quantum-register (1+ count))
                               (append all (list (list :x count) (list :h count))
                                       (loop for bit in bits
                                             for q from 0
@@ -903,8 +903,8 @@ the turns never come back to the start, and the numbers grow:
 (defun turned (times)
   "The probability of 1 after TIMES turns with the half-tangent 1/2."
   (aref (density-matrix
-         (register-hyperlattice
-          (run-circuit (make-register 1)
+         (quantum-register-hyperlattice
+          (run-circuit (make-quantum-register 1)
                        (loop repeat times collect '(:ry 0 (:half-tangent 1/2))))))
         1 1))
 
@@ -920,12 +920,12 @@ This is what the register then says of qubit 1, and of its own error:
 ```lisp
 (defun rare (tolerance)
   "The probability that qubit 0 is 1, that qubit 1 is then 1 too, and the bound for the run."
-  (let* ((register (run-circuit (make-register 2)
-                                `((:ising 0 1 (:radians 22/10000 ,tolerance))
-                                  (:rx 0 (:radians 11/10000 ,tolerance)))))
-         (state (density-matrix (register-hyperlattice register)))
+  (let* ((quantum-register (run-circuit (make-quantum-register 2)
+                                        `((:ising 0 1 (:radians 22/10000 ,tolerance))
+                                          (:rx 0 (:radians 11/10000 ,tolerance)))))
+         (state (density-matrix (quantum-register-hyperlattice quantum-register)))
          (first (+ (aref state 2 2) (aref state 3 3))))
-    (loop for number in (list first (/ (aref state 3 3) first) (register-error-bound register))
+    (loop for number in (list first (/ (aref state 3 3) first) (quantum-register-error-bound quantum-register))
           collect (float number))))
 
 (rare 1/1000)        ; => (3.6610547e-6 0.6992495 9.993161e-4)
@@ -944,8 +944,8 @@ partners side by side. Put the partners half the register apart and look again:
   "The largest cut of six Bell pairs with partners DISTANCE apart, 1 or 6."
   (reduce #'max
           (schmidt-ranks
-           (register-hyperlattice
-            (run-circuit (make-register 12)
+           (quantum-register-hyperlattice
+            (run-circuit (make-quantum-register 12)
                          (loop for k below 6
                                for a = (if (= distance 1) (* 2 k) k)
                                collect (list :h a)

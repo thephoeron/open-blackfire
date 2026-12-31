@@ -9,7 +9,7 @@
 ;;;; has no rational root. The probabilities of all outcomes add up to 1 at most in every
 ;;;; state, which holds when 1 - (sum of W K* K) has no negative eigenvalue.
 
-(in-package #:blackfire/register)
+(in-package #:blackfire/quantum-register)
 
 (defgeneric find-operation (name &rest parameters)
   (:documentation "The QUANTUM-OPERATION NAME, for PARAMETERS if it takes any: noise, or a gate,

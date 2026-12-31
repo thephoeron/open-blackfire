@@ -35,7 +35,7 @@
                              (:file "noise")
                              (:file "operations")
                              (:file "chance")
-                             (:file "register")
+                             (:file "quantum-register")
                              (:file "runs")
                              (:file "order")
                              (:module "samples"
@@ -78,7 +78,7 @@
   :components ((:file "package")
                (:file "suite")
                (:file "binomial")
-               (:file "register")
+               (:file "quantum-register")
                (:file "gates")
                (:file "noise")
                (:file "whole-circuits")

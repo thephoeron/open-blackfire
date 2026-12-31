@@ -350,11 +350,11 @@ matrix. Signal an error when SAMPLES don't fit HYPERLATTICE, or are of too many 
                     (loop for (bits . count) in (%context-counts context)
                           collect (cons (coerce (chosen bits) 'simple-bit-vector) count)))))))
 
-(defmethod agrees-p ((register register) (samples state-samples) chance)
+(defmethod agrees-p ((quantum-register quantum-register) (samples state-samples) chance)
   "The present state, with the qubits of SAMPLES in the order of the factors."
-  (unless (= (register-qubits register) (%samples-qubits samples))
+  (unless (= (quantum-register-qubits quantum-register) (%samples-qubits samples))
     (%refuse samples "they are of ~D qubit~:P, and the register has ~D"
-             (%samples-qubits samples) (register-qubits register)))
-  (agrees-p (register-hyperlattice register)
-            (%chosen samples (register-order register))
+             (%samples-qubits samples) (quantum-register-qubits quantum-register)))
+  (agrees-p (quantum-register-hyperlattice quantum-register)
+            (%chosen samples (quantum-register-order quantum-register))
             chance))

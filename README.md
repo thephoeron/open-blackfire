@@ -13,8 +13,8 @@ Vendor-agnostic Quantum Computing framework for Common Lisp.
 ## Status
 
 Version 0.11.0 has the hyperlattice virtual quantum system:
-[a register of qubits and its gates](#a-register-of-qubits), and [measurement and
-noise](#measurement-and-noise), in the package `blackfire/register`, and [states from
+[a quantum register and its gates](#a-quantum-register), and [measurement and
+noise](#measurement-and-noise), in the package `blackfire/quantum-register`, and [states from
 samples](#states-from-samples) in `blackfire/samples`, and [PROTOCOL-PHI on such a
 register](#the-virtual-quantum-system) in `blackfire/system`, with
 [examples of quantum states](./docs/states.md) and [a benchmark](#benchmarks). Version 0.1.0 was a clean slate, which removed everything
@@ -35,20 +35,20 @@ milestones are built.
 [PROTOCOL-PHI]: https://github.com/thephoeron/protocol-phi/
 [cl-photonic]: https://github.com/thephoeron/cl-photonic/
 
-## A register of qubits
+## A quantum register
 
-A register holds its qubits' joint state on a projection hyperlattice of
+A quantum register holds its qubits' joint state on a projection hyperlattice of
 [HYPERLATTICES][], and quantum gates move it. Everything is exact, in complex
 rationals and √2:
 
 ```lisp
 (ql:quickload "open-blackfire")
 (defpackage #:my-circuits
-  (:use #:cl #:blackfire/register #:hyperlattices))
+  (:use #:cl #:blackfire/quantum-register #:hyperlattices))
 (in-package #:my-circuits)
 
-(defparameter *bell* (run-circuit (make-register 2) '((:h 0) (:cnot 0 1))))
-(defparameter *space* (register-hyperlattice *bell*))
+(defparameter *bell* (run-circuit (make-quantum-register 2) '((:h 0) (:cnot 0 1))))
+(defparameter *space* (quantum-register-hyperlattice *bell*))
 
 (density-matrix *space*)
 ;; => #2A((1/2 0 0 1/2) (0 0 0 0) (0 0 0 0) (1/2 0 0 1/2))
@@ -66,15 +66,15 @@ register adds up how far off a run can be, and without a tolerance the angle is 
 
 ```lisp
 (defparameter *turned*
-  (run-circuit (make-register 1) '((:ry 0 (:pi 1/3 1/1000000)))))
-(exact-float (aref (density-matrix (register-hyperlattice *turned*)) 1 1))  ; => 0.25000038338795333d0
-(float (register-error-bound *turned*) 1d0)  ; => 4.4269817145448087d-7
+  (run-circuit (make-quantum-register 1) '((:ry 0 (:pi 1/3 1/1000000)))))
+(exact-float (aref (density-matrix (quantum-register-hyperlattice *turned*)) 1 1))  ; => 0.25000038338795333d0
+(float (quantum-register-error-bound *turned*) 1d0)  ; => 4.4269817145448087d-7
 ```
 
 States with structure stay small: a GHZ state of 64 qubits
 has no cut above 2.
 
-[The register and its gates](./docs/register.md) documents every name, with examples.
+[The quantum register and its gates](./docs/quantum-register.md) documents every name, with examples.
 
 ## Measurement and noise
 
@@ -84,20 +84,20 @@ gives the mean of what can happen, `sample-circuit` makes one run, and
 `operation-outcomes` returns every outcome with its probability:
 
 ```lisp
-(measure-qubits (run-circuit (make-register 2 :seed 42) '((:h 0) (:cnot 0 1))) '(0 1))
+(measure-qubits (run-circuit (make-quantum-register 2 :seed 42) '((:h 0) (:cnot 0 1))) '(0 1))
 ;; => #*11, 1/2
 
 (defparameter *noisy* '((:h 0) (:cnot 0 1) (:depolarize 0 1/10)))
-(density-matrix (register-hyperlattice (run-circuit (make-register 2) *noisy*)))
+(density-matrix (quantum-register-hyperlattice (run-circuit (make-quantum-register 2) *noisy*)))
 ;; => #2A((7/15 0 0 13/30) (0 1/30 0 0) (0 0 1/30 0) (13/30 0 0 7/15))
-(measure-qubits (sample-circuit (make-register 2 :seed 1) *noisy*) '(0 1))
+(measure-qubits (sample-circuit (make-quantum-register 2 :seed 1) *noisy*) '(0 1))
 ;; => #*00, 1/2
 ```
 
 `sample-runs` counts what many noisy runs find, and runs in the same state share the work:
 
 ```lisp
-(sample-runs (make-register 2 :seed 1) '((:h 0) (:cnot 0 1) (:bit-flip 1 1/10)) '(0 1) 1000)
+(sample-runs (make-quantum-register 2 :seed 1) '((:h 0) (:cnot 0 1) (:bit-flip 1 1/10)) '(0 1) 1000)
 ;; => ((#*00 . 438) (#*01 . 56) (#*10 . 51) (#*11 . 455))
 ```
 
@@ -123,13 +123,13 @@ that the bound is wrong:
 
 (defun samples-along (axes)
   "1,000 samples of a Bell state along AXES."
-  (let ((register (run-circuit (make-register 2 :seed 1) '((:h 0) (:cnot 0 1)))))
-    (run-circuit register (axes-circuit axes))
-    (make-sample-context axes (sample-qubits register '(0 1) 1000))))
+  (let ((quantum-register (run-circuit (make-quantum-register 2 :seed 1) '((:h 0) (:cnot 0 1)))))
+    (run-circuit quantum-register (axes-circuit axes))
+    (make-sample-context axes (sample-qubits quantum-register '(0 1) 1000))))
 
 (defparameter *sampled*
-  (sampled-register (make-state-samples (mapcar #'samples-along (all-axes 2)))))
-(register-sampling-bound *sampled*)  ; => 9929/62500, 1/1000
+  (sampled-quantum-register (make-state-samples (mapcar #'samples-along (all-axes 2)))))
+(quantum-register-sampling-bound *sampled*)  ; => 9929/62500, 1/1000
 ```
 
 That is for about 6 qubits at most, since it takes 3ⁿ settings. Two things do with far fewer:

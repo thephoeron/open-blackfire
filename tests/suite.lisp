@@ -7,7 +7,7 @@
 
 ;;; The cl-falsify suite for OPEN-BLACKFIRE.  Run it with
 ;;; (asdf:test-system "open-blackfire") or (cl-falsify:run 'open-blackfire-test:all).
-;;; The tests of the register are in register.lisp.
+;;; The tests of the register are in quantum-register.lisp.
 ;;;
 ;;; Version 0.1.0 was a clean slate, and the BLACKFIRE package still exports
 ;;; nothing.  So the tests in this file check what the

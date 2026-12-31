@@ -22,9 +22,9 @@
 (defparameter *kinds-of-state*
   '(("open-blackfire" "a tensor train: one matrix of exact numbers for each qubit"
      "the largest cut between left and right qubits, and the digits of the numbers"
-     "[The register](register.md)")
+     "[The quantum register](quantum-register.md)")
     ("open-blackfire, every amplitude" "the exact amplitude of every basis state"
-     "the number of qubits: twice as many for each" "[The register](register.md)")
+     "the number of qubits: twice as many for each" "[The quantum register](quantum-register.md)")
     ("SliQSim" "the bits of whole numbers that stand for the amplitudes, as binary decision diagrams"
      "the nodes of the diagrams, and the bits of the numbers"
      "[SliQSim's paper](https://arxiv.org/abs/2007.09304)")

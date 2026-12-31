@@ -5,7 +5,7 @@
 
 ;;;; What the register and its gates signal when they refuse an argument.
 
-(in-package #:blackfire/register)
+(in-package #:blackfire/quantum-register)
 
 (define-condition operation-error (error)
   ((operation :initarg :operation :reader operation-error-operation

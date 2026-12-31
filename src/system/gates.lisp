@@ -166,16 +166,16 @@
 
 ;;; Measurement
 
-(defmethod phi:measure ((system virtual-quantum-system) (quantum-register list))
-  "Measure the qubits in the list QUANTUM-REGISTER along z. Return their bits, as a bit vector, and the
+(defmethod phi:measure ((system virtual-quantum-system) (qubits list))
+  "Measure the qubits in the list QUBITS along z. Return their bits, as a bit vector, and the
 probability that these had, as MEASURE-QUBITS does. The qubits keep the state that was found."
-  (measure-qubits system quantum-register))
+  (measure-qubits system qubits))
 
-(defmethod phi:measure ((system virtual-quantum-system) (quantum-register integer))
-  "Measure one qubit along z. Return its bit, 0 or 1, and the probability that it had."
-  (multiple-value-bind (bits probability) (measure-qubits system (list quantum-register))
+(defmethod phi:measure ((system virtual-quantum-system) (qubit integer))
+  "Measure QUBIT along z. Return its bit, 0 or 1, and the probability that it had."
+  (multiple-value-bind (bits probability) (measure-qubits system (list qubit))
     (values (sbit bits 0) probability)))
 
-(defmethod phi:non-demolition-measurement ((system virtual-quantum-system) quantum-register)
+(defmethod phi:non-demolition-measurement ((system virtual-quantum-system) qubits)
   "What PHI:MEASURE does, since that leaves the qubits in the state it found."
-  (phi:measure system quantum-register))
+  (phi:measure system qubits))

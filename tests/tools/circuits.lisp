@@ -28,10 +28,10 @@
 
 (defun report (name count circuit)
   "Print the time of CIRCUIT and that of making its maps."
-  (let ((end (register-hyperlattice (run-circuit (make-register count) circuit))))
+  (let ((end (quantum-register-hyperlattice (run-circuit (make-quantum-register count) circuit))))
     (format t "~24A ~3D gates, cut ~2D: ~8,3F ms, of which the maps ~7,3F ms~%"
             name (length circuit) (reduce #'max (schmidt-ranks end) :initial-value 1)
-            (milliseconds (lambda () (run-circuit (make-register count) circuit)))
+            (milliseconds (lambda () (run-circuit (make-quantum-register count) circuit)))
             (milliseconds (lambda () (dolist (operation circuit) (operation-maps operation count)))))))
 
 (format t "OPEN-BLACKFIRE ~A on HYPERLATTICES ~A~%"
@@ -64,13 +64,13 @@
 
 (defun report-mean (count flips)
   "Print how the mean grows on a GHZ state of COUNT qubits, with FLIPS flips one after another."
-  (let ((register (run-circuit (make-register count) (ghz count))))
+  (let ((quantum-register (run-circuit (make-quantum-register count) (ghz count))))
     (dotimes (qubit flips)
       (let ((start (get-internal-real-time)))
-        (apply-operation register (list :bit-flip qubit 1/100))
+        (apply-operation quantum-register (list :bit-flip qubit 1/100))
         (format t "mean after ~D flip~:P on ~D qubits: rank ~3D, ~,1F ms for the last~%"
                 (1+ qubit) count
-                (hyperlattices:projection-rank (hyperlattices:state-support (register-hyperlattice register)))
+                (hyperlattices:projection-rank (hyperlattices:state-support (quantum-register-hyperlattice quantum-register)))
                 (/ (* 1000.0 (- (get-internal-real-time) start)) internal-time-units-per-second))))))
 
 (defun report-runs (count)
@@ -80,7 +80,7 @@
     (flet ((time-of (circuit)
              (milliseconds (lambda ()
                              (measure-qubits
-                              (sample-circuit (make-register count :seed (incf seed)) circuit)
+                              (sample-circuit (make-quantum-register count :seed (incf seed)) circuit)
                               qubits)))))
       (format t "one run on ~D qubits, all measured: ~,2F ms without noise, ~,2F ms with a flip on each, ~,2F ms with damping on each~%"
               count

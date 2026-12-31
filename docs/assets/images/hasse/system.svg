@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="480" height="220" viewBox="0 0 480 220" role="img">
-<title>Hasse diagram of four classes: VIRTUAL-QUANTUM-SYSTEM is under QUANTUM-SYSTEM of PROTOCOL-PHI and under REGISTER, and both are under STANDARD-OBJECT</title>
+<title>Hasse diagram of four classes: VIRTUAL-QUANTUM-SYSTEM is under QUANTUM-SYSTEM of PROTOCOL-PHI and under QUANTUM-REGISTER, and both are under STANDARD-OBJECT</title>
 <rect width="100%" height="100%" fill="white"/>
 <line x1="190.0" y1="190.0" x2="95.0" y2="110.0" stroke="#333" stroke-width="1.5"/>
 <line x1="190.0" y1="190.0" x2="285.0" y2="110.0" stroke="#333" stroke-width="1.5"/>
@@ -10,7 +10,7 @@
 <text x="209.0" y="194.5" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#555">virtual-quantum-system</text>
 <circle cx="95.0" cy="110.0" r="15" fill="white" stroke="#333" stroke-width="1.5"/>
 <text x="95.0" y="114.5" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle"></text>
-<text x="114.0" y="114.5" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#555">register</text>
+<text x="114.0" y="114.5" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#555">quantum-register</text>
 <circle cx="285.0" cy="110.0" r="15" fill="white" stroke="#333" stroke-width="1.5"/>
 <text x="285.0" y="114.5" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle"></text>
 <text x="304.0" y="114.5" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#555">quantum-system</text>

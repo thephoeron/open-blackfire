@@ -3,7 +3,7 @@
 Package: `blackfire/samples`, in the system `open-blackfire`.
 
 A sample is what one measurement of all qubits found. This page is about the way back: from samples, of
-a register or of a back end, to a quantum state on a register. There are two ways, and each comes with a
+a quantum register or of a back end, to a quantum state on such a register. There are two ways, and each comes with a
 bound on how far off it can be:
 
 - **[Estimate the state](#estimate-a-state)** when nothing is known about it. It takes samples along all
@@ -37,7 +37,7 @@ Samples along some of the settings leave a *set* of states, and
 (ql:quickload "open-blackfire")
 
 (defpackage #:my-samples
-  (:use #:cl #:blackfire/register #:blackfire/samples #:hyperlattices))
+  (:use #:cl #:blackfire/quantum-register #:blackfire/samples #:hyperlattices))
 
 (in-package #:my-samples)
 ```
@@ -50,11 +50,11 @@ Take 1,000 samples of a Bell state along each of the nine settings of two qubits
   (make-state-samples
    (loop for axes in settings
          for seed from 1
-         for register = (make-register qubits :seed seed)
-         do (run-circuit register circuit)
-            (run-circuit register (axes-circuit axes))
+         for quantum-register = (make-quantum-register qubits :seed seed)
+         do (run-circuit quantum-register circuit)
+            (run-circuit quantum-register (axes-circuit axes))
          collect (make-sample-context axes
-                                      (sample-qubits register (loop for q below qubits collect q) number)))))
+                                      (sample-qubits quantum-register (loop for q below qubits collect q) number)))))
 
 (defparameter *bell* '((:h 0) (:cnot 0 1)))
 
@@ -64,12 +64,12 @@ Take 1,000 samples of a Bell state along each of the nine settings of two qubits
 and make a register from them. It has an exact state, and goes on like any other:
 
 ```lisp
-(defparameter *register* (sampled-register *samples* :seed 7))
+(defparameter *quantum-register* (sampled-quantum-register *samples* :seed 7))
 
-(register-sampling-bound *register*)  ; => 17571/100000, 1/1000
+(quantum-register-sampling-bound *quantum-register*)  ; => 17571/100000, 1/1000
 
-(run-circuit *register* '((:cnot 0 1) (:h 0)))
-(float (probability (register-hyperlattice *register*)
+(run-circuit *quantum-register* '((:cnot 0 1) (:h 0)))
+(float (probability (quantum-register-hyperlattice *quantum-register*)
                     (projection-onto (make-projection-hyperlattice '(2 2)) '((1 0 0 0)))))  ; => 0.9999123
 ```
 
@@ -88,8 +88,8 @@ The class of contexts.
 ### `make-sample-context` *axes counts*
 
 A context of the list *axes*, `:x`, `:y` or `:z` for each qubit, and *counts*, a list of conses of a bit
-vector and a number. This is what [`sample-qubits`](noise.md#sample-qubits-register-qubits-number),
-[`sample-runs`](noise.md#sample-runs-register-circuit-qubits-number) and `sample-group-frequencies` of
+vector and a number. This is what [`sample-qubits`](noise.md#sample-qubits-quantum-register-qubits-number),
+[`sample-runs`](noise.md#sample-runs-quantum-register-circuit-qubits-number) and `sample-group-frequencies` of
 the photonic back end return, when all qubits are measured in increasing order. Equal bits are put
 together.
 
@@ -100,7 +100,7 @@ together.
 *context*  ; => #<SAMPLE-CONTEXT of 248 along x y>
 ```
 
-It signals an [`operation-error`](register.md#operation-error) when axes and counts don't fit, or when
+It signals an [`operation-error`](quantum-register.md#operation-error) when axes and counts don't fit, or when
 there is no sample.
 
 ### `context-axes` *context*
@@ -181,9 +181,9 @@ tell them apart:
 
 ```lisp
 (loop for more in '(() ((:z 0)) ((:phase-flip 0 1/2)))
-      for register = (run-circuit (make-register 2) (append *bell* more))
-      collect (list (agrees-p register *along-z* 1/1000)
-                    (agrees-p register *samples* 1/1000)))
+      for quantum-register = (run-circuit (make-quantum-register 2) (append *bell* more))
+      collect (list (agrees-p quantum-register *along-z* 1/1000)
+                    (agrees-p quantum-register *samples* 1/1000)))
 ;; => ((T T) (T NIL) (T NIL))
 ```
 
@@ -193,12 +193,12 @@ have √2 in it. The test looks at all entries of the density matrix, so it take
 
 ## Estimate a state
 
-### `sampled-register` *samples* `&key` *chance seed groups apart*
+### `sampled-quantum-register` *samples* `&key` *chance seed groups apart*
 
 A new register in the state that *samples* are nearest to. Its bound,
-[`register-sampling-bound`](register.md#register-sampling-bound-register), is wrong with the *chance* at
+[`quantum-register-sampling-bound`](quantum-register.md#quantum-register-sampling-bound-quantum-register), is wrong with the *chance* at
 most, 1/1000 without it. The *seed* is that of
-[`make-register`](register.md#make-register-qubits-key-seed-order-encoding). With *groups*, it estimates
+[`make-quantum-register`](quantum-register.md#make-quantum-register-qubits-key-seed-order-encoding). With *groups*, it estimates
 [groups of qubits](#groups-of-qubits) one by one.
 
 The matrix with exactly the means that were seen is seldom a state, because it has negative eigenvalues.
@@ -217,7 +217,7 @@ With 1,000 samples along each setting, by `samples-of` above, for GHZ states:
 | 5 | 243 | 243,000 | 0.209 | 0.2 s |
 | 6 | 729 | 729,000 | 0.211 | 2.7 s |
 
-The times are those of `sampled-register` on SBCL 2.6.11 on Linux. The first row is the state + along x.
+The times are those of `sampled-quantum-register` on SBCL 2.6.11 on Linux. The first row is the state + along x.
 With each qubit depolarized with the chance 1/20 the bounds for 2 to 5 qubits are 0.24, 0.30, 0.36 and
 0.39, since such a state has many parts.
 
@@ -236,19 +236,19 @@ register that goes on with it.
 
 ### `undetermined-state`
 
-The error of `sampled-register` when a setting is missing. It is an `operation-error`:
+The error of `sampled-quantum-register` when a setting is missing. It is an `operation-error`:
 `operation-error-operation` returns the samples, to be used with `unseen-axes` and `agrees-p`.
 
 ```lisp
-(sampled-register *along-z*)
+(sampled-quantum-register *along-z*)
 ;; signals UNDETERMINED-STATE: The register refused #<STATE-SAMPLES of 2 qubits, 1000 along 1 setting>: 8 of the 9 settings are missing, (:X :X) (:X :Y) (:X :Z) and others, so more than one state is possible
 ```
 
 ## Confirm a state
 
-### `confirm-register` *register contexts* `&key` *chance circuit*
+### `confirm-quantum-register` *quantum-register contexts* `&key` *chance circuit*
 
-A bound on the trace distance between the state of *register* and the one that *contexts*, a list of
+A bound on the trace distance between the state of *quantum-register* and the one that *contexts*, a list of
 contexts or a `state-samples`, come from. It is wrong with the *chance* at most, 1/1000 without it. The
 second value is a bound on the chance that the state of the register isn't found. The register stays as
 it is.
@@ -264,9 +264,9 @@ A GHZ state of 64 qubits, from 10,000 samples along x and as many along z, with 
   "The settings with each of AXES on all of QUBITS qubits."
   (loop for axis in axes collect (make-list qubits :initial-element axis)))
 
-(defparameter *ghz* (run-circuit (make-register 64) (ghz 64)))
+(defparameter *ghz* (run-circuit (make-quantum-register 64) (ghz 64)))
 
-(confirm-register *ghz* (samples-of 64 (ghz 64) (along 64 :x :z) 10000))  ; => 4873/125000, 19/12500
+(confirm-quantum-register *ghz* (samples-of 64 (ghz 64) (along 64 :x :z) 10000))  ; => 4873/125000, 19/12500
 
 (defun noisy-samples (qubits circuit noise settings number)
   "Samples of runs in which each qubit is depolarized with the chance NOISE after CIRCUIT."
@@ -274,15 +274,15 @@ A GHZ state of 64 qubits, from 10,000 samples along x and as many along z, with 
         for seed from 1
         collect (make-sample-context
                  axes
-                 (sample-runs (make-register qubits :seed seed)
+                 (sample-runs (make-quantum-register qubits :seed seed)
                               (append circuit
                                       (loop for q below qubits collect (list :depolarize q noise))
                                       (axes-circuit axes))
                               (loop for q below qubits collect q)
                               number))))
 
-(values (round (* 100 (confirm-register *ghz* (noisy-samples 64 (ghz 64) 1/1000
-                                                             (along 64 :x :z) 10000)))))  ; => 30
+(values (round (* 100 (confirm-quantum-register *ghz* (noisy-samples 64 (ghz 64) 1/1000
+                                                                     (along 64 :x :z) 10000)))))  ; => 30
 ```
 
 So the state is at most 0.04 off without noise, and about 0.3 with it. The first number is the same for
@@ -305,8 +305,8 @@ X and Z commute, and so the probability of B is at least the sum of theirs, less
 every mixed state, and without its circuit for most states with T gates or turns, whatever the settings:
 
 ```lisp
-(confirm-register (run-circuit (make-register 1) '((:h 0) (:t 0)))
-                  (samples-of 1 '((:h 0) (:t 0)) (all-axes 1) 1000))
+(confirm-quantum-register (run-circuit (make-quantum-register 1) '((:h 0) (:t 0)))
+                          (samples-of 1 '((:h 0) (:t 0)) (all-axes 1) 1000))
 ;; => NIL, "The settings show 0 of the 1 certain products of Pauli matrices that it takes."
 ```
 
@@ -314,17 +314,17 @@ every mixed state, and without its circuit for most states with T gates or turns
 confirmed to 0.13 with 2,000 of the 9,000 samples that give the estimate a bound of 0.176:
 
 ```lisp
-(confirm-register (run-circuit (make-register 2) *bell*)
-                  (samples-of 2 *bell* (along 2 :x :z) 1000))  ; => 61531/500000, 3029/200000
+(confirm-quantum-register (run-circuit (make-quantum-register 2) *bell*)
+                          (samples-of 2 *bell* (along 2 :x :z) 1000))  ; => 61531/500000, 3029/200000
 ```
 
-**With a circuit** of gates that takes a new register to the state, `confirm-register` can go by what the
+**With a circuit** of gates that takes a new register to the state, `confirm-quantum-register` can go by what the
 circuit does to each qubit, and then T gates and turns by any angle are no harder than others. It takes
 samples along the settings of `confirming-axes`.
 
 ### `confirming-axes` *circuit qubits*
 
-Settings for `confirm-register` with this circuit on so many qubits: a list of lists of axes.
+Settings for `confirm-quantum-register` with this circuit on so many qubits: a list of lists of axes.
 
 ```lisp
 (defun shallow (qubits)
@@ -336,24 +336,24 @@ Settings for `confirm-register` with this circuit on so many qubits: a list of l
 (confirming-axes (shallow 3) 3)                ; => ((:Z :X :Z) (:Z :Y :Z) (:X :Z :X) (:Y :Z :Y))
 (length (confirming-axes (shallow 100) 100))   ; => 4
 
-(defparameter *shallow* (run-circuit (make-register 16) (shallow 16)))
+(defparameter *shallow* (run-circuit (make-quantum-register 16) (shallow 16)))
 (defparameter *few* (samples-of 16 (shallow 16) (confirming-axes (shallow 16) 16) 10000))
 
-(confirm-register *shallow* *few*)
+(confirm-quantum-register *shallow* *few*)
 ;; => NIL, "The settings show 0 of the 16 certain products of Pauli matrices that it takes."
-(confirm-register *shallow* *few* :circuit (shallow 16))  ; => 49313/250000, 38909/1000000
+(confirm-quantum-register *shallow* *few* :circuit (shallow 16))  ; => 49313/250000, 38909/1000000
 ```
 
 So 16 qubits after T gates and turns are at most 0.2 off, from 40,000 samples. With the samples of any
 other state the bound is still right. With 1/1000 of noise on each qubit it is 0.26:
 
 ```lisp
-(confirm-register *shallow*
-                  (noisy-samples 16 (shallow 16) 1/1000 (confirming-axes (shallow 16) 16) 10000)
-                  :circuit (shallow 16))  ; => 12947/50000, 1341/20000
+(confirm-quantum-register *shallow*
+                          (noisy-samples 16 (shallow 16) 1/1000 (confirming-axes (shallow 16) 16) 10000)
+                          :circuit (shallow 16))  ; => 12947/50000, 1341/20000
 ```
 
-It signals an [`operation-error`](register.md#operation-error) when the circuit makes another state than
+It signals an [`operation-error`](quantum-register.md#operation-error) when the circuit makes another state than
 that of the register, or has noise or measurements in it.
 
 **It takes more samples than parities do.** Nothing is certain about a single sample here, so the bound
@@ -388,11 +388,11 @@ The groups that no operation of *circuit* joins, on so many qubits.
 The groups of a circuit are what it says. A device can do more than that, such as disturb the neighbors
 of the qubits that a gate is on.
 
-### `sampled-register` *samples* `:groups` *groups* `:apart` *apart*
+### `sampled-quantum-register` *samples* `:groups` *groups* `:apart` *apart*
 
 A register in the product of the states of *groups*, a list of lists in which each qubit is once. Each
 group needs all settings of its own qubits. The qubits of the register are in the
-[order](register.md#make-register-qubits-key-seed-order-encoding) of the groups.
+[order](quantum-register.md#make-quantum-register-qubits-key-seed-order-encoding) of the groups.
 
 ```lisp
 (defparameter *nine*
@@ -400,8 +400,8 @@ group needs all settings of its own qubits. The qubits of the register are in th
               (loop for axes in (all-axes 2) collect (loop repeat 6 append axes))
               10000))
 
-(register-sampling-bound (sampled-register *nine* :groups *pairs* :apart t))  ; => 179771/500000, 1/1000
-(register-sampling-bound (sampled-register *nine* :groups *pairs*))           ; => 599619/1000000, 1/1000
+(quantum-register-sampling-bound (sampled-quantum-register *nine* :groups *pairs* :apart t))  ; => 179771/500000, 1/1000
+(quantum-register-sampling-bound (sampled-quantum-register *nine* :groups *pairs*))           ; => 599619/1000000, 1/1000
 ```
 
 - **With** `:apart t` you say that the groups are independent, and the bound rests on that. It is the sum
@@ -411,8 +411,8 @@ group needs all settings of its own qubits. The qubits of the register are in th
   entangled pair, the bound is 1:
 
 ```lisp
-(register-sampling-bound
- (sampled-register (samples-of 2 *bell* (all-axes 2) 10000) :groups '((0) (1))))  ; => 1, 1/1000
+(quantum-register-sampling-bound
+ (sampled-quantum-register (samples-of 2 *bell* (all-axes 2) 10000) :groups '((0) (1))))  ; => 1, 1/1000
 ```
 
 A GHZ state has no groups, and so no estimate of this kind, on more than about 6 qubits. The product is
@@ -432,7 +432,7 @@ The samples of the qubits in the list *qubits*, in that order, with all others l
 When the circuit is unknown, samples show which qubits depend on each other. **What the two functions
 here return is a guess.** They can miss a link that is weak, or one that settings don't show. Four qubits
 can also depend on each other when no three of them do, and then they look independent. No bound of this
-page rests on a guess: a wrong one makes the bound of `sampled-register` large, as long as `:apart` is
+page rests on a guess: a wrong one makes the bound of `sampled-quantum-register` large, as long as `:apart` is
 left out.
 
 ### `sampled-groups` *samples* `&key` *chance*
@@ -469,8 +469,8 @@ the bound wouldn't hold for them. 81 settings show all of both groups, where all
 (defparameter *others*
   (samples-of 6 *hidden* (loop for (a b c d) in (all-axes 4) collect (list a b a c b d)) 1000))
 
-(register-sampling-bound
- (sampled-register *others* :groups '((0 1 3 5) (2 4))))  ; => 518467/1000000, 1/1000
+(quantum-register-sampling-bound
+ (sampled-quantum-register *others* :groups '((0 1 3 5) (2 4))))  ; => 518467/1000000, 1/1000
 ```
 
 This holds whatever made the samples.
@@ -478,16 +478,16 @@ This holds whatever made the samples.
 ### `sampled-order` *samples*
 
 An order of the qubits, in which those that depend on each other are near. It is for the `:order` of
-[`make-register`](register.md#make-register-qubits-key-seed-order-encoding), where a good order makes the
+[`make-quantum-register`](quantum-register.md#make-quantum-register-qubits-key-seed-order-encoding), where a good order makes the
 hyperlattice smaller. When the circuit is known,
-[`suggest-order`](register.md#suggest-order-circuit-qubits) is the better source.
+[`suggest-order`](quantum-register.md#suggest-order-circuit-qubits) is the better source.
 
 ```lisp
 (sampled-order *guess*)  ; => (0 3 1 5 4 2)
 
 (loop for order in (list '(0 1 2 3 4 5) (sampled-order *guess*))
-      collect (schmidt-ranks (register-hyperlattice
-                              (run-circuit (make-register 6 :order order) *hidden*))))
+      collect (schmidt-ranks (quantum-register-hyperlattice
+                              (run-circuit (make-quantum-register 6 :order order) *hidden*))))
 ;; => ((2 4 8 4 2) (2 2 2 1 2))
 ```
 
@@ -517,10 +517,10 @@ contexts as they are, so what it makes can go on where it can't. Neither package
     (blackfire/back-ends/photonic:take-sample-group *source* (append circuit (axes-circuit axes)) runs))))
 
 (defparameter *pair*
-  (sampled-register (make-state-samples (loop for axes in (all-axes 2)
-                                              collect (photonic-context *bell* axes 9000)))))
+  (sampled-quantum-register (make-state-samples (loop for axes in (all-axes 2)
+                                                      collect (photonic-context *bell* axes 9000)))))
 
-(< 1/10 (register-sampling-bound *pair*) 3/10)  ; => T
+(< 1/10 (quantum-register-sampling-bound *pair*) 3/10)  ; => T
 (run-circuit *pair* '((:t 0) (:cz 0 1) (:cnot 1 0)))
 ```
 
@@ -597,7 +597,7 @@ can be off by twice the bound over *p*.
 - Give `agrees-p` the samples along x and z of a Bell state, and drawn states of two qubits. How near do
   those that agree get to it? The two settings fix it only because it lies at the edge of the set of all
   states.
-- Estimate the state of 3|00⟩ + |11⟩, which `confirm-register` refuses, and see how many samples a bound
+- Estimate the state of 3|00⟩ + |11⟩, which `confirm-quantum-register` refuses, and see how many samples a bound
   of 1/10 takes.
 - Give `sampled-groups` the samples of the GHZ state on 4 qubits, and then those of the even mixture of all
   bits with an even number of ones, which `(:h q)` and `(:phase-flip q 1/2)` on three qubits and three

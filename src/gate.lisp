@@ -15,7 +15,7 @@
 ;;;; A map is a list of terms, each a list of conses (QUBIT . MATRIX) with 2 by 2
 ;;;; matrices, and 1 on the qubits that it leaves out. The empty term is 1.
 
-(in-package #:blackfire/register)
+(in-package #:blackfire/quantum-register)
 
 ;;; An operation and its outcomes
 

@@ -9,7 +9,7 @@
 ;;;; the cut, as does the number of basis states on either side of it. The order here is
 ;;;; searched for by that bound alone, before any operation is done.
 
-(in-package #:blackfire/register)
+(in-package #:blackfire/quantum-register)
 
 (defclass link ()
   ((qubits :initarg :qubits :reader link-qubits
@@ -154,7 +154,7 @@ cuts. The search ends when that is ENOUGH or less."
               finally (return (values best least))))))
 
 (defun suggest-order (circuit qubits)
-  "An order for MAKE-REGISTER that keeps the state small in CIRCUIT, on QUBITS qubits: a fresh list
+  "An order for MAKE-QUANTUM-REGISTER that keeps the state small in CIRCUIT, on QUBITS qubits: a fresh list
 of their numbers. It is the order 0, 1, 2 and so on when no other was found that promises to be at
 least 4 times smaller. The promise is a bound, worked out from the operations alone."
   (%check-count qubits)

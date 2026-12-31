@@ -3,19 +3,19 @@
 ;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
-;;;; The package of states from samples. It comes after the files of BLACKFIRE/REGISTER, because it
+;;;; The package of states from samples. It comes after the files of BLACKFIRE/QUANTUM-REGISTER, because it
 ;;;; shares some internal functions with it.
 
 (in-package #:cl-user)
 
 (defpackage #:blackfire/samples
   (:use #:cl)
-  (:import-from #:blackfire/register
-                #:register
-                #:make-register
-                #:register-qubits
-                #:register-hyperlattice
-                #:register-order
+  (:import-from #:blackfire/quantum-register
+                #:quantum-register
+                #:make-quantum-register
+                #:quantum-register-qubits
+                #:quantum-register-hyperlattice
+                #:quantum-register-order
                 #:run-circuit
                 #:sample-qubits
                 #:operation-error
@@ -25,11 +25,11 @@
                 #:%check-count
                 #:%check-qubits
                 #:%circuit-steps
-                #:%copied-register
+                #:%copied-quantum-register
                 #:%proper-list-p
                 #:%refuse
-                #:%register-in
-                #:%started-register
+                #:%quantum-register-in
+                #:%started-quantum-register
                 #:%terms-matrix)
   (:import-from #:hyperlattices
                 #:density-matrix
@@ -68,9 +68,9 @@
            #:circuit-groups
            #:sampled-order
            #:sampled-groups
-           #:sampled-register
+           #:sampled-quantum-register
            #:confirming-axes
-           #:confirm-register
+           #:confirm-quantum-register
            #:undetermined-state))
 
 (setf (documentation (find-package '#:blackfire/samples) t)

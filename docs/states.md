@@ -1,9 +1,9 @@
 # Examples of quantum states
 
-Package: `blackfire/register`, in the system `open-blackfire`, and `hyperlattices`.
+Package: `blackfire/quantum-register`, in the system `open-blackfire`, and `hyperlattices`.
 
 There are many ways to write a quantum state down: a vector, a density matrix, a Bloch vector, a Wigner
-function, a stabilizer tableau, a decision diagram, or the quantum hyperlattice of a register. This page
+function, a stabilizer tableau, a decision diagram, or the hyperlattice of a quantum register. This page
 has 19 examples, pure and mixed, and says for each which form suits it. A circuit makes every state. The
 small functions that work out the other forms are part of the examples: copy what you need.
 
@@ -53,7 +53,7 @@ So each form is good enough for some states, and these examples show for which.
 (ql:quickload "open-blackfire")
 
 (defpackage #:my-states
-  (:use #:cl #:blackfire/register #:hyperlattices))
+  (:use #:cl #:blackfire/quantum-register #:hyperlattices))
 
 (in-package #:my-states)
 ```
@@ -64,7 +64,7 @@ some qubits are in a pure state, whose vector need not have the length 1:
 ```lisp
 (defun state-after (count circuit)
   "The hyperlattice with the state of COUNT qubits after CIRCUIT."
-  (register-hyperlattice (run-circuit (make-register count) circuit)))
+  (quantum-register-hyperlattice (run-circuit (make-quantum-register count) circuit)))
 
 (defun event (&rest vector)
   "The event that qubits are in the pure state VECTOR."
@@ -202,7 +202,7 @@ tells the results apart, and no form here does:
 ```
 
 What was done is in the circuit, and
-[`operation-outcomes`](noise.md#operation-outcomes-register-operation) gives the parts of a mixture
+[`operation-outcomes`](noise.md#operation-outcomes-quantum-register-operation) gives the parts of a mixture
 before they are mixed.
 
 ### Directions that are exact
@@ -215,9 +215,9 @@ off a probability can be:
 (bloch-vector (state-after 1 '((:ry 0 (:pi 1/4)))))
 ;; => (#<1/2*sqrt(2)> 0 #<1/2*sqrt(2)>)
 
-(defparameter *sixty* (run-circuit (make-register 1) '((:ry 0 (:pi 1/3 1/1000000)))))
-(bloch-vector (register-hyperlattice *sixty*))  ; => (564719/652081 0 326040/652081)
-(float (register-error-bound *sixty*) 1d0)      ; => 4.4269817145448087d-7
+(defparameter *sixty* (run-circuit (make-quantum-register 1) '((:ry 0 (:pi 1/3 1/1000000)))))
+(bloch-vector (quantum-register-hyperlattice *sixty*))  ; => (564719/652081 0 326040/652081)
+(float (quantum-register-error-bound *sixty*) 1d0)      ; => 4.4269817145448087d-7
 ```
 
 A vector of floats writes both down in the same way, and neither exactly.
@@ -634,12 +634,12 @@ pairs. The diagram has as many nodes there, but it needs only two numbers for ea
 ;; => (32 10935 93)
 ```
 
-The order of the qubits is at fault, and [`suggest-order`](register.md#the-order-of-the-qubits) finds a
+The order of the qubits is at fault, and [`suggest-order`](quantum-register.md#the-order-of-the-qubits) finds a
 better one. It helps both forms:
 
 ```lisp
 (let* ((order (suggest-order (pairs 5) 10))
-       (state (register-hyperlattice (run-circuit (make-register 10 :order order) (pairs 5)))))
+       (state (quantum-register-hyperlattice (run-circuit (make-quantum-register 10 :order order) (pairs 5)))))
   (append (size-of state) (list (diagram-size state))))
 ;; => (2 183 15)
 ```
@@ -664,13 +664,13 @@ takes 4,096 octets, and rounds:
 ;; => ((4 1510) (8 25527) (16 346289))
 ```
 
-For such circuits [a flat state](register.md#a-flat-state-for-deep-circuits) suits the register better.
+For such circuits [a flat state](quantum-register.md#a-flat-state-for-deep-circuits) suits the register better.
 It is much faster to work with, and here it takes about a tenth of the octets. That is still nine times
 as many as the floats, since every digit is kept:
 
 ```lisp
-(octets (register-hyperlattice
-         (run-circuit (make-register 8 :encoding 'flat-basis) (layers 8 8))))
+(octets (quantum-register-hyperlattice
+         (run-circuit (make-quantum-register 8 :encoding 'flat-basis) (layers 8 8))))
 ;; => 36390
 ```
 
@@ -696,7 +696,7 @@ Single runs don't have the problem, since each of them stays pure. A thousand on
 
 ```lisp
 (defparameter *runs*
-  (sample-runs (make-register 64 :seed 1) (noisy-ghz 64) (loop for q below 64 collect q) 1000))
+  (sample-runs (make-quantum-register 64 :seed 1) (noisy-ghz 64) (loop for q below 64 collect q) 1000))
 (reduce #'+ *runs* :key #'cdr)     ; => 1000
 (float (/ (loop for (bits . times) in *runs* sum (* times (min (count 0 bits) (count 1 bits)))) 1000))
 ;; => 6.4
@@ -710,16 +710,16 @@ was to be expected, and these runs come out at just that.
 Things to try at the REPL, with no particular goal.
 
 **Turn the directions.** `four-means` has its four directions built in. Bind
-[`*angle-tolerance*`](register.md#angle-tolerance) to 1/1000000 and put 1/3 or 1/6 in the place of 1/4.
+[`*angle-tolerance*`](quantum-register.md#angle-tolerance) to 1/1000000 and put 1/3 or 1/6 in the place of 1/4.
 Which sums stay above 2?
 
 **Break a cluster.** Measure a qubit in the middle of a line cluster state, and the line falls into two:
 
 ```lisp
-(defparameter *line* (run-circuit (make-register 7 :seed 3) (line-cluster 7)))
-(schmidt-ranks (register-hyperlattice *line*))  ; => (2 2 2 2 2 2)
+(defparameter *line* (run-circuit (make-quantum-register 7 :seed 3) (line-cluster 7)))
+(schmidt-ranks (quantum-register-hyperlattice *line*))  ; => (2 2 2 2 2 2)
 (measure-qubits *line* '(3))       ; => #*1, 1/2
-(schmidt-ranks (register-hyperlattice *line*))  ; => (2 2 1 1 2 2)
+(schmidt-ranks (quantum-register-hyperlattice *line*))  ; => (2 2 1 1 2 2)
 ```
 
 What is left when the qubit is measured along x, with `(:h 3)` first?

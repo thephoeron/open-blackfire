@@ -15,7 +15,7 @@
 (in-package #:blackfire/samples)
 
 (defgeneric sampled-order (samples)
-  (:documentation "An order for MAKE-REGISTER that SAMPLES suggest: a fresh list of all qubits, with those near each other that
+  (:documentation "An order for MAKE-QUANTUM-REGISTER that SAMPLES suggest: a fresh list of all qubits, with those near each other that
 seem to depend on each other. It is a guess. For a circuit that is known, SUGGEST-ORDER is the better source.
 SAMPLES should have settings in which any three qubits have all 27 choices of their axes. Some hundreds of drawn settings, with
 few samples along each, have nearly all."))
@@ -23,7 +23,7 @@ few samples along each, have nearly all."))
 (defgeneric sampled-groups (samples &key chance)
   (:documentation "The groups of qubits that seem to be independent of each other, a fresh list of lists: qubits are joined
 when a product of two or three bits differs more from what smaller products say than chance explains. CHANCE is about that of
-joining any that are independent. It is a guess, and can miss a weak link. SAMPLED-REGISTER with other samples and these
+joining any that are independent. It is a guess, and can miss a weak link. SAMPLED-QUANTUM-REGISTER with other samples and these
 GROUPS says how far it can be trusted."))
 
 (defclass bit-columns ()

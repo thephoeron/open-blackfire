@@ -205,11 +205,11 @@ its trace distance from the true one is not above, but with the CHANCE. It has M
    (make-projection-hyperlattice (make-list qubits :initial-element 2))
    mixture))
 
-(defgeneric sampled-register (samples &key chance seed groups apart)
+(defgeneric sampled-quantum-register (samples &key chance seed groups apart)
   (:documentation "A new register in the state that SAMPLES, along every setting of x, y and z, are nearest to. Small parts of
-it are left out where that makes the bound smaller. REGISTER-SAMPLING-BOUND is a bound on its trace distance from the true
+it are left out where that makes the bound smaller. QUANTUM-REGISTER-SAMPLING-BOUND is a bound on its trace distance from the true
 state, which is the most that the probability of anything differs. It is wrong with the CHANCE at most, a rational between 0 and
-1. SEED is that of MAKE-REGISTER. The state is exact, so the register goes on like any other. Signals an UNDETERMINED-STATE
+1. SEED is that of MAKE-QUANTUM-REGISTER. The state is exact, so the register goes on like any other. Signals an UNDETERMINED-STATE
 error when a setting is missing. It takes 3^N settings for N qubits, and up to ten times as many samples for each qubit more, so
 this is for about 6 qubits at most, or for groups of so many.
 GROUPS is a list of lists that have each qubit once. The state is then the product of those of the groups, and takes the settings
@@ -218,19 +218,19 @@ as CIRCUIT-GROUPS says, and the bound is the sum of theirs. Otherwise the produc
 that sum. It then proves that the groups are nearly independent, if it is small. The samples that gave the idea
 of the groups can't be used for that."))
 
-(defmethod sampled-register ((samples state-samples) &key (chance 1/1000) seed groups apart)
+(defmethod sampled-quantum-register ((samples state-samples) &key (chance 1/1000) seed groups apart)
   "Put the estimate, or those of GROUPS, on a hyperlattice."
   (%check-chance chance)
   (cond (groups
          (%check-groups groups (%samples-qubits samples))
-         (%grouped-register samples groups apart chance seed))
+         (%grouped-quantum-register samples groups apart chance seed))
         (apart
          (%refuse samples "only groups can be apart, and none are given"))
         (t
          (%check-determined samples)
          (multiple-value-bind (mixture bound) (%estimate samples chance)
            (let ((qubits (%samples-qubits samples)))
-             (%register-in (make-register qubits :seed seed)
-                           (%hyperlattice-of mixture qubits)
-                           bound
-                           chance))))))
+             (%quantum-register-in (make-quantum-register qubits :seed seed)
+                                   (%hyperlattice-of mixture qubits)
+                                   bound
+                                   chance))))))

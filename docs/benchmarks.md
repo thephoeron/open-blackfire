@@ -91,8 +91,8 @@ What a simulator keeps decides which circuits are easy for it:
 
 | Simulator | It keeps | What makes that large | Source |
 | --- | --- | --- | --- |
-| open-blackfire | a tensor train: one matrix of exact numbers for each qubit | the largest cut between left and right qubits, and the digits of the numbers | [The register](register.md) |
-| open-blackfire, every amplitude | the exact amplitude of every basis state | the number of qubits: twice as many for each | [The register](register.md) |
+| open-blackfire | a tensor train: one matrix of exact numbers for each qubit | the largest cut between left and right qubits, and the digits of the numbers | [The quantum register](quantum-register.md) |
+| open-blackfire, every amplitude | the exact amplitude of every basis state | the number of qubits: twice as many for each | [The quantum register](quantum-register.md) |
 | SliQSim | the bits of whole numbers that stand for the amplitudes, as binary decision diagrams | the nodes of the diagrams, and the bits of the numbers | [SliQSim's paper](https://arxiv.org/abs/2007.09304) |
 | FeynmanDD | a sum over paths as one decision diagram, made anew for each question | the nodes of the diagram, which depend on the circuit and on the question | [FeynmanDD's paper](https://arxiv.org/abs/2509.08276) |
 | DDSIM | a decision diagram with rounded complex numbers on its edges | the nodes of the diagram | [its paper on noise](https://arxiv.org/abs/2012.05620) |

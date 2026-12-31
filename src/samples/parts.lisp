@@ -64,7 +64,7 @@ circuit says."
         while (<= (expt (1+ parts) (length groups)) +most-parts+)
         finally (return parts)))
 
-(defun %grouped-register (samples groups apart chance seed)
+(defun %grouped-quantum-register (samples groups apart chance seed)
   "A register in the product of the states of GROUPS, each found from its own part of SAMPLES. APART is true when they are
 known to be independent. The CHANCE is shared among the groups."
   (let ((most (cond ((null apart) 1)
@@ -80,7 +80,7 @@ known to be independent. The CHANCE is shared among the groups."
         (let ((next (%hyperlattice-of mixture (%samples-qubits part))))
           (setf state (if state (tensor-product state next) next))
           (incf sum bound))))
-    (%register-in (make-register (%samples-qubits samples) :seed seed :order (reduce #'append groups))
-                  state
-                  (%as-shown (if apart sum (%root-above (min 1 sum))))
-                  chance)))
+    (%quantum-register-in (make-quantum-register (%samples-qubits samples) :seed seed :order (reduce #'append groups))
+                          state
+                          (%as-shown (if apart sum (%root-above (min 1 sum))))
+                          chance)))

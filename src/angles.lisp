@@ -11,7 +11,7 @@
 ;;;; the whole number N at BITS binary digits stands for N / 2^BITS, and a UNIT is 1 / 2^BITS.
 ;;;; Each function says how many units its results can be off.
 
-(in-package #:blackfire/register)
+(in-package #:blackfire/quantum-register)
 
 (defvar *angle-tolerance* nil
   "How far off, in radians, the turn may be that stands for an angle without a tolerance of its own:

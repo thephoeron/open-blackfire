@@ -244,12 +244,12 @@ control, and others with controls."
               (if (equal bits (bits-at index qubits count)) (aref state index index) 0))
             (expt 2 count)))
 
-(defun holds-p (register reference)
-  "True if REGISTER has the state REFERENCE, scaled to the trace 1, and its trace as the success
+(defun holds-p (quantum-register reference)
+  "True if QUANTUM-REGISTER has the state REFERENCE, scaled to the trace 1, and its trace as the success
 probability."
   (let ((trace (poly-trace reference)))
-    (and (poly= trace (register-success-probability register))
-         (same-matrices-p reference (poly-scaled trace (state-of register))))))
+    (and (poly= trace (quantum-register-success-probability quantum-register))
+         (same-matrices-p reference (poly-scaled trace (state-of quantum-register))))))
 
 (defun possible-p (reference)
   "True unless the trace of REFERENCE is 0."
@@ -282,12 +282,12 @@ probability."
     (expect (same-matrices-p (textbook-matrix :s '()) (poly-times tee tee))))
   (let ((start '((:h 0) (:cnot 0 1))))
     (flet ((space-after (&rest operations)
-             (register-hyperlattice (run-circuit (make-register 2) (append start operations)))))
+             (quantum-register-hyperlattice (run-circuit (make-quantum-register 2) (append start operations)))))
       (expect (equal-states-p (space-after '(:s 0)) (space-after '(:t 0) '(:t 1))))
       (expect (equal-states-p (space-after) (apply #'space-after (loop repeat 8 collect '(:t 1)))))
       (expect (equal-states-p (space-after) (space-after '(:ch 0 1) '(:t 1) '(:tdg 1) '(:ch 0 1))))
       (expect (not (equal-states-p (space-after) (space-after '(:t 1)))))))
-  (expect (typep (register-hyperlattice (run-circuit (make-register 1) '((:h 0) (:t 0))))
+  (expect (typep (quantum-register-hyperlattice (run-circuit (make-quantum-register 1) '((:h 0) (:t 0))))
                  'root-two-quantum-hyperlattice)))
 
 (deftest made-gates-with-the-root-of-2
@@ -362,14 +362,14 @@ rational for those."
                                      (/ (draw (integers -9 9) prng) (draw (integers 1 5) prng)))))
         (let* ((x (drawn))
                (square (exact-product x x))
-               (root (blackfire/register::%exact-root square)))
+               (root (blackfire/quantum-register::%exact-root square)))
           (expect root)
           (expect (not (minusp (exact-sign root))))
           (expect (or (exact-equal-p x root) (exact-equal-p (exact-product -1 x) root)))
           ;; 3 and 1 + r are no squares, so 3 or 1 + r times a square is none. The norm of 1 + r is -1.
           (unless (exact-equal-p 0 x)
             (dolist (factor (list 3 5 6 (make-root-two-number 1 1) (make-root-two-number 2 1)))
-              (expect-equal nil (blackfire/register::%exact-root (exact-product factor square))))))))))
+              (expect-equal nil (blackfire/quantum-register::%exact-root (exact-product factor square))))))))))
 
 ;;; ------------------------------------------------------------------
 ;;; States
@@ -384,13 +384,13 @@ rational for those."
             (order (draw-order count (make-prng seed))))
         (observe :possible (possible-p reference))
         (when (possible-p reference)
-          (expect (holds-p (run-circuit (make-register count) operations) reference))
-          (expect (holds-p (run-circuit (make-register count :encoding 'flat-basis) operations)
+          (expect (holds-p (run-circuit (make-quantum-register count) operations) reference))
+          (expect (holds-p (run-circuit (make-quantum-register count :encoding 'flat-basis) operations)
                            reference))
-          (expect (holds-p (reduce #'apply-operation operations :initial-value (make-register count))
+          (expect (holds-p (reduce #'apply-operation operations :initial-value (make-quantum-register count))
                            reference))
-          (let ((register (run-circuit (make-register count :order order) operations)))
-            (expect (holds-p register (state-in-order reference order)))))))))
+          (let ((quantum-register (run-circuit (make-quantum-register count :order order) operations)))
+            (expect (holds-p quantum-register (state-in-order reference order)))))))))
 
 (deftest root-two-outcomes-are-images
     (:suite root-two-checks :trials 150 :evidence (:max-failure-rate 1/50)
@@ -399,9 +399,9 @@ rational for those."
                  (seed (integers 0 (1- (expt 2 62)))))
     (destructuring-bind (count steps) circuit
       (let* ((step (draw-root-two-noise count (make-prng seed)))
-             (register (run-circuit (make-register count) (mapcar #'first steps)))
+             (quantum-register (run-circuit (make-quantum-register count) (mapcar #'first steps)))
              (after (funcall (second step) (root-two-reference count steps)))
-             (outcomes (operation-outcomes register (first step))))
+             (outcomes (operation-outcomes quantum-register (first step))))
         (observe :outcomes (length outcomes))
         (expect (poly= (poly-trace after) (reduce #'poly+ outcomes :key #'car :initial-value 0)))
         (when outcomes
@@ -421,11 +421,11 @@ rational for those."
       (let* ((prng (make-prng seed))
              (reference (root-two-reference count steps))
              (order (draw-order count prng))
-             (register (run-circuit (make-register count :seed seed
-                                                         :order (if (evenp seed) nil order))
-                                    (mapcar #'first steps)))
+             (quantum-register (run-circuit (make-quantum-register count :seed seed
+                                                                         :order (if (evenp seed) nil order))
+                                            (mapcar #'first steps)))
              (qubits (draw-qubits (draw (integers 1 count) prng) count prng)))
-        (multiple-value-bind (found probability) (measure-qubits register qubits)
+        (multiple-value-bind (found probability) (measure-qubits quantum-register qubits)
           (let ((bits (coerce found 'list)))
             (observe :root (typep probability 'root-two-number))
             (expect (plusp (exact-sign probability)))
@@ -437,8 +437,8 @@ rational for those."
                                           (aref reference i j)
                                           0)))))
               (expect (same-matrices-p (if (evenp seed) projected (state-in-order projected order))
-                                       (poly-scaled probability (state-of register)))))
-            (multiple-value-bind (again certain) (measure-qubits register (reverse qubits))
+                                       (poly-scaled probability (state-of quantum-register)))))
+            (multiple-value-bind (again certain) (measure-qubits quantum-register (reverse qubits))
               (expect-equal (reverse bits) (coerce again 'list))
               (expect-equal 1 certain))))))))
 
@@ -454,13 +454,13 @@ rational for those."
       (let* ((reference (root-two-reference count steps))
              (operations (mapcar #'first steps))
              (qubits (draw-qubits count count (make-prng seed)))
-             (samples (sample-qubits (run-circuit (make-register count :seed seed) operations)
+             (samples (sample-qubits (run-circuit (make-quantum-register count :seed seed) operations)
                                      qubits 1000))
-             (runs (sample-runs (make-register count :seed (1+ seed)) operations qubits 1000))
+             (runs (sample-runs (make-quantum-register count :seed (1+ seed)) operations qubits 1000))
              (single (loop for k below 150
-                           for register = (sample-circuit (make-register count :seed (+ 2 k seed))
-                                                          operations)
-                           collect (cons (measure-qubits register qubits) 1))))
+                           for quantum-register = (sample-circuit (make-quantum-register count :seed (+ 2 k seed))
+                                                                  operations)
+                           collect (cons (measure-qubits quantum-register qubits) 1))))
         (observe :root (some (lambda (bits)
                                (typep (library-number (poly-marginal reference qubits bits count))
                                       'root-two-number))
@@ -481,7 +481,7 @@ rational for those."
     (destructuring-bind (count steps) circuit
       (let* ((reference (root-two-reference count steps))
              (qubits (loop for qubit below count collect qubit))
-             (found (sample-runs (make-register count :seed seed) (mapcar #'first steps) qubits 1000)))
+             (found (sample-runs (make-quantum-register count :seed seed) (mapcar #'first steps) qubits 1000)))
         (expect (agrees-p (reduce #'+ found :key #'cdr) 1000 (poly-value (poly-trace reference))))
         (dolist (bits (all-bits count))
           (expect (agrees-p (loop for (part . number) in found
@@ -499,11 +499,11 @@ rational for those."
             (operations (mapcar #'first steps)))
         (destructuring-bind (flat train)
             (loop for encoding in '(flat-basis tensor-train)
-                  for register = (make-register count :seed seed :encoding encoding)
-                  collect (list (sample-runs register operations qubits 30)
-                                (sample-qubits (sample-circuit register operations) qubits 30)
-                                (multiple-value-list (measure-qubits register qubits))
-                                (state-of register)))
+                  for quantum-register = (make-quantum-register count :seed seed :encoding encoding)
+                  collect (list (sample-runs quantum-register operations qubits 30)
+                                (sample-qubits (sample-circuit quantum-register operations) qubits 30)
+                                (multiple-value-list (measure-qubits quantum-register qubits))
+                                (state-of quantum-register)))
           (expect (equalp (first flat) (first train)))
           (expect (equalp (second flat) (second train)))
           (expect (equalp (first (third flat)) (first (third train))))
@@ -525,11 +525,11 @@ rational for those."
                              operations)))
         (destructuring-bind (plain other)
             (loop for circuit in (list operations undone)
-                  for register = (sample-circuit (make-register count :seed seed) circuit)
-                  collect (list (register-hyperlattice register)
-                                (register-success-probability register)
-                                (sample-qubits register qubits 50)
-                                (multiple-value-list (measure-qubits register qubits))))
+                  for quantum-register = (sample-circuit (make-quantum-register count :seed seed) circuit)
+                  collect (list (quantum-register-hyperlattice quantum-register)
+                                (quantum-register-success-probability quantum-register)
+                                (sample-qubits quantum-register qubits 50)
+                                (multiple-value-list (measure-qubits quantum-register qubits))))
           (expect (equal-states-p (first plain) (first other)))
           (expect (equalp (rest plain) (rest other))))))))
 
@@ -537,24 +537,24 @@ rational for those."
     (:suite root-two-checks :trials 60
      :claim "The position that is drawn from probabilities with the root of 2 comes as often as they say. Next to a draw whose digits are known, probabilities that differ from it only after 40 to 90 of them decide it as they should")
   (with-factors ((seed (integers 0 (1- (expt 2 62)))) (digits (integers 40 90)))
-    (let* ((generator (blackfire/register::%seeded-generator seed))
+    (let* ((generator (blackfire/quantum-register::%seeded-generator seed))
            (weights (loop repeat 4
                           collect (make-root-two-number (draw (integers 3 9)) (draw (integers -2 9)))))
            (sum (reduce #'exact-sum weights))
            (probabilities (loop for weight in weights collect (exact-quotient weight sum)))
            (counts (make-array 4 :initial-element 0)))
       (loop repeat 1000
-            do (incf (aref counts (blackfire/register::%draw probabilities generator))))
+            do (incf (aref counts (blackfire/quantum-register::%draw probabilities generator))))
       (loop for probability in probabilities
             for count across counts
             do (expect (agrees-p count 1000 (poly-value probability)))))
     (flet ((drawn (chance)
-             (blackfire/register::%draw (list chance (exact-difference 1 chance))
-                                        (blackfire/register::%seeded-generator seed)))
+             (blackfire/quantum-register::%draw (list chance (exact-difference 1 chance))
+                                                (blackfire/quantum-register::%seeded-generator seed)))
            (below-p (chance)
-             (= 1 (blackfire/register::%draws-below 1 chance
-                                                    (blackfire/register::%seeded-generator seed)))))
-      (let* ((ahead (blackfire/register::%seeded-generator seed))
+             (= 1 (blackfire/quantum-register::%draws-below 1 chance
+                                                            (blackfire/quantum-register::%seeded-generator seed)))))
+      (let* ((ahead (blackfire/quantum-register::%seeded-generator seed))
              (number (loop repeat 4
                            for number = (cl-isaac:rand-bits ahead 32)
                              then (+ (* number (expt 2 32)) (cl-isaac:rand-bits ahead 32))
@@ -575,22 +575,22 @@ rational for those."
 (deftest known-answers-with-the-root-of-2
     (:suite root-two-checks
      :claim "|+> after T is found as |+> again with the probability 1/2 + r/4, damping by 1/2 leaves |1> half of the time, controlled Hadamard takes |1> to |+>, and one seed gives the samples that are written down here")
-  (let ((register (run-circuit (make-register 1 :seed 1) '((:h 0) (:t 0) (:h 0)))))
-    (multiple-value-bind (bits probability) (measure-qubits register '(0))
+  (let ((quantum-register (run-circuit (make-quantum-register 1 :seed 1) '((:h 0) (:t 0) (:h 0)))))
+    (multiple-value-bind (bits probability) (measure-qubits quantum-register '(0))
       (expect (exact-equal-p probability (if (= 0 (sbit bits 0))
                                              (make-root-two-number 1/2 1/4)
                                              (make-root-two-number 1/2 -1/4))))))
-  (let ((register (run-circuit (make-register 1) '((:h 0) (:t 0) (:h 0)))))
+  (let ((quantum-register (run-circuit (make-quantum-register 1) '((:h 0) (:t 0) (:h 0)))))
     (expect (exact-equal-p (make-root-two-number 1/2 1/4)
-                           (probability (register-hyperlattice register)
-                                        (basis-event register '(0))))))
-  (let ((register (run-circuit (make-register 2) '((:x 0) (:ch 0 1) (:damp 0 1/2)))))
+                           (probability (quantum-register-hyperlattice quantum-register)
+                                        (basis-event quantum-register '(0))))))
+  (let ((quantum-register (run-circuit (make-quantum-register 2) '((:x 0) (:ch 0 1) (:damp 0 1/2)))))
     (loop for bits in '((0 0) (0 1) (1 0) (1 1))
-          do (expect-equal 1/4 (probability (register-hyperlattice register)
-                                            (basis-event register bits)))))
-  (let ((register (run-circuit (make-register 2 :seed 42)
-                               '((:h 0) (:t 0) (:h 0) (:ch 0 1) (:t 1) (:h 1)))))
-    (expect (equalp *known-samples* (sample-qubits register '(0 1) 1000)))))
+          do (expect-equal 1/4 (probability (quantum-register-hyperlattice quantum-register)
+                                            (basis-event quantum-register bits)))))
+  (let ((quantum-register (run-circuit (make-quantum-register 2 :seed 42)
+                                       '((:h 0) (:t 0) (:h 0) (:ch 0 1) (:t 1) (:h 1)))))
+    (expect (equalp *known-samples* (sample-qubits quantum-register '(0 1) 1000)))))
 
 (defparameter *known-samples* '((#*00 . 416) (#*01 . 441) (#*10 . 115) (#*11 . 28))
   "What 1000 samples with the seed 42 find in the last example of known answers.")
@@ -599,25 +599,25 @@ rational for those."
     (:suite root-two-checks
      :claim "On 999 qubits, a GHZ state with T on each qubit, and all else undone, finds |0> with the probability 1/2 + r/4, as 999 times 45 degrees is 45 degrees less than a whole turn. On 64 qubits with T on each between two layers of Hadamards, the probability of no 1 is that of one qubit to the 64")
   (let* ((chain (loop for q from 1 below 999 collect (list :cnot (1- q) q)))
-         (register (run-circuit (make-register 999)
-                                (append '((:h 0)) chain
-                                        (loop for q below 999 collect (list :t q))
-                                        (reverse chain) '((:h 0)))))
-         (space (register-hyperlattice register)))
+         (quantum-register (run-circuit (make-quantum-register 999)
+                                        (append '((:h 0)) chain
+                                                (loop for q below 999 collect (list :t q))
+                                                (reverse chain) '((:h 0)))))
+         (space (quantum-register-hyperlattice quantum-register)))
     (expect-equal 1 (reduce #'max (schmidt-ranks space)))
     (expect (exact-equal-p (make-root-two-number 1/2 1/4)
                            (probability space
-                                        (basis-event register (make-list 999 :initial-element 0))))))
+                                        (basis-event quantum-register (make-list 999 :initial-element 0))))))
   (let* ((layer (loop for q below 64 collect (list :h q)))
-         (register (run-circuit (make-register 64)
-                                (append layer (loop for q below 64 collect (list :t q)) layer))))
+         (quantum-register (run-circuit (make-quantum-register 64)
+                                        (append layer (loop for q below 64 collect (list :t q)) layer))))
     (expect (exact-equal-p (loop with product = 1
                                  repeat 64
                                  do (setf product (exact-product product
                                                                  (make-root-two-number 1/2 1/4)))
                                  finally (return product))
-                           (probability (register-hyperlattice register)
-                                        (basis-event register (make-list 64 :initial-element 0)))))))
+                           (probability (quantum-register-hyperlattice quantum-register)
+                                        (basis-event quantum-register (make-list 64 :initial-element 0)))))))
 
 ;;; ------------------------------------------------------------------
 ;;; Refusals

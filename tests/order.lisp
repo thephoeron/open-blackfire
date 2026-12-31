@@ -36,16 +36,16 @@
   (with-factors ((circuit (noisy-circuits :max-qubits 4)) (seed (integers 0 (1- (expt 2 62)))))
     (destructuring-bind (count steps) circuit
       (let* ((order (draw-order count (make-prng seed)))
-             (plain (drawn-register count steps))
-             (register (drawn-register count steps :order order)))
+             (plain (drawn-quantum-register count steps))
+             (quantum-register (drawn-quantum-register count steps :order order)))
         (observe :order order)
-        (expect-equal order (register-order register))
-        (expect (equalp (state-in-order (state-of plain) order) (state-of register)))
+        (expect-equal order (quantum-register-order quantum-register))
+        (expect (equalp (state-in-order (state-of plain) order) (state-of quantum-register)))
         (let ((reference (reference-state count steps)))
           (expect (equalp (scaled (/ (trace-of reference)) (state-in-order reference order))
-                          (state-of register))))
-        (expect-equal (register-success-probability plain)
-                      (register-success-probability register))))))
+                          (state-of quantum-register))))
+        (expect-equal (quantum-register-success-probability plain)
+                      (quantum-register-success-probability quantum-register))))))
 
 (deftest an-order-keeps-draws-and-outcomes
     (:suite order-checks :trials 150
@@ -54,20 +54,20 @@
     (destructuring-bind (count steps) circuit
       (let* ((order (draw-order count (make-prng seed)))
              (operations (mapcar #'first steps))
-             (plain (make-register count :seed seed))
-             (register (make-register count :seed seed :order order)))
+             (plain (make-quantum-register count :seed seed))
+             (quantum-register (make-quantum-register count :seed seed :order order)))
         (flet ((same-p (a b)
                  (equalp (state-in-order (density-matrix a) order) (density-matrix b))))
           (dolist (operation operations)
             (let ((expected (operation-outcomes plain operation))
-                  (found (operation-outcomes register operation)))
+                  (found (operation-outcomes quantum-register operation)))
               (expect-equal (mapcar #'car expected) (mapcar #'car found))
               (expect (every #'same-p (mapcar #'cdr expected) (mapcar #'cdr found)))))
           (sample-circuit plain operations)
-          (sample-circuit register operations)
-          (expect (same-p (register-hyperlattice plain) (register-hyperlattice register)))
-          (expect-equal (register-success-probability plain)
-                        (register-success-probability register)))))))
+          (sample-circuit quantum-register operations)
+          (expect (same-p (quantum-register-hyperlattice plain) (quantum-register-hyperlattice quantum-register)))
+          (expect-equal (quantum-register-success-probability plain)
+                        (quantum-register-success-probability quantum-register)))))))
 
 (deftest bits-belong-to-their-qubits-in-any-order
     (:suite order-checks :trials 200
@@ -78,14 +78,14 @@
            (bits (loop repeat count collect (draw (integers 0 1) prng)))
            (qubits (draw-qubits (draw (integers 1 count) prng) count prng))
            (expected (loop for qubit in qubits collect (nth qubit bits)))
-           (register (run-circuit (make-register count :order order)
-                                  (loop for bit in bits
-                                        for qubit from 0
-                                        when (= 1 bit) collect (list :x qubit)))))
+           (quantum-register (run-circuit (make-quantum-register count :order order)
+                                          (loop for bit in bits
+                                                for qubit from 0
+                                                when (= 1 bit) collect (list :x qubit)))))
       (expect-equal (list (cons expected 7))
-                    (loop for (found . number) in (sample-qubits register qubits 7)
+                    (loop for (found . number) in (sample-qubits quantum-register qubits 7)
                           collect (cons (coerce found 'list) number)))
-      (multiple-value-bind (found probability) (measure-qubits register qubits)
+      (multiple-value-bind (found probability) (measure-qubits quantum-register qubits)
         (expect-equal expected (coerce found 'list))
         (expect-equal 1 probability)))))
 
@@ -96,37 +96,37 @@
     (destructuring-bind (count steps) circuit
       (let* ((prng (make-prng seed))
              (order (draw-order count prng))
-             (state (state-of (drawn-register count steps)))
-             (register (drawn-register count steps :order order :seed seed))
+             (state (state-of (drawn-quantum-register count steps)))
+             (quantum-register (drawn-quantum-register count steps :order order :seed seed))
              (qubits (draw-qubits (draw (integers 1 count) prng) count prng))
-             (samples (sample-qubits register qubits 400)))
+             (samples (sample-qubits quantum-register qubits 400)))
         (dolist (bits (all-bits (length qubits)))
           (expect (agrees-p (loop for (found . number) in samples
                                   when (equal bits (coerce found 'list)) sum number)
                             400
                             (marginal state qubits bits count))))
-        (multiple-value-bind (bits probability) (measure-qubits register qubits)
+        (multiple-value-bind (bits probability) (measure-qubits quantum-register qubits)
           (expect-equal (marginal state qubits (coerce bits 'list) count) probability)
-          (multiple-value-bind (again certain) (measure-qubits register (reverse qubits))
+          (multiple-value-bind (again certain) (measure-qubits quantum-register (reverse qubits))
             (expect-equal (reverse bits) again)
             (expect-equal 1 certain)))))))
 
 (deftest orders-are-lists-of-all-qubits
     (:suite order-checks
-     :claim "MAKE-REGISTER refuses an order that is no list, misses a qubit, names one twice or names one that is not there, and the order without the argument is 0, 1, 2")
+     :claim "MAKE-QUANTUM-REGISTER refuses an order that is no list, misses a qubit, names one twice or names one that is not there, and the order without the argument is 0, 1, 2")
   (dolist (order '(:up #(0 1 2) (0 1) (0 1 1) (0 1 3) (0 1 2 0) (0 1 -1) (0 1 . 2) (0 1 2.0)))
-    (expect-signals operation-error (make-register 3 :order order)))
-  (expect-equal '(0 1 2) (register-order (make-register 3)))
-  (expect-equal '(0 1 2) (register-order (make-register 3 :order '(0 1 2))))
-  (expect-equal '(1 2 0) (register-order (make-register 3 :order '(1 2 0)))))
+    (expect-signals operation-error (make-quantum-register 3 :order order)))
+  (expect-equal '(0 1 2) (quantum-register-order (make-quantum-register 3)))
+  (expect-equal '(0 1 2) (quantum-register-order (make-quantum-register 3 :order '(0 1 2))))
+  (expect-equal '(1 2 0) (quantum-register-order (make-quantum-register 3 :order '(1 2 0)))))
 
 ;;; ------------------------------------------------------------------
 ;;; Suggested orders
 
 (defun largest-cut (circuit count &optional order)
   "The largest cut of a register of COUNT qubits in ORDER after CIRCUIT."
-  (reduce #'max (schmidt-ranks (register-hyperlattice
-                                (run-circuit (make-register count :order order) circuit)))))
+  (reduce #'max (schmidt-ranks (quantum-register-hyperlattice
+                                (run-circuit (make-quantum-register count :order order) circuit)))))
 
 (deftest cuts-are-within-their-bounds
     (:suite order-checks :trials 200
@@ -135,12 +135,12 @@
     (destructuring-bind (count drawn) circuit
       (let* ((order (draw-order count (make-prng seed)))
              (operations (mapcar #'first drawn))
-             (bounds (blackfire/register::%cut-bounds
+             (bounds (blackfire/quantum-register::%cut-bounds
                       order
-                      (blackfire/register::%links
-                       (blackfire/register::%circuit-steps operations count) count)))
-             (ranks (schmidt-ranks (register-hyperlattice
-                                    (run-circuit (make-register count :order order) operations)))))
+                      (blackfire/quantum-register::%links
+                       (blackfire/quantum-register::%circuit-steps operations count) count)))
+             (ranks (schmidt-ranks (quantum-register-hyperlattice
+                                    (run-circuit (make-quantum-register count :order order) operations)))))
         (observe :largest (reduce #'max ranks))
         (expect-equal (length bounds) (length ranks))
         (expect (every #'<= ranks bounds))))))
@@ -150,9 +150,9 @@
      :claim "A swap, and two CNOTs one way and the other, take the cut between two Bell pairs to 4, which is the bound for them, and one CNOT takes it to 2, which is the bound for that")
   (loop for (cut . operations) in '((4 (:swap 1 2)) (4 (:cnot 1 2) (:cnot 2 1)) (2 (:cnot 1 2)))
         for circuit = (append '((:h 0) (:cnot 0 1) (:h 2) (:cnot 2 3)) operations)
-        for links = (blackfire/register::%links
-                     (blackfire/register::%circuit-steps circuit 4) 4)
-        do (expect-equal (list 2 cut 2) (blackfire/register::%cut-bounds '(0 1 2 3) links))
+        for links = (blackfire/quantum-register::%links
+                     (blackfire/quantum-register::%circuit-steps circuit 4) 4)
+        do (expect-equal (list 2 cut 2) (blackfire/quantum-register::%cut-bounds '(0 1 2 3) links))
            (expect-equal cut (largest-cut circuit 4))))
 
 (deftest the-best-place-is-the-best
@@ -161,17 +161,17 @@
   (with-factors ((circuit (long-circuits 2 9 30 0)) (seed (integers 0 (1- (expt 2 62)))))
     (destructuring-bind (count drawn) circuit
       (let* ((order (draw-order count (make-prng seed)))
-             (links (blackfire/register::%links
-                     (blackfire/register::%circuit-steps (mapcar #'first drawn) count) count))
+             (links (blackfire/quantum-register::%links
+                     (blackfire/quantum-register::%circuit-steps (mapcar #'first drawn) count) count))
              (qubit (first order))
              (others (rest order))
              (costs (loop for place to (length others)
-                          collect (reduce #'+ (blackfire/register::%cut-bounds
+                          collect (reduce #'+ (blackfire/quantum-register::%cut-bounds
                                                (append (subseq others 0 place)
                                                        (list qubit)
                                                        (nthcdr place others))
                                                links)))))
-        (multiple-value-bind (place cost) (blackfire/register::%best-place qubit others links)
+        (multiple-value-bind (place cost) (blackfire/quantum-register::%best-place qubit others links)
           (expect-equal (reduce #'min costs) cost)
           (expect-equal cost (nth place costs)))))))
 
@@ -183,12 +183,12 @@
       (let* ((operations (mapcar #'first drawn))
              (order (suggest-order operations count))
              (all (loop for qubit below count collect qubit))
-             (links (blackfire/register::%links
-                     (blackfire/register::%circuit-steps operations count) count)))
+             (links (blackfire/quantum-register::%links
+                     (blackfire/quantum-register::%circuit-steps operations count) count)))
         (flet ((found (&optional order)
-                 (sample-qubits (run-circuit (make-register count :order order) operations) all 1))
+                 (sample-qubits (run-circuit (make-quantum-register count :order order) operations) all 1))
                (promise (order)
-                 (reduce #'+ (blackfire/register::%cut-bounds order links))))
+                 (reduce #'+ (blackfire/quantum-register::%cut-bounds order links))))
           (observe :new (not (equal all order)))
           (expect-equal all (sort (copy-list order) #'<))
           (expect (equalp (found) (found order)))

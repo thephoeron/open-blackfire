@@ -7,10 +7,10 @@
 
 (defpackage #:open-blackfire-benchmarks-test
   (:use #:cl #:cl-falsify #:blackfire/benchmarks)
-  (:import-from #:blackfire/register
-                #:make-register
-                #:register-error-bound
-                #:register-hyperlattice
+  (:import-from #:blackfire/quantum-register
+                #:make-quantum-register
+                #:quantum-register-error-bound
+                #:quantum-register-hyperlattice
                 #:run-circuit)
   (:import-from #:hyperlattices
                 #:density-matrix
@@ -96,9 +96,9 @@ length."
        square
        (expt (+ (* zero zero) (* one one)) count))))
 
-(defun register-after (count circuit)
+(defun quantum-register-after (count circuit)
   "The hyperlattice that holds the state after CIRCUIT, by the benchmark's own function."
-  (register-hyperlattice (blackfire/benchmarks::run-within-limits count circuit)))
+  (quantum-register-hyperlattice (blackfire/benchmarks::run-within-limits count circuit)))
 
 (defun circuit-maker (kind)
   "The function from a number of qubits and a seed to a circuit of KIND."
@@ -121,7 +121,7 @@ length."
                  (count (integers 2 6))
                  (seed (integers 0 4294967295)))
     (let* ((circuit (funcall (circuit-maker kind) count seed))
-           (space (register-after count circuit)))
+           (space (quantum-register-after count circuit)))
       (expect-equal (chance-along count circuit 1 0)
                     (blackfire/benchmarks::product-probability space count '(1 0)))
       (expect-equal (chance-along count circuit 2 1)
@@ -148,8 +148,8 @@ length."
            (ones (loop for (name qubit) in circuit while (eq :x name) collect qubit))
            (size (expt 2 count))
            (start (loop for qubit in ones sum (expt 2 (- count 1 qubit))))
-           (register (run-circuit (make-register count) circuit))
-           (matrix (density-matrix (register-hyperlattice register)))
+           (quantum-register (run-circuit (make-quantum-register count) circuit))
+           (matrix (density-matrix (quantum-register-hyperlattice quantum-register)))
            (state (make-array size)))
       (expect-equal (/ (* count (1+ count)) 2) (- (length circuit) (length ones)))
       (dotimes (index size)
@@ -164,7 +164,7 @@ length."
                                                      (exact-float (aref matrix i j))
                                                      (aref state j)))))))
         (expect (<= (abs (- 1 (/ weight size)))
-                    (+ (register-error-bound register) 1d-12)))))))
+                    (+ (quantum-register-error-bound quantum-register) 1d-12)))))))
 
 (defun drawn-terms (count length seed)
   "LENGTH terms on COUNT qubits, lists of one to three different ones, drawn from SEED."
@@ -181,7 +181,7 @@ length."
   (with-factors ((count (integers 3 6)) (length (integers 1 12)) (seed (integers 0 4294967295)))
     (let* ((circuit (blackfire/benchmarks::linear-network-circuit
                      (list :qubits count :terms (drawn-terms count length seed))))
-           (space (register-after count circuit)))
+           (space (quantum-register-after count circuit)))
       (expect-equal (chance-along count circuit 1 0)
                     (blackfire/benchmarks::product-probability space count '(1 0)))
       (expect-equal (chance-along count circuit 2 1)
@@ -281,7 +281,7 @@ empty line after the first."
             (blackfire/benchmarks::read-google-circuit stream asked))
         (expect-equal count qubits)
         (expect-equal (length kept) (length circuit))
-        (let ((space (register-after count circuit)))
+        (let ((space (quantum-register-after count circuit)))
           (loop for (zero one) in '((1 0) (2 1))
                 for chance = (exact-float
                               (blackfire/benchmarks::product-probability space count
@@ -356,9 +356,9 @@ on the qubit, then damping, then a phase flip with 0.1 %.")
     (:suite circuits
      :claim "The mean of the GHZ circuit WITH-NOISE is, entry for entry, a density matrix that is computed apart from it with the noise as the paper defines it, on 1, 2 and 3 qubits")
   (loop for count from 1 to 3
-        for register = (run-circuit (make-register count) (with-noise (ghz count)))
+        for quantum-register = (run-circuit (make-quantum-register count) (with-noise (ghz count)))
         do (expect (equalp (noisy-ghz-density count)
-                           (density-matrix (register-hyperlattice register)))
+                           (density-matrix (quantum-register-hyperlattice quantum-register)))
                    (format nil "they agree on ~D qubits" count))
            (expect-equal (+ count (* 3 (1- (* 2 count)))) (length (with-noise (ghz count))))))
 
@@ -441,7 +441,7 @@ so that tests that run at the same time stay apart."
     (:suite runs
      :claim "The file of a run holds a heading and then a record for each circuit, with positive times in order and the circuit's state")
   (destructuring-bind (heading &rest records)
-      (small-run (list (make-instance 'register-workload
+      (small-run (list (make-instance 'quantum-register-workload
                                       :name :ghz :task :amplitude :sizes '(2 3)
                                       :circuits (lambda (count) (list (ghz count))))))
     (expect-equal *benchmark-number* (getf heading :benchmark))
@@ -513,7 +513,7 @@ so that tests that run at the same time stay apart."
     (:suite runs
      :claim "After the times, a run records the slowest trial on the most qubits in ten parts, with the cut and the size of the state after each, and the size after the last is that of the whole circuit")
   (let* ((records (rest (small-run (list (make-instance
-                                          'register-workload
+                                          'quantum-register-workload
                                           :name :ghz-chain :sizes '(20 30)
                                           :circuits (lambda (count) (list (ghz-chain count))))))))
          (course (first (last records))))
@@ -540,8 +540,8 @@ so that tests that run at the same time stay apart."
      :claim "The name and the share of a function are read from a line of SBCL's flat report, and nothing from its headings, rules and total")
   (flet ((read-line-of (line)
            (multiple-value-list (blackfire/benchmarks::profile-line line))))
-    (expect-equal '("BLACKFIRE/REGISTER::RUN-GATE" 253/10)
-                  (read-line-of "  1    123  25.3    200  41.1    123  25.3        -  BLACKFIRE/REGISTER::RUN-GATE"))
+    (expect-equal '("BLACKFIRE/QUANTUM-REGISTER::RUN-GATE" 253/10)
+                  (read-line-of "  1    123  25.3    200  41.1    123  25.3        -  BLACKFIRE/QUANTUM-REGISTER::RUN-GATE"))
     (expect-equal '("(FLET SB-IMPL::MAIN :IN SORT)" 4)
                   (read-line-of " 12     20   4      20   4      400  90.0        -  (FLET SB-IMPL::MAIN :IN SORT)"))
     (dolist (line '("" "           Self        Total        Cumul"
@@ -900,7 +900,7 @@ the middle of each in x and y."
     (:suite pages
      :claim "Links, bold words and code become HTML, a page in docs/ gets its address on the site, and characters that mean something in HTML are escaped")
   (loop for (text html)
-          in '(("[The register](register.md)" "<a href=\"register.html\">The register</a>")
+          in '(("[The quantum register](quantum-register.md)" "<a href=\"quantum-register.html\">The quantum register</a>")
                ("[one](https://example.org/a.md)" "<a href=\"https://example.org/a.md\">one</a>")
                ("**bold** `a<b` & [" "<strong>bold</strong> <code>a&lt;b</code> &amp; [")
                ("2 * 3" "2 * 3"))

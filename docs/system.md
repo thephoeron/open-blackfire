@@ -2,14 +2,14 @@
 
 Package: `blackfire/system`, in the system `open-blackfire`.
 
-A **virtual quantum system** is a [register](register.md) that a program for
+A **virtual quantum system** is a [quantum register](quantum-register.md) that a program for
 [PROTOCOL-PHI](https://github.com/thephoeron/protocol-phi/) runs on. PROTOCOL-PHI is a generic interface to quantum
 systems: the names of gates, measurements and functors, as generic functions that take the system first. Here each of
 them has a method, but for one functor, so a program that uses only those names runs on a state in a hyperlattice, and on any
 other system with such methods.
 
 The system *is* a register. So all that works on a register works on it as well: circuits with
-[noise](noise.md), many runs, [samples](samples.md), and the [bound on how far off a run can be](register.md#how-far-off-a-run-can-be).
+[noise](noise.md), many runs, [samples](samples.md), and the [bound on how far off a run can be](quantum-register.md#how-far-off-a-run-can-be).
 
 - [Quick start](#quick-start)
 - [Systems](#systems)
@@ -44,14 +44,14 @@ Two qubits in a Bell state, and what a measurement finds:
 (measure *system* 0)       ; => 1, 1
 ```
 
-The rest of this page uses names of the register too. PROTOCOL-PHI and `blackfire/register` both export a
+The rest of this page uses names of the register too. PROTOCOL-PHI and `blackfire/quantum-register` both export a
 `quantum-operation`, for two different things, so a package that uses both has to say which one it means. This one takes
 the register's:
 
 ```lisp
 (defpackage #:my-experiments
-  (:use #:cl #:protocol-phi #:blackfire/system #:blackfire/register)
-  (:shadowing-import-from #:blackfire/register #:quantum-operation)
+  (:use #:cl #:protocol-phi #:blackfire/system #:blackfire/quantum-register)
+  (:shadowing-import-from #:blackfire/quantum-register #:quantum-operation)
   (:import-from #:hyperlattices #:density-matrix #:equal-states-p))
 
 (in-package #:my-experiments)
@@ -59,26 +59,26 @@ the register's:
 
 ## Systems
 
-![Hasse diagram of four classes: VIRTUAL-QUANTUM-SYSTEM is under QUANTUM-SYSTEM of PROTOCOL-PHI and under REGISTER, and both are under STANDARD-OBJECT](assets/images/hasse/system.svg)
+![Hasse diagram of four classes: VIRTUAL-QUANTUM-SYSTEM is under QUANTUM-SYSTEM of PROTOCOL-PHI and under QUANTUM-REGISTER, and both are under STANDARD-OBJECT](assets/images/hasse/system.svg)
 
 ### `virtual-quantum-system`
 
-The class of these systems, under `quantum-system` of PROTOCOL-PHI and under [`register`](register.md#register). Its
+The class of these systems, under `quantum-system` of PROTOCOL-PHI and under [`quantum-register`](quantum-register.md#quantum-register). Its
 metaclass is that of PROTOCOL-PHI, `blackfire-class`.
 
 ### `make-virtual-quantum-system` *start* `&key` *seed order encoding angle-tolerance*
 
 A new system. *start* is a number of qubits, which are then all in the state |0⟩, or a register, whose state and bounds the
 system takes. The register stays as it is. *seed*, *order* and *encoding* are those of
-[`make-register`](register.md#make-register-qubits-key-seed-order-encoding), and only a number of qubits takes the last two.
+[`make-quantum-register`](quantum-register.md#make-quantum-register-qubits-key-seed-order-encoding), and only a number of qubits takes the last two.
 *angle-tolerance* is for [angles in radians](#angles-in-radians).
 
 ```lisp
 (defparameter *noisy*
-  (run-circuit (make-register 2) '((:h 0) (:cnot 0 1) (:depolarize 0 1/10))))
+  (run-circuit (make-quantum-register 2) '((:h 0) (:cnot 0 1) (:depolarize 0 1/10))))
 (defparameter *system* (make-virtual-quantum-system *noisy* :seed 1))
 (x *system* 1)
-(density-matrix (register-hyperlattice *system*))
+(density-matrix (quantum-register-hyperlattice *system*))
 ;; => #2A((1/30 0 0 0) (0 7/15 13/30 0) (0 13/30 7/15 0) (0 0 0 1/30))
 ```
 
@@ -89,7 +89,7 @@ The tolerance of an angle that brings none, in radians, or `NIL`.
 ## The gates
 
 PROTOCOL-PHI has 36 gates and 26 other names. Each gate returns the system. This is what each of them does, in the
-operations of [the register](register.md#the-gates):
+operations of [the register](quantum-register.md#the-gates):
 
 | PROTOCOL-PHI 2.0.0 | Operation |
 | --- | --- |
@@ -123,7 +123,7 @@ phase included. It leaves a few things open, and this is how they are read here:
 ## Angles in radians
 
 An angle can be a real number of radians. It then stands for the simplest exact turn within the tolerance of the system, and
-[`register-error-bound`](register.md#register-error-bound-register) says how far off a run can be. Without a tolerance
+[`quantum-register-error-bound`](quantum-register.md#quantum-register-error-bound-quantum-register) says how far off a run can be. Without a tolerance
 such an angle is refused, and never rounded:
 
 ```lisp
@@ -131,11 +131,11 @@ such an angle is refused, and never rounded:
 ;; signals INEXACT-OPERATION: The register refused (:RX 0 0.3d0): no turn by 0.3d0 radians is exact: give a tolerance, as in (:radians 1/2 1/1000000), or an angle that is exact: (:half-tangent T), for the angle A with tan(A/2) = T, a multiple of (:pi 1/4), or :half-turn
 (defparameter *system* (make-virtual-quantum-system 1 :angle-tolerance 1/1000000000))
 (r[x] *system* 0 0.3d0)
-(float (register-error-bound *system*) 1d0)  ; => 3.810420191180386d-10
+(float (quantum-register-error-bound *system*) 1d0)  ; => 3.810420191180386d-10
 ```
 
-When the system has no tolerance of its own, that of [`*angle-tolerance*`](register.md#angle-tolerance) holds. Any other
-[form of an angle](register.md#angles) that the register takes will do as well, such as `(:pi 1/4)`, but then the program runs on
+When the system has no tolerance of its own, that of [`*angle-tolerance*`](quantum-register.md#angle-tolerance) holds. Any other
+[form of an angle](quantum-register.md#angles) that the register takes will do as well, such as `(:pi 1/4)`, but then the program runs on
 this kind of system only.
 
 **A float near π/4 is not π/4.** `(rotation *system* 0 (/ pi 4))` is a turn within the tolerance, and `(pi/8 *system* 0)` is
@@ -145,9 +145,10 @@ them.
 ## Measurement
 
 `(measure system qubits)` measures the qubits in the list along z. It returns their bits, as a bit vector, and the probability
-that these had, as [`measure-qubits`](noise.md#measure-qubits-register-qubits) does. For a single number it returns
+that these had, as [`measure-qubits`](noise.md#measure-qubits-quantum-register-qubits) does. For a single number it returns
 that qubit's bit, 0 or 1. The qubits keep the state that was found. `non-demolition-measurement` does the same: it has to
-leave the qubits as it reports them, and here `measure` does so too.
+leave the qubits as it reports them, and here `measure` does so too. PROTOCOL-PHI names this argument
+`quantum-register`. It is a list of qubits or one of them, and no instance of the class with that name.
 
 Teleportation, where the gates at the end depend on the bits:
 
@@ -213,7 +214,7 @@ of AB is that of A times that of B. For the event P that all controls are 1, on 
 
 ```lisp
 (funcall (adjoint (lambda (system) (h system 0) (measure system 0))) *system*)
-;; signals OPERATION-ERROR: The register refused REGISTER-HYPERLATTICE: a function whose operations are written down, as a functor does, can't measure or look at the state, since nothing has been done to it yet
+;; signals OPERATION-ERROR: The register refused QUANTUM-REGISTER-HYPERLATTICE: a function whose operations are written down, as a functor does, can't measure or look at the state, since nothing has been done to it yet
 ```
 
 It is called once each time to write its operations down. If it does other things, such as printing, they happen then.
@@ -241,11 +242,11 @@ those here and comes first.
 
 (defparameter *system* (make-virtual-quantum-system 5))
 (x *system* 3)
-(defparameter *before* (register-hyperlattice *system*))
+(defparameter *before* (quantum-register-hyperlattice *system*))
 (fourier *system* '(0 1 2 3 4))
-(equal-states-p *before* (register-hyperlattice *system*))  ; => NIL
+(equal-states-p *before* (quantum-register-hyperlattice *system*))  ; => NIL
 (funcall (adjoint #'fourier) *system* '(0 1 2 3 4))
-(equal-states-p *before* (register-hyperlattice *system*))  ; => T
+(equal-states-p *before* (quantum-register-hyperlattice *system*))  ; => T
 (eq #'pi/8 (adjoint (adjoint #'pi/8)))  ; => T
 ```
 
@@ -300,11 +301,11 @@ Done twice it is nothing, for any *function*, and it is its own adjoint:
 ```lisp
 (defparameter *hermitian* (hermitian #'fourier))
 (eq *hermitian* (adjoint *hermitian*))  ; => T
-(defparameter *before* (register-hyperlattice *system*))
+(defparameter *before* (quantum-register-hyperlattice *system*))
 (funcall *hermitian* *system* 4 '(0 1 2 3))
-(equal-states-p *before* (register-hyperlattice *system*))  ; => NIL
+(equal-states-p *before* (quantum-register-hyperlattice *system*))  ; => NIL
 (funcall *hermitian* *system* 4 '(0 1 2 3))
-(equal-states-p *before* (register-hyperlattice *system*))  ; => T
+(equal-states-p *before* (quantum-register-hyperlattice *system*))  ; => T
 ```
 
 *Why.* C\* has U\*\* = U and U\* in the same places as C, so C\* = C. And CC is UU\* and U\*U on the diagonal, which is 1. ∎
@@ -343,9 +344,9 @@ common phase of U drops out. T between two Hadamard gates shows it:
         (both (make-virtual-quantum-system 2)))
     (program alone)
     (funcall (doubled #'program) both '((0 1)))
-    (values (density-matrix (register-hyperlattice alone))
+    (values (density-matrix (quantum-register-hyperlattice alone))
             (loop for k below 4
-                  collect (aref (density-matrix (register-hyperlattice both)) k k)))))
+                  collect (aref (density-matrix (quantum-register-hyperlattice both)) k k)))))
 ;; => #2A((#<1/2+1/4*sqrt(2)> #<#C(0 1/4)*sqrt(2)>) (#<#C(0 -1/4)*sqrt(2)> #<1/2-1/4*sqrt(2)>)), (#<3/8+1/4*sqrt(2)> 1/8 1/8 #<3/8-1/4*sqrt(2)>)
 ```
 
@@ -359,7 +360,7 @@ list of pairs is a choice made here. They have no such list, as a diagram shows 
 
 ### `function-circuit` *system function* `&rest` *arguments*
 
-The operations that *function* would do to *system*, as a list that [`run-circuit`](register.md#run-circuit-register-circuit) takes.
+The operations that *function* would do to *system*, as a list that [`run-circuit`](quantum-register.md#run-circuit-quantum-register-circuit) takes.
 The state stays as it was.
 
 ```lisp
@@ -374,7 +375,7 @@ The state stays as it was.
 (subseq *pairs* 0 4)  ; => ((:H 0) (:CNOT 0 6) (:H 1) (:CNOT 1 7))
 ```
 
-So a program can use all that takes a circuit. [`suggest-order`](register.md#suggest-order-circuit-qubits) finds an order of the
+So a program can use all that takes a circuit. [`suggest-order`](quantum-register.md#suggest-order-circuit-qubits) finds an order of the
 qubits that keeps its state small, and [`sample-runs`](noise.md) can put noise after each gate:
 
 ```lisp
@@ -410,18 +411,18 @@ same tolerance for it, by `*angle-tolerance*`.
 (defparameter *noisy* (make-instance 'noisy-system :start 2 :rate 1/10))
 (h *noisy* 0)
 (cnot *noisy* 0 1)
-(density-matrix (register-hyperlattice *noisy*))
+(density-matrix (quantum-register-hyperlattice *noisy*))
 ;; => #2A((71/150 0 0 67/150) (0 2/75 0 0) (0 0 2/75 0) (67/150 0 0 71/150))
 ```
 
 **A system of another kind,** such as a device, has the functors with two methods: on `function-circuit`, and on `run-circuit` for the
 operations that it returns. Those are the operations of the register, with
-[`:controlled`](register.md#controls), [`:adjoint` and `:conjugate`](register.md#undoing-and-conjugating-an-operation) among them.
+[`:controlled`](quantum-register.md#controls), [`:adjoint` and `:conjugate`](quantum-register.md#undoing-and-conjugating-an-operation) among them.
 
 ## What it costs
 
 Each call of a gate is a `run-circuit` of its own, which does its work at once. When the same operations go to it
-together, it can [join them](register.md#run-circuit-register-circuit). Milliseconds, the least of several runs, in SBCL 2.7.0 on a
+together, it can [join them](quantum-register.md#run-circuit-quantum-register-circuit). Milliseconds, the least of several runs, in SBCL 2.7.0 on a
 virtual machine with 4 processors, 2026-12-31:
 
 | Program | Operations | One call at a time | `run-circuit` of its `function-circuit` |
@@ -429,11 +430,11 @@ virtual machine with 4 processors, 2026-12-31:
 | GHZ, 1,000 qubits | 1,000 | 34 | 2.8 |
 | Fourier transform, 32 qubits | 451 | 43 | 34 |
 | 10 layers of H and double-controlled Z, 12 qubits | 154 | 146 | 119 |
-| the same, in a [flat state](register.md#a-flat-state-for-deep-circuits) | 154 | 21 | 4.9 |
+| the same, in a [flat state](quantum-register.md#a-flat-state-for-deep-circuits) | 154 | 21 | 4.9 |
 
 A function with a functor always takes the fast way. `hermitian` does *function* twice, with a control, and `doubled` does it on
 twice as many qubits. Between a function and its conjugate nothing is entangled. So with the partners after all other qubits
-no [cut](register.md#the-order-of-the-qubits) is larger than it was, and with each partner right after its qubit a cut can be the square of what it was.
+no [cut](quantum-register.md#the-order-of-the-qubits) is larger than it was, and with each partner right after its qubit a cut can be the square of what it was.
 
 ## Experiments
 

@@ -20,7 +20,7 @@ in SYSTEM, or NIL. With NIL the value of *ANGLE-TOLERANCE* holds, as for any reg
 fresh list that RUN-CIRCUIT takes. FUNCTION is called, but SYSTEM stays as it was. So FUNCTION can't look at the
 state on the way, and an OPERATION-ERROR is signalled when it tries, or when it measures."))
 
-(defclass virtual-quantum-system (phi:quantum-system register)
+(defclass virtual-quantum-system (phi:quantum-system quantum-register)
   ((angle-tolerance :initarg :angle-tolerance :initform nil :reader system-angle-tolerance
                     :documentation "The tolerance of an angle that brings none, in radians, or NIL.")
    (written :initform :nothing :accessor %written
@@ -31,14 +31,14 @@ operations are done."))
 MAKE-VIRTUAL-QUANTUM-SYSTEM, and those of a subclass with MAKE-INSTANCE and the same keywords, and :START for the
 number of qubits or the register to start from."))
 
-(defgeneric %starting-register (start &rest options)
-  (:documentation "A register in the state that a system begins with, for START and the OPTIONS of MAKE-REGISTER."))
+(defgeneric %starting-quantum-register (start &rest options)
+  (:documentation "A register in the state that a system begins with, for START and the OPTIONS of MAKE-QUANTUM-REGISTER."))
 
-(defmethod %starting-register (start &rest options)
-  "A new register of START qubits. MAKE-REGISTER refuses what is no number of qubits."
-  (apply #'make-register start options))
+(defmethod %starting-quantum-register (start &rest options)
+  "A new register of START qubits. MAKE-QUANTUM-REGISTER refuses what is no number of qubits."
+  (apply #'make-quantum-register start options))
 
-(defmethod %starting-register ((start register) &rest options)
+(defmethod %starting-quantum-register ((start quantum-register) &rest options)
   "START itself, whose qubits have their order and encoding."
   (when options
     (%refuse options "a system that starts from a register keeps its order and its encoding"))
@@ -53,7 +53,7 @@ number of qubits or the register to start from."))
       (%refuse tolerance "an angle tolerance is a positive number of radians, or NIL")))
   (when seed
     (%check-seed seed))
-  (%take-state system (apply #'%starting-register start
+  (%take-state system (apply #'%starting-quantum-register start
                              (append (when order-p (list :order order))
                                      (when encoding-p (list :encoding encoding))))
                seed))
@@ -61,7 +61,7 @@ number of qubits or the register to start from."))
 (defun make-virtual-quantum-system (start &rest options &key seed order encoding angle-tolerance)
   "A virtual quantum system. START is a number of qubits, which are then all in the state |0>, or a register, whose
 state and bounds the new system takes and which stays as it is. SEED, ORDER and ENCODING are those of
-MAKE-REGISTER, and only a number of qubits takes the last two. ANGLE-TOLERANCE is how far off, in radians, a turn
+MAKE-QUANTUM-REGISTER, and only a number of qubits takes the last two. ANGLE-TOLERANCE is how far off, in radians, a turn
 may be that stands for an angle without a tolerance of its own. Without it such an angle is refused unless it is
 exact, or *ANGLE-TOLERANCE* has a value."
   (declare (ignore seed order encoding angle-tolerance))
@@ -107,10 +107,10 @@ exact, or *ANGLE-TOLERANCE* has a value."
   (declare (ignorable operation))
   (%with-tolerance system #'call-next-method))
 
-(defmethod register-hyperlattice :before ((system virtual-quantum-system))
+(defmethod quantum-register-hyperlattice :before ((system virtual-quantum-system))
   "Refuse to show a state that is not the one a function would find. Measurements and samples ask for it too."
   (when (%writing-p system)
-    (%refuse 'register-hyperlattice "a function whose operations are written down, as a functor does, can't measure or look at the state, since nothing has been done to it yet")))
+    (%refuse 'quantum-register-hyperlattice "a function whose operations are written down, as a functor does, can't measure or look at the state, since nothing has been done to it yet")))
 
 (defmethod function-circuit ((system virtual-quantum-system) function &rest arguments)
   "Call FUNCTION while SYSTEM writes down what it is asked for."

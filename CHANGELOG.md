@@ -24,6 +24,27 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 
 ### Changed
 
+- **Every name that refers to a register now says `quantum-register`.** The old names are gone, so code that uses one of them has to
+  change:
+
+  | Before | Now |
+  | --- | --- |
+  | the package `blackfire/register` | `blackfire/quantum-register` |
+  | the class `register` | `quantum-register` |
+  | `make-register` | `make-quantum-register` |
+  | `register-qubits` | `quantum-register-qubits` |
+  | `register-hyperlattice` | `quantum-register-hyperlattice` |
+  | `register-order` | `quantum-register-order` |
+  | `register-seed` | `quantum-register-seed` |
+  | `register-success-probability` | `quantum-register-success-probability` |
+  | `register-error-bound` | `quantum-register-error-bound` |
+  | `register-sampling-bound` | `quantum-register-sampling-bound` |
+  | `sampled-register`, in `blackfire/samples` | `sampled-quantum-register` |
+  | `confirm-register`, in `blackfire/samples` | `confirm-quantum-register` |
+  | `register-workload`, in `blackfire/benchmarks` | `quantum-register-workload` |
+
+  The files are renamed too: `docs/quantum-register.md` was `docs/register.md`, and `src/` and `tests/` have a
+  `quantum-register.lisp` in place of `register.lisp`.
 - `open-blackfire` depends on PROTOCOL-PHI 2.0.0 and closer-mop.
 - The refusal of an unknown gate names `:adjoint` and `:conjugate` beside `:controlled`.
 

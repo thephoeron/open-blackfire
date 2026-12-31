@@ -10,9 +10,9 @@
 
 (defpackage #:blackfire/benchmarks
   (:use #:cl)
-  (:import-from #:blackfire/register
-                #:make-register
-                #:register-hyperlattice
+  (:import-from #:blackfire/quantum-register
+                #:make-quantum-register
+                #:quantum-register-hyperlattice
                 #:run-circuit
                 #:sample-circuit
                 #:sample-runs
@@ -46,7 +46,7 @@
            #:drawn-circuits
            #:with-noise
            #:workload
-           #:register-workload
+           #:quantum-register-workload
            #:runs-workload
            #:runs-together-workload
            #:samples-workload

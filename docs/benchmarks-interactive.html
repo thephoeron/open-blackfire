@@ -796,8 +796,8 @@ title: Benchmarks
 <p>What a simulator keeps decides which circuits are easy for it:</p>
 <div class="wide"><table>
 <tr><th>Simulator</th><th>It keeps</th><th>What makes that large</th><th>Source</th></tr>
-<tr><td>open-blackfire</td><td>a tensor train: one matrix of exact numbers for each qubit</td><td>the largest cut between left and right qubits, and the digits of the numbers</td><td><a href="register.html">The register</a></td></tr>
-<tr><td>open-blackfire, every amplitude</td><td>the exact amplitude of every basis state</td><td>the number of qubits: twice as many for each</td><td><a href="register.html">The register</a></td></tr>
+<tr><td>open-blackfire</td><td>a tensor train: one matrix of exact numbers for each qubit</td><td>the largest cut between left and right qubits, and the digits of the numbers</td><td><a href="quantum-register.html">The quantum register</a></td></tr>
+<tr><td>open-blackfire, every amplitude</td><td>the exact amplitude of every basis state</td><td>the number of qubits: twice as many for each</td><td><a href="quantum-register.html">The quantum register</a></td></tr>
 <tr><td>SliQSim</td><td>the bits of whole numbers that stand for the amplitudes, as binary decision diagrams</td><td>the nodes of the diagrams, and the bits of the numbers</td><td><a href="https://arxiv.org/abs/2007.09304">SliQSim's paper</a></td></tr>
 <tr><td>FeynmanDD</td><td>a sum over paths as one decision diagram, made anew for each question</td><td>the nodes of the diagram, which depend on the circuit and on the question</td><td><a href="https://arxiv.org/abs/2509.08276">FeynmanDD's paper</a></td></tr>
 <tr><td>DDSIM</td><td>a decision diagram with rounded complex numbers on its edges</td><td>the nodes of the diagram</td><td><a href="https://arxiv.org/abs/2012.05620">its paper on noise</a></td></tr>

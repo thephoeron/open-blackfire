@@ -6,7 +6,7 @@
 ;;;; The gates by name, one method on FIND-GATE for each. A gate without angles is made once,
 ;;;; when this file is loaded, and one with angles when it is asked for.
 
-(in-package #:blackfire/register)
+(in-package #:blackfire/quantum-register)
 
 (defgeneric find-gate (name &rest angles)
   (:documentation "The gate NAME, for ANGLES if it takes any. A gate is a name of itself. A

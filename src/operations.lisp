@@ -8,7 +8,7 @@
 ;;;; as (NAME QUBIT... CHANCE). Its linear maps are those of a QUANTUM-OPERATION, put on the qubits
 ;;;; that it names.
 
-(in-package #:blackfire/register)
+(in-package #:blackfire/quantum-register)
 
 (defun %check-qubits (qubits operation count)
   "Signal an error unless QUBITS are different numbers of the COUNT qubits."

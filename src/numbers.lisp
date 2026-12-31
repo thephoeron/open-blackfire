@@ -7,7 +7,7 @@
 ;;;; complex rationals p and q. HYPERLATTICES has the functions on them, and returns a number of
 ;;;; Common Lisp wherever q is 0. Here is what the register needs on top of those.
 
-(in-package #:blackfire/register)
+(in-package #:blackfire/quantum-register)
 
 (defun %zero-p (number)
   "True for the exact number 0."

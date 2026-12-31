@@ -20,20 +20,20 @@
 (defpackage #:open-blackfire-photonic-test
   (:use #:cl #:cl-falsify #:blackfire/back-ends/photonic)
   (:shadowing-import-from #:cl-falsify #:observe)
-  (:import-from #:blackfire/register
+  (:import-from #:blackfire/quantum-register
                 #:*angle-tolerance*
-                #:register-error-bound
-                #:make-register
-                #:register-hyperlattice
-                #:register-sampling-bound
+                #:quantum-register-error-bound
+                #:make-quantum-register
+                #:quantum-register-hyperlattice
+                #:quantum-register-sampling-bound
                 #:run-circuit)
   (:import-from #:blackfire/samples
                 #:all-axes
                 #:axes-circuit
-                #:confirm-register
+                #:confirm-quantum-register
                 #:make-sample-context
                 #:make-state-samples
-                #:sampled-register)
+                #:sampled-quantum-register)
   (:import-from #:hyperlattices
                 #:density-matrix
                 #:probability
@@ -305,12 +305,12 @@ many CZ or CNOT gates as one of ENTANGLING, at random places.  Each value is
                   "the acceptance rate is accepted over runs"))))))
 
 ;;; ------------------------------------------------------------------
-;;; The register of BLACKFIRE/REGISTER, which is exact
+;;; The register of BLACKFIRE/QUANTUM-REGISTER, which is exact
 
-(defun register-distribution (n circuit)
+(defun quantum-register-distribution (n circuit)
   "The exact probabilities of the basis states of N qubits after CIRCUIT on a register,
 as a vector indexed as IDEAL-DISTRIBUTION is."
-  (let ((state (density-matrix (register-hyperlattice (run-circuit (make-register n) circuit)))))
+  (let ((state (density-matrix (quantum-register-hyperlattice (run-circuit (make-quantum-register n) circuit)))))
     (coerce (loop for k below (expt 2 n) collect (aref state k k)) 'vector)))
 
 (defun draw-exact-single (n prng)
@@ -342,12 +342,12 @@ for the back end, with SWAPs and at most one CZ or CNOT."
        (list n (mapcar #'first all) (mapcar #'second all))))
    "circuits for the register and the back end"))
 
-(deftest register-agrees-with-the-back-end
+(deftest quantum-register-agrees-with-the-back-end
     (:suite properties :trials 200 :evidence (:max-failure-rate 1/50)
      :claim "For a drawn circuit of exact gates with at most one CZ or CNOT, the register's exact probabilities are within 1e-9 of the back end's accepted distribution")
   (with-factors ((circuit (shared-circuits)))
     (destructuring-bind (n exact radians) circuit
-      (let ((expected (register-distribution n exact))
+      (let ((expected (quantum-register-distribution n exact))
             (got (exact-basis-distribution (make-photonic-sample-source n) radians)))
         (observe :length (length exact))
         (expect (<= (loop for k below (expt 2 n)
@@ -386,16 +386,16 @@ for the back end, with SWAPs and at most one CZ or CNOT."
     (destructuring-bind (n exact radians) circuit
       (declare (ignore exact))
       (let* ((*angle-tolerance* tolerance)
-             (register (run-circuit (make-register n) radians))
-             (state (density-matrix (register-hyperlattice register)))
+             (quantum-register (run-circuit (make-quantum-register n) radians))
+             (state (density-matrix (quantum-register-hyperlattice quantum-register)))
              (got (exact-basis-distribution (make-photonic-sample-source n) radians)))
-        (observe :bound (float (register-error-bound register) 1d0))
+        (observe :bound (float (quantum-register-error-bound quantum-register) 1d0))
         (loop for k below (expt 2 n)
               for bits = (coerce (loop for q below n collect (bit-of k q n)) 'bit-vector)
               do (expect (<= (abs (- (aref state k k) (probability-of bits got)))
-                             (+ (register-error-bound register) +tolerance+))))))))
+                             (+ (quantum-register-error-bound quantum-register) +tolerance+))))))))
 
-(deftest samples-agree-with-the-register
+(deftest samples-agree-with-the-quantum-register
     (:suite statistics :trials 12
      :claim "In a group of 600 runs of a circuit on 1 or 2 qubits, each basis state's count among the accepted samples agrees with the register's exact probability, by a binomial tail of 1e-6")
   (with-factors ((circuit (shared-circuits :max-qubits 2 :max-length 4)) (seed (integers 0 (1- (expt 2 62)))))
@@ -404,7 +404,7 @@ for the back end, with SWAPs and at most one CZ or CNOT."
              (group (take-sample-group (make-photonic-sample-source n) radians 600
                                        :uniform (lambda () (prng-float p))))
              (accepted (sample-group-accepted group))
-             (expected (register-distribution n exact)))
+             (expected (quantum-register-distribution n exact)))
         (observe :accepted accepted)
         (when (plusp accepted)
           (loop for k below (expt 2 n)
@@ -427,14 +427,14 @@ for the back end, with SWAPs and at most one CZ or CNOT."
                          for group = (take-sample-group source (append bell (axes-circuit axes)) 2000
                                                         :uniform (lambda () (prng-float numbers)))
                          collect (make-sample-context axes (sample-group-frequencies group))))
-         (register (sampled-register (make-state-samples contexts)))
-         (state (register-hyperlattice register))
-         (bound (register-sampling-bound register)))
+         (quantum-register (sampled-quantum-register (make-state-samples contexts)))
+         (state (quantum-register-hyperlattice quantum-register))
+         (bound (quantum-register-sampling-bound quantum-register)))
     (observe :bound (float bound))
     (expect (< bound 2/3))
     (expect (<= (- 1 bound) (probability state (projection-onto state '((1 0 0 1)))) 1))
-    (expect (< (confirm-register (run-circuit (make-register 2) bell)
-                                 (list (first contexts) (first (last contexts))))
+    (expect (< (confirm-quantum-register (run-circuit (make-quantum-register 2) bell)
+                                         (list (first contexts) (first (last contexts))))
                2/5))))
 
 (deftest larger-devices-and-threshold-detection

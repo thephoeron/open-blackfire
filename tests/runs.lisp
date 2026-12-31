@@ -71,9 +71,9 @@ of other kinds."
     (destructuring-bind (count steps) circuit
       (let* ((reference (state-of-runs count steps))
              (qubits (draw-qubits (draw (integers 1 count)) count (make-prng seed)))
-             (register (make-register count :seed seed))
-             (before (register-hyperlattice register))
-             (found (sample-runs register (mapcar #'first steps) qubits 1000))
+             (quantum-register (make-quantum-register count :seed seed))
+             (before (quantum-register-hyperlattice quantum-register))
+             (found (sample-runs quantum-register (mapcar #'first steps) qubits 1000))
              (arrived (reduce #'+ found :key #'cdr)))
         (observe :arrived arrived)
         (expect (agrees-p arrived 1000 (trace-of reference)))
@@ -82,8 +82,8 @@ of other kinds."
                                   when (equal bits (coerce part 'list)) sum number)
                             1000
                             (marginal reference qubits bits count))))
-        (expect (eq before (register-hyperlattice register)))
-        (expect-equal 1 (register-success-probability register))))))
+        (expect (eq before (quantum-register-hyperlattice quantum-register)))
+        (expect-equal 1 (quantum-register-success-probability quantum-register))))))
 
 (deftest runs-without-chance-are-samples
     (:suite run-checks :trials 60
@@ -93,15 +93,15 @@ of other kinds."
       (let* ((operations (mapcar #'first drawn))
              (half (floor (length operations) 2))
              (qubits (draw-qubits count count (make-prng seed)))
-             (register (run-circuit (make-register count :seed seed) (subseq operations 0 half))))
+             (quantum-register (run-circuit (make-quantum-register count :seed seed) (subseq operations 0 half))))
         (expect-equal (sort (mapcar (lambda (part) (coerce (car part) 'list))
-                                    (sample-qubits (run-circuit (make-register count :seed seed)
+                                    (sample-qubits (run-circuit (make-quantum-register count :seed seed)
                                                                 operations)
                                                    qubits 30))
                             (lambda (a b) (loop for x in a for y in b
                                                 unless (= x y) return (< x y))))
                       (mapcar (lambda (part) (coerce (car part) 'list))
-                              (sample-runs register (nthcdr half operations) qubits 30)))))))
+                              (sample-runs quantum-register (nthcdr half operations) qubits 30)))))))
 
 (deftest one-seed-the-same-runs
     (:suite run-checks :trials 80
@@ -109,7 +109,7 @@ of other kinds."
   (with-factors ((circuit (steps-of-all-kinds 4 12)) (seed (integers 0 (1- (expt 2 62)))))
     (destructuring-bind (count steps) circuit
       (flet ((runs (encoding)
-               (sample-runs (make-register count :seed seed :encoding encoding)
+               (sample-runs (make-quantum-register count :seed seed :encoding encoding)
                             (mapcar #'first steps)
                             (loop for qubit below count collect qubit)
                             40)))
@@ -120,9 +120,9 @@ of other kinds."
 (deftest errors-on-a-long-way
     (:suite run-checks
      :claim "After an X, as many of 3000 runs of 40 flips with the chance 1/40, and of 40 dampings by 9/25 or 199/10000, find 1 as the chances say")
-  (let ((register (make-register 1 :seed 11)))
+  (let ((quantum-register (make-quantum-register 1 :seed 11)))
     (flet ((ones (circuit)
-             (or (cdr (assoc #*1 (sample-runs register circuit '(0) 3000) :test #'equal)) 0)))
+             (or (cdr (assoc #*1 (sample-runs quantum-register circuit '(0) 3000) :test #'equal)) 0)))
       (expect (agrees-p (ones (cons '(:x 0) (loop repeat 40 collect '(:bit-flip 0 1/40))))
                         3000
                         (/ (+ 1 (expt 19/20 40)) 2)))
@@ -136,14 +136,14 @@ of other kinds."
 (deftest wrong-runs-are-refused
     (:suite run-checks
      :claim "Wrong circuits, qubits and numbers are refused, 0 runs find nothing, runs of no qubit are counted, and a circuit that can't happen ends every run")
-  (let ((register (make-register 2)))
+  (let ((quantum-register (make-quantum-register 2)))
     (dolist (arguments '((((:cnot 0 2)) (0) 1) (() (2) 1) (() (0 0) 1) (() 0 1) (:h (0) 1)
                          (() (0) -1) (() (0) 1/2) (() (0) nil)))
-      (expect-signals operation-error (apply #'sample-runs register arguments)))
-    (expect-equal '() (sample-runs register '((:h 0)) '(0 1) 0))
-    (expect (equalp '((#* . 5)) (sample-runs register '((:h 0)) '() 5)))
-    (expect-equal '() (sample-runs register (list (list (make-quantum-operation
-                                                         '((1 . #2A((0 0) (0 1)))))
-                                                        0))
+      (expect-signals operation-error (apply #'sample-runs quantum-register arguments)))
+    (expect-equal '() (sample-runs quantum-register '((:h 0)) '(0 1) 0))
+    (expect (equalp '((#* . 5)) (sample-runs quantum-register '((:h 0)) '() 5)))
+    (expect-equal '() (sample-runs quantum-register (list (list (make-quantum-operation
+                                                                 '((1 . #2A((0 0) (0 1)))))
+                                                                0))
                                    '(0) 9))
-    (expect (equalp '((#*00 . 9)) (sample-runs register '((:depolarize 0 0)) '(0 1) 9)))))
+    (expect (equalp '((#*00 . 9)) (sample-runs quantum-register '((:depolarize 0 0)) '(0 1) 9)))))
