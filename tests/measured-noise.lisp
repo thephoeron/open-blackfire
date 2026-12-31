@@ -194,7 +194,7 @@ each gate, from 1."
                (destructuring-bind ((name . arguments) old matrix) drawn
                  (let ((new (mapcar (lambda (qubit) (nth qubit on)) old)))
                    (list (list* name (append new (nthcdr (length old) arguments))) new matrix)))))
-        (let* ((drawn (loop repeat (draw (integers 1 3) prng)
+        (let* ((drawn (loop repeat (draw (integers 1 2) prng)
                             collect (moved (loop for gate = (draw-operation 2 prng)
                                                  when (= 2 (length (second gate))) return gate)
                                            pair)

@@ -472,7 +472,7 @@ no [cut](quantum-register.md#the-order-of-the-qubits) is larger than it was, and
 - Take the program `pairs` with a control on each side, `(controlled (controlled #'pairs))`. Which order does `suggest-order` find for it?
 - `(adjoint (doubled f))` and `(doubled (adjoint f))` have the operations in another order. Do they ever differ in what they do?
 - Double a program on two qubits, on systems with the order `(0 1 2 3)` and `(0 2 1 3)`. In which are the cuts smaller?
-- Give a system noise, and compare `(quantum-chaotic (adjoint f))` after `(quantum-chaotic f)` with `f` left out. How far is it from doing nothing?
+- Give a system noise, and do `(quantum-chaotic f)` and then `(quantum-chaotic (adjoint f))`. How far is that from doing nothing?
 - Put `h` before and after `(hermitian #'t-gate)` on the added qubit, on the state |0⟩|+⟩. How likely is that qubit 0 again?
 
 ## Sources
