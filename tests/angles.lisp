@@ -284,7 +284,9 @@ denominator."
 
 (defun near-matrix (name angles)
   "The unitary matrix of the gate NAME for ANGLES, as an operation takes them, in double floats."
-  (flet ((near (number) (scale-float (float number 1d0) -256)))
+  ;; What is below +SLACK+ can't be told from 0. As a float it would be 1d-75 or so, and a few of those
+  ;; multiplied are too small for a float, which some Lisps signal.
+  (flet ((near (number) (if (< (abs number) +slack+) 0d0 (scale-float (float number 1d0) -256))))
     (textbook-matrix name (loop for angle in angles
                                 for (c . s) = (half-angle-near angle)
                                 collect (cons (near c) (near s))))))
