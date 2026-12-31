@@ -29,8 +29,6 @@
                 #:%proper-list-p
                 #:%refuse
                 #:%register-in
-                #:%seeded-generator
-                #:%random-below
                 #:%started-register
                 #:%terms-matrix)
   (:import-from #:hyperlattices

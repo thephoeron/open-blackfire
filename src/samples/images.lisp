@@ -202,73 +202,66 @@ operation that is no gate, and for a circuit that needs too many products of Pau
                 do (setf (sbit shown place) 1))
         shown))))
 
-(defun %shuffled-values (counts parts generator)
-  "A vector of a value for each sample of COUNTS in an order that GENERATOR draws. PARTS are conses
-(MASK . NUMBER), and a value is the sum of the numbers, less twice those whose mask has an odd number of ones of the sample."
-  (let* ((size (reduce #'+ counts :key #'cdr))
-         (values (make-array size))
-         (place 0))
-    (loop for (bits . count) in counts
-          for number = (%bits-number bits)
-          for value = (loop for (mask . part) in parts
-                            sum (if (evenp (logcount (logand mask number))) part (- part)))
-          do (fill values value :start place :end (incf place count)))
-    (loop for last from (1- size) above 0
-          do (rotatef (svref values last) (svref values (%random-below (1+ last) generator))))
-    values))
+(defun %spread (counts parts)
+  "The mean of a value over the samples in COUNTS, and the variance that these give to the mean, which is 1/N of the usual
+estimate from N samples. PARTS are conses (MASK . NUMBER), and the value of a sample is the sum of the numbers, less twice
+those whose mask has an odd number of ones of the sample."
+  (loop for (bits . number) in counts
+        for sample = (%bits-number bits)
+        for value = (loop for (mask . part) in parts
+                          sum (if (evenp (logcount (logand mask sample))) part (- part)))
+        sum number into size
+        sum (* number value) into sum
+        sum (* number value value) into squares
+        finally (return (values (/ sum size)
+                                (/ (- (* size squares) (* sum sum)) (* size size (1- size)))))))
 
 (defun %missed-by-circuit (contexts products chance count)
   "A rational that the sum of (1 - <A(q)>)/2 over all of COUNT qubits is not above in the state that CONTEXTS come from, but with
-the CHANCE. PRODUCTS, conses (PRODUCT . COEFFICIENT), add up to the sum of the A(q). Each is shown by one of CONTEXTS or more.
-The second value is NIL, or how many of PRODUCTS none shows, and then the first is NIL."
+the CHANCE. PRODUCTS, conses (PRODUCT . COEFFICIENT), add up to the sum of the A(q). Each is taken from all of CONTEXTS that show
+it. The second value is NIL, or how many of PRODUCTS none shows, and then the first is NIL."
   (let* ((shown (loop for context in contexts collect (%shown-products context products)))
-         (numbers (loop for place below (length products)
-                        collect (loop for bits in shown sum (sbit bits place))))
-         (missing (count 0 numbers))
-         (rounds (reduce #'min contexts :key #'context-size))
+         (sizes (loop for place below (length products)
+                      collect (loop for bits in shown
+                                    for context in contexts
+                                    sum (* (sbit bits place) (context-size context)))))
+         (missing (count 0 sizes))
          (low (1- (ash 1 count)))
-         (generator (%seeded-generator 0)))
-    (cond
-      ((plusp missing) (values nil missing))
-      ((< rounds 2) (values count nil))
-      (t
-       ;; The samples of a setting are independent, and in what order they came is not known. Any order that doesn't
-       ;; depend on them makes ROUNDS rounds, of one share of the samples of each setting, that are independent and alike.
-       (let ((sums (make-array rounds :initial-element 0))
-             (off 0)
-             (width 0))
-         (loop for context in contexts
-               for bits in shown
-               for share = (floor (context-size context) rounds)
-               for parts = (loop for (product . coefficient) in products
-                                 for number in numbers
-                                 for bit across bits
-                                 when (= 1 bit)
-                                   collect (cons (logior (ash product (- count)) (logand product low))
-                                                 (floor (%units-below coefficient) number)))
-               when parts
-                 do (let ((values (%shuffled-values (%context-counts context) parts generator)))
-                      ;; Each part is rounded down by less than 2 units, and the mean of a share by less than 1.
-                      (incf off (1+ (* 2 (length parts))))
-                      (incf width (* 2 (loop for (nil . part) in parts sum (+ 2 (abs part)))))
-                      (dotimes (round rounds)
-                        (incf (svref sums round)
-                              (floor (loop for place from (* round share)
-                                           repeat share
-                                           sum (svref values place))
-                                     share)))))
-         (let* ((sum (reduce #'+ sums))
-                (mean (/ sum rounds +unit+))
-                (variance (/ (- (* rounds (loop for x across sums sum (* x x))) (* sum sum))
-                             (* rounds (1- rounds) +unit+ +unit+)))
-                (logarithm (%logarithm-above (/ 2 chance)))
-                ;; Maurer and Pontil, theorem 4. The rounded sums differ from the true ones by OFF at most, and so
-                ;; does the root of their variance, but for a factor that is below 2.
-                (slack (+ (%root-above (/ (* 2 logarithm (expt (+ (%root-above variance) (/ (* 2 off) +unit+)) 2))
-                                          rounds))
-                          (/ (* 7 (/ width +unit+) logarithm) (* 3 (1- rounds)))
-                          (/ off +unit+))))
-           (values (max 0 (/ (- count (- mean slack)) 2)) nil)))))))
+         (mean 0)
+         (variance 0)
+         (off 0)
+         (step 0)
+         (least nil))
+    (when (plusp missing)
+      (return-from %missed-by-circuit (values nil missing)))
+    (loop for context in contexts
+          for bits in shown
+          for number = (context-size context)
+          for parts = (loop for (product . coefficient) in products
+                            for size in sizes
+                            for bit across bits
+                            when (= 1 bit)
+                              collect (cons (logior (ash product (- count)) (logand product low))
+                                            (floor (* number (%units-below coefficient)) size)))
+          when parts
+            do (when (= 1 number)
+                 (return-from %missed-by-circuit (values count nil)))
+               (multiple-value-bind (part-mean part-variance) (%spread (%context-counts context) parts)
+                 (incf mean part-mean)
+                 (incf variance part-variance))
+               ;; Each part is less than 2 units too small.
+               (incf off (* 2 (length parts)))
+               ;; What one sample can change the mean by.
+               (setf step (max step (/ (* 2 (loop for (nil . part) in parts sum (abs part))) number))
+                     least (if least (min least number) number)))
+    ;; Bennett's inequality for the mean, and that of Maurer and Pontil for the root of its variance, each with half of the
+    ;; CHANCE. docs/samples.md has the proof for settings with different numbers of samples.
+    (let* ((logarithm (%logarithm-above (/ 2 chance)))
+           (slack (+ (%root-above (/ (* 2 logarithm variance) (expt +unit+ 2)))
+                     (* (/ step +unit+)
+                        logarithm
+                        (+ 1/3 (* 2 (%root-above (/ least (1- least)))))))))
+      (values (max 0 (/ (+ (- count (/ (- mean off) +unit+)) slack) 2)) nil))))
 
 (defun %confirmed-by-circuit (register samples circuit chance)
   "The values of CONFIRM-REGISTER for REGISTER, which has to be in the state after CIRCUIT."
