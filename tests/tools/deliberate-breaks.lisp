@@ -893,7 +893,144 @@ is the old one."
          '(lines-are-found-from-samples)))
   "Breaks of states from samples.")
 
-(setf *breaks* (append *breaks* *sample-breaks* *register-breaks* *angle-breaks* *noise-breaks* *circuit-breaks*
+(defun operation-break (function)
+  "A form that makes the gate of an operation the value of FUNCTION on the gate and the operation."
+  `(let ((original (fdefinition 'blackfire/register::%quantum-operation)))
+     (setf (fdefinition 'blackfire/register::%quantum-operation)
+           (lambda (operation count)
+             (multiple-value-bind (gate qubits) (funcall original operation count)
+               (values (funcall ,function gate operation) qubits))))))
+
+(defun derived-break (class form)
+  "A form that makes FORM, of FUNCTION, SYSTEM and ARGUMENTS, the circuit of a function of CLASS."
+  `(defmethod blackfire/system::derived-circuit ((function ,class) system arguments)
+     (declare (ignorable system arguments))
+     ,form))
+
+(defparameter *system-breaks*
+  (list
+   (list "(:ADJOINT OPERATION) does the operation"
+         '(setf (fdefinition 'gate-adjoint) #'identity)
+         '(adjoint-operations-undo-exactly functors-have-their-matrices programs-in-radians-are-undone-exactly))
+   (list "(:CONJUGATE OPERATION) is the adjoint"
+         '(setf (fdefinition 'gate-conjugate) #'gate-adjoint)
+         '(conjugate-operations-are-conjugate adjoints-undo-gates-and-keep-the-class
+           doubled-is-the-conjugate-and-not-the-adjoint functors-have-their-matrices))
+   (list "(:CONJUGATE OPERATION) does the operation"
+         '(setf (fdefinition 'gate-conjugate) #'identity)
+         '(conjugate-operations-are-conjugate doubled-holds-the-density-matrix))
+   (list ":U-THETA turns the other way"
+         (gate-break :u-theta '#'dagger)
+         '(gates-have-textbook-matrices phi-gates-have-their-documented-matrices))
+   (list ":U2 has no phase"
+         '(defmethod find-gate :around ((name (eql :u2)) &rest angles)
+           (apply #'call-next-method name (append (butlast angles) '(0))))
+         '(gates-have-textbook-matrices phi-gates-have-their-documented-matrices))
+   (list "U is the operation :U3, which has another phase"
+         '(setf (fdefinition 'blackfire/system::%three-turns)
+           (lambda (qubit theta phi lamda) (list (list :u3 qubit theta phi lamda))))
+         '(phi-gates-have-their-documented-matrices functors-have-their-matrices))
+   (list "the square root of NOT is QGAME's"
+         '(defmethod phi:square-root-of-not ((system virtual-quantum-system) qubit)
+           (apply-operation system (list :ry qubit '(:pi 1/2))))
+         '(phi-gates-have-their-documented-matrices))
+   (list "a gate has no method"
+         '(remove-method #'phi:nand (find-method #'phi:nand '()
+                                     (list* (find-class 'virtual-quantum-system)
+                                      (make-list 3 :initial-element (find-class 't)))))
+         '(every-function-of-the-interface-is-covered))
+   (list "a gate returns nothing"
+         '(defmethod phi:swap ((system virtual-quantum-system) a b)
+           (apply-operation system (list :swap a b))
+           nil)
+         '(phi-gates-have-their-documented-matrices))
+   (list "ADJOINT keeps the order"
+         '(setf (fdefinition 'blackfire/system::%adjoint-circuit)
+           (lambda (circuit) (loop for operation in circuit collect (list :adjoint operation))))
+         '(functors-have-their-matrices programs-in-radians-are-undone-exactly))
+   (list "a control is on the last operation only"
+         '(setf (fdefinition 'blackfire/system::%controlled-circuit)
+           (lambda (controls circuit)
+             (append (butlast circuit)
+              (loop for operation in (last circuit) collect (list :controlled controls operation)))))
+         '(functors-take-programs functors-have-their-matrices))
+   (list "a list of controls is only one control"
+         '(setf (fdefinition 'blackfire/system::%split-controls)
+           (lambda (function arguments)
+             (let ((count (or (blackfire/system::controlled-function-number function) 1)))
+               (values (subseq arguments 0 count) (nthcdr count arguments)))))
+         '(functors-have-their-matrices functors-work-on-every-gate functors-know-their-base))
+   (list "HERMITIAN has Hadamard gates around it, as in Q#"
+         (derived-break 'blackfire/system::hermitian-function
+          '(let ((circuit (blackfire/system::%base-circuit function system (rest arguments)))
+                 (controls (list (first arguments))))
+             (append (list (list :h (first arguments)))
+              (blackfire/system::%controlled-circuit controls circuit)
+              (list (list :x (first arguments)))
+              (blackfire/system::%controlled-circuit controls (blackfire/system::%adjoint-circuit circuit))
+              (list (list :h (first arguments))))))
+         '(functors-have-their-matrices functors-work-on-every-gate hermitian-is-its-own-inverse))
+   (list "HERMITIAN does not undo the function"
+         (derived-break 'blackfire/system::hermitian-function
+          '(let ((circuit (blackfire/system::%base-circuit function system (rest arguments)))
+                 (controls (list (first arguments))))
+             (append (blackfire/system::%controlled-circuit controls circuit)
+              (list (list :x (first arguments)))
+              (blackfire/system::%controlled-circuit controls circuit))))
+         '(functors-have-their-matrices functors-work-on-every-gate hermitian-is-its-own-inverse))
+   (list "DOUBLED does the same function twice"
+         '(setf (fdefinition 'blackfire/system::%conjugate-circuit) #'identity)
+         '(functors-have-their-matrices doubled-is-the-conjugate-and-not-the-adjoint
+           doubled-holds-the-density-matrix))
+   (list "DOUBLED moves angles that are integers"
+         '(setf (fdefinition 'blackfire/system::%move-operation)
+           (lambda (operation function) (sublis (list (cons 0 (funcall function 0)) (cons 1 (funcall function 1))) operation)))
+         '(functors-know-their-base))
+   (list "a pair can share a qubit with another"
+         '(setf (fdefinition 'blackfire/system::%check-pairs) (constantly nil))
+         '(functors-refuse-what-they-cannot-do))
+   (list "a function whose operations are written down does them too"
+         '(defmethod function-circuit :after ((system virtual-quantum-system) function &rest arguments)
+           (apply function system arguments))
+         '(programs-do-what-their-circuits-do functors-refuse-what-they-cannot-do))
+   (list "a function can look at the state while its operations are written down"
+         '(remove-method #'register-hyperlattice
+           (find-method #'register-hyperlattice '(:before) (list (find-class 'virtual-quantum-system))))
+         '(functors-refuse-what-they-cannot-do))
+   (list "a refusal leaves the system writing"
+         '(defmethod function-circuit ((system virtual-quantum-system) function &rest arguments)
+           (let ((outer (blackfire/system::%written system)))
+             (setf (blackfire/system::%written system) '())
+             (apply function system arguments)
+             (prog1 (reverse (blackfire/system::%written system))
+               (setf (blackfire/system::%written system) outer))))
+         '(functors-refuse-what-they-cannot-do))
+   (list "a system forgets its tolerance"
+         '(setf (fdefinition 'blackfire/system::%with-tolerance)
+           (lambda (system function) (declare (ignore system)) (funcall function)))
+         '(radians-need-a-tolerance programs-in-radians-are-undone-exactly))
+   (list "the tolerance of all registers comes first"
+         '(setf (fdefinition 'blackfire/system::%with-tolerance)
+           (lambda (system function)
+             (let ((*angle-tolerance* (or *angle-tolerance* (system-angle-tolerance system))))
+               (funcall function))))
+         '(radians-need-a-tolerance))
+   (list "MEASURE is a Bell measurement"
+         '(defmethod phi:measure :before ((system virtual-quantum-system) (qubits list))
+           (when (= 2 (length qubits))
+             (run-circuit system (list (list :cnot (first qubits) (second qubits)) (list :h (first qubits))))))
+         '(other-names-do-the-same measurements-find-the-bell-states measured-qubits-keep-their-bits))
+   (list "a system that starts from a register forgets its bounds"
+         '(let ((original (fdefinition 'blackfire/register::%take-state)))
+           (setf (fdefinition 'blackfire/register::%take-state)
+            (lambda (register other seed)
+              (prog1 (funcall original register other seed)
+                (setf (slot-value register 'blackfire/register::error-bound) 0
+                      (slot-value register 'blackfire/register::sampling-bound) '(0 . 0))))))
+         '(systems-start-from-registers)))
+  "Breaks of the virtual quantum system and its functors, and of what the register got for them.")
+
+(setf *breaks* (append *breaks* *system-breaks* *sample-breaks* *register-breaks* *angle-breaks* *noise-breaks* *circuit-breaks*
                        *order-breaks* *encoding-breaks* *root-two-breaks* *run-breaks*))
 
 (in-package #:open-blackfire-photonic-test)
