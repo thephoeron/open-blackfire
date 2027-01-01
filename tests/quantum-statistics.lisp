@@ -29,9 +29,9 @@
   "As many verdicts on right systems as one run of the suites asks for, or more: 11 and 22 for programs, 2 for a Bell pair, 4 for waiting ones, 3 in time, 1 for a state that is handed over, and 4 for the photonic back end.
 Each has the same share of +FALSE-ALARM+.")
 
-(defun refused-p (doubt)
-  "True when the DOUBT of one verdict is so small that the system is refused."
-  (<= doubt (/ +false-alarm+ +most-verdicts+)))
+(defun refused-p (doubt &optional (spent 0))
+  "True when the DOUBT of one verdict is so small that the system is refused. SPENT is what the verdict has used of its share already, such as the chance that a bound is wrong which the doubt rests on."
+  (<= doubt (- (/ +false-alarm+ +most-verdicts+) spent)))
 
 (defun small-exponential (x)
   "The exponential of X as a double-float, or 0 when it is too small for one. Some Lisps signal an error there, and that of a rational would be a single-float."
@@ -470,10 +470,10 @@ is the reference. One qubit has no other to get a signal from."
               (list :signal (signal-doubt first)))
             (list :state (state-doubt first second)))))
 
-(defun expect-right (doubts description)
-  "Expect that none of DOUBTS, a property list, refuses the system that DESCRIPTION names."
+(defun expect-right (doubts description &key (spent 0))
+  "Expect that none of DOUBTS, a property list, refuses the system that DESCRIPTION names. SPENT is that of REFUSED-P."
   (loop for (question doubt) on doubts by #'cddr
-        do (expect (not (refused-p doubt)) (format nil "~A, ~(~A~): a doubt of ~,2E" description question doubt))))
+        do (expect (not (refused-p doubt spent)) (format nil "~A, ~(~A~): a doubt of ~,2E" description question doubt))))
 
 ;;; ------------------------------------------------------------------
 ;;; The questions themselves
@@ -668,13 +668,14 @@ is the reference. One qubit has no other to get a signal from."
 
 (deftest a-state-from-samples-goes-on-as-it-should
     (:suite statistics-checks
-     :claim "A virtual quantum system that takes over a Bell pair, which was found from samples, goes on with a program, and no count after each later operation is farther from the reference than the bound of the estimate and chance allow. Such a bound is the price: a smaller fault doesn't show")
+     :claim "A virtual quantum system that takes over a Bell pair, which was found from samples, goes on with a program, and no count after each later operation is farther from the reference than the bound of the estimate and chance allow. Such a bound is the price: a smaller fault doesn't show. The bound is wrong once in 100,000,000 at most, which is half of the verdict's share, and the doubt has the other half")
   (destructuring-bind (count program) (second *programs*)
-    (let* ((found (sampled-quantum-register (samples-after count (subseq program 0 2) 5000 20270151) :seed 20270152))
+    (let* ((spent (/ +false-alarm+ +most-verdicts+ 2))
+           (found (sampled-quantum-register (samples-after count (subseq program 0 2) 5000 20270151) :chance spent :seed 20270152))
            (bound (quantum-register-sampling-bound found))
            (system (make-virtual-quantum-system found :seed 20270153))
            (source (lambda (program step axes runs)
                      (counts-vector (sample-runs system (append (subseq program 2 step) (axis-operations axes)) '(0 1) runs) count)))
            (record (record-of source program (all-axes count) 5000 :steps '(2 3 4 5 6 7 8))))
       (expect (< 0 bound 1/5))
-      (expect-right (list :each-count (each-count-doubt record (reference-means program count) :slack bound)) "a state that was handed over"))))
+      (expect-right (list :each-count (each-count-doubt record (reference-means program count) :slack bound)) "a state that was handed over" :spent spent))))

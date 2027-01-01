@@ -70,6 +70,8 @@ The reference multiplies whole matrices in double-floats. Each gate is as a text
 
 All questions of one run of the suites together refuse a right system with the chance 1/1,000,000 at most. There are 47 verdicts on right systems, and each has a fiftieth of that. The suite of the photonic back end asks the first four questions too, and its verdicts are among them.
 
+One verdict rests on a bound that can be wrong itself: that on a state which was found from samples and then handed over. Its doubt says something only when the bound of the estimate holds. So the two share what the verdict has, which is 2/100,000,000. The estimate has the chance 1/100,000,000 of a wrong bound, and the system is refused at a doubt of 1/100,000,000 or less. That makes the bound larger, and a smaller fault doesn't show.
+
 The older tests ask about single counts, some 5,000 of them in one run of the suites, with new seeds each time. Each of those refuses a right count 1 time in 1,000,000,000 at most.
 
 ## The rule for seeds
