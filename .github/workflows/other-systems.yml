@@ -138,6 +138,8 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: thephoeron/protocol-phi
+          # The methods here don't load on 2.1.0 and later, which ask for &key.
+          ref: v2.0.0
           path: protocol-phi
 
       - name: Install SBCL
@@ -219,6 +221,8 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: thephoeron/protocol-phi
+          # The methods here don't load on 2.1.0 and later, which ask for &key.
+          ref: v2.0.0
           path: protocol-phi
 
       - name: Show the line ends

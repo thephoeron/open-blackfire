@@ -9,7 +9,7 @@
 ;;; https://github.com/thephoeron/hyperlattices into ~/quicklisp/local-projects/.
 ;;; The same goes for cl-isaac 2.0.0, from https://github.com/thephoeron/cl-isaac:
 ;;; version 1.0.8 of Quicklisp signals an error on SBCL after 256 numbers.
-;;; And for protocol-phi 2.0.0, from https://github.com/thephoeron/protocol-phi.
+;;; And for protocol-phi 2.0.0 and no later version, from https://github.com/thephoeron/protocol-phi at its tag v2.0.0.
 
 (asdf:defsystem "open-blackfire"
   :name "OPEN-BLACKFIRE"

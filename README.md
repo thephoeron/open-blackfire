@@ -262,8 +262,8 @@ PROTOCOL-PHI comes later.
 Clone this repository, [HYPERLATTICES][], [CL-ISAAC][] and [PROTOCOL-PHI][] into
 `~/quicklisp/local-projects/`. HYPERLATTICES has to be version 2.4.0 or later and CL-ISAAC
 2.0.0 or later, and Quicklisp has older ones: its CL-ISAAC 1.0.8 signals an error on SBCL
-after 256 random numbers. PROTOCOL-PHI has to be version 2.0.0 or later, and Quicklisp doesn't have it. It
-needs closer-mop, which Quicklisp fetches. The photonic back end also needs [cl-photonic][], which is not in Quicklisp yet: clone it
+after 256 random numbers. PROTOCOL-PHI has to be version 2.0.0, which is its tag `v2.0.0`, and not a later one. Version 2.1.0 is planned, and the methods here won't load with it, since it asks
+every method for `&key`. Quicklisp doesn't have PROTOCOL-PHI. It needs closer-mop, which Quicklisp fetches. The photonic back end also needs [cl-photonic][], which is not in Quicklisp yet: clone it
 there too. Then:
 
 ```lisp
