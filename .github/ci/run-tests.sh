@@ -14,6 +14,11 @@ if [ "$parts" -eq 1 ]; then
   exit 0
 fi
 
+# Clasp has the Boehm garbage collector. By itself it marks with a thread for each processor, so four
+# processes get in each other's way, and it collects often, as its heap starts small. So each process
+# marks with one thread, and starts with 2 GB of the 16 that a runner has. Other Lisps ignore this.
+export GC_MARKERS=1 GC_INITIAL_HEAP_SIZE=2G GC_FREE_SPACE_DIVISOR=1
+
 # Part 0 only loads, so that each file is compiled once, before all others need it.
 TEST_PART="0/$parts" run-lisp "$script" 2>&1 | tee part-0.log
 for part in $(seq 1 "$parts"); do
