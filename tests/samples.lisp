@@ -1,6 +1,6 @@
 ;;;; tests/samples.lisp
 
-;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
+;;;; Copyright (c) 2026--2027, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
 (in-package #:open-blackfire-test)
@@ -153,8 +153,9 @@ QUANTUM-CIRCUIT, which are rational."
     (do-external-symbols (symbol "BLACKFIRE/SAMPLES") (push symbol names))
     (expect-equal '("ADD-CONTEXT" "AGREES-P" "ALL-AXES" "AXES-QUANTUM-CIRCUIT"
                     "CONFIRM-QUANTUM-REGISTER" "CONFIRMING-AXES" "CONTEXT-AXES"
-                    "CONTEXT-COUNTS" "CONTEXT-SIZE" "MAKE-SAMPLE-CONTEXT" "MAKE-STATE-SAMPLES" "PART-SAMPLES" "QUANTUM-CIRCUIT-GROUPS"
-                    "SAMPLE-CONTEXT" "SAMPLED-GROUPS" "SAMPLED-ORDER" "SAMPLED-QUANTUM-REGISTER" "STATE-SAMPLES" "UNDETERMINED-STATE" "UNSEEN-AXES")
+                    "CONTEXT-COUNTS" "CONTEXT-SIZE" "FIDELITY" "FIDELITY-AXES" "MAKE-SAMPLE-CONTEXT" "MAKE-STATE-SAMPLES" "PART-SAMPLES" "QUANTUM-CIRCUIT-GROUPS"
+                    "QUANTUM-REGISTER-DISTANCE" "SAMPLE-CONTEXT" "SAMPLED-FIDELITY" "SAMPLED-GROUPS" "SAMPLED-ORDER" "SAMPLED-QUANTUM-REGISTER"
+                    "STATE-SAMPLES" "STATE-SAMPLES-BOUND" "UNDETERMINED-STATE" "UNSEEN-AXES")
                   (sort (mapcar #'symbol-name names) #'string<))
     (dolist (symbol names)
       (expect (or (documentation symbol 'function) (documentation symbol 'type))

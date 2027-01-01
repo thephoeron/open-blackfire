@@ -1,6 +1,6 @@
 ;;;; src/samples/parts.lisp
 
-;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
+;;;; Copyright (c) 2026--2027, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
 ;;;; Some of the qubits of a quantum register, and states that are products of groups of qubits. The samples of some
@@ -64,10 +64,12 @@ quantum circuit says."
         while (<= (expt (1+ parts) (length groups)) +most-parts+)
         finally (return parts)))
 
-(defun %grouped-quantum-register (samples groups apart chance seed)
+(defun %grouped-quantum-register (samples groups apart chance seed whole)
   "A quantum register in the product of the states of GROUPS, each found from its own part of
 SAMPLES. APART is true when they are known to be independent. The CHANCE is shared among the
-groups."
+groups. When WHOLE is true, each state has all its parts."
+  (when (and whole (not apart))
+    (%refuse groups "groups that are not known to be apart are found as pure states, so they can't keep all parts"))
   (let ((most (cond ((null apart) 1)
                     ;; Fewer parts are a matter of size. The bound holds for any number.
                     ((rest groups) (%parts-for-each groups))))
@@ -77,7 +79,7 @@ groups."
     ;; First look whether all have what they need, since the estimates take longer.
     (mapc #'%check-determined parts)
     (dolist (part parts)
-      (multiple-value-bind (mixture bound) (%estimate part (/ chance (length groups)) most)
+      (multiple-value-bind (mixture bound) (%estimate part (/ chance (length groups)) :most most :whole whole)
         (let ((next (%hyperlattice-of mixture (%samples-qubits part))))
           (setf state (if state (tensor-product state next) next))
           (incf sum bound))))

@@ -44,11 +44,13 @@
                                            (:file "bounds")
                                            (:file "contexts")
                                            (:file "eigenvectors")
+                                           (:file "shown")
                                            (:file "sampled")
                                            (:file "parts")
                                            (:file "layout")
                                            (:file "confirm")
-                                           (:file "images")))
+                                           (:file "images")
+                                           (:file "fidelity")))
                              (:module "measured-noise"
                               :serial t
                               :components ((:file "package")
