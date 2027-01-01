@@ -1347,6 +1347,11 @@ them.")
                    (let ((r (/ (sqrt 2d0)))) `((,r ,r) (,(- r) ,r)))
                    (funcall original name parameters)))))
      (exact-matches-ideal bell-pair-from-cnot))
+    ("T is done as S"
+     (let ((original #'blackfire/back-ends/photonic::gate-matrix))
+       (setf (fdefinition 'blackfire/back-ends/photonic::gate-matrix)
+             (lambda (name parameters) (funcall original (if (eq name :t) :s name) parameters))))
+     (photonic-programs-follow-quantum-statistics))
     ("CZ's beam splitters have reflectivity 1/2, not 1/3"
      (defun blackfire/back-ends/photonic::cz-step (modes control target ancilla)
        (let* ((s (sqrt 0.5d0)) (r (sqrt 0.5d0))

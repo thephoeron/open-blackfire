@@ -200,6 +200,18 @@ times its number in the axis, and a coin when that is 0."
   "The questions in the property list DOUBTS that refuse a system."
   (loop for (question doubt) on doubts by #'cddr when (refused-p doubt) collect question))
 
+(defun wrong-systems (count means)
+  "A list of lists (NAME SOURCE QUESTIONS) for systems of COUNT qubits that QUESTIONS, and maybe more, have to refuse when the program is the second of *PROGRAMS*. MEANS is its reference."
+  (list (list "T done as S" (reference-source count :change (with-replaced :t (lambda (operation) (cons :s (rest operation))))) '(:each-count))
+        (list "CNOT turned around" (reference-source count :change (with-replaced :cnot (lambda (operation) (cons :cnot (reverse (rest operation)))))) '(:each-count))
+        (list "errors of 1/200" (reference-source count :between (with-noise-on-all count :depolarize 1/200)) '(:each-count))
+        (list "no coherence" (reference-source count :between #'without-coherence) '(:each-count))
+        (list "qubits apart" (changed-means-source count #'means-apart) '(:each-count))
+        (list "a qubit that knows an axis" (changed-means-source count (knowing-means 1/20)) '(:each-count :signal :state))
+        (list "means 1.2 times too large" (changed-means-source count (stronger-means 1.2d0)) '(:each-count :state))
+        (list "exponent 3" (changed-means-source count (powered-means 3)) '(:each-count :signal :state))
+        (list "one of a pair mirrored" (changed-means-source count #'mirrored-means) '(:each-count :state))))
+
 (deftest sources-draw-what-they-should
     (:suite statistics-checks
      :claim "DRAWN-COUNT has the mean and the variance of the binomial distribution over 2,000 draws for 4 chances, to 5 standard deviations, and the reference as a source is not refused")
@@ -223,16 +235,7 @@ times its number in the axis, and a coin when that is 0."
   (setf *wrong-draws* (make-prng 20270202))
   (destructuring-bind (count program) (second *programs*)
     (loop with means = (reference-means program count)
-          for (name source questions)
-            in (list (list "T done as S" (reference-source count :change (with-replaced :t (lambda (operation) (cons :s (rest operation))))) '(:each-count))
-                     (list "CNOT turned around" (reference-source count :change (with-replaced :cnot (lambda (operation) (cons :cnot (reverse (rest operation)))))) '(:each-count))
-                     (list "errors of 1/200" (reference-source count :between (with-noise-on-all count :depolarize 1/200)) '(:each-count))
-                     (list "no coherence" (reference-source count :between #'without-coherence) '(:each-count))
-                     (list "qubits apart" (changed-means-source count #'means-apart) '(:each-count))
-                     (list "a qubit that knows an axis" (changed-means-source count (knowing-means 1/20)) '(:each-count :signal :state))
-                     (list "means 1.2 times too large" (changed-means-source count (stronger-means 1.2d0)) '(:each-count :state))
-                     (list "exponent 3" (changed-means-source count (powered-means 3)) '(:each-count :signal :state))
-                     (list "one of a pair mirrored" (changed-means-source count #'mirrored-means) '(:each-count :state)))
+          for (name source questions) in (wrong-systems count means)
           for refusing = (refusing (verdicts-on source count program :runs 20000 :means means))
           do (expect (subsetp questions refusing) (format nil "~A: refused by ~S" name refusing))
              ;; A law can't refuse what is a quantum system.
