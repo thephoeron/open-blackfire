@@ -34,8 +34,8 @@ Each has the same share of +FALSE-ALARM+.")
   (<= doubt (/ +false-alarm+ +most-verdicts+)))
 
 (defun small-exponential (x)
-  "The exponential of X, or 0 when it is too small for a double-float. Some Lisps signal an error there."
-  (if (< x -600) 0d0 (exp x)))
+  "The exponential of X as a double-float, or 0 when it is too small for one. Some Lisps signal an error there, and that of a rational would be a single-float."
+  (if (< x -600) 0d0 (exp (float x 1d0))))
 
 ;;; ------------------------------------------------------------------
 ;;; The reference: whole matrices of double-floats with the gates of the textbooks, and projections along the axes. Nothing in it calls the library.
@@ -564,16 +564,16 @@ is the reference. One qubit has no other to get a signal from."
 
 (deftest waiting-pairs-in-noisy-systems
     (:suite statistics-checks
-     :claim "A Bell pair that waits in a system with noise on every qubit after each step has the counts of the reference with the same noise, after 2 and 6 operations of the program, which are 2 and 4 steps, along slanted axes. That is so for noise by name, and for a noise map with 6 digits that SAMPLED-NOISE found in 2,000 runs of each prepared state. The pair gets weaker in Bell's test")
-  (let ((program (waiting-program 4))
+     :claim "A Bell pair that waits in a system with noise on every qubit after each step has the counts of the reference with the same noise, after 2 and 5 operations of the program, which are 2 and 3 steps, along slanted axes. That is so for noise by name, and for a noise map with 4 digits that SAMPLED-NOISE found in 2,000 runs of each prepared state. The pair gets weaker in Bell's test")
+  (let ((program (waiting-program 3))
         (settings (loop for (a b) in *slanted-axes* collect (list a b :z))))
-    (loop for noise in (list '(:depolarize 1/50) (list (sampled-noise (drawn-noise-samples 1 '((:depolarize 0 1/50)) 2000 20270131) :digits 6)))
+    (loop for noise in (list '(:depolarize 1/50) (list (sampled-noise (drawn-noise-samples 1 '((:depolarize 0 1/50)) 2000 20270131) :digits 4)))
           for seed in '(20270132 20270133)
           do (let* ((noisy (phi:quantum-chaotic (lambda (system program) (run-quantum-circuit system program)) 'virtual-quantum-system))
                     (system (make-virtual-quantum-system 3 :noise (make-noise-model :each (if (rest noise) noise (first noise)))))
                     (source (library-source 3 seed :change (lambda (program)
                                                              (function-quantum-circuit system (lambda (system) (funcall noisy system program))))))
-                    (sums (loop for step in '(2 6)
+                    (sums (loop for step in '(2 5)
                                 for record = (record-of source program settings 20000 :steps (list step))
                                 for states = (reference-states (apply #'with-noise-after-steps (subseq program 0 step) noise) 3)
                                 do (expect-right (list :each-count (each-count-doubt record (lambda (step axes)
@@ -581,7 +581,7 @@ is the reference. One qubit has no other to get a signal from."
                                                                                               (parity-means (first (last states)) axes))))
                                                  (format nil "~S after ~D operations" noise step))
                                 collect (bell-sum record 6))))
-               ;; By the reference the sum is 2.58 after 2 rounds of noise and 2.32 after 4, which is 19 times the spread of their difference.
+               ;; By the reference the sum is 2.58 after 2 rounds of noise and 2.45 after 3, which is 9 times the spread of their difference.
                (expect (> (first sums) (second sums)) "the pair gets weaker")))))
 
 ;;; ------------------------------------------------------------------

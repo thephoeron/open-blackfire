@@ -12,6 +12,9 @@ and each comes with a bound on how far off it can be:
   come from. For a GHZ or a cluster state two settings are enough, for any number of qubits. With T
   gates or turns it takes the quantum circuit too, and that has to be a shallow one.
 
+To ask how *near* the samples come to a pure state, or what a gate does, see [Tomography of states and
+processes](tomography.md), which also says [which function to use when](tomography.md#which-function-to-use).
+
 **How the qubits are entangled makes both cheaper.** Qubits that are entangled in small
 [groups](#groups-of-qubits) are estimated group by group, on many more than 6 qubits. When nobody knows the
 groups, samples can [suggest them](#find-the-layout-from-samples), and other samples can prove them.
@@ -193,13 +196,14 @@ have √2 in it. The test looks at all entries of the density matrix, so it take
 
 ## Estimate a state
 
-### `sampled-quantum-register` *samples* `&key` *chance seed groups apart*
+### `sampled-quantum-register` *samples* `&key` *chance seed groups apart estimate*
 
 A new quantum register in the state that *samples* are nearest to. Its bound,
 [`quantum-register-sampling-bound`](quantum-register.md#quantum-register-sampling-bound-quantum-register), is wrong with the *chance* at
 most, 1/1000 without it. The *seed* is that of
 [`make-quantum-register`](quantum-register.md#make-quantum-register-qubits-key-seed-order-encoding). With *groups*, it estimates
-[groups of qubits](#groups-of-qubits) one by one.
+[groups of qubits](#groups-of-qubits) one by one. With *estimate* `:nearest` it keeps all parts of the state, and not
+only those that make the bound smaller: [when to take which](tomography.md#two-estimates-of-a-state).
 
 The matrix with exactly the means that were seen is seldom a state, because it has negative eigenvalues.
 The quantum register gets the state nearest to it in the squares of the entries, or that without its
@@ -594,7 +598,7 @@ for each qubit *q*.
 it is while a quantum circuit runs. After a result that had the probability *p*, the state that belongs
 to it can be off by twice the bound over *p*.
 
-**Noise from samples.** Samples of a state that noise left can also show the noise itself. [Measured noise](measured-noise.md#noise-from-samples) has that, with a bound of the same kind.
+**Noise from samples.** Samples of a state that noise left can also show the noise itself. [Measured noise](measured-noise.md#noise-from-samples) has that, with a bound of the same kind, and [Tomography](tomography.md#processes-from-samples) has the whole of what a gate does.
 
 ## Experiments
 

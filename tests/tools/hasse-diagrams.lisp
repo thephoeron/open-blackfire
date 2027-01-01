@@ -1,6 +1,6 @@
 ;;;; tests/tools/hasse-diagrams.lisp
 
-;;;; Copyright (c) 2023--2026, "the Phoeron" Colin J.E. Lupton <thephoeron@protonmail.com>
+;;;; Copyright (c) 2023--2027, "the Phoeron" Colin J.E. Lupton <thephoeron@protonmail.com>
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
 ;;;; Written by Claude (Anthropic).  HEIGHTS, ESCAPE and WRITE-HASSE-SVG are those of
@@ -151,11 +151,42 @@ two nodes side by side, and MARGIN the space that the notes get at the right."
                    path :note #'string-downcase :spacing 190 :margin 100)
   (format t "~&wrote ~A~%" path))
 
-(let ((classes (make-poset '(blackfire/noise:noise-map gate quantum-operation) (lambda (a b) (and (subtypep a b) t))))
+(let ((classes (make-poset '(blackfire/noise:noise-map blackfire/noise:quantum-process gate quantum-operation) (lambda (a b) (and (subtypep a b) t))))
       (path (merge-pathnames "docs/assets/images/hasse/noise.svg" (uiop:getcwd))))
   (write-hasse-svg classes (constantly "")
-                   "Hasse diagram of three classes: NOISE-MAP and GATE are both under QUANTUM-OPERATION"
+                   "Hasse diagram of four classes: GATE and QUANTUM-PROCESS are under QUANTUM-OPERATION, and NOISE-MAP is under QUANTUM-PROCESS"
                    path :note #'string-downcase :spacing 150 :margin 60)
+  (format t "~&wrote ~A~%" path))
+
+;;; The order of processes in docs/tomography.md
+
+(defun choi-matrix (&rest outcomes)
+  "The Choi matrix over 2 of the process of one qubit with OUTCOMES, conses (WEIGHT . MATRIX), which may lose runs."
+  (if outcomes
+      (blackfire/noise:quantum-process-choi-matrix (blackfire/noise:make-quantum-process outcomes))
+      (make-array '(4 4) :initial-element 0)))
+
+(defun less-p (first second)
+  "True when the Choi matrix SECOND less FIRST is that of a process too, so that it has no negative eigenvalue."
+  (let ((difference (make-array (array-dimensions first))))
+    (dotimes (k (array-total-size first))
+      (setf (row-major-aref difference k) (exact-difference (row-major-aref second k) (row-major-aref first k))))
+    (blackfire/quantum-register::%no-negative-eigenvalue-p difference)))
+
+(let* ((one #2A((1 0) (0 1)))
+       (z #2A((1 0) (0 -1)))
+       (matrices (list (choi-matrix)
+                       (choi-matrix '(1 . #2A((1 0) (0 0))))
+                       (choi-matrix '(1 . #2A((0 0) (0 1))))
+                       (choi-matrix (cons 1/2 one))
+                       (choi-matrix (cons 1/2 z))
+                       (choi-matrix (cons 1/2 one) (cons 1/2 z))))
+       (names '("nothing" "result 0" "result 1" "1/2 nothing done" "1/2 Z" "dephasing"))
+       (processes (make-poset '(0 1 2 3 4 5) (lambda (a b) (less-p (nth a matrices) (nth b matrices)))))
+       (path (merge-pathnames "docs/assets/images/hasse/processes.svg" (uiop:getcwd))))
+  (write-hasse-svg processes (constantly "")
+                   "Hasse diagram of six processes of a qubit: at the bottom the one that lets no run through, at the top dephasing, and between them, none above another, the results 0 and 1 of a measurement, doing nothing in half of the runs, and a Z in half of the runs"
+                   path :note (lambda (x) (if (zerop x) "no run gets through" (nth x names))) :spacing 130 :margin 90)
   (format t "~&wrote ~A~%" path))
 
 ;;; The example states of docs/states.md

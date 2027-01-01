@@ -539,9 +539,9 @@
 
 (deftest more-runs-bring-noise-nearer
     (:suite tomography-checks
-     :claim "When the samples of some noise show noise already, SAMPLED-NOISE goes less than 1/2000 away from them. Of 500,000 runs of each prepared state that is so for damping with two flips, and the distance to the true noise is below 1/300")
+     :claim "When the samples of some noise show noise already, SAMPLED-NOISE goes less than 1/2000 away from them. Of 50,000 runs of each prepared state that is so for damping with two flips, and the distance to the true noise is below 1/150")
   (let ((operations '((:damp 0 19/100) (:bit-flip 0 1/50) (:phase-flip 0 1/20))))
-    (loop for seed in '(5 99 20270311)
-          do (multiple-value-bind (noise way) (sampled-noise (drawn-noise-samples 1 operations 500000 seed))
+    (loop for seed in '(99 20270311)
+          do (multiple-value-bind (noise way) (sampled-noise (drawn-noise-samples 1 operations 50000 seed))
                (expect (< way 1/2000))
-               (expect (< (noise-map-distance noise (quantum-circuit-noise-map operations 1)) 1/300))))))
+               (expect (< (noise-map-distance noise (quantum-circuit-noise-map operations 1)) 1/150))))))

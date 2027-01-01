@@ -283,12 +283,13 @@ does, there are fewer steps in the whole than in the pieces, and less noise. Wit
 
 ## Noise as an object
 
-![Hasse diagram of three classes: NOISE-MAP and GATE are both under QUANTUM-OPERATION](assets/images/hasse/noise.svg)
+![Hasse diagram of four classes: GATE and QUANTUM-PROCESS are under QUANTUM-OPERATION, and NOISE-MAP is under QUANTUM-PROCESS](assets/images/hasse/noise.svg)
 
 ### `noise-map`
 
-The class of noise on some qubits, under [`quantum-operation`](noise.md#quantum-operations-as-objects). So an instance is an operation in every quantum circuit, as in `(noise 0 1)`. It is never a gate, even when
-only one thing can happen, as for a turn that goes too far: it takes no step, and nothing undoes it.
+The class of noise on some qubits, under [`quantum-process`](tomography.md#quantum-process), which is under [`quantum-operation`](noise.md#quantum-operations-as-objects). So an instance is an operation in every quantum circuit, as in `(noise 0 1)`. It is never a gate, even when
+only one thing can happen, as for a turn that goes too far: it takes no step, and nothing undoes it. A `quantum-process` that isn't noise by itself, such as a gate with its noise, takes a step. The functions below take both, and `compose-noise-maps` returns one that takes a step when
+one of its arguments does.
 
 ### `make-noise-map` *noise* `&key` *bound chance*
 
@@ -408,8 +409,8 @@ This plays the machine, which has damping and two kinds of flips after an idle g
                                      collect (cons (concatenate 'bit-vector (list bit) found) times)))))))
 
 (defparameter *found* (sampled-noise (machine-samples *true-noise* 50000)))
-(noise-map-bound *found*)  ; => 8019/250000, 1/1000
-(noise-map-distance *found* (quantum-circuit-noise-map *true-noise* 1))  ; => 827/100000
+(noise-map-bound *found*)  ; => 23741/1000000, 1/1000
+(noise-map-distance *found* (quantum-circuit-noise-map *true-noise* 1))  ; => 1707/500000
 ```
 
 ### `sampled-noise` *samples* `&key` *chance empty gate digits*
@@ -420,26 +421,29 @@ The noise map that the samples are nearest to, for 1 to 3 qubits. As the second 
 - *chance* is that of a wrong bound, 1/1000 if none is given.
 - *empty* is samples of the [empty quantum circuit](#errors-of-preparing-and-measuring).
 - *gate* is an exact operation such as `(:cnot 0 1)`. The samples are then those of this gate with its noise after it, and the noise is what is returned.
-- *digits* is how many binary digits after the point the numbers of the result have, from 1 to 40. Without it these are as few as make the bound larger by less than a tenth, since [long numbers are slow](#what-it-costs).
+- *digits* is how many binary digits after the point the numbers of the result have, from 1 to 40. Without it these are as few as make the bound larger by less than a hundredth, since [long numbers are slow](#what-it-costs).
 
-The result is noise exactly: its probabilities add up to 1. Small parts are kept, and they matter, as small errors are what noise is made of. [`sampled-quantum-register`](samples.md#sampled-quantum-register-samples-key-chance-seed-groups-apart) leaves
-them out where that makes its bound smaller, so it is not the way to find noise.
+The result is noise exactly: its probabilities add up to 1. Small parts are kept, and they matter, as small errors are what noise is made of. [`sampled-quantum-register`](samples.md#sampled-quantum-register-samples-key-chance-seed-groups-apart-estimate) leaves
+them out where that makes its bound smaller, so it is not the way to find noise. To find a gate together with its noise, take [`sampled-quantum-process`](tomography.md#processes-from-samples), and to find only how near it comes to
+the gate, [`sampled-fidelity`](tomography.md#the-fidelity-from-counts), which takes far fewer runs.
 
-From simulated samples, with the numbers of one run of a script:
+From simulated samples, by `tests/tools/tomography.lisp`:
 
 | Noise | Runs of each prepared state | True distance | Bound | of it the way |
 | --- | ---: | ---: | ---: | ---: |
-| Damping by 0.19 and two flips | 5,000 | 0.024 | 0.107 | 0.032 |
-| | 50,000 | 0.006 | 0.028 | 0.005 |
-| | 500,000 | 0.002 | 0.010 | 0.002 |
-| Depolarizing by 1/1000 | 50,000 | 0.001 | 0.029 | 0.006 |
-| | 500,000 | 0.001 | 0.009 | 0.002 |
-| A CNOT with depolarizing by 1/50 and damping by 79/1600 | 2,500 | 0.039 | 0.329 | 0.069 |
-| | 25,000 | 0.013 | 0.096 | 0.014 |
+| Damping by 0.19 and two flips | 5,000 | 0.012 | 0.075 | 0.001 |
+| | 50,000 | 0.005 | 0.024 | 0.000 |
+| | 500,000 | 0.001 | 0.008 | 0.000 |
+| Depolarizing by 1/1000 | 50,000 | 0.002 | 0.025 | 0.001 |
+| | 500,000 | 0.001 | 0.008 | 0.000 |
+| A CNOT with depolarizing by 1/50 and damping by 79/1600 on each qubit | 2,500 | 0.041 | 0.291 | 0.030 |
+| | 25,000 | 0.013 | 0.089 | 0.007 |
 
 - **The bound is cautious.** The distance was below a quarter of it each time.
-- **Weak noise needs repeated gates.** An error of 1/1000 is as large as the distance here. Sample ten or fifty of the same gate in a row, and use the result as the noise of that block.
-- **Three qubits are the end.** One takes 9 settings, two take 81 and three 729. With 100 runs of each prepared state the bound for three still says nothing.
+- **Since 0.13.0 the noise is the nearest one** to what the samples show, and not only near it. For a CNOT with 3,000 runs that took the mean distance from 0.050 to 0.033.
+- **Weak noise needs repeated gates.** An error of 1/1000 is as large as the distance here. Sample ten or fifty of the same gate in a row, and use the result as the noise of that block. *How often it errs* is the easier question: [the fidelity from counts](tomography.md#the-fidelity-from-counts) was
+  0.001 off, or less, with 50,000 runs, and its bound a sixth of this one, or less.
+- **Three qubits are the end.** One takes 9 settings, two take 81 and three 729. With 100 runs of each prepared state this bound says nothing for three. For a gate with its noise there is [a second one](tomography.md#sampled-quantum-process-samples-key-chance-empty-digits-faithful) that does, when preparing and measuring can be trusted.
 
 **Does the noise remember?** A model of steps takes each step to have the same noise, whatever came before. To test that, find the noise of one step and that of two steps, and compare the second with the first done
 twice. If they are farther apart than their bounds, the noise remembers something, or it changed between the samples:
@@ -472,19 +476,19 @@ one time in 20:
 (let ((true (make-noise-map '(:damp 79/1600))))
   (list (noise-map-distance (sampled-noise *with*) true)
         (noise-map-distance (sampled-noise *with* :empty *empty*) true)))
-;; => (8329/125000 243/100000)
+;; => (7351/125000 937/500000)
 ```
 
 - **It takes twice the samples, and the bound is about twice as large.** For damping by 79/1600 with a reset by 1/50 before reading and a flip by 1/200 before preparing:
 
   | Runs of each prepared state | | True distance | Bound |
   | ---: | --- | ---: | ---: |
-  | 50,000 | left in | 0.033 | 0.037 |
-  | | divided out | 0.005 | 0.059 |
-  | 500,000 | left in | 0.026 | 0.010 |
-  | | divided out | 0.002 | 0.018 |
+  | 50,000 | left in | 0.026 | 0.024 |
+  | | divided out | 0.004 | 0.056 |
+  | 500,000 | left in | 0.025 | 0.009 |
+  | | divided out | 0.001 | 0.017 |
 
-  With 500,000 runs and the errors left in, the distance is above the bound. The bound is then right about what it says: how far the result is from what the samples show, errors of preparing and measuring included.
+  With the errors left in, the distance is above the bound. The bound is then right about what it says: how far the result is from what the samples show, errors of preparing and measuring included.
 - **What is left is the noise as these samples show it.** Reading is gone altogether. Preparing is left as a change of view: the result is B⁻¹ E B, for the noise E and the map B of preparing, and the bound is on the distance to that.
 - **No samples can tell more.** Two machines with other noise and other errors of preparing can give the same samples, for any number of steps. The literature calls that freedom the gauge. For a CNOT, Chen and others showed that part of the noise can't be learned so.
 - **When the second value is most of the bound,** no noise fits the samples well, and that doesn't get better with more runs. Errors of preparing and measuring do that.
@@ -518,16 +522,16 @@ these qubits. Chance alone makes some of it. **When more samples don't make it s
 
 | Chance of both flips | Runs of each prepared state | True distance | The second value |
 | ---: | ---: | ---: | ---: |
-| 1/20 | 1,000 | 0.024 to 0.038 | 0.073 to 0.089 |
-| | 10,000 | 0.007 to 0.011 | 0.023 to 0.028 |
-| 1/5 | 1,000 | 0.028 to 0.044 | 0.072 to 0.092 |
-| | 10,000 | 0.007 to 0.013 | 0.023 to 0.028 |
-| 3/10 | 1,000 | 0.035 to 0.055 | 0.085 to 0.094 |
-| | 10,000 | 0.009 to 0.017 | 0.025 to 0.032 |
-| 2/5 | 1,000 | 0.058 to 0.104 | 0.096 to 0.127 |
-| | 10,000 | 0.014 to 0.033 | 0.029 to 0.042 |
+| 1/20 | 1,000 | 0.020 to 0.029 | 0.072 to 0.088 |
+| | 10,000 | 0.006 to 0.008 | 0.023 to 0.027 |
+| 1/5 | 1,000 | 0.022 to 0.032 | 0.071 to 0.092 |
+| | 10,000 | 0.007 to 0.012 | 0.023 to 0.028 |
+| 3/10 | 1,000 | 0.026 to 0.038 | 0.081 to 0.092 |
+| | 10,000 | 0.007 to 0.014 | 0.024 to 0.030 |
+| 2/5 | 1,000 | 0.041 to 0.071 | 0.089 to 0.114 |
+| | 10,000 | 0.010 to 0.024 | 0.028 to 0.035 |
 | 9/20 | 1,000 | refused | |
-| | 10,000 | 0.024 to 0.062 | 0.036 to 0.067 |
+| | 10,000 | 0.019 to 0.045 | 0.032 to 0.052 |
 
 When so little is left of a qubit that chance would make more than a tenth of what is found for it, the samples are refused with an `operation-error`. At 1/2 nothing is left, and no number of samples is enough.
 
@@ -566,16 +570,16 @@ Here two qubits that aren't neighbors flip together. The model was given the pai
 (defparameter *same-axis*
   (system-samples 3 *step* 1000 (loop for axis in '(:x :y :z) collect (make-list 6 :initial-element axis)) 5000))
 
-(noise-model-excess *model* *same-axis*)  ; => 1640959/250000, (0 2)
+(noise-model-excess *model* *same-axis*)  ; => 1213439/200000, (0 2)
 (noise-model-excess (sampled-noise-model (system-samples 3 *step* 1000 (system-settings 3)) :pairs '((0 1) (1 2) (0 2)))
                     *same-axis*)
-;; => 52337/200000, (0 2)
+;; => 272747/1000000, (0 1)
 ```
 
 **A model from samples is never quite the noise,** since it has their errors of chance, and the check doesn't allow for these. So give the check no more runs in a setting than the model was made from. With
-ten times as many it refutes the second model here too, by a little, 1.07, and rightly: more samples would make a better one.
+ten times as many the excess of the second model is 0.66 here, and with a hundred times as many 2.05, which refutes it too, and rightly: more samples would make a better one.
 
-Even with as many runs the excess can be above 1 for a model of the right form, when a pair shares strong noise. For the models of the table above it was up to 0.73 with the chance 1/20, 1.02 with 1/5, 1.31 with 3/10, 2.44 with 2/5 and 3.75 with 9/20. So
+Even with as many runs the excess can be above 1 for a model of the right form, when a pair shares strong noise. For the models of the table above it was up to 0.74 with the chance 1/20, 0.73 with 1/5, 1.03 with 3/10, 1.77 with 2/5 and 3.06 with 9/20. So
 look at how it changes: with ten times the samples for both, an error of chance stays about as large in this measure, and noise of another form grows by a factor of 3.
 
 **What parts miss.**
@@ -610,13 +614,15 @@ Noise from samples has longer numbers than noise by name. This is a GHZ program 
 
 | Damping by 79/1600 | The mean on 3 qubits | on 4 qubits | 1,000 runs on 10 qubits |
 | --- | ---: | ---: | ---: |
-| by name | 0.3 | 0.9 | 4 |
-| as `sampled-noise` returns it, from 50,000 runs of each prepared state | 24 | 270 | 66 |
-| with 10 digits | 32 | 340 | 1,070 |
-| with 12 digits | 41 | 960 | 1,200 |
-| with 24 digits | 66 | 3,700 | 3,630 |
+| by name | 0.3 | 0.8 | 4 |
+| as `sampled-noise` returns it, from 50,000 runs of each prepared state | 41 | 400 | 1,180 |
+| with 8 digits | 22 | 250 | 64 |
+| with 10 digits | 32 | 340 | 470 |
+| with 24 digits | 310 | 2,040 | 2,470 |
 
-Finding noise is quick. `sampled-noise` took 1 to 3 ms for one qubit, 45 to 69 ms for two and 2 seconds for three. `quantum-circuit-noise-map` took 1.3 ms for the GHZ program on 3 qubits. For qubits in a row, with noise that
+**Fewer digits are faster, and cost a little of the bound:** here it is 0.0255 without `:digits`, and 0.0287 with 8 of them. Before 0.13.0 the library chose 8 here by itself.
+
+Finding noise takes `sampled-noise` 4 ms for one qubit, 0.1 seconds for two, and 20 to 40 seconds for three with 100 runs of each prepared state. Before 0.13.0 those were 2 seconds, for noise that isn't the nearest. `quantum-circuit-noise-map` took 1.3 ms for the GHZ program on 3 qubits. For qubits in a row, with noise that
 neighbors share, `sampled-noise-model` took 0.2 seconds for 3 qubits, 0.8 for 5 and 1.6 for 10. `noise-model-excess` took 0.03 seconds, 0.5 and 84.
 
 - **For 10 qubits check pairs first,** with `:most 2`: that took 4 seconds.

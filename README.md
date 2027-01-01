@@ -12,17 +12,19 @@ Vendor-agnostic Quantum Computing framework for Common Lisp.
 
 ## Status
 
-Version 0.12.0 has the hyperlattice virtual quantum system:
+Version 0.13.0 has the hyperlattice virtual quantum system:
 [a quantum register and its gates](#a-quantum-register), and [measurement and
 noise](#measurement-and-noise), in the package `blackfire/quantum-register`, and [states from
 samples](#states-from-samples) in `blackfire/samples`, and [PROTOCOL-PHI on such a
-quantum register](#the-virtual-quantum-system) in `blackfire/system`, and [measured noise](#measured-noise) in `blackfire/noise`, with
+quantum register](#the-virtual-quantum-system) in `blackfire/system`, and [measured noise](#measured-noise) in `blackfire/noise`, and [the tomography of states and
+processes](#tomography) in both of these, with
 [examples of quantum states](./docs/states.md) and [a benchmark](#benchmarks). Version 0.1.0 was a clean slate, which removed everything
 version 0.0.1 held (see [CHANGELOG.md](./CHANGELOG.md)). The `blackfire` package
 itself exports nothing yet.
 
 What comes next, in the order of [ROADMAP.md](./ROADMAP.md) and with its numbers. The first seven
-milestones are built.
+milestones are built. Before the eighth come the other three parts of
+[tomography](./ROADMAP.md#state-and-process-tomography): lost runs and errors of reading, maximum likelihood and other axes, and parts of many qubits.
 
 8. A small language for quantum circuits, which runs on such a system and on any other that has
    methods for PROTOCOL-PHI. Its syntax is open.
@@ -191,6 +193,28 @@ A model of the noise is made by name, or from samples of a machine: on up to 3 q
 with none, but with a check that can refute it. The evidence so far is from simulated samples. [Measured noise](./docs/measured-noise.md) documents every name, with
 examples and the proofs.
 
+## Tomography
+
+How near does a source come to the state that it should send, or a step of a machine to its gate? The counts say so directly, with a proved bound and along few
+settings. Here a source of Bell pairs depolarizes one qubit with the chance 1/50, so the true fidelity is 49/50:
+
+```lisp
+(defparameter *target* (run-quantum-circuit (make-quantum-register 2) '((:h 0) (:cnot 0 1))))
+
+(defun samples-of-a-source (axes)
+  "3,000 samples along AXES of a source of Bell pairs with noise."
+  (make-sample-context axes (sample-runs (make-quantum-register 2 :seed 1)
+                                         (append '((:h 0) (:cnot 0 1) (:depolarize 0 1/50)) (axes-quantum-circuit axes))
+                                         '(0 1) 3000)))
+
+(sampled-fidelity (make-state-samples (mapcar #'samples-of-a-source (fidelity-axes *target*))) *target*)
+;; => 973333/1000000, 2471/200000
+```
+
+`sampled-quantum-process` finds all that a step does to every state, on up to 3 qubits, as an object that runs in a program, and
+`quantum-process-choi-matrix` and `quantum-process-pauli-matrix` show it. [Tomography of states and processes](./docs/tomography.md) documents every name and says which
+function to use when. The evidence is from simulated samples.
+
 ## The photonic back end
 
 The system `open-blackfire/back-ends/photonic` (package
@@ -318,7 +342,8 @@ tails too. The tests of the benchmark check its quantum circuits, its noise, its
 judge no times. The claims about the example states are tested for drawn states too. The bounds on states from samples
 are compared with the trace distance from the true state, for drawn quantum circuits with noise. The gates and functors
 of PROTOCOL-PHI are compared with the matrices that define them, phase included, in any mix of up to three functors. Noise from samples
-is compared with the noise that the samples came from, by matrices worked out in the test file. A
+is compared with the noise that the samples came from, by matrices worked out in the test file. Six questions ask whether the counts of whole
+programs follow [the statistics of quantum mechanics](./docs/quantum-statistics.md), step by step. A
 pass means the predictions survived the trials run: they are corroborated, not proven.
 
 These tools live in `tests/tools/`:
@@ -330,6 +355,8 @@ These tools live in `tests/tools/`:
 - `exports.lisp`: checks that `docs/` has every exported name, every gate and every noise.
 - `hasse-diagrams.lisp`: writes the Hasse diagrams in the documentation.
 - `quantum-circuits.lisp`: times whole quantum circuits, noise and measurement.
+- `quantum-statistics.lisp`: asks about the statistics of quantum mechanics again, with new seeds and as many runs as wanted.
+- `tomography.lisp`: prints how near states, processes and noise from simulated samples come to the true ones.
 - `cz-cascades.lisp`: the brute-force check behind the one-CZ limit.
 - `gates/`: the evidence for the [roadmap](./ROADMAP.md).
 
@@ -390,11 +417,11 @@ the tests with it on Windows, by hand.
 ## About this release
 
 Versions 0.8.0, with the gate T, 0.9.0, with turns by any angle, 0.9.1, with the example states, 0.10.0, with
-states from samples, 0.11.0, with programs for PROTOCOL-PHI, and 0.12.0, with measured noise, were prepared by Claude (Anthropic), orchestrated by "the Phoeron" Colin J.E. Lupton, who wrote OPEN-BLACKFIRE and
+states from samples, 0.11.0, with programs for PROTOCOL-PHI, 0.12.0, with measured noise, and 0.13.0, with fidelities and processes, were prepared by Claude (Anthropic), orchestrated by "the Phoeron" Colin J.E. Lupton, who wrote OPEN-BLACKFIRE and
 maintains it.
 
 ## License
 
-Copyright &copy; 2022&ndash;2026, "the Phoeron" Colin J.E. Lupton
+Copyright &copy; 2022&ndash;2027, "the Phoeron" Colin J.E. Lupton
 
 Released under the MIT License. See [LICENSE](./LICENSE) for more information.
