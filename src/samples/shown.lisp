@@ -288,8 +288,11 @@ the eigenvectors of MATRIX less STATE."
          (sum 0))
     (dotimes (k (array-total-size rest))
       (setf (row-major-aref rest k) (* +unit+ +unit+ (row-major-aref matrix k))))
-    (loop for (value . vector) in pairs
-          do (incf sum (* (abs value) (loop for entry across vector sum (%squared-size entry))))
+    (loop for (nil . vector) in pairs
+          for length = (loop for entry across vector sum (%squared-size entry)) ; squared, and nearly 1
+          ;; The value that leaves least, since the turns of %EIGENPAIRS change the lengths of vectors a little.
+          for value = (round (* +unit+ +unit+ (realpart (%inner vector (%image matrix vector)))) (* length length))
+          do (incf sum (* (abs value) length))
              (dotimes (i size)
                (let ((number (* value (svref vector i))))
                  (dotimes (j size)

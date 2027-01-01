@@ -1,6 +1,6 @@
 ;;;; tests/binomial.lisp
 
-;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
+;;;; Copyright (c) 2026--2027, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
 (in-package #:open-blackfire-test)
@@ -8,8 +8,8 @@
 ;;; Whether a count agrees with a probability. The suite of the photonic back end uses
 ;;; AGREES-P too.
 
-(defparameter +chance+ 1/1000000
-  "The chance, at most, that a count is taken for wrong when it is right.")
+(defparameter +chance+ 1/1000000000
+  "The chance, at most, that a count is taken for wrong when it is right. One run of the suites asks about 5,000 counts, with new seeds each time.")
 
 (defun binomial-term (count total p)
   "The chance of exactly COUNT of TOTAL when each has chance P, a double."
@@ -36,9 +36,9 @@ farther, on the same side, but for terms below 1e-30."
 
 (defun agrees-p (count total p)
   "True unless COUNT of TOTAL is so far from the probability P that chance
-puts it there less than once in a million.  P may be off by 1e-12, from
+puts it there less than once in a billion.  P may be off by 1e-14, from
 rounding."
-  (let ((off (if (>= count (* total p)) 1d-12 -1d-12)))
+  (let ((off (if (>= count (* total p)) 1d-14 -1d-14)))
     (>= (binomial-tail count total (min 1 (max 0 (+ p off)))) (/ +chance+ 2))))
 
 (deftest binomial-tails
@@ -64,5 +64,5 @@ rounding."
   (expect (not (agrees-p 1 1800 0)) "an impossible outcome, seen once")
   (expect (not (agrees-p 1799 1800 1)) "a certain outcome, missed once")
   (expect (agrees-p 200 1800 1/9))
-  (expect (not (agrees-p 280 1800 1/9)))
-  (expect (not (agrees-p 125 1800 1/9))))
+  (expect (not (agrees-p 290 1800 1/9)))
+  (expect (not (agrees-p 118 1800 1/9))))

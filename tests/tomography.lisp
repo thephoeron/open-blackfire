@@ -253,7 +253,7 @@
 
 (deftest fidelities-from-samples-are-within-their-bound
     (:suite tomography-checks
-     :claim "Of 200 fidelities of noisy states and gates from drawn samples, with a chance of 1/2 to be wrong, no more are farther off than their bound than chance allows, 1 time in a million excepted, and all are within a tenth. With 20 times as many runs the bound is less than a third. They are nearer to the truth on average than the fidelity of the process that is found")
+     :claim "Of 200 fidelities of noisy states and gates from drawn samples, with a chance of 1/2 to be wrong, no more are farther off than their bound than chance allows, 1 time in a billion excepted, and all are within a tenth. With 20 times as many runs the bound is less than a third. They are nearer to the truth on average than the fidelity of the process that is found")
   (let ((failures 0) (total 0) (from-counts 0) (from-process 0))
     (flet ((judge (found bound true)
              (incf total)
@@ -454,7 +454,7 @@
 
 (deftest bounds-of-processes-hold
     (:suite tomography-checks
-     :claim "Of 120 processes from drawn samples with 30 to 3,000 runs of each prepared state, with a chance of 1/2 to be wrong, no more are farther from the true one than their bound than chance allows, 1 time in a million excepted, with the second bound and without. For a CNOT with 500 runs the second one is less than half of the first")
+     :claim "Of 120 processes from drawn samples with 30 to 3,000 runs of each prepared state, with a chance of 1/2 to be wrong, no more are farther from the true one than their bound than chance allows, 1 time in a billion excepted, with the second bound and without. For a CNOT with 500 runs the second one is less than half of the first")
   (let ((failures (list 0 0)))
     (loop for seed from 1 to 60
           for operations = (list (nth (mod seed 3) '((:h 0) (:t 0) (:id 0))) (list :damp 0 (nth (mod seed 2) '(1/50 9/25))))

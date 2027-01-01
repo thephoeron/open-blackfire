@@ -1300,7 +1300,40 @@ them.")
          '(samples-that-fit-no-process)))
   "Breaks of the tomography of states and processes.")
 
-(setf *breaks* (append *breaks* *tomography-breaks* *measured-noise-breaks* *system-breaks* *sample-breaks* *quantum-register-breaks* *angle-breaks* *noise-breaks* *quantum-circuit-breaks*
+(defparameter *statistics-breaks*
+  (list
+   (list "the gates that take y to z come in the wrong order"
+         (around-break 'axes-quantum-circuit '(axes) '(reverse (funcall original axes)))
+         '(programs-follow-quantum-statistics))
+   (list "a measurement leaves the state as it was"
+         '(defmethod measure-qubits :around ((quantum-register quantum-register) qubits)
+           (declare (ignore qubits))
+           (let ((state (quantum-register-hyperlattice quantum-register)))
+             (prog1 (call-next-method)
+               (setf (slot-value quantum-register 'blackfire/quantum-register::hyperlattice) state))))
+         '(results-in-time-follow-quantum-statistics))
+   (list "a measurement is of the next qubit"
+         '(defmethod measure-qubits :around ((quantum-register quantum-register) qubits)
+           (call-next-method quantum-register
+            (loop for qubit in qubits collect (mod (1+ qubit) (quantum-register-qubits quantum-register)))))
+         '(results-in-time-follow-quantum-statistics))
+   (list "each group of runs is counted twice"
+         '(defmethod sample-runs :around ((quantum-register quantum-register) quantum-circuit qubits number)
+           (loop for (bits . count) in (call-next-method quantum-register quantum-circuit qubits (floor number 2))
+                 collect (cons bits (* 2 count))))
+         '(programs-follow-quantum-statistics))
+   (list "every group of runs draws the same numbers"
+         '(defmethod sample-runs :around ((quantum-register quantum-register) quantum-circuit qubits number)
+           (declare (ignore quantum-circuit qubits number))
+           (setf (slot-value quantum-register 'blackfire/quantum-register::generator) nil)
+           (call-next-method))
+         '(programs-follow-quantum-statistics))
+   (list "qubits that wait have no noise"
+         (around-break 'blackfire/noise::%noisy-system '(quantum-circuit model qubits) '(blackfire/noise::%noisy-operators quantum-circuit model qubits))
+         '(waiting-pairs-in-noisy-systems)))
+  "Breaks that only the counts of whole programs show.")
+
+(setf *breaks* (append *breaks* *tomography-breaks* *statistics-breaks* *measured-noise-breaks* *system-breaks* *sample-breaks* *quantum-register-breaks* *angle-breaks* *noise-breaks* *quantum-circuit-breaks*
                        *order-breaks* *encoding-breaks* *root-two-breaks* *run-breaks*))
 
 (in-package #:open-blackfire-photonic-test)

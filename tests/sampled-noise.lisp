@@ -222,7 +222,7 @@ Each qubit has the noise BEFORE at first and AFTER at last, and GATE-NOISE after
 
 (deftest bounds-hold-for-drawn-samples
     (:suite measured-noise-checks
-     :claim "Of 60 noise maps from drawn samples with 50 runs of each prepared state, no more are farther from the true noise than their bound than chance allows when each is with a chance of 1/4, 1 time in a million excepted, and the ones from 40 times as many runs are nearer on average. All are noise exactly")
+     :claim "Of 60 noise maps from drawn samples with 50 runs of each prepared state, no more are farther from the true noise than their bound than chance allows when each is with a chance of 1/4, 1 time in a billion excepted, and the ones from 40 times as many runs are nearer on average. All are noise exactly")
   (let ((true (quantum-circuit-noise-map '((:damp 0 9/25)) 1))
         (failures 0)
         (sums '()))

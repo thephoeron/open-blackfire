@@ -103,7 +103,9 @@
                (:file "measured-noise")
                (:file "noise-maps")
                (:file "sampled-noise")
-               (:file "tomography"))
+               (:file "tomography")
+               (:file "quantum-statistics")
+               (:file "wrong-systems"))
   :perform (asdf:test-op (op c)
              (uiop:symbol-call '#:cl-falsify '#:test-system "OPEN-BLACKFIRE-TEST:ALL")))
 

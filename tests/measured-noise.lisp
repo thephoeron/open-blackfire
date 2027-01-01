@@ -503,7 +503,7 @@ each gate, from 1."
 
 (deftest runs-of-noisy-programs-agree
     (:suite measured-noise-checks
-     :claim "The quantum circuit of a noisy program goes into SAMPLE-RUNS: of 20,000 runs of a GHZ program on 3 qubits as many have equal bits as its exact chance allows, 1 time in a million excepted")
+     :claim "The quantum circuit of a noisy program goes into SAMPLE-RUNS: of 20,000 runs of a GHZ program on 3 qubits as many have equal bits as its exact chance allows, 1 time in a billion excepted")
   (let ((system (make-virtual-quantum-system 3 :noise (make-noise-model :each '(:damp 9/25)) :seed 7))
         (program (phi:quantum-chaotic (lambda (system) (run-quantum-circuit system *ghz*)) *class*)))
     (let* ((quantum-circuit (function-quantum-circuit system program))
