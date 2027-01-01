@@ -1,6 +1,6 @@
 ;;;; src/measured-noise/model.lisp
 
-;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
+;;;; Copyright (c) 2026--2027, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
 ;;;; The noise of a whole system. Its qubits have it after each step of a quantum circuit, those that wait included, and a
@@ -14,14 +14,14 @@
 ;;; The steps of a quantum circuit
 
 (defun %gate-places (operation qubits)
-  "The list of the qubits that OPERATION on QUBITS qubits names, and whether it is a gate."
+  "The list of the qubits that OPERATION on QUBITS qubits names, and whether it takes a step, as a gate or a QUANTUM-PROCESS that is no noise does."
   (multiple-value-bind (found places) (%quantum-operation operation qubits)
-    (values places (typep found 'gate))))
+    (values places (%takes-step-p found))))
 
 (defun quantum-circuit-steps (quantum-circuit qubits)
   "The operations of the list QUANTUM-CIRCUIT on QUBITS qubits as a list of steps, each a list of operations whose gates
 share no qubit. Each gate is in the first step after all that its qubits had before, so there are as few steps as the longest
-chain of gates that share qubits. Noise takes no step: it goes with the last gate before it on its qubits. Signals an OPERATION-ERROR when an
+chain of gates that share qubits. A QUANTUM-PROCESS that is no NOISE-MAP counts as a gate. Noise takes no step: it goes with the last gate before it on its qubits. Signals an OPERATION-ERROR when an
 operation is malformed."
   (%check-count qubits)
   (unless (%proper-list-p quantum-circuit)
@@ -103,7 +103,7 @@ two gates on one qubit in a step."
   (unless (and (consp rule)
                (or (typep (car rule) '(integer 1))
                    (and (car rule) (symbolp (car rule)))
-                   (typep (car rule) 'gate)
+                   (%takes-step-p (car rule))
                    (and (%proper-list-p (car rule)) (rest (car rule)) (every #'integerp (rest (car rule))))))
     (%refuse rule "a rule is a cons of a gate's name, such as :CNOT, a name with qubits, such as (:CNOT 2 3), or a number of qubits, and of noise"))
   (cons (car rule) (make-noise-map (cdr rule))))

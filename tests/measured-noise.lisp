@@ -1,6 +1,6 @@
 ;;;; tests/measured-noise.lisp
 
-;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
+;;;; Copyright (c) 2026--2027, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
 (in-package #:open-blackfire-test)
@@ -152,10 +152,10 @@ each gate, from 1."
      :claim "BLACKFIRE/NOISE exports the names that its documentation lists, each with a docstring, and shares none with the other packages")
   (let ((names '()))
     (do-external-symbols (symbol "BLACKFIRE/NOISE") (push symbol names))
-    (expect-equal '("COMPOSE-NOISE-MAPS" "MAKE-NOISE-MAP" "MAKE-NOISE-MODEL" "MOVE-NOISE-MODEL" "NOISE-MAP" "NOISE-MAP-BOUND"
+    (expect-equal '("AVERAGE-GATE-FIDELITY" "COMPOSE-NOISE-MAPS" "MAKE-NOISE-MAP" "MAKE-NOISE-MODEL" "MAKE-QUANTUM-PROCESS" "MOVE-NOISE-MODEL" "NOISE-MAP" "NOISE-MAP-BOUND"
                     "NOISE-MAP-DISTANCE" "NOISE-MAP-MATRIX" "NOISE-MAPS-EQUAL-P" "NOISE-MODEL" "NOISE-MODEL-EXCESS" "NOISE-MODEL-PARTS"
-                    "PREPARED-QUANTUM-CIRCUIT" "QUANTUM-CIRCUIT-NOISE-MAP" "QUANTUM-CIRCUIT-STEPS" "SAMPLED-NOISE"
-                    "SAMPLED-NOISE-MODEL" "SYSTEM-NOISE" "SYSTEM-SETTINGS")
+                    "PREPARED-QUANTUM-CIRCUIT" "QUANTUM-CIRCUIT-NOISE-MAP" "QUANTUM-CIRCUIT-STEPS" "QUANTUM-PROCESS"
+                    "QUANTUM-PROCESS-CHOI-MATRIX" "QUANTUM-PROCESS-PAULI-MATRIX" "SAMPLED-NOISE" "SAMPLED-NOISE-MODEL" "SAMPLED-QUANTUM-PROCESS" "SYSTEM-NOISE" "SYSTEM-SETTINGS")
                   (sort (mapcar #'symbol-name names) #'string<))
     (dolist (name names)
       (expect (documentation name (if (fboundp name) 'function 'type)) (format nil "~S has a docstring" name))

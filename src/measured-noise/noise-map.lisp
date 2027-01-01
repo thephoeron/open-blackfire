@@ -1,35 +1,41 @@
 ;;;; src/measured-noise/noise-map.lisp
 
-;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
+;;;; Copyright (c) 2026--2027, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
-;;;; Noise as an operation. A NOISE-MAP is a QUANTUM-OPERATION, so it runs in every quantum circuit as the noise by name
-;;;; does. It is never a gate, even when only one thing can happen, as for a turn that goes too far: noise takes no time of its
-;;;; own, and nothing undoes it.
+;;;; Processes and noise as operations. A QUANTUM-PROCESS is a QUANTUM-OPERATION, so it runs in every quantum circuit as the noise by name
+;;;; does. It is never a gate, even when only one thing can happen, as for a turn that goes too far, since nothing undoes it. There are two kinds. A NOISE-MAP is noise, which takes no time of its
+;;;; own. Any other QUANTUM-PROCESS is a step of a program together with its noise, such as a gate that was measured, and takes the time of a gate.
 ;;;;
-;;;; Noise on N qubits, which have the dimension D = 2^N, is also one matrix of 16^N entries. With R as a list of its entries row
+;;;; A process on N qubits, which have the dimension D = 2^N, is also one matrix of 16^N entries. With R as a list of its entries row
 ;;;; by row, the row (I, J) and the column (K, L) say how much of the entry (K, L) before goes into the entry (I, J) after. For the outcomes (W . K)
 ;;;; it is the sum of W K (x) conjugate K. The same entries in another order, with the row (K, I) and the column (L, J), are the Choi matrix, and that over D is
 ;;;; the state that the noise leaves when it acts on one half of N Bell pairs. It has no negative eigenvalue exactly when there are outcomes.
 
 (in-package #:blackfire/noise)
 
-(defclass noise-map (quantum-operation)
+(defclass quantum-process (quantum-operation)
   ((matrix :initform nil
            :documentation "What NOISE-MAP-MATRIX returns, or NIL before anyone asks.")
    (found-maps :initform nil
-               :documentation "The outcomes of a noise map that was made from its matrix alone, or NIL before anyone asks.")
+               :documentation "The outcomes of a process that was made from its matrix alone, or NIL before anyone asks.")
    (bound :initarg :bound :initform 0
           :documentation "The first value of NOISE-MAP-BOUND.")
    (sources :initarg :sources :initform '() :reader %operation-sources
             :documentation "A list of conses (CHANCE), one for each set of samples."))
+  (:documentation "What a step of a program does to some qubits, its noise included, as a list of outcomes. In a program it takes a step as a gate does, so the noise of a system comes after it. Nothing
+undoes it, and it can't have a control. It is an operation, so an instance is a name of itself in a quantum circuit, as in (PROCESS 0 1). Make instances with MAKE-QUANTUM-PROCESS, or from samples
+with SAMPLED-QUANTUM-PROCESS. What is said of noise maps holds for processes, but for the step."))
+
+(defclass noise-map (quantum-process)
+  ()
   (:documentation "Noise on some qubits: what it can do to them, as a list of outcomes. It is an operation, so an
 instance is a name of itself in a quantum circuit, as in (NOISE 0 1). Make instances with MAKE-NOISE-MAP."))
 
 (defgeneric make-noise-map (noise &key bound chance)
   (:documentation "The NOISE-MAP of NOISE: a name with its parameters, such as (:DAMP 19/100), or (:DEPOLARIZE 1/50 2) for
-two qubits, a QUANTUM-OPERATION, a list of outcomes as MAKE-QUANTUM-OPERATION takes it, or the matrix that NOISE-MAP-MATRIX returns. A noise map is
-returned as it is when no other argument is given. A gate is noise too, such as a turn that a machine adds. BOUND is a rational that says how far off the
+two qubits, a QUANTUM-OPERATION, a QUANTUM-PROCESS included, a list of outcomes as MAKE-QUANTUM-OPERATION takes it, or the matrix that NOISE-MAP-MATRIX returns. A noise map is
+returned as it is when no other argument is given, and a QUANTUM-PROCESS keeps its bound. A gate is noise too, such as a turn that a machine adds. BOUND is a rational that says how far off the
 noise can be because it was found from samples, as NOISE-MAP-BOUND has it, and CHANCE a rational from 0 up to 1, the chance that this is wrong. Signals an
 OPERATION-ERROR when NOISE is none of these, or is not exact."))
 
@@ -43,20 +49,20 @@ the noise is done, which QUANTUM-REGISTER-SAMPLING-BOUND adds up."))
   (:documentation "The one matrix of NOISE-MAP on N qubits, N at most 4: with a density matrix as the list of its entries, row by row, it takes the one before to the one
 after. It has 4^N rows and columns, as a fresh array of exact numbers."))
 
-(defmethod noise-map-bound ((noise-map noise-map))
+(defmethod noise-map-bound ((noise-map quantum-process))
   "The slot, and the sum of the chances."
   (with-slots (bound sources) noise-map
     (values bound (min 1 (reduce #'+ sources :key #'car)))))
 
-(defmethod %operation-sampling-bound ((operation noise-map))
+(defmethod %operation-sampling-bound ((operation quantum-process))
   "The dimension times the bound."
   (* (expt 2 (quantum-operation-qubits operation)) (slot-value operation 'bound)))
 
 ;;; What noise is made of
 
-(defun %noise-of (operation bound sources)
-  "The noise map with the outcomes of the quantum OPERATION, and with BOUND and SOURCES."
-  (make-instance 'noise-map :qubits (quantum-operation-qubits operation) :maps (quantum-operation-maps operation)
+(defun %noise-of (operation bound sources &optional (kind 'noise-map))
+  "The process of the class KIND with the outcomes of the quantum OPERATION, and with BOUND and SOURCES."
+  (make-instance kind :qubits (quantum-operation-qubits operation) :maps (quantum-operation-maps operation)
                             :bound bound :sources sources))
 
 (defun %check-bound (bound chance)
@@ -75,6 +81,10 @@ after. It has 4^N rows and columns, as a fresh array of exact numbers."))
   (if (or bound-p chance-p)
       (%noise-of noise bound (%check-bound bound chance))
       noise))
+
+(defmethod make-noise-map ((noise quantum-process) &key (bound 0 bound-p) (chance 0 chance-p))
+  "The same process as noise, with its own bound unless there is another."
+  (%process-as 'noise-map noise (or bound-p chance-p) bound chance))
 
 (defmethod make-noise-map ((noise quantum-operation) &key (bound 0) (chance 0))
   "The same outcomes."
@@ -111,24 +121,34 @@ after. It has 4^N rows and columns, as a fresh array of exact numbers."))
                                        (%refuse noise "it is the matrix of no noise: no outcomes have it")))
            options)))
 
+(defun %process-as (kind process new-p bound chance)
+  "PROCESS as an instance of the class KIND, with BOUND and CHANCE if NEW-P is true, and with those that it has otherwise."
+  (with-slots (matrix found-maps (own bound) (own-sources sources) (own-maps maps)) process
+    (let ((new (make-instance kind :qubits (quantum-operation-qubits process) :maps own-maps
+                                   :bound (if new-p bound own)
+                                   :sources (if new-p (%check-bound bound chance) own-sources))))
+      (setf (slot-value new 'matrix) matrix
+            (slot-value new 'found-maps) found-maps)
+      new)))
+
 (defun %outcomes (noise)
   "The outcomes of the quantum operation NOISE, as a list of conses (WEIGHT . MATRIX)."
   (loop with qubits = (quantum-operation-qubits noise)
         for (weight . map) in (quantum-operation-maps noise)
         collect (cons weight (%terms-matrix (linear-map-terms map) qubits))))
 
-(defun %noise-of-outcomes (outcomes qubits &key (bound 0) sources)
-  "The noise map on QUBITS qubits with OUTCOMES, conses (WEIGHT . MATRIX), which are known to be noise."
-  (%noise-of (%operation-of qubits outcomes) bound sources))
+(defun %noise-of-outcomes (outcomes qubits &key (bound 0) sources (kind 'noise-map))
+  "The process of the class KIND on QUBITS qubits with OUTCOMES, conses (WEIGHT . MATRIX), which are known to be one."
+  (%noise-of (%operation-of qubits outcomes) bound sources kind))
 
-(defun %noise-of-matrix (matrix qubits bound sources)
-  "The noise map on QUBITS qubits with the one MATRIX, which is known to be that of noise. Its outcomes are found when they are needed, since their numbers are
+(defun %noise-of-matrix (matrix qubits bound sources &optional (kind 'noise-map))
+  "The process of the class KIND on QUBITS qubits with the one MATRIX, which is known to be that of one. Its outcomes are found when they are needed, since their numbers are
 much longer than those of MATRIX."
-  (let ((noise-map (make-instance 'noise-map :qubits qubits :maps '() :bound bound :sources sources)))
+  (let ((noise-map (make-instance kind :qubits qubits :maps '() :bound bound :sources sources)))
     (setf (slot-value noise-map 'matrix) matrix)
     noise-map))
 
-(defmethod quantum-operation-maps ((operation noise-map))
+(defmethod quantum-operation-maps ((operation quantum-process))
   "The outcomes, which are found from the matrix if that came first."
   (or (call-next-method)
       (with-slots (matrix found-maps) operation
@@ -136,7 +156,7 @@ much longer than those of MATRIX."
             (setf found-maps (quantum-operation-maps (%operation-of (quantum-operation-qubits operation)
                                                                     (%outcomes-of-matrix matrix))))))))
 
-(defmethod print-object ((noise-map noise-map) stream)
+(defmethod print-object ((noise-map quantum-process) stream)
   "Print the number of qubits, and the bound if there is one."
   (print-unreadable-object (noise-map stream :type t :identity t)
     (with-slots (bound) noise-map
@@ -176,7 +196,7 @@ much longer than those of MATRIX."
                                       (+ (* dimension k) l))))))
     product))
 
-(defmethod noise-map-matrix ((noise-map noise-map))
+(defmethod noise-map-matrix ((noise-map quantum-process))
   "Make it once, and return a copy."
   (when (> (quantum-operation-qubits noise-map) 4)
     (%refuse noise-map "its matrix would have 16^~D entries, and 4 qubits are the most" (quantum-operation-qubits noise-map)))
@@ -242,7 +262,7 @@ no roots. The second value is false when MATRIX has a negative eigenvalue or is 
 
 (defgeneric noise-maps-equal-p (first second)
   (:documentation "True if the noise maps FIRST and SECOND do the same to every state, exactly, whatever their outcomes are. Their bounds don't count.")
-  (:method ((first noise-map) (second noise-map))
+  (:method ((first quantum-process) (second quantum-process))
     "Compare the matrices."
     (%check-same-qubits first second)
     (%same-matrix-p (noise-map-matrix first) (noise-map-matrix second))))
@@ -270,24 +290,30 @@ no roots. The second value is false when MATRIX has a negative eigenvalue or is 
   (:documentation "A rational that the trace distance of the states that the noise maps FIRST and SECOND leave of Bell pairs, of which they act on one half each, is
 not above. It is 0 when they are equal, and no program that has one in place of the other in one place gives a probability that is off by more than the dimension times
 that. The bounds of both, if they come from samples, are to be added.")
-  (:method ((first noise-map) (second noise-map))
+  (:method ((first quantum-process) (second quantum-process))
     "Half the length of the difference of the matrices. The Choi matrix has the same entries. Its trace norm is at most the length times the root of the number D^2 of
 its rows, and the state is this matrix over D."
     (%check-same-qubits first second)
     (let ((square (%squared-length (%combined 1 (noise-map-matrix first) -1 (noise-map-matrix second)))))
       (if (zerop square) 0 (%millionths (/ (%root-above square) 2))))))
 
+(defun %takes-step-p (operation)
+  "True when the quantum operation OPERATION is a gate, or a process that is no noise, so that it takes a step of a program."
+  (or (typep operation 'gate)
+      (and (typep operation 'quantum-process) (not (typep operation 'noise-map)))))
+
 (defun %folded-bound (bound noise)
   "What BOUND, that of some noise, is after the quantum operation NOISE."
   (%bound-after bound (%operation-sampling-bound noise)))
 
 (defgeneric compose-noise-maps (first &rest more)
-  (:documentation "The noise map that does FIRST and then each of MORE, all on the same qubits, and has as few outcomes as there can be. They are found when the noise is done to a state. Its bound follows from theirs.")
-  (:method ((first noise-map) &rest more)
+  (:documentation "The noise map that does FIRST and then each of MORE, all on the same qubits, and has as few outcomes as there can be. They are found when the noise is done to a state. Its bound follows from theirs.
+When one of them is a QUANTUM-PROCESS that takes a step, the result is one too.")
+  (:method ((first quantum-process) &rest more)
     "The product of the matrices."
     (dolist (next more)
-      (unless (typep next 'noise-map)
-        (%refuse next "it is no noise map: make one with MAKE-NOISE-MAP"))
+      (unless (typep next 'quantum-process)
+        (%refuse next "it is no noise map and no process: make one with MAKE-NOISE-MAP or MAKE-QUANTUM-PROCESS"))
       (%check-same-qubits first next))
     (let ((matrix (noise-map-matrix first))
           (bound (slot-value first 'bound))
@@ -296,10 +322,11 @@ its rows, and the state is this matrix over D."
         (setf matrix (%times-outcomes (%outcomes next) matrix)
               bound (%folded-bound bound next)
               sources (union sources (%operation-sources next) :test #'eq)))
-      (%noise-of-matrix matrix (quantum-operation-qubits first) (%millionths bound) sources))))
+      (%noise-of-matrix matrix (quantum-operation-qubits first) (%millionths bound) sources
+                        (if (some #'%takes-step-p (cons first more)) 'quantum-process 'noise-map)))))
 
 (defun quantum-circuit-noise-map (quantum-circuit qubits)
-  "What the operations of the list QUANTUM-CIRCUIT, gates and noise, do to QUBITS qubits, 3 at most, as one noise map. So a program with its noise can be
+  "What the operations of the list QUANTUM-CIRCUIT, gates, processes and noise, do to QUBITS qubits, 3 at most, as one noise map. So a program with its noise can be
 compared with another, or be the noise of a step. Signals an OPERATION-ERROR when an operation is malformed, or a gate stands for another one."
   (%check-count qubits)
   (unless (%proper-list-p quantum-circuit)

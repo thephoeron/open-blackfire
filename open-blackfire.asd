@@ -56,6 +56,7 @@
                               :components ((:file "package")
                                            (:file "noise-map")
                                            (:file "sampled")
+                                           (:file "process")
                                            (:file "model")
                                            (:file "sampled-model")))
                              (:module "system"
