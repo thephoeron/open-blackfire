@@ -516,3 +516,32 @@
     (expect-signals operation-error (sampled-quantum-process (samples-after 1 '() 10 1)))
     (expect-signals undetermined-state (sampled-quantum-process (noise-samples 1 '() :settings (rest (all-axes 2)))))
     (expect-signals operation-error (sampled-quantum-process (noise-samples 1 '() :runs (lambda (number) (* 1000 number)))))))
+
+(deftest eigenvectors-keep-their-length
+    (:suite tomography-checks :trials 100 :evidence (:max-failure-rate 1/20)
+     :claim "The vectors that %EIGENPAIRS finds have the length 1 and are at right angles, to 2^-36, also when the matrix is a multiple of 1 but for a few units of 2^-48. There a phase that is divided by a length of so few digits made them longer or shorter")
+  (with-factors ((size (integers 2 8)) (seed (integers 0 1000000)) (most (one-of '(3 20 100 1000000))))
+    (let* ((prng (make-prng seed))
+           (unit blackfire/samples::+unit+)
+           (matrix (make-array (list size size))))
+      (flet ((units () (draw (integers (- most) most) prng)))
+        (dotimes (i size)
+          (setf (aref matrix i i) (+ unit (units)))
+          (dotimes (j i)
+            (let ((entry (complex (units) (units))))
+              (setf (aref matrix i j) entry
+                    (aref matrix j i) (conjugate entry))))))
+      (expect (loop for ((nil . first) . others) on (blackfire/samples::%eigenpairs matrix)
+                    always (and (< (abs (- (blackfire/samples::%inner first first) (* unit unit))) (/ (* unit unit) (expt 2 36)))
+                                (loop for (nil . other) in others
+                                      always (< (blackfire/samples::%squared-size (blackfire/samples::%inner first other))
+                                                (expt (/ (* unit unit) (expt 2 36)) 2)))))))))
+
+(deftest more-runs-bring-noise-nearer
+    (:suite tomography-checks
+     :claim "When the samples of some noise show noise already, SAMPLED-NOISE goes less than 1/2000 away from them. Of 500,000 runs of each prepared state that is so for damping with two flips, and the distance to the true noise is below 1/300")
+  (let ((operations '((:damp 0 19/100) (:bit-flip 0 1/50) (:phase-flip 0 1/20))))
+    (loop for seed in '(5 99 20270311)
+          do (multiple-value-bind (noise way) (sampled-noise (drawn-noise-samples 1 operations 500000 seed))
+               (expect (< way 1/2000))
+               (expect (< (noise-map-distance noise (quantum-circuit-noise-map operations 1)) 1/300))))))

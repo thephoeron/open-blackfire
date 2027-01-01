@@ -1204,6 +1204,16 @@ them.")
 
 (defparameter *tomography-breaks*
   (list
+   (list "a phase is divided by a length that is rounded to a unit"
+         '(defun blackfire/samples::%rotation (above below entry size)
+           (let* ((unit blackfire/samples::+unit+)
+                  (difference (- below above))
+                  (tangent (* (if (minusp difference) -1 1)
+                              (floor (* 2 size unit) (+ (abs difference) (isqrt (+ (* difference difference) (* 4 size size)))))))
+                  (cosine (floor (* unit unit) (isqrt (+ (* unit unit) (* tangent tangent)))))
+                  (sine (floor (* tangent cosine) unit)))
+             (values cosine (complex (round (* sine (realpart entry)) size) (round (* sine (imagpart entry)) size)))))
+         '(eigenvectors-keep-their-length more-runs-bring-noise-nearer))
    (list "the Choi matrix is taken with its first qubits transposed"
          (around-break 'blackfire/noise::%one-matrix-of-choi '(choi)
                        '(let ((half (isqrt (array-dimension choi 0))))
