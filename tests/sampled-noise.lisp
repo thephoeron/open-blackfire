@@ -1,6 +1,6 @@
 ;;;; tests/sampled-noise.lisp
 
-;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
+;;;; Copyright (c) 2026--2027, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
 (in-package #:open-blackfire-test)
@@ -108,7 +108,7 @@ Each qubit has the noise BEFORE at first and AFTER at last, and GATE-NOISE after
 
 (deftest noise-is-found-from-exact-samples
     (:suite measured-noise-checks
-     :claim "From samples with exact shares, SAMPLED-NOISE finds the noise on one qubit, with small errors, to 1 part in 100,000 with 40 digits, whatever the numbers of runs are for each setting and for each prepared state. The result keeps the trace exactly, and hardly any of its bound is the way to the nearest noise. Without DIGITS the bound grows by a tenth at most. The bound is that of the plan for equal numbers")
+     :claim "From samples with exact shares, SAMPLED-NOISE finds the noise on one qubit, with small errors, to 1 part in 100,000 with 40 digits, whatever the numbers of runs are for each setting and for each prepared state. The result keeps the trace exactly, and hardly any of its bound is the way to the nearest noise. Without DIGITS the bound grows by a hundredth at most. The bound is that of the plan for equal numbers")
   (let ((true (quantum-circuit-noise-map *some-noise* 1)))
     (flet ((gap (noise-map) (noise-map-distance noise-map true)))
       (let ((counter 0))
@@ -126,7 +126,7 @@ Each qubit has the noise BEFORE at first and AFTER at last, and GATE-NOISE after
       ;; T for 100,000 runs along each setting is (1 + root(2 log 1000)) root(10/100,000)/2.
       (expect (<= (abs (- (noise-map-bound long) (* 5d-3 (1+ (sqrt (* 2 (log 1000d0)))) (sqrt 1d0)))) 1/2000)
               (format nil "the bound ~F" (noise-map-bound long)))
-      (expect (<= (noise-map-bound long) (noise-map-bound short) (* 11/10 (noise-map-bound long))))
+      (expect (<= (noise-map-bound long) (noise-map-bound short) (+ 1/1000000 (* 101/100 (noise-map-bound long)))))
       (expect (keeps-the-trace-p (noise-map-matrix short)))
       (expect (<= (gap short) (noise-map-bound short)))
       (expect (every (lambda (outcome) (typep (car outcome) 'rational)) (quantum-operation-maps short)))

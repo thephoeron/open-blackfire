@@ -275,7 +275,7 @@ entry of it is no smaller than the sizes of the others in its row, it is a sum o
 
 (defun %noise-near (table off qubits digits)
   "Outcomes that are noise near TABLE, on QUBITS qubits, a rational that the distance to the true noise is not above, when |TABLE - F0| is not above OFF, and the part
-of it that is the way from TABLE to noise. The numbers have DIGITS binary digits after the point, or if that is NIL as few as make the distance larger by less than a fiftieth."
+of it that is the way from TABLE to noise. The numbers have DIGITS binary digits after the point, or if that is NIL as few as make the distance larger by less than a hundredth."
   (let* ((state (%state-of-table table))
          (dimension (expt 2 qubits))
          ;; The table of a state has the length of its matrix, times the dimension.
@@ -286,7 +286,7 @@ of it that is the way from TABLE to noise. The numbers have DIGITS binary digits
                (values outcomes (+ way (/ off 2)) way))))
       (if digits
           (try digits)
-          (let ((enough (* 51/50 (nth-value 1 (try +most-digits+)))))
+          (let ((enough (* 101/100 (nth-value 1 (try +most-digits+)))))
             (loop for digits from 2 to +most-digits+
                   do (multiple-value-bind (outcomes distance way) (try digits)
                        (when (<= distance enough)
@@ -315,7 +315,7 @@ others along which axes they were measured after the noise. Each of the 2^N stat
 EMPTY is samples of the same kind without what has the noise: prepare, and measure at once. The errors of preparing and measuring are then divided out. What is left of
 them is a change of view that no samples can tell from noise. GATE is an exact operation on the N qubits, such as (:CNOT 0 1), whose noise is looked for, when SAMPLES are of the gate with its noise after it.
 CHANCE is that of a wrong bound, a rational between 0 and 1. The result is noise exactly, with small parts kept. DIGITS is the number of binary digits after the point in its numbers, 1 to 40. Without it these
-are as few as make the bound larger by less than a fiftieth. Signals an UNDETERMINED-STATE error when a setting is missing, and an OPERATION-ERROR when a prepared state had
+are as few as make the bound larger by less than a hundredth. Signals an UNDETERMINED-STATE error when a setting is missing, and an OPERATION-ERROR when a prepared state had
 no run, or when the samples are too few to divide by."))
 
 (defun %check-digits (digits)

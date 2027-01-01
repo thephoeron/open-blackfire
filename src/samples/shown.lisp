@@ -160,8 +160,8 @@ samples can tell. What is left is for the caller, who makes the process exact."
   (let* ((size (%shown-dimension shown))
          (before (%shown-before shown))
          (after (/ size before))
-         ;; A 256th of what chance does to the whole matrix.
-         (enough (max (ash +unit+ -24) (floor (* +unit+ (%root-above (%shown-square shown))) 256)))
+         ;; A 1024th of what chance does to the whole matrix.
+         (enough (max (ash +unit+ -24) (floor (* +unit+ (%root-above (%shown-square shown))) 1024)))
          (rest nil)                     ; what the last step to a state took off
          (place (or matrix (%shown-matrix shown))))
     (loop for round from 1

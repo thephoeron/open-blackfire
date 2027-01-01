@@ -82,28 +82,28 @@ come from anywhere, such as from another program's estimate, or from these sampl
 
 (defun %overlap (quantum-register pure)
   "The probability of finding QUANTUM-REGISTER in the state of PURE, which is a pure one."
-  (let ((event (and (equal (quantum-register-order quantum-register) (quantum-register-order pure))
-                    (%event-of pure))))
-    (if event
-      (probability (quantum-register-hyperlattice quantum-register) event)
-      (let ((first (%density-by-qubits quantum-register +most-qubits+))
-            (second (%density-by-qubits pure +most-qubits+))
-            (sum 0))
-        ;; The trace of the product of two Hermitian matrices is real.
-        (dotimes (i (array-dimension first 0) sum)
-          (dotimes (j (array-dimension first 0))
-            (let ((number (aref second j i)))
-              (unless (exact-equal-p 0 number)
-                (setf sum (exact-sum sum (exact-product (aref first i j) number)))))))))))
+  (let* ((event-p (equal (quantum-register-order quantum-register) (quantum-register-order pure)))
+         (event (and event-p (%event-of pure)))
+         ;; Two pure states can change places.
+         (other (and event-p (not event) (%pure-p quantum-register) (%event-of quantum-register))))
+    (cond
+      (event (probability (quantum-register-hyperlattice quantum-register) event))
+      (other (probability (quantum-register-hyperlattice pure) other))
+      (t
+       (let ((first (%density-by-qubits quantum-register +most-qubits+))
+             (second (%density-by-qubits pure +most-qubits+))
+             (sum 0))
+         ;; The trace of the product of two Hermitian matrices is real.
+         (dotimes (i (array-dimension first 0) sum)
+           (dotimes (j (array-dimension first 0))
+             (let ((number (aref second j i)))
+               (unless (exact-equal-p 0 number)
+                 (setf sum (exact-sum sum (exact-product (aref first i j) number))))))))))))
 
 (defmethod fidelity ((object quantum-register) (target quantum-register))
   "The mean of the projection on the one that is pure, in the state of the other."
   (%check-as-many-qubits object target)
-  (cond ((%pure-p target)
-         ;; Two pure states can change places, and one of them may be an event.
-         (if (and (not (%event-of target)) (%pure-p object))
-             (%overlap target object)
-             (%overlap object target)))
+  (cond ((%pure-p target) (%overlap object target))
         ((%pure-p object) (%overlap target object))
         (t (%refuse object "both states are mixed, and this fidelity takes one that is pure"))))
 

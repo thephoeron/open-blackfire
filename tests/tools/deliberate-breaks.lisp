@@ -1,6 +1,6 @@
 ;;;; tests/tools/deliberate-breaks.lisp
 
-;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
+;;;; Copyright (c) 2026--2027, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
 ;;;; Shows that the tests can fail, for the core, which has the quantum register, and for the
@@ -1151,7 +1151,7 @@ them.")
                          (values outcomes (- distance way) way)))
          '(a-bound-covers-what-fits-no-noise))
    (list "small parts of the noise are left out"
-         (around-break 'blackfire/noise::%nearest-outcomes '(state) '(list (first (funcall original state))))
+         (around-break 'blackfire/noise::%nearest-outcomes '(state &optional (square 0)) '(list (first (funcall original state square))))
          '(small-errors-stay-in-the-noise noise-is-found-from-exact-samples))
    (list "the empty quantum circuit is taken to have no errors"
          (around-break 'blackfire/noise::%divided-table '(table off empty empty-off samples)
@@ -1202,7 +1202,105 @@ them.")
          '(models-with-errors-of-reading)))
   "Breaks of noise as an object, of noise from samples, and of QUANTUM-CHAOTIC.")
 
-(setf *breaks* (append *breaks* *measured-noise-breaks* *system-breaks* *sample-breaks* *quantum-register-breaks* *angle-breaks* *noise-breaks* *quantum-circuit-breaks*
+(defparameter *tomography-breaks*
+  (list
+   (list "the Choi matrix is taken with its first qubits transposed"
+         (around-break 'blackfire/noise::%one-matrix-of-choi '(choi)
+                       '(let ((half (isqrt (array-dimension choi 0))))
+                         (funcall original (table (* half half) (* half half)
+                                                  (lambda (row column)
+                                                    (multiple-value-bind (k i) (floor row half)
+                                                      (multiple-value-bind (l j) (floor column half)
+                                                        (aref choi (+ (* half l) i) (+ (* half k) j)))))))))
+         '(forms-of-a-process-give-each-other-back))
+   (list "the Pauli matrix Y has the other sign"
+         (around-break 'blackfire/noise::%pauli-entry '(number row qubits)
+                       '(multiple-value-bind (column value) (funcall original number row qubits) (values column (conjugate value))))
+         '(pauli-matrices-of-known-gates))
+   (list "every run is taken to get through"
+         '(defmethod fidelity :around ((object quantum-process) (target list))
+           (values (call-next-method) 1))
+         '(fidelities-are-overlaps-of-bell-pairs))
+   (list "a process takes no step, as noise does"
+         (around-break 'blackfire/noise::%gate-places '(operation qubits)
+                       '(multiple-value-bind (found places) (blackfire/quantum-register::%quantum-operation operation qubits) (values places (typep found 'gate))))
+         '(measured-gates-take-a-step))
+   (list "a process as noise forgets its bound"
+         (around-break 'blackfire/noise::%process-as '(kind process new-p bound chance) '(funcall original kind process t bound chance))
+         '(processes-are-made-and-refused))
+   (list "one of two states is the conjugate one"
+         (around-break 'blackfire/samples::%overlap '(quantum-register pure)
+                       '(let ((first (state-of quantum-register)) (second (state-of pure)) (sum 0))
+                         (dotimes (k (array-total-size first) sum)
+                           (setf sum (exact-sum sum (exact-product (row-major-aref first k) (row-major-aref second k)))))))
+         '(fidelities-of-quantum-registers))
+   (list "the order of the qubits of a state is forgotten"
+         (around-break 'blackfire/samples::%density-by-qubits '(quantum-register most)
+                       '(progn (funcall original quantum-register most) (state-of quantum-register)))
+         '(fidelities-from-exact-samples any-state-can-be-bounded))
+   (list "the target of a fidelity from counts is the transposed gate"
+         (around-break 'blackfire/noise::%bell-pairs-after '(target qubits)
+                       '(funcall original
+                                 (loop for gate in (reverse (blackfire/noise::%check-gates target)) collect (list :adjoint (list :conjugate gate)))
+                                 qubits))
+         '(fidelities-from-exact-samples fidelities-from-samples-are-within-their-bound))
+   (list "one of the settings for a fidelity is left out"
+         (around-break 'blackfire/samples::%covering-axes '(products count) '(or (rest (funcall original products count)) (funcall original products count)))
+         '(settings-for-a-fidelity-are-few))
+   (list "the bound of a fidelity is a tenth of what it should be"
+         (around-break 'blackfire/samples::%fidelity-from-counts '(samples products prepared chance)
+                       '(multiple-value-bind (found bound) (funcall original samples products prepared chance) (values found (/ bound 10))))
+         '(fidelities-from-samples-are-within-their-bound))
+   (list "all runs of a setting count the same, whatever was prepared"
+         (around-break 'blackfire/samples::%fidelity-from-counts '(samples products prepared chance)
+                       '(progn prepared (funcall original samples products 0 chance)))
+         '(fidelities-from-exact-samples))
+   (list "a product that no setting shows counts as 0"
+         (around-break 'blackfire/samples::%times-shown '(products samples)
+                       '(handler-case (funcall original products samples)
+                         (undetermined-state () (let ((times (make-hash-table)))
+                                                  (loop for (product) in products do (setf (gethash product times) 1))
+                                                  times))))
+         '(wrong-samples-for-a-fidelity))
+   (list "the part before a process is not made even"
+         (around-break 'blackfire/samples::%lack-before '(matrix before)
+                       '(values (table before before (constantly 0)) (nth-value 1 (funcall original matrix before))))
+         '(states-are-processes-with-nothing-before))
+   (list "the nearest density matrix is scaled, as in 0.12.0"
+         '(defmethod blackfire/samples::%nearest-parts ((shown blackfire/samples::shown-process) &optional matrix vectors)
+           (declare (ignore matrix vectors))
+           (call-next-method))
+         '(states-are-processes-with-nothing-before nearest-processes-are-nearer))
+   (list "what is missing to all probabilities is not added to a process"
+         (around-break 'blackfire/noise::%filling '(missing left scale dimension) ''())
+         '(nearest-processes-are-nearer))
+   (list "small parts of an estimate are kept by default"
+         (around-break 'blackfire/samples::%best-rank '(values weights square threshold most) '(length weights))
+         '(nearest-states-keep-their-parts))
+   (list "small parts of an estimate are left out when all are asked for"
+         (around-break 'blackfire/samples::%estimate '(samples chance &key most whole) '(progn whole (funcall original samples chance :most most)))
+         '(nearest-states-keep-their-parts))
+   (list "an estimate of before gets its parts in another way"
+         (around-break 'blackfire/samples::%kept-values '(values) '(mapcar (lambda (value) (- value 1/100)) (funcall original values)))
+         '(estimates-of-states-are-those-of-before))
+   (list "the bound of a given state leaves out the way from the estimate"
+         (around-break 'blackfire/samples::%half-trace-norm-above '(matrix) '(progn (funcall original matrix) 0))
+         '(any-state-can-be-bounded))
+   (list "the second bound is a twentieth of what it should be"
+         (around-break 'blackfire/samples::%bound-by-parts '(shown matrix)
+                       '(let ((bound (funcall original shown matrix))) (and bound (/ bound 20))))
+         '(bounds-of-processes-hold))
+   (list "the runs of both prepared states are counted together"
+         (around-break 'blackfire/samples::%context-means '(context &optional (prepared 0)) '(funcall original context))
+         '(the-spread-of-a-table-is-what-chance-makes-it))
+   (list "the bound of a process leaves out the way to it"
+         (around-break 'blackfire/noise::%noise-near '(table off qubits digits)
+                       '(multiple-value-bind (outcomes distance way) (funcall original table off qubits digits)
+                         (values outcomes (- distance way) way)))
+         '(samples-that-fit-no-process)))
+  "Breaks of the tomography of states and processes.")
+
+(setf *breaks* (append *breaks* *tomography-breaks* *measured-noise-breaks* *system-breaks* *sample-breaks* *quantum-register-breaks* *angle-breaks* *noise-breaks* *quantum-circuit-breaks*
                        *order-breaks* *encoding-breaks* *root-two-breaks* *run-breaks*))
 
 (in-package #:open-blackfire-photonic-test)
