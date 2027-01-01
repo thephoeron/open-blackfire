@@ -18,7 +18,7 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 - `sampled-quantum-register` takes `:estimate`. With `:nearest` it keeps the small parts of a mixed state. Without it, it returns what it did.
 - Tests of [the statistics of quantum mechanics](docs/quantum-statistics.md): six questions about the counts of whole programs, step by step, which all together refuse a right system once in a million at most, and 14 systems that they have to refuse.
   `tests/tools/quantum-statistics.lisp` asks them again with new seeds.
-- Two Hasse diagrams, one of them new, 35 tests and 30 deliberate breaks.
+- Two Hasse diagrams, one of them new, 37 tests and 33 deliberate breaks.
 
 ### Changed
 

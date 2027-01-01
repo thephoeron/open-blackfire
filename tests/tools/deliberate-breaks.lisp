@@ -1204,6 +1204,18 @@ them.")
 
 (defparameter *tomography-breaks*
   (list
+   ;; The three that follow make a bound too small by a constant. Samples don't show that, since the bounds are cautious.
+   (list "each of the two bounds of a process gets the whole chance"
+         '(defmethod sampled-quantum-process :around ((samples blackfire/samples:state-samples) &rest options &key (chance 1/1000) faithful &allow-other-keys)
+           (if faithful (apply #'call-next-method samples :chance (* 2 chance) options) (call-next-method)))
+         '(bounds-of-a-process-are-those-of-the-proofs))
+   (list "the bound from the variance has four times its chance"
+         ;; The test has the chance 1/1000.
+         (around-break 'blackfire/samples::%logarithm-above '(number) '(funcall original (if (= 8000 number) 2000 number)))
+         '(bounds-of-a-fidelity-are-those-of-the-proofs))
+   (list "the sum for the bound from the range is a quarter of what it is"
+         (around-break 'blackfire/samples::%logarithm-above '(number) '(if (= 4000 number) (/ (funcall original number) 4) (funcall original number)))
+         '(bounds-of-a-fidelity-are-those-of-the-proofs))
    (list "a phase is divided by a length that is rounded to a unit"
          '(defun blackfire/samples::%rotation (above below entry size)
            (let* ((unit blackfire/samples::+unit+)

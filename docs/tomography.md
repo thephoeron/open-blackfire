@@ -322,7 +322,7 @@ From simulated samples with fixed seeds, each row one case. F is the true fideli
 - **The counts give the fidelity with a much smaller bound** than the process that was found does: by 6 to 100 times here. For a gate on one qubit both are about as near to the truth. For the CNOT the counts are 5 times as near, or more.
 - **More runs help with the root.** Half the bound takes four times as many.
 - **`:faithful` pays with few runs and two or three qubits.** With many runs it is a little worse, since each of the two bounds gets half of the chance.
-- **All bounds are cautious,** so that they hold says little. The tests also look at what they are made of: how far the samples are from the truth, against what chance should make of it.
+- **All bounds are cautious,** so that they hold says little. The tests also look at what they are made of: how far the samples are from the truth, against what chance should make of it. And for counts that are written down, they compare the bounds of a fidelity and of a process with the formulas below, worked out apart from the library. So a bound that is too small by a constant is noticed.
 
 ## Why the bounds hold
 

@@ -476,6 +476,98 @@
     (expect (< (* 2 (noise-map-bound second)) (noise-map-bound first)) (format nil "~F and ~F" (noise-map-bound second) (noise-map-bound first)))
     (expect (<= (trace-distance true (as-floats (quantum-process-choi-matrix second))) (noise-map-bound second)))))
 
+(defun logarithm-of-share (number chance)
+  "The natural logarithm of NUMBER over CHANCE, as a double-float."
+  (log (float (/ number chance) 1d0)))
+
+(defun fidelity-bound-by-hand (groups chance)
+  "The lesser of the two bounds of SAMPLED-FIDELITY for the CHANCE, by steps 2 and 3 of docs/tomography.md, and which one it is, :RANGE or :VARIANCE. GROUPS is a list of lists (RANGE RUNS ONES): a run of the group
+adds one of two numbers, which are RANGE apart, and adds the one of them in ONES of its RUNS."
+  (let* (;; Each bound has half of the chance, and each is for both directions.
+         (range (sqrt (* (logarithm-of-share 4 chance)
+                         (loop for (range runs) in groups sum (/ (float (* range range) 1d0) (* 2 runs))))))
+         (logarithm (logarithm-of-share 8 chance))
+         (spread (loop for (range runs ones) in groups
+                       sum (/ (float (* range range ones (- runs ones)) 1d0) (* runs runs (1- runs)))))
+         (step (loop for (range runs) in groups maximize (/ (float range 1d0) runs)))
+         (least (loop for (nil runs) in groups minimize runs))
+         (variance (+ (sqrt (* 2 logarithm spread))
+                      (* logarithm step (+ 1/3 (* 2 (sqrt (/ least (- least 1d0)))))))))
+    (if (< range variance) (values range :range) (values variance :variance))))
+
+(defun by-little-above-p (bound number)
+  "True when the rational BOUND is the float NUMBER, rounded up by some millionths at most."
+  (<= -1d-9 (- bound number) 5d-6))
+
+(deftest bounds-of-a-fidelity-are-those-of-the-proofs
+    (:suite tomography-checks
+     :claim "For counts that are written down here, the bound of SAMPLED-FIDELITY is that of the formulas in docs/tomography.md, worked out apart from the library, to some millionths: for one setting of a qubit, for three settings of two with different numbers of runs, and for H, where each prepared state is a group. With few runs it is the one from the range, and with many near the target the one from the variance that is seen")
+  (flet ((context (axes &rest counts)
+           (make-sample-context axes (loop for (bits number) in counts collect (cons bits number))))
+         (check (samples target groups expected)
+           (multiple-value-bind (by-hand kind) (fidelity-bound-by-hand groups 1/1000)
+             (let ((bound (nth-value 1 (sampled-fidelity samples target))))
+               (expect-equal expected kind)
+               (expect (by-little-above-p bound by-hand) (format nil "~S: ~F, by hand ~F" expected (float bound 1d0) by-hand))))))
+    ;; The fidelity to |0> + |1> is (1 + X)/2, so a run adds 1/2 or -1/2.
+    (let ((target (run-quantum-circuit (make-quantum-register 1) '((:h 0)))))
+      (loop for (right wrong expected) in '((90 10 :range) (99000 1000 :variance))
+            do (check (make-state-samples (list (context '(:x) (list #*0 right) (list #*1 wrong)))) target (list (list 1 (+ right wrong) right)) expected)))
+    ;; That to a Bell pair is (1 + XX - YY + ZZ)/4, so a run of each setting adds 1/4 or -1/4.
+    (let ((target (run-quantum-circuit (make-quantum-register 2) '((:h 0) (:cnot 0 1)))))
+      (loop for (scale x y z expected) in '((1 70 100 130 :range) (1000 99 147 196 :variance))
+            do (check (make-state-samples (list (context '(:x :x) (list #*00 (* x scale)) (list #*01 (* (- 100 x) scale)))
+                                                (context '(:y :y) (list #*01 (* y scale)) (list #*11 (* (- 150 y) scale)))
+                                                (context '(:z :z) (list #*11 (* z scale)) (list #*10 (* (- 200 z) scale)))))
+                      target
+                      (loop for runs in '(100 150 200) for right in (list x y z) collect (list 1/2 (* scale runs) (* scale right)))
+                      expected)))
+    ;; For H three means of the table count, each of them half the difference of the means for two prepared states, and over 4. So a run of each of these six groups adds 1/8 or -1/8.
+    (loop for (scale first second expected) in '((1 70 130 :range) (1000 98 194 :variance))
+          do (check (make-state-samples (loop for axes in '((:x :z) (:y :y) (:z :x))
+                                              collect (context axes (list #*00 (* first scale)) (list #*01 (* (- 100 first) scale))
+                                                               (list #*10 (* (- 200 second) scale)) (list #*11 (* second scale)))))
+                    '(:h 0)
+                    (loop repeat 3 append (list (list 1/4 (* 100 scale) (* first scale)) (list 1/4 (* 200 scale) (* second scale))))
+                    expected))))
+
+(defun idle-samples (first second wrong)
+  "Samples of doing nothing to one qubit, with FIRST runs of each state that is prepared with the bit 0 and SECOND of each with the bit 1. The share WRONG of the results along the axis of preparing are the other ones, and along others half of them are. So
+the table of means is the diagonal matrix 1, Q, Q, Q with Q = 1 - 2 WRONG, exactly."
+  (make-state-samples
+   (loop for (before after) in (all-axes 2)
+         collect (make-sample-context
+                  (list before after)
+                  (loop for (bit runs) in (list (list 0 first) (list 1 second))
+                        append (loop for found below 2
+                                     ;; Along y the state that is prepared with a bit is the one with the other bit.
+                                     for right = (if (eq :y before) (- 1 bit) bit)
+                                     for share = (cond ((not (eq before after)) 1/2) ((= found right) (- 1 wrong)) (t wrong))
+                                     unless (zerop share) collect (cons (coerce (list bit found) 'simple-bit-vector) (* share runs))))))))
+
+(deftest bounds-of-a-process-are-those-of-the-proofs
+    (:suite tomography-checks
+     :claim "For counts that are written down here, the bound of SAMPLED-QUANTUM-PROCESS is that of the formulas in docs/tomography.md and docs/measured-noise.md, worked out apart from the library, to some millionths. The process is what the samples show, so there is no way to it. Without :FAITHFUL it is the first bound with the whole chance, and with it the lesser of two that have half of it each, the first one for a process with much noise, and the second one near the identity")
+  (loop with chance = 1/1000
+        for (first second wrong expected) in '((1000 1000 1/10 :first) (1000 1000 1/100 :second) (600 2000 1/100 :second) (1000 1000 0 :second) (600 2000 1/10 :first))
+        for samples = (idle-samples first second wrong)
+        ;; One setting adds (1/FIRST + 1/SECOND)/4 to the spread of its own product. A product that leaves out what was prepared is the mean of three settings. There are nine settings and three such products, so that makes ten times as much.
+        for spread = (* 10/4 (+ (/ first) (/ second)))
+        for one = (lambda (share) (/ (* (sqrt (float spread 1d0)) (+ 1 (sqrt (* 2 (logarithm-of-share 1 share))))) 2))
+        ;; The state of the Bell pair has the parts (1 + 3 Q)/4 and three times (1 - Q)/4. With the R largest of them, what is missing to 1 counts twice: on the way to the process, and in the largest eigenvalue.
+        for parts = (let ((q (- 1 (* 2 wrong)))) (list (/ (+ 1 (* 3 q)) 4) (/ (- 1 q) 4) (/ (- 1 q) 4) (/ (- 1 q) 4)))
+        for other = (lambda (share)
+                      (let ((threshold (sqrt (/ (* 8 (logarithm-of-share 4 share)) (* 3 2 (min first second))))))
+                        (loop for rank from 1 to 4
+                              minimize (+ (* rank threshold) (* 2 (- 1 (reduce #'+ (subseq parts 0 rank))))))))
+        do (flet ((bound (&rest options) (noise-map-bound (apply #'sampled-quantum-process samples :digits 30 options))))
+             (let ((first-bound (funcall one (/ chance 2)))
+                   (second-bound (funcall other (/ chance 2))))
+               (expect (by-little-above-p (bound) (funcall one chance)) (format nil "~F, by hand ~F" (float (bound) 1d0) (funcall one chance)))
+               (expect-equal expected (if (< first-bound second-bound) :first :second))
+               (expect (by-little-above-p (bound :faithful t) (min first-bound second-bound))
+                       (format nil "~S: ~F, by hand ~F" expected (float (bound :faithful t) 1d0) (min first-bound second-bound)))))))
+
 (deftest the-spread-of-a-table-is-what-chance-makes-it
     (:suite tomography-checks
      :claim "For a process that ends in the even mixture, where the bound on the variance of each mean is the variance itself, the mean of |F - F0|^2 over 400 drawn samples, with 20 runs of one prepared state and 60 of the other, is between 0.9 and 1.1 of the bound")
