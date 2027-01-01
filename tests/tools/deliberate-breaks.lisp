@@ -1434,6 +1434,14 @@ them.")
                    (let ((r (/ (sqrt 2d0)))) `((,r ,r) (,(- r) ,r)))
                    (funcall original name parameters)))))
      (exact-matches-ideal bell-pair-from-cnot))
+    ("runs that were not accepted aren't counted as lost"
+     (defun blackfire/back-ends/photonic:process-context-of-group (before after bits group)
+       (blackfire/samples:make-process-context
+        before after
+        (loop for (state . count) in (blackfire/back-ends/photonic:sample-group-frequencies group)
+              collect (cons (concatenate 'simple-bit-vector bits state) count))
+        :lost '()))
+     (cz-is-found-with-its-lost-runs))
     ("T is done as S"
      (let ((original #'blackfire/back-ends/photonic::gate-matrix))
        (setf (fdefinition 'blackfire/back-ends/photonic::gate-matrix)
