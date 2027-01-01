@@ -4,6 +4,24 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.14.0] - 2027-01-01
+
+### Added
+
+- [Runs that get lost](docs/tomography.md#runs-that-get-lost): `make-process-context` counts them for each state that was prepared, and `sampled-quantum-process`, `sampled-noise` and `sampled-fidelity` then return how often a run gets through as well, with a proved bound. The process that
+  is found loses runs as the samples show it. `make-sample-context` takes `:lost`, and `context-lost` returns it.
+- [Errors of reading](docs/tomography.md#errors-of-reading): `sampled-readout` makes a `readout-model` from runs of prepared bits, for detectors apart or in groups, and for those that lose 1 more often than 0. `sampled-quantum-register`, `sampled-fidelity`, `sampled-quantum-process` and
+  `sampled-noise` take it as `:readout`, and count in their bounds that it was found from samples too.
+- `corrected-mean`, with a proved bound, and `corrected-shares`, for the counts of any program. `readout-model-excess` says when detectors that are taken to be apart aren't.
+- `process-context-of-group` in the photonic back end, which counts its runs that were not accepted. Its CZ is found from its own samples: it gets through in 1 of 9 runs.
+- A Hasse diagram of the ways to group detectors, 16 tests and 16 deliberate breaks.
+- The roadmap has [kinds of measurement](ROADMAP.md#kinds-of-measurement).
+
+### Changed
+
+- The generic functions `sampled-quantum-register`, `sampled-fidelity`, `sampled-noise` and `sampled-quantum-process` let every keyword through, so that a later option breaks no method that somebody wrote for them. The methods here refuse an option that they don't know with an `operation-error`.
+- CI takes version 2.0.0 of PROTOCOL-PHI, and prints which tests took the longest.
+
 ## [0.13.0] - 2027-01-01
 
 ### Added

@@ -361,7 +361,8 @@ What a whole quantum circuit does to up to 3 qubits, with its gates and its nois
 
 ### `noise-map-bound` *noise-map*
 
-How far the noise can be from the true one because it was [found from samples](#noise-from-samples), as the trace distance of the states that both leave of Bell pairs, and the chance that this is wrong. Both are 0 for noise that is given.
+How far the noise can be from the true one because it was [found from samples](#noise-from-samples), as the trace distance of the states that both leave of Bell pairs, and the chance that this is wrong. For noise that loses runs it is the most that the probability of any result of a measurement of these states differs,
+lost runs included. Both are 0 for noise that is given.
 
 A quantum register adds this up. Each time that noise on *n* qubits with the bound T is done, the bound B of
 [`quantum-register-sampling-bound`](quantum-register.md#quantum-register-sampling-bound-quantum-register) becomes B + 2ⁿT(1 + 2B). The chance counts once for each noise map, however often it is done.
@@ -378,7 +379,7 @@ A quantum register adds this up. Each time that noise on *n* qubits with the bou
 ## Noise from samples
 
 To find noise on *n* qubits, prepare them in known states, do what has the noise, and measure. A run is told by 2*n* axes, those of preparing first, and by 2*n* bits. So the counts go into
-[`make-sample-context`](samples.md#make-sample-context-axes-counts) as they are, as if they came from 2*n* qubits.
+[`make-sample-context`](samples.md#make-sample-context-axes-counts-key-lost) as they are, as if they came from 2*n* qubits.
 
 ### `prepared-quantum-circuit` *axes bits*
 
@@ -413,7 +414,7 @@ This plays the machine, which has damping and two kinds of flips after an idle g
 (noise-map-distance *found* (quantum-circuit-noise-map *true-noise* 1))  ; => 1707/500000
 ```
 
-### `sampled-noise` *samples* `&key` *chance empty gate digits*
+### `sampled-noise` *samples* `&key` *chance empty gate digits readout*
 
 The noise map that the samples are nearest to, for 1 to 3 qubits. As the second value it returns how much of the bound is the way from the samples to the nearest noise.
 
@@ -421,9 +422,10 @@ The noise map that the samples are nearest to, for 1 to 3 qubits. As the second 
 - *chance* is that of a wrong bound, 1/1000 if none is given.
 - *empty* is samples of the [empty quantum circuit](#errors-of-preparing-and-measuring).
 - *gate* is an exact operation such as `(:cnot 0 1)`. The samples are then those of this gate with its noise after it, and the noise is what is returned.
+- *readout* is a [readout model](tomography.md#errors-of-reading), which takes back errors of reading in place of *empty*.
 - *digits* is how many binary digits after the point the numbers of the result have, from 1 to 40. Without it these are as few as make the bound larger by less than a hundredth, since [long numbers are slow](#what-it-costs).
 
-The result is noise exactly: its probabilities add up to 1. Small parts are kept, and they matter, as small errors are what noise is made of. [`sampled-quantum-register`](samples.md#sampled-quantum-register-samples-key-chance-seed-groups-apart-estimate) leaves
+The result is noise exactly: its probabilities add up to 1. Small parts are kept, and they matter, as small errors are what noise is made of. [`sampled-quantum-register`](samples.md#sampled-quantum-register-samples-key-chance-seed-groups-apart-estimate-readout) leaves
 them out where that makes its bound smaller, so it is not the way to find noise. To find a gate together with its noise, take [`sampled-quantum-process`](tomography.md#processes-from-samples), and to find only how near it comes to
 the gate, [`sampled-fidelity`](tomography.md#the-fidelity-from-counts), which takes far fewer runs.
 
@@ -443,7 +445,9 @@ From simulated samples, by `tests/tools/tomography.lisp`:
 - **Since 0.13.0 the noise is the nearest one** to what the samples show, and not only near it. For a CNOT with 3,000 runs that took the mean distance from 0.050 to 0.033.
 - **Weak noise needs repeated gates.** An error of 1/1000 is as large as the distance here. Sample ten or fifty of the same gate in a row, and use the result as the noise of that block. *How often it errs* is the easier question: [the fidelity from counts](tomography.md#the-fidelity-from-counts) was
   0.001 off, or less, with 50,000 runs, and its bound a sixth of this one, or less.
-- **Three qubits are the end.** One takes 9 settings, two take 81 and three 729. With 100 runs of each prepared state this bound says nothing for three. For a gate with its noise there is [a second one](tomography.md#sampled-quantum-process-samples-key-chance-empty-digits-faithful) that does, when preparing and measuring can be trusted.
+- **Three qubits are the end.** One takes 9 settings, two take 81 and three 729. With 100 runs of each prepared state this bound says nothing for three. For a gate with its noise there is [a second one](tomography.md#sampled-quantum-process-samples-key-chance-empty-digits-faithful-readout) that does, when preparing and measuring can be trusted.
+
+**When runs get lost,** give contexts that [count them](tomography.md#runs-that-get-lost). The noise then loses runs as the samples show it.
 
 **Does the noise remember?** A model of steps takes each step to have the same noise, whatever came before. To test that, find the noise of one step and that of two steps, and compare the second with the first done
 twice. If they are farther apart than their bounds, the noise remembers something, or it changed between the samples:
@@ -495,6 +499,8 @@ one time in 20:
 
 With too few samples to divide by, `sampled-noise` signals an `operation-error`.
 
+**When preparing is right and only reading has errors,** a [readout model](tomography.md#errors-of-reading) does the same with a smaller bound, and it works for states and programs too.
+
 ## A whole system from samples
 
 > **There is no proved bound for this.** A model that is found this way is a guess of a certain form. The check below can refute it and never proves it. All that is known of how well it works comes from simulated samples.
@@ -515,7 +521,7 @@ nine products of two Pauli matrices, such as X on both, each coming by itself, a
 
 In each setting every prepared state should have as many runs as any other, or be drawn with the same chance.
 
-The second value is how far the model is from what the samples show of one qubit or of one of *pairs*, where that is most, in the measure of [`sampled-noise`](#sampled-noise-samples-key-chance-empty-gate-digits), and the third is the list of
+The second value is how far the model is from what the samples show of one qubit or of one of *pairs*, where that is most, in the measure of [`sampled-noise`](#sampled-noise-samples-key-chance-empty-gate-digits-readout), and the third is the list of
 these qubits. Chance alone makes some of it. **When more samples don't make it small, the pair shares noise of another form.**
 
 **The more noise a pair shares, the more samples it takes.** Shared noise hides what each qubit has by itself. These are models from simulated samples along all 81 settings, for two qubits that flip together with this chance beside damping of one by 79/1600. Each row is 12 models:
@@ -536,7 +542,7 @@ these qubits. Chance alone makes some of it. **When more samples don't make it s
 When so little is left of a qubit that chance would make more than a tenth of what is found for it, the samples are refused with an `operation-error`. At 1/2 nothing is left, and no number of samples is enough.
 
 **Every part of such a model has the bound 1.** So `quantum-register-sampling-bound` is 1 after its noise, and that says nothing, which is the truth. If you know that no qubits share noise, make a model of the
-[`sampled-noise`](#sampled-noise-samples-key-chance-empty-gate-digits) of each qubit, or of separate pairs. These parts have proved bounds, and the bound of the quantum register is right as long as nothing else is shared.
+[`sampled-noise`](#sampled-noise-samples-key-chance-empty-gate-digits-readout) of each qubit, or of separate pairs. These parts have proved bounds, and the bound of the quantum register is right as long as nothing else is shared.
 
 ### `noise-model-excess` *model samples* `&key` *chance empty most*
 

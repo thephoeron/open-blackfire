@@ -16,6 +16,8 @@ a proved bound on how far off they can be.
 - [How near a process is to a gate](#how-near-a-process-is-to-a-gate)
 - [Processes from samples](#processes-from-samples)
 - [What it finds, and how well](#what-it-finds-and-how-well)
+- [Runs that get lost](#runs-that-get-lost)
+- [Errors of reading](#errors-of-reading)
 - [Why the bounds hold](#why-the-bounds-hold)
 - [Experiments](#experiments)
 - [Sources](#sources)
@@ -24,12 +26,14 @@ a proved bound on how far off they can be.
 
 | The question | The function | It takes |
 | --- | --- | --- |
-| How near is the source to a pure state that I know? | [`sampled-fidelity`](#sampled-fidelity-samples-target-key-chance-empty) | the few settings of `fidelity-axes`, up to 10 qubits |
+| How near is the source to a pure state that I know? | [`sampled-fidelity`](#sampled-fidelity-samples-target-key-chance-empty-readout) | the few settings of `fidelity-axes`, up to 10 qubits |
 | The same on many qubits, or I only need to know that it is near | [`confirm-quantum-register`](samples.md#confirm-a-state) | two settings for a GHZ state, a few for a shallow quantum circuit. It says how much can be missing, and never how much is |
 | What state is it? | [`sampled-quantum-register`](samples.md#estimate-a-state), with `:estimate :nearest` when it is known to be mixed | all 3ⁿ settings, about 6 qubits, or groups of them |
 | How good is an estimate that another program made? | [`state-samples-bound`](#state-samples-bound-samples-state-key-chance) | the same |
 | How near is a step to the gate that it should be? | `sampled-fidelity` with the gate | the settings of `fidelity-axes` |
-| What does the step do? | [`sampled-quantum-process`](#sampled-quantum-process-samples-key-chance-empty-digits-faithful) | all 9ⁿ settings, for 1 to 3 qubits |
+| What does the step do? | [`sampled-quantum-process`](#sampled-quantum-process-samples-key-chance-empty-digits-faithful-readout) | all 9ⁿ settings, for 1 to 3 qubits |
+| The same when runs get lost | the same functions, with the lost runs counted | contexts from [`make-process-context`](#make-process-context-before-after-counts-key-lost) |
+| The same behind detectors with errors | the same functions with [`:readout`](#errors-of-reading) | readings of each qubit, or group, as well |
 | What noise does it add, for a model of the machine? | [`sampled-noise`](measured-noise.md#noise-from-samples) | the same |
 
 **Ask for the number that you need.** A fidelity from the counts is far nearer than that of a state or process that was found first, as [the table below](#what-it-finds-and-how-well) shows, and it takes fewer settings.
@@ -129,12 +133,15 @@ For noise and for processes, [`noise-map-distance`](measured-noise.md#noise-map-
 
 ## The fidelity from counts
 
-### `sampled-fidelity` *samples target* `&key` *chance empty*
+### `sampled-fidelity` *samples target* `&key` *chance empty readout*
 
 The fidelity that *samples* show, and a bound on how far off it is, which is wrong with the *chance* at most, 1/1000 if none is given.
 
 - *target* is a quantum register in a pure state, of 10 qubits at most, or a gate with its qubits such as `(:cnot 0 1)`, or a list of such gates. The samples are then those of a step, with the prepared bits first.
 - *empty* is samples of the [empty quantum circuit](measured-noise.md#errors-of-preparing-and-measuring), for a gate alone. The errors of preparing and measuring are then divided out. It takes all settings, and the bound is much larger.
+- *readout* is a [readout model](#errors-of-reading) of the qubits that are measured. Errors of reading are then taken back. It takes the same settings as without.
+
+For samples of a step that [count the lost runs](#runs-that-get-lost) a third and a fourth value say how often a run gets through, and how far off that is at most.
 
 No state is found on the way. Each run adds a number that its axes and its bits fix, and the fidelity is the mean. So the settings that show what counts are enough, and a missing one is an `undetermined-state` error:
 
@@ -278,10 +285,10 @@ The mean over all pure states before it of the probability to find the state tha
 
 ## Processes from samples
 
-### `sampled-quantum-process` *samples* `&key` *chance empty digits faithful*
+### `sampled-quantum-process` *samples* `&key` *chance empty digits faithful readout*
 
-The process that is nearest to what *samples* show, for 1 to 3 qubits, along all 9ⁿ settings of `(all-axes (* 2 n))`. Its `noise-map-bound` is a bound on how far off it is, and the second value how much of that is the way from the samples to the process. *chance*, *empty* and *digits* are those of
-[`sampled-noise`](measured-noise.md#sampled-noise-samples-key-chance-empty-gate-digits). The result is a process exactly, and runs in a program like any other operation:
+The process that is nearest to what *samples* show, for 1 to 3 qubits, along all 9ⁿ settings of `(all-axes (* 2 n))`. Its `noise-map-bound` is a bound on how far off it is, and the second value how much of that is the way from the samples to the process. *chance*, *empty*, *digits* and *readout* are those of
+[`sampled-noise`](measured-noise.md#sampled-noise-samples-key-chance-empty-gate-digits-readout). The result is a process exactly, and runs in a program like any other operation:
 
 ```lisp
 (defparameter *steps* (step-samples 2 *noisy-cnot* (all-axes 4) 5000))
@@ -299,9 +306,9 @@ The process that is nearest to what *samples* show, for 1 to 3 qubits, along all
 (noise-map-bound (sampled-quantum-process *steps* :faithful t))  ; => 3789/31250, 1/1000
 ```
 
-You say with it that preparing and measuring have no errors, or only such as are the same noise for every setting, which then belong to the process. The library can't check that. The first bound needs no such thing: it is about what the samples show, whatever made them. With *empty* there is no second bound.
+You say with it that preparing and measuring have no errors, or only such as are the same noise for every setting, which then belong to the process. The library can't check that. The first bound needs no such thing: it is about what the samples show, whatever made them. With *empty* or *readout* there is no second bound, so that is an error, and when the lost runs are counted the first one is used alone.
 
-*Runs that get lost aren't counted yet.* The samples here are those of the runs that got through. When some states lose more than others, the process that is found from these alone is wrong, however many runs there are.
+*When runs get lost,* [count them](#runs-that-get-lost). When some states lose more than others, the process that is found from the other runs alone is wrong, however many there are.
 
 ## What it finds, and how well
 
@@ -324,6 +331,235 @@ From simulated samples with fixed seeds, each row one case. F is the true fideli
 - **`:faithful` pays with few runs and two or three qubits.** With many runs it is a little worse, since each of the two bounds gets half of the chance.
 - **All bounds are cautious,** so that they hold says little. The tests also look at what they are made of: how far the samples are from the truth, against what chance should make of it. And for counts that are written down, they compare the bounds of a fidelity and of a process with the formulas below, worked out apart from the library. So a bound that is too small by a constant is noticed.
 
+## Runs that get lost
+
+Photons get lost, and a gate of the photonic back end works in 1 of 9 runs. What a step does is then two things: how often a run of each state gets through, and what happens to it. The runs that were found say only the second, and only when all states lose the same. So count the lost ones.
+
+### `process-context`
+
+The class of contexts of a step that count the lost runs. It is a kind of [`sample-context`](samples.md#sample-context), and goes into `make-state-samples` like any other. Either all contexts of some samples count their lost runs or none does.
+
+### `make-process-context` *before after counts* `&key` *lost*
+
+A context of a step: the axes *before* along which its qubits were prepared, the axes *after* along which they were measured, and the *counts*, whose bits are those that were prepared and then those that were found. *lost* says how many runs each prepared state lost, as a list of conses of a bit vector and a number. It has to be given. A state
+that is not in it lost none, and `'()` says that no run was lost at all.
+
+```lisp
+(defun counted-samples (operations settings number)
+  "Simulated samples of what OPERATIONS do to one qubit, with NUMBER runs of each prepared state along each of SETTINGS, and the lost ones."
+  (make-state-samples
+   (loop with seed = 0
+         for (before after) in settings
+         append (loop for bit below 2
+                      for found = (sample-runs (make-quantum-register 1 :seed (incf seed))
+                                               (append (prepared-quantum-circuit (list before) (list bit)) operations (axes-quantum-circuit (list after)))
+                                               '(0) number)
+                      collect (make-process-context
+                               (list before) (list after)
+                               (loop for (own . times) in found collect (cons (concatenate 'bit-vector (list bit) own) times))
+                               :lost (list (cons (coerce (list bit) 'bit-vector) (- number (reduce #'+ found :key #'cdr)))))))))
+
+(defparameter *filter* (make-quantum-process '((1 . #2A((1 0) (0 1/2))))))
+(defparameter *counted* (counted-samples (list (list *filter* 0)) (all-axes 2) 5000))
+*counted*  ; => #<STATE-SAMPLES of 2 qubits, 56223 along 9 settings>
+```
+
+This filter lets |0⟩ through always and |1⟩ in 1 of 4 runs. Nothing else has to be said: `sampled-quantum-process`, [`sampled-noise`](measured-noise.md#noise-from-samples) and `sampled-fidelity` see that the lost runs are counted.
+
+```lisp
+(defparameter *found-filter* (sampled-quantum-process *counted*))
+
+(mapcar #'float (multiple-value-list (fidelity *found-filter* '(:id 0))))  ; => (0.5596247 0.6248226)
+(mapcar #'float (multiple-value-list (fidelity *filter* '(:id 0))))  ; => (0.5625 0.625)
+(sampled-fidelity *counted* '(:id 0))  ; => 5623/10000, 11501/1000000, 6247/10000, 6499/1000000
+```
+
+- **`sampled-fidelity` returns four values then:** the fidelity and its bound, and how often a run gets through from the even mixture and its bound. Each of the two bounds is wrong with the *chance* at most. A lost run counts as a failure, so divide the first value by the third for the fidelity of the runs that got through.
+- **The process loses runs, as the samples show it.** In a program its losses count in [`quantum-register-success-probability`](noise.md#quantum-register-success-probability-quantum-register).
+- **The bound of such a process is on the difference of any probability,** lost runs included, where the states of Bell pairs that the two processes leave are measured in any way. For processes that lose nothing that is the trace distance, as it was. In a program the same rule as for [measured noise](measured-noise.md#noise-map-bound-noise-map) adds it up.
+- **After a loss, look at the share that is left.** The bound B of [`quantum-register-sampling-bound`](quantum-register.md#quantum-register-sampling-bound-quantum-register) is for probabilities among all runs that were started. Among those that got through, a share P of them, a probability is off by 2B/P at most.
+- **When all states lose the same, the found runs alone are right,** and a little nearer. But nobody knows that before the lost ones are counted.
+- **When nobody knows how many runs were started,** how often one gets through can't be found. The library asks for the number, and doesn't guess.
+
+From simulated samples, for the filter and for a CZ that works in 1 of 9 runs, with N runs of each prepared state along each setting. The third and fourth columns are about how often a run gets through, and the others about the probability that is off by most:
+
+| Step, N | Gets through | Found, off by | Bound | The process, off by | Bound | Without the count |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Filter, 500 | 0.625 | 0.0027 | 0.021 | 0.022 | 0.28 | 0.43 |
+| 5,000 | | 0.0019 | 0.0065 | 0.010 | 0.089 | 0.43 |
+| 50,000 | | 0.0007 | 0.0021 | 0.0017 | 0.028 | 0.43 |
+| CZ in 1 of 9, 500 | 0.111 | 0.0008 | 0.0048 | 0.008 | 0.65 | 0.89 |
+| 5,000 | | 0.0001 | 0.0015 | 0.0027 | 0.20 | 0.89 |
+| 50,000 | | 0.0002 | 0.0005 | 0.0010 | 0.065 | 0.89 |
+
+More runs don't help where the count is missing.
+
+**For a state** there is nothing to prepare, and the state of the runs that got through is what they show. That is right when a loss doesn't depend on the result. When it does, it is an error of the detectors: see the next section. A `sample-context` takes the number of its lost runs for that.
+
+**The photonic back end counts its runs already.** `process-context-of-group` of the package `blackfire/back-ends/photonic` makes a context from a sample group:
+
+```lisp
+(ql:quickload "open-blackfire/back-ends/photonic")
+```
+
+```lisp
+(defun photonic-cz-samples (runs)
+  "What the CZ of the photonic back end does to each prepared state in RUNS runs, along the settings that its fidelity needs."
+  (make-state-samples
+   (loop with source = (blackfire/back-ends/photonic:make-photonic-sample-source 2)
+         for axes in (fidelity-axes '(:cz 0 1))
+         for before = (subseq axes 0 2)
+         for after = (subseq axes 2)
+         append (loop for bits in '((0 0) (0 1) (1 0) (1 1))
+                      collect (blackfire/back-ends/photonic:process-context-of-group
+                               before after bits
+                               (blackfire/back-ends/photonic:take-sample-group
+                                source (append (prepared-quantum-circuit before bits) '((:cz 0 1)) (axes-quantum-circuit after)) runs))))))
+
+(multiple-value-bind (fidelity bound through) (sampled-fidelity (photonic-cz-samples 1000) '(:cz 0 1))
+  (list (< (abs (- fidelity 1/9)) 1/50) (< bound 1/30) (< (abs (- through 1/9)) 1/50)))
+;; => (T T T)
+```
+
+So the library can say from samples what its own gate does: it gets through in 1 of 9 runs, and is a CZ then.
+
+## Errors of reading
+
+A detector can take 0 for 1, or 1 for 0, or miss one of them more often. Then all counts are wrong in the same way, and more runs don't help. But the detectors can be looked at by themselves: prepare each list of bits, read it at once, and count.
+
+### `readout-model`
+
+The class of what is known of some detectors: for each group of qubits that are read together, the share of each list of bits that was found, for each that was there.
+
+### `sampled-readout` *contexts* `&key` *groups*
+
+A `readout-model` from such runs. *contexts* are contexts of 2*n* qubits, or `state-samples`, with the bits that were prepared first, as for a step. Of these the ones along z count, and the others are left out. So samples
+of an [empty quantum circuit](measured-noise.md#errors-of-preparing-and-measuring) serve as they are.
+
+- *groups* is a list of lists that have each qubit once, 5 in a group at most. Without it each qubit is read by itself. Then few prepared lists are enough: each qubit has to be prepared as 0 and as 1. A group needs every list of its bits.
+- When runs got lost, the contexts are `process-context`s. Nobody knows which detector lost a run, so all qubits are one group then, and the lost runs are one more result.
+
+Detectors of smaller groups are a special case of those of larger ones that hold them, so the ways to group three qubits are in this order:
+
+![Hasse diagram of the five ways to group three qubits that are read: each by itself at the bottom, one pair and one alone in the middle, in three ways, and all three together at the top](assets/images/hasse/readout-groups.svg)
+
+**Higher up more errors can be told, and more runs are needed:** the one at the bottom takes 2 lists of bits, and the one at the top all 8. [`readout-model-excess`](#readout-model-excess-readout-contexts-key-chance) says when one is too low.
+
+Give the model as `:readout` to `sampled-quantum-register`, `sampled-fidelity`, `sampled-quantum-process` or `sampled-noise`. Here both detectors take 0 for 1 in 2 of 100 runs, and 1 for 0 in 6 of 100:
+
+```lisp
+(defparameter *detector*
+  (make-quantum-operation '((98/100 . #2A((1 0) (0 0))) (2/100 . #2A((0 0) (1 0)))
+                            (94/100 . #2A((0 0) (0 1))) (6/100 . #2A((0 1) (0 0))))))
+
+(defun read-samples (quantum-circuit number)
+  "NUMBER simulated samples along each setting of two qubits after QUANTUM-CIRCUIT, read by *DETECTOR*."
+  (make-state-samples
+   (loop for axes in (all-axes 2)
+         for seed from 1
+         collect (make-sample-context
+                  axes (sample-runs (make-quantum-register 2 :seed seed)
+                                    (append quantum-circuit (axes-quantum-circuit axes) (list (list *detector* 0) (list *detector* 1)))
+                                    '(0 1) number)))))
+
+(defparameter *detectors*
+  (sampled-readout
+   (list (make-sample-context
+          '(:z :z :z :z)
+          (loop for (first second) in '((0 0) (0 1) (1 0) (1 1))
+                for seed from 100
+                append (loop for (found . times) in (sample-runs (make-quantum-register 2 :seed seed)
+                                                                 (append (prepared-quantum-circuit '(:z :z) (list first second))
+                                                                         (list (list *detector* 0) (list *detector* 1)))
+                                                                 '(0 1) 5000)
+                             collect (cons (concatenate 'bit-vector (list first second) found) times)))))))
+
+*detectors*  ; => #<READOUT-MODEL of 2 qubits in 2 groups>
+(defparameter *read* (read-samples *bell* 5000))
+(float (fidelity (sampled-quantum-register *read*) *target*))  ; => 0.8841001
+(float (fidelity (sampled-quantum-register *read* :readout *detectors*) *target*))  ; => 0.9895751
+(sampled-fidelity *read* *target* :readout *detectors*)  ; => 199743/200000, 93253/1000000
+```
+
+The state that was sent is the Bell state itself, so the true fidelity is 1.
+
+**The bound knows that the model has errors too.** It adds what chance did to the model, and half of the *chance* goes to each. So it is larger than that of counts that are right as they are, and the runs for the model should be as many as those of the samples.
+
+**`:readout` or `:empty`, never both.** For a step both take errors of reading back, and with both it would be done twice, so that is an error. Without errors of preparing they agree. `:empty` also turns those of preparing into a [change of view](measured-noise.md#errors-of-preparing-and-measuring), and `:readout` takes them for errors of reading.
+For states and for programs there is only `:readout`, since preparing the state is the question. Neither goes with `:faithful`.
+
+From simulated samples with fixed seeds. *N* is the runs along each setting, or of each prepared state, and the same for each list of bits in the model. The distance is that of the state or process from the true one:
+
+| What, and its detectors | N | As it was read | Corrected | Bound |
+| --- | ---: | ---: | ---: | ---: |
+| Bell state, 0 read as 1 in 2%, 1 as 0 in 6% | 500 | 0.056 | 0.030 | 0.86 |
+| | 5,000 | 0.122 | 0.011 | 0.30 |
+| | 50,000 | 0.120 | 0.003 | 0.093 |
+| Bell state, 1 lost in 20% | 500 | 0.116 | 0.023 | 0.99 |
+| | 5,000 | 0.105 | 0.009 | 0.33 |
+| | 50,000 | 0.104 | 0.004 | 0.11 |
+| H, depolarized by 1/50, the detectors of the first row, `:readout` | 500 | 0.072 | 0.028 | 0.47 |
+| | 5,000 | 0.059 | 0.012 | 0.15 |
+| | 50,000 | 0.062 | 0.002 | 0.045 |
+| The same with `:empty` | 500 | 0.072 | 0.038 | says nothing |
+| | 5,000 | 0.059 | 0.011 | 0.21 |
+| | 50,000 | 0.062 | 0.004 | 0.057 |
+
+### `readout-model-parts` *readout*
+
+The groups, each as a cons of the list of its qubits and a matrix. The entry in the row *i* and the column *j* is the share of the runs with the bits *j* in which *i* was found, both read as binary numbers, the first qubit first. When the detectors lose runs, the last row is the share that was lost.
+
+```lisp
+(mapcar (lambda (part) (cons (car part) (aref (cdr part) 1 0))) (readout-model-parts *detectors*))  ; => (((0) . 1/50) ((1) . 47/2500))
+```
+
+### `corrected-mean` *counts readout qubits* `&key` *chance*
+
+The mean of the product of the bits of the list *qubits*, as signs, 1 for the bit 0 and −1 for 1, in the state before the detectors, and a bound on how far off it is. *counts* is what was found in one setting: a context, or a list as `sample-runs` returns it. It works for any number of qubits, as long as the groups are small, and it is the number to take
+when a program ends in a mean.
+
+```lisp
+(defparameter *last* (sample-runs (make-quantum-register 2 :seed 9) (append *bell* (list (list *detector* 0) (list *detector* 1))) '(0 1) 5000))
+
+(corrected-mean *last* *detectors* '(0 1))  ; => 27769503/28207199, 6757/40000
+```
+
+As they were read, such counts have the mean 0.85, and the true one is 1. A corrected mean can be above 1 or below −1.
+
+### `corrected-shares` *counts readout*
+
+The share of each list of bits before the detectors, for 12 qubits at most. **These are no probabilities:** a share can be below 0, because of chance. They are the numbers that give every mean right. So they are no counts either, and `make-sample-context` refuses them: give `:readout` instead, which knows how far off they can be.
+
+```lisp
+(mapcar (lambda (entry) (cons (car entry) (float (cdr entry)))) (corrected-shares *last* *detectors*))
+;; => ((#*00 . 0.49867436) (#*01 . 0.008335744) (#*10 . -5.7715765e-4) (#*11 . 0.49356705))
+```
+
+### `readout-model-excess` *readout contexts* `&key` *chance*
+
+Are the groups of the model really read apart? Detectors can disturb each other, and a model of single qubits then corrects in the wrong direction. This compares the mean of each product of bits in two groups with what the model says, for each list that was prepared, and returns the largest difference over what chance allows.
+**Above 1 the groups are not apart,** but for the *chance*. The second value is the list of the qubits where the difference is largest. Put them into one group then. Below 1 says only that these runs don't show it.
+
+```lisp
+(defun paired-readings (number)
+  "Readings of two qubits that are both read wrong together in 1 of 20 runs, NUMBER of each list of bits."
+  (let ((together (make-quantum-operation '((19/20 . #2A((1 0 0 0) (0 1 0 0) (0 0 1 0) (0 0 0 1))) (1/20 . #2A((0 0 0 1) (0 0 1 0) (0 1 0 0) (1 0 0 0)))))))
+    (list (make-sample-context
+           '(:z :z :z :z)
+           (loop for (first second) in '((0 0) (0 1) (1 0) (1 1))
+                 for seed from 200
+                 append (loop for (found . times) in (sample-runs (make-quantum-register 2 :seed seed)
+                                                                  (append (prepared-quantum-circuit '(:z :z) (list first second)) (list (list together 0 1)))
+                                                                  '(0 1) number)
+                              collect (cons (concatenate 'bit-vector (list first second) found) times)))))))
+
+(defparameter *paired* (paired-readings 10000))
+(readout-model-excess (sampled-readout *paired*) *paired*)  ; => 906777/500000, (0 1)
+(readout-model-excess (sampled-readout *paired* :groups '((0 1))) *paired*)  ; => 0, NIL
+```
+
+**What no model here can do:** tell errors of reading from errors of preparing the bits, find errors that depend on what was measured before, or follow detectors that drift. All of this is from simulated samples.
+
 ## Why the bounds hold
 
 Let *n* be the number of qubits, and *D* the dimension of the state. For a process that is the state which it leaves of Bell pairs, so *D* = 4ⁿ, and *d* = 2ⁿ. R(A) is the mean of the product A of Pauli matrices in the true state, and U(A) that in the target.
@@ -340,6 +576,24 @@ Let *n* be the number of qubits, and *D* the dimension of the state. For a proce
    is at most 1. This is from Surawy-Stepney and others. Then the result Y is at most ½‖Y − S‖₁ + *r*(τ + the largest eigenvalue of S − L) from E. *Why:* S − E has the trace 0 and at most *r* positive eigenvalues, each at most the largest eigenvalue of (S − L) + (L − E), and half the trace norm is their sum. The rest is the triangle inequality. ∎ The library takes the best *r*.
    *It needs L to be right on average for a state that is a process.* Errors of preparing and measuring can break that, and then τ isn't proved. So it is there only when you say `:faithful`.
 8. **A bound for any state.** A state Y is at most ½‖Y − S‖₁ + *b* from the true one, when S is at most *b* from it. ∎ With S the library's own estimate that is one of three bounds in `state-samples-bound`. The other two are those of [an estimate](samples.md#why-the-bounds-hold), worked out for Y.
+9. **A lost run is one more result.** A share or a mean is taken of all runs that were started, and a lost one adds 0. So the means are linear in the chances still, and each bound above holds with two changes. The numbers that a run adds now have 0 among them. And a product that is 1 on all measured qubits has to be found as well, as
+   it says how often a run gets through: it adds to *s* a quarter of what another product in its settings does, since a run adds 0 or 1 in place of −1 or 1. ∎
+10. **How often each state gets through is kept as it was found.** It is a matrix Q on the qubits before the process: 2ⁿ times the part of the Choi state there. All settings show it together, so it is known far better than the rest. Its eigenvalues are brought between 0 and 1, and the process is the nearest one with this Q, by Dykstra's rule as in step 5.
+    Asking only for Q ≤ 1, as Knee and others do, adds runs: cutting off negative eigenvalues makes the trace larger, and nothing takes that back. The last step divides by a number a little above 1 where Q would be above 1, so the process is one exactly.
+11. **The bound of a process that loses runs** is T + *h*/2, where *h* is how far off the share can be that gets through from the even mixture. *Why:* let Δ be the difference of the two states of Bell pairs. The probability of an event changes by the sum of the positive eigenvalues of Δ at most, or by that of the negative ones. The larger of the two
+    is (‖Δ‖₁ + |tr Δ|)/2. Here T is at least ‖Δ‖₁/2 by the proof in [measured noise](measured-noise.md#why-the-bounds-hold), which doesn't ask for the trace 0, and |tr Δ| ≤ *h*. ∎ *h* is what the process itself differs from the counts, and Hoeffding's inequality for these. For a step that forgets its state, and one that loses runs as well, the bound is exact, so *h* can't be left out.
+    In a program one use changes a probability by 2ⁿ times as much at most, since what comes before it and after it makes another event of the Bell pairs out of the one that is looked at. So the rule of measured noise adds these bounds up as well. ∎
+    *For a result with the probability* P *the state is off by 2B/P at most.* For probabilities *a* and P that are each off by B, *a*/P is off by B/P, and by B/P again because of P. ∎
+12. **Counts are corrected by the inverse.** For a group of qubits let Λ have in its column *j* the chances of what is found for the bits *j*. Let *f* give a number to each *j*. With *g* = *f* Λ⁻¹, which gives one to each result, the mean of *g* over what is found is that of *f* over what was there, for any state. ∎ For several groups *g* is a product. With a
+    row for lost runs Λ isn't square. The library takes the inverse of its other rows, so that a lost run has the number 0. So a corrected mean is a mean of numbers in a known range still, and the bounds from Hoeffding's and McDiarmid's inequalities hold with this range in place of 2. The ends of the range are products of those of the groups.
+13. **How far off that is when Λ was found from counts.** Let M be the runs of the prepared bits with the fewest. *No event in any column of any group is off by more than* t = √(ln(K/δ)/(2M)), *but with the chance* δ, where K counts the events: 2ʳ − 2 for each column of a matrix with *r* rows, added up. *Why:* this is Hoeffding's inequality in one direction for each event but the impossible and the
+    sure one, and the other direction is that of the opposite event. ∎ *Then the mean of a product of bits is off by Π(1 + w t) − 1 at most, for any state.* The product goes over the groups, and *w* is the difference of the largest and the smallest number of *g* in each, with 0 among them when runs get lost, for the bits of the product in that group. *Why:* in the
+    column *j* the found Λ̂ gives *g* the mean *f*(*j*) exactly, which is 1 or −1. The true one gives it a mean that differs by *w* times the largest difference of an event at most, so by *w t*. The groups are apart, so the mean for one list of bits is a product of such numbers. It is off by at most what the product becomes when all errors add up. A state only mixes these lists. ∎
+    For one qubit alone K is 4.
+14. **The bound of a corrected mean** is *w* √(ln(4/δ)/(2N)) for its N runs, plus that of step 13 with half of the chance. ∎ The bound of a corrected fidelity adds to the sum in step 2 or 3 the bounds of step 13, each times the number with which its product counts.
+15. **The bound of a corrected state or process.** Let *b*(S) be the bound of step 13 for the set S of qubits. Each S has 3^|S| products of x, y and z, so the vector of all means is off by *e* = √(Σ 3^|S| *b*(S)²) at most, and *f* in the bound T becomes *f* + *e*. *For a process it is the same.* Take the row of a product A of what is measured. What Λ does to it is the
+    mean of a matrix E in the state before the process, with ‖E‖ ≤ *b*(S), since step 13 holds for any state. The row of errors has the squares tr(E B)²/4ⁿ, for the products B before the process, and they add up to tr(E²)/2ⁿ ≤ *b*(S)². ∎ That takes the prepared states to be right, as the view of [measured noise](measured-noise.md#errors-of-preparing-and-measuring) doesn't.
+16. **Are two groups apart?** The mean of a product of bits of both is then the product of the two means. By step 13 each of these is off by 2*t* at most, and by Hoeffding's inequality the mean that was found is off by √(2 ln(2*m*/δ)/N) for *m* comparisons. Each half gets half of the chance. ∎
 
 **States and processes share their code.** What samples show is one object, and a process adds to it only what is left *before*. Two steps have a method for each, and all else is the same.
 
@@ -349,6 +603,8 @@ Let *n* be the number of qubits, and *D* the dimension of the state. For a proce
 - *A gate that goes too far.* Put a turn by a small angle after a gate. The fidelity falls with the square of the angle, and the distance with the angle itself.
 - *Is it worth all settings?* Give `sampled-fidelity` the same number of runs along all settings, and along those of `fidelity-axes`. Which bound is smaller?
 - *Lose runs on purpose.* Put a filter into the step, and see which fidelity the samples of the runs that got through show.
+- *Which detector is the worst?* Make a readout model of a few qubits with other errors each, and look where the bound of `corrected-mean` comes from.
+- *Correct too much.* Give `corrected-mean` a model of single qubits for a pair that is read wrong together. Is it nearer than the mean as it was read?
 
 ## Sources
 
@@ -356,9 +612,11 @@ Read as arXiv texts, in the parts that are named. For one of them the journal's 
 
 - T. Surawy-Stepney, J. Kahn, R. Kueng and M. Guţă, Projected least-squares quantum process tomography, [arXiv 2107.01060v2](https://arxiv.org/abs/2107.01060v2), sections 2 to 5 and 9: the nearest process, and step 7. [*Quantum* 6, 844 (2022)](https://quantum-journal.org/papers/q-2022-10-20-844/) has the same text as v2. Both have a slip in theorem 3, N in front of
   the exponential where the dimension belongs. The later formulas have it right.
-- G. C. Knee, E. Bolduc, J. Leach and E. M. Gauger, Quantum process tomography via completely positive and trace-preserving projection, [arXiv 1803.10062v2](https://arxiv.org/abs/1803.10062v2), appendices B and C: going to each condition in turn. *Phys. Rev. A* 98, 062336 (2018). v2 is later than the journal, and whether they match isn't settled.
+- G. C. Knee, E. Bolduc, J. Leach and E. M. Gauger, Quantum process tomography via completely positive and trace-preserving projection, [arXiv 1803.10062v2](https://arxiv.org/abs/1803.10062v2), appendices B and C: going to each condition in turn, and processes that lose runs. *Phys. Rev. A* 98, 062336 (2018). v2 is later than the journal, and whether they match isn't settled.
 - M. A. Nielsen, A simple formula for the average gate fidelity of a quantum dynamical operation, [arXiv quant-ph/0205035v2](https://arxiv.org/abs/quant-ph/0205035v2). *Phys. Lett. A* 303, 249 (2002). Not compared.
 - I. Bongioanni and others, Experimental quantum process tomography of non trace-preserving maps, [arXiv 1008.5334v1](https://arxiv.org/abs/1008.5334v1), section II: fidelities of processes that lose runs. *Phys. Rev. A* 82, 042307 (2010). Not compared.
 - S. T. Flammia and Y.-K. Liu, Direct fidelity estimation from few Pauli measurements, [arXiv 1104.4695v3](https://arxiv.org/abs/1104.4695v3), the first pages: a fidelity from a part of the products. *Phys. Rev. Lett.* 106, 230501 (2011). Not compared.
+
+- F. B. Maciejewski, Z. Zimborás and M. Oszmaniec, Mitigation of readout noise in near-term quantum devices by classical post-processing based on detector tomography, [arXiv 1907.08518v2](https://arxiv.org/abs/1907.08518v2), parts of sections 3 and 4: correcting by the inverse matrix. [*Quantum* 4, 257 (2020)](https://quantum-journal.org/papers/q-2020-04-24-257/) has the same text. The bounds here are our own.
 
 The inequalities of Hoeffding, Maurer and Pontil, and McDiarmid are those of [states from samples](samples.md#sources).

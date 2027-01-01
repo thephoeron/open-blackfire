@@ -88,13 +88,18 @@ A *context* is what was measured and what came out: an axis for each qubit, and 
 
 The class of contexts.
 
-### `make-sample-context` *axes counts*
+### `make-sample-context` *axes counts* `&key` *lost*
 
 A context of the list *axes*, `:x`, `:y` or `:z` for each qubit, and *counts*, a list of conses of a bit
 vector and a number. This is what [`sample-qubits`](noise.md#sample-qubits-quantum-register-qubits-number),
 [`sample-runs`](noise.md#sample-runs-quantum-register-quantum-circuit-qubits-number) and `sample-group-frequencies` of
 the photonic back end return, when all qubits are measured in increasing order. Equal bits are put
 together.
+
+*lost* is how many more runs were started and found nothing. Without it nobody is told that runs got lost,
+and nothing here needs it but a [readout model](tomography.md#errors-of-reading) of detectors that lose
+runs. The state is that of the runs that were found. For what a *step* does to prepared states the lost runs count:
+[`make-process-context`](tomography.md#make-process-context-before-after-counts-key-lost) makes contexts for that.
 
 ```lisp
 (defparameter *context*
@@ -112,12 +117,17 @@ there is no sample.
 
 ### `context-size` *context*
 
-The axes, the counts in increasing order of the bits, and the number of samples of a context.
+### `context-lost` *context*
+
+The axes, the counts in increasing order of the bits, the number of samples of a context, and how many of its
+runs were lost: a number, or NIL when it wasn't said, and for a context of a step a list of the bits that were prepared, each with its number.
 
 ```lisp
 (context-axes *context*)    ; => (:X :Y)
 (context-counts *context*)  ; => ((#*00 . 65) (#*01 . 71) (#*10 . 57) (#*11 . 55))
 (context-size *context*)    ; => 248
+(context-lost *context*)    ; => NIL
+(context-lost (make-sample-context '(:z) '((#*0 . 90)) :lost 10))  ; => 10
 ```
 
 ### `axes-quantum-circuit` *axes*
@@ -196,7 +206,7 @@ have √2 in it. The test looks at all entries of the density matrix, so it take
 
 ## Estimate a state
 
-### `sampled-quantum-register` *samples* `&key` *chance seed groups apart estimate*
+### `sampled-quantum-register` *samples* `&key` *chance seed groups apart estimate readout*
 
 A new quantum register in the state that *samples* are nearest to. Its bound,
 [`quantum-register-sampling-bound`](quantum-register.md#quantum-register-sampling-bound-quantum-register), is wrong with the *chance* at
@@ -204,6 +214,8 @@ most, 1/1000 without it. The *seed* is that of
 [`make-quantum-register`](quantum-register.md#make-quantum-register-qubits-key-seed-order-encoding). With *groups*, it estimates
 [groups of qubits](#groups-of-qubits) one by one. With *estimate* `:nearest` it keeps all parts of the state, and not
 only those that make the bound smaller: [when to take which](tomography.md#two-estimates-of-a-state).
+*readout* is a [readout model](tomography.md#errors-of-reading), by which errors of reading are taken back. With
+groups each group of the model has to be in one of them.
 
 The matrix with exactly the means that were seen is seldom a state, because it has negative eigenvalues.
 The quantum register gets the state nearest to it in the squares of the entries, or that without its

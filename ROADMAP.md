@@ -23,7 +23,7 @@ and noise](docs/noise.md). Milestone 4 is built too: T and controlled Hadamard i
 turns by any angle in 0.9.0. Milestone 5 is built in version 0.9.1: see [Examples of quantum
 states](docs/states.md). Milestone 6 is built in version 0.10.0: see [States from samples](docs/samples.md). Milestone 7
 is built in version 0.11.0: see [The virtual quantum system](docs/system.md). Its second part is built in version 0.12.0: see [Measured
-noise](docs/measured-noise.md). [State and process tomography](#state-and-process-tomography) comes before milestone 8, and its first part is built in version 0.13.0: see [Tomography of states and processes](docs/tomography.md). [Kinds of measurement](#kinds-of-measurement) come after it. Milestones 8 and 9 need plans of their own.
+noise](docs/measured-noise.md). [State and process tomography](#state-and-process-tomography) comes before milestone 8, and its first two parts are built, in versions 0.13.0 and 0.14.0: see [Tomography of states and processes](docs/tomography.md). [Kinds of measurement](#kinds-of-measurement) come after it. Milestones 8 and 9 need plans of their own.
 
 **Speed.** Since 0.5.0 [benchmarks/comparison.md](benchmarks/comparison.md) has the times of
 the quantum register beside published times of other simulators, and those of each later version are
@@ -614,10 +614,10 @@ system to it. The noise is measured: it comes from samples of a machine, or from
 
 ## State and process tomography
 
-*Under way, in four releases. The first is built, in version 0.13.0, and [its documentation](docs/tomography.md) has every name.* It comes before the quantum circuit language. It has no number, so that the other milestones keep theirs. It needs milestone 7, and neither milestone 8 nor 9.
+*Under way, in four releases. The first two are built, in versions 0.13.0 and 0.14.0, and [their documentation](docs/tomography.md) has every name.* It comes before the quantum circuit language. It has no number, so that the other milestones keep theirs. It needs milestone 7, and neither milestone 8 nor 9.
 
-State tomography finds the state that a source sends, and process tomography what a gate or a step of a machine does to every state. Much of both is there: [`sampled-quantum-register`](docs/samples.md#sampled-quantum-register-samples-key-chance-seed-groups-apart-estimate) returns a state
-with a proved bound, and [`sampled-noise`](docs/measured-noise.md#sampled-noise-samples-key-chance-empty-gate-digits)
+State tomography finds the state that a source sends, and process tomography what a gate or a step of a machine does to every state. Much of both is there: [`sampled-quantum-register`](docs/samples.md#sampled-quantum-register-samples-key-chance-seed-groups-apart-estimate-readout) returns a state
+with a proved bound, and [`sampled-noise`](docs/measured-noise.md#sampled-noise-samples-key-chance-empty-gate-digits-readout)
 returns the whole process of a gate when `:gate` is left out. All that is said here about samples comes from simulated ones.
 
 1. **One estimate for both, processes as objects, and fidelity.** A process is found as the state that it leaves of Bell pairs, so one piece of code serves states and processes. They differ in what has to be kept: the trace of a state, and for a process the even mixture before it.
@@ -625,7 +625,7 @@ returns the whole process of a gate when `:gate` is left out. All that is said h
    Pauli transfer matrix, exact. The fidelity to a pure state or to a gate, exact when both are given, and straight from the counts for samples, which is far nearer than by way of the estimate and takes few settings. An estimate of a process that is the nearest one, in place of one that is scaled and
    filled up, and one of a state that keeps its small parts. A bound for any estimate, which for a process near a gate is small on 3 qubits too. With it come [tests of the statistics of quantum mechanics](docs/quantum-statistics.md): six questions about the counts of whole programs.
 2. **Lost runs, and errors of reading.** For a process, lost runs are counted, and how often each state gets through stays as it was found. The CZ of the photonic back end is the first example. Counts are corrected for errors of reading, which for a state is the only way to take them out, and a loss that depends on the result is one of them.
-   For a process the empty quantum circuit can do it as well, and both are never done to the same samples.
+   For a process the empty quantum circuit can do it as well, and both are never done to the same samples. Every corrected mean, state, process and fidelity has a proved bound, which counts that the errors of reading were found from samples too. A check says when detectors that were taken to be apart aren't.
 3. **Maximum likelihood, and other axes.** The bounds hold for any result, so they hold for the most likely state or process as well. An axis can be any three rationals whose squares add up to 1: for such an axis *v* other than −z, which takes X, Z plus X, Y and Z along *v* is a
    multiple of a gate that takes *v* to z, as Hadamard does for x.
 4. **Parts of many qubits.** From runs with drawn axes, and drawn states for a process, come the means of small products on any number of qubits, all at once with one bound.
@@ -633,7 +633,7 @@ returns the whole process of a gate when `:gate` is left out. All that is said h
 **Gate set tomography** estimates gates, preparing and measuring together. It is a later milestone of its own: what it adds are long sequences of gates, which need another kind of
 estimate, and a freedom in the result that no samples remove.
 
-*Open:* a proof of the second bound of a process when preparing and measuring have errors, or when runs are lost; a bound for a loss that depends on the result; and samples of a machine.
+*Open:* a proof of the second bound of a process when preparing and measuring have errors, or when runs are lost; a smaller bound for many detectors that are corrected at once; and samples of a machine.
 
 Sources: M. Guţă, J. Kahn, R. Kueng and J. A. Tropp, [arXiv 1809.11162](https://arxiv.org/abs/1809.11162), for states, as in [States from samples](docs/samples.md#sources); T. Surawy-Stepney, J. Kahn, R. Kueng and M. Guţă, "Projected Least-Squares Quantum Process Tomography", [*Quantum* 6, 844 (2022)](https://quantum-journal.org/papers/q-2022-10-20-844/), the same text as [arXiv 2107.01060v2](https://arxiv.org/abs/2107.01060v2);
 J. Řeháček, Z. Hradil, E. Knill and A. I. Lvovsky, *Phys. Rev. A* 75, 042108 (2007), read as [arXiv quant-ph/0611244v2](https://arxiv.org/abs/quant-ph/0611244v2); A. Anis and A. I. Lvovsky, "Maximum-likelihood coherent-state quantum process tomography", *New J. Phys.* 14, 105021 (2012), read as [arXiv 1204.5936v2](https://arxiv.org/abs/1204.5936v2);
