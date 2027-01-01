@@ -20,7 +20,7 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 ### Changed
 
 - The generic functions `sampled-quantum-register`, `sampled-fidelity`, `sampled-noise` and `sampled-quantum-process` let every keyword through, so that a later option breaks no method that somebody wrote for them. The methods here refuse an option that they don't know with an `operation-error`.
-- CI takes version 2.0.0 of PROTOCOL-PHI, and prints which tests took the longest. On Clasp it runs the tests in four processes at once, and all of them still.
+- CI takes version 2.0.0 of PROTOCOL-PHI, and prints which tests took the longest. On all Lisps but SBCL and Clozure CL it runs the tests in four processes at once, and all of them still.
 - A test of confirmed quantum circuits asks for bounds with the chance of one in a billion to be wrong, in place of 1/1000. For one qubit such a bound is wrong as often as its chance says, so the test failed now and then with right bounds.
 
 ## [0.13.0] - 2027-01-01

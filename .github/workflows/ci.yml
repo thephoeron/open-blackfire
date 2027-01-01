@@ -65,8 +65,8 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     continue-on-error: ${{ matrix.lisp != 'sbcl' }}
-    # The slowest run so far took 2 minutes for SBCL, and 16 for the others. Clasp took
-    # longer than 27 with version 0.14.0, so its tests run in four processes at once.
+    # In one process the tests of version 0.14.0 took Clasp longer than 27 minutes, and CLISP
+    # and ABCL up to 18. So all but SBCL and Clozure CL run them in four processes at once.
     timeout-minutes: ${{ matrix.lisp == 'sbcl' && 10 || matrix.lisp == 'clasp' && 27 || 20 }}
     strategy:
       fail-fast: false
@@ -141,7 +141,7 @@ jobs:
         if: needs.changes.outputs.test != 'false'
         timeout-minutes: ${{ matrix.lisp == 'clasp' && 25 || 18 }}
         run: |
-          bash .github/ci/run-tests.sh ${{ matrix.lisp == 'clasp' && 4 || 1 }}
+          bash .github/ci/run-tests.sh ${{ contains(fromJSON('["sbcl", "ccl"]'), matrix.lisp) && 1 || 4 }}
           grep -qx 'OPEN-BLACKFIRE-TESTS-PASSED' test.log
 
       - name: Summarize

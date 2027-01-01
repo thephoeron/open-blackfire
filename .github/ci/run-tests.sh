@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Run the tests with run-tests.lisp, in as many processes at once as the first
 # argument says, 1 without it. Each process takes its part of the tests, and all
-# tests run. Clasp takes more than 25 minutes for them in one process, and a
-# runner has four processors. Write everything to test.log, and print
+# tests run. In one process Clasp takes more than 25 minutes for them, and CLISP up
+# to 18, and a runner has four processors. Write everything to test.log, and print
 # OPEN-BLACKFIRE-TESTS-PASSED only when every part passed.
 set -uo pipefail
 
