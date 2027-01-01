@@ -44,16 +44,19 @@
                                            (:file "bounds")
                                            (:file "contexts")
                                            (:file "eigenvectors")
+                                           (:file "shown")
                                            (:file "sampled")
                                            (:file "parts")
                                            (:file "layout")
                                            (:file "confirm")
-                                           (:file "images")))
+                                           (:file "images")
+                                           (:file "fidelity")))
                              (:module "measured-noise"
                               :serial t
                               :components ((:file "package")
                                            (:file "noise-map")
                                            (:file "sampled")
+                                           (:file "process")
                                            (:file "model")
                                            (:file "sampled-model")))
                              (:module "system"
@@ -99,7 +102,10 @@
                (:file "system")
                (:file "measured-noise")
                (:file "noise-maps")
-               (:file "sampled-noise"))
+               (:file "sampled-noise")
+               (:file "tomography")
+               (:file "quantum-statistics")
+               (:file "wrong-systems"))
   :perform (asdf:test-op (op c)
              (uiop:symbol-call '#:cl-falsify '#:test-system "OPEN-BLACKFIRE-TEST:ALL")))
 

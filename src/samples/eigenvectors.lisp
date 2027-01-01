@@ -1,6 +1,6 @@
 ;;;; src/samples/eigenvectors.lisp
 
-;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
+;;;; Copyright (c) 2026--2027, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
 ;;;; Eigenvalues and eigenvectors of Hermitian matrices, in whole numbers. Every number is an integer, or a
@@ -33,16 +33,18 @@
 
 (defun %rotation (above below entry size)
   "The cosine, and the sine with a phase, of the rotation that takes ENTRY to 0. It is the entry of a Hermitian
-matrix between two places whose entries on the diagonal are ABOVE and BELOW, and SIZE is its absolute value."
+matrix between two places whose entries on the diagonal are ABOVE and BELOW, and SIZE is its absolute value, rounded down."
   (let* ((difference (- below above))
          (root (isqrt (+ (* difference difference) (* 4 size size))))
          (tangent (* (if (minusp difference) -1 1)
                      (floor (* 2 size +unit+) (+ (abs difference) root))))
          (cosine (floor (* +unit+ +unit+) (isqrt (+ (* +unit+ +unit+) (* tangent tangent)))))
-         (sine (ash (* tangent cosine) (- +fraction-bits+))))
-    (values cosine
-            (complex (round (* sine (realpart entry)) size)
-                     (round (* sine (imagpart entry)) size)))))
+         (sine (ash (* tangent cosine) (- +fraction-bits+)))
+         ;; When ENTRY is a few units, SIZE is too short for its phase to have the length 1, and the vectors would change their lengths.
+         (length (isqrt (* (%squared-size entry) +unit+ +unit+))))
+    (flet ((part (number) (values (round (* sine number +unit+) length))))
+      (values cosine
+              (complex (part (realpart entry)) (part (imagpart entry)))))))
 
 (defun %rotate (matrix vectors p q)
   "Take the entry of the Hermitian MATRIX at P and Q near 0 by a rotation, and VECTORS along with it, unless

@@ -1,6 +1,6 @@
 ;;;; src/measured-noise/package.lisp
 
-;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
+;;;; Copyright (c) 2026--2027, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
 ;;;; The package of noise as an object of its own: by name or from samples, for some qubits or for a whole system.
@@ -16,12 +16,17 @@
                 #:quantum-operation-qubits
                 #:quantum-operation-maps
                 #:find-operation
+                #:make-quantum-register
+                #:run-quantum-circuit
+                #:maps
+                #:noise-names
                 #:gate
                 #:gate-error-bound
                 #:%bound-after
                 #:%check-count
                 #:%check-exact-entries
                 #:%combined
+                #:%move-operation
                 #:%no-negative-eigenvalue-p
                 #:%operation-of
                 #:%operation-sampling-bound
@@ -40,24 +45,32 @@
                 #:%zero-matrix-p
                 #:%zero-p)
   (:import-from #:blackfire/samples
+                #:fidelity
+                #:fidelity-axes
                 #:part-samples
+                #:sampled-fidelity
                 #:seen-means
+                #:shown-process
                 #:state-samples
                 #:+unit+
                 #:%axes-masks
                 #:%check-axes
                 #:%check-chance
                 #:%check-determined
+                #:%as-shown
+                #:%bound-by-parts
                 #:%context-axes
+                #:%context-counts
                 #:%context-means
                 #:%eigenpairs
                 #:%eigenvalues-within
+                #:%fidelity-from-counts
                 #:%fixed
-                #:%kept-values
                 #:%logarithm-above
                 #:%matrix-of-means
                 #:%means-rows
                 #:%means-spread
+                #:%nearest-parts
                 #:%product-phase
                 #:%root-above
                 #:%samples-contexts
@@ -66,7 +79,8 @@
                 #:%sign-sums
                 #:%size-above
                 #:%squared-size
-                #:%statistical-square)
+                #:%statistical-square
+                #:%target-products)
   (:import-from #:hyperlattices
                 #:exact-conjugate
                 #:exact-difference
@@ -78,7 +92,13 @@
                 #:exact-sign
                 #:exact-sum
                 #:linear-map-terms)
-  (:export #:noise-map
+  (:export #:quantum-process
+           #:make-quantum-process
+           #:quantum-process-choi-matrix
+           #:quantum-process-pauli-matrix
+           #:average-gate-fidelity
+           #:sampled-quantum-process
+           #:noise-map
            #:make-noise-map
            #:noise-map-matrix
            #:noise-map-bound
@@ -99,5 +119,5 @@
            #:system-noise))
 
 (setf (documentation (find-package '#:blackfire/noise) t)
-      "Noise as an object: a map on the states of some qubits, by name or from samples, and the model that a whole system
+      "What a step of a program does as an object: a map on the states of some qubits, by name, as a matrix or from samples, its fidelity to a gate, noise by itself, and the model that a whole system
 has, which QUANTUM-CHAOTIC of PROTOCOL-PHI applies to a function.")

@@ -4,6 +4,33 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.13.0] - 2027-01-01
+
+### Added
+
+- [Tomography of states and processes](docs/tomography.md), the first of four parts.
+- `fidelity`, exact, of two states or of a process and a gate, and `average-gate-fidelity`. `sampled-fidelity` finds it from counts alone, with a proved bound on both sides, along the few settings of
+  `fidelity-axes`.
+- `quantum-register-distance`, the trace distance of two states, and `state-samples-bound`, a bound on how far any given state is from the one that samples come from.
+- `quantum-process`, a class between `quantum-operation` and `noise-map`, for what a step of a program does, its noise included. It takes a step, as a gate does. `make-quantum-process` makes one from a gate, a quantum circuit, noise or a matrix in any of three
+  forms, two of which `quantum-process-choi-matrix` and `quantum-process-pauli-matrix` return.
+- `sampled-quantum-process`: the process nearest to samples, with a second bound that is small near a gate, for 3 qubits too, when preparing and measuring can be trusted.
+- `sampled-quantum-register` takes `:estimate`. With `:nearest` it keeps the small parts of a mixed state. Without it, it returns what it did.
+- Tests of [the statistics of quantum mechanics](docs/quantum-statistics.md): six questions about the counts of whole programs, step by step, which all together refuse a right system once in a million at most, and 14 systems that they have to refuse.
+  `tests/tools/quantum-statistics.lisp` asks them again with new seeds.
+- Two Hasse diagrams, one of them new, 37 tests and 33 deliberate breaks.
+
+### Changed
+
+- `noise-map` is under `quantum-process`, and so still under `quantum-operation`. `compose-noise-maps` returns a process that takes a step when one of its arguments does.
+- `sampled-noise` returns the noise nearest to the samples, in place of some noise near them. It comes nearer to the truth on average, and its bound is smaller. For 3 qubits it takes 20 to 40 seconds, where it took 2.
+- Without `:digits` its bound grows by less than a hundredth for the rounding, where it was a tenth. The longer numbers make a program with such noise slower. `:digits 8` is about what it chose before.
+- The tests refuse a right count once in a billion, in place of once in a million.
+
+### Fixed
+
+- Noise from samples could stay up to 0.03 away from them, however many there were. When a matrix was nearly a multiple of 1, its eigenvectors got longer or shorter, by rounding, and the noise was then made too small. No bound was wrong. It was so since 0.12.0, and the rounding since 0.10.0.
+
 ## [0.12.0] - 2026-12-31
 
 ### Added

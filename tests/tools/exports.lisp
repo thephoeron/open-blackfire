@@ -1,10 +1,10 @@
 ;;;; tests/tools/exports.lisp
 
-;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
+;;;; Copyright (c) 2026--2027, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
 ;;;; Checks that docs/quantum-register.md and docs/noise.md document BLACKFIRE/QUANTUM-REGISTER, and
-;;;; docs/samples.md BLACKFIRE/SAMPLES, docs/system.md BLACKFIRE/SYSTEM, and docs/measured-noise.md BLACKFIRE/NOISE: that every
+;;;; docs/samples.md BLACKFIRE/SAMPLES, docs/system.md BLACKFIRE/SYSTEM, docs/measured-noise.md BLACKFIRE/NOISE, and docs/tomography.md names of both: that every
 ;;;; exported symbol has a heading there, in backquotes, and that every gate is
 ;;;; in the tables.  Prints each one that is missing, and exits 1 if any is.
 ;;;; From the repository root:
@@ -20,7 +20,7 @@
 
 (defun lines-starting-with (prefix)
   "The lines of the pages in docs/ on the packages that start with PREFIX."
-  (loop for page in '("docs/quantum-register.md" "docs/noise.md" "docs/samples.md" "docs/system.md" "docs/measured-noise.md")
+  (loop for page in '("docs/quantum-register.md" "docs/noise.md" "docs/samples.md" "docs/system.md" "docs/measured-noise.md" "docs/tomography.md")
         append (with-open-file (in (merge-pathnames page (uiop:getcwd)) :external-format :utf-8)
                  (loop for line = (read-line in nil)
                        while line

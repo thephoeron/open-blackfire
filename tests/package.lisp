@@ -1,6 +1,6 @@
 ;;;; tests/package.lisp
 
-;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
+;;;; Copyright (c) 2026--2027, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
 (in-package #:cl-user)
@@ -18,18 +18,25 @@
                 #:context-axes
                 #:context-counts
                 #:context-size
+                #:fidelity
+                #:fidelity-axes
                 #:make-sample-context
                 #:make-state-samples
                 #:part-samples
+                #:quantum-register-distance
+                #:sampled-fidelity
                 #:sampled-groups
                 #:sampled-order
                 #:sampled-quantum-register
+                #:state-samples-bound
                 #:undetermined-state
                 #:unseen-axes)
   (:import-from #:blackfire/noise
+                #:average-gate-fidelity
                 #:compose-noise-maps
                 #:make-noise-map
                 #:make-noise-model
+                #:make-quantum-process
                 #:move-noise-model
                 #:noise-map
                 #:noise-map-bound
@@ -42,8 +49,12 @@
                 #:prepared-quantum-circuit
                 #:quantum-circuit-noise-map
                 #:quantum-circuit-steps
+                #:quantum-process
+                #:quantum-process-choi-matrix
+                #:quantum-process-pauli-matrix
                 #:sampled-noise
                 #:sampled-noise-model
+                #:sampled-quantum-process
                 #:system-noise
                 #:system-settings)
   (:import-from #:blackfire/system

@@ -1,6 +1,6 @@
 ;;;; src/samples/package.lisp
 
-;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
+;;;; Copyright (c) 2026--2027, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
 ;;;; The package of states from samples. It comes after the files of BLACKFIRE/QUANTUM-REGISTER,
@@ -47,9 +47,12 @@
                 #:make-projection-hyperlattice
                 #:make-root-two-number
                 #:make-projection-quantum-hyperlattice
+                #:probability
                 #:projection-quantum-hyperlattice
+                #:projection-rank
                 #:purity
                 #:root-two-quantum-hyperlattice
+                #:state-support
                 #:tensor-product
                 #:unitary-factor)
   (:export #:sample-context
@@ -71,8 +74,13 @@
            #:sampled-quantum-register
            #:confirming-axes
            #:confirm-quantum-register
+           #:fidelity
+           #:sampled-fidelity
+           #:fidelity-axes
+           #:quantum-register-distance
+           #:state-samples-bound
            #:undetermined-state))
 
 (setf (documentation (find-package '#:blackfire/samples) t)
       "States of quantum registers from samples, those of a quantum register or of a back end: the states that agree
-with them, the nearest one with a bound on its error, and a bound for a state that is already known.")
+with them, the nearest one with a bound on its error, a bound for a state that is already known, and how near two states are.")

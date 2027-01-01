@@ -1,6 +1,6 @@
 ;;;; tests/photonic.lisp
 
-;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
+;;;; Copyright (c) 2026--2027, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
 ;;;; The cl-falsify suite for the photonic back end.  Run it with
@@ -11,7 +11,9 @@
 ;;;; the library can't agree with itself.  Exact distributions are compared
 ;;;; with it to 1e-9; a count in a sampled group is compared with the exact
 ;;;; probability by the binomial tail beyond it, so a correct library fails
-;;;; a prediction at most once in a million, however rare the outcome.
+;;;; a prediction at most once in a billion, however rare the outcome.
+;;;; The questions about quantum statistics, and their reference, are those of
+;;;; tests/quantum-statistics.lisp.
 ;;;; Property tests run at least 150 trials and ask for a failure
 ;;;; rate below 1/50.  A pass corroborates; it never proves.
 
@@ -39,7 +41,11 @@
                 #:probability
                 #:projection-onto)
   (:import-from #:open-blackfire-test
-                #:agrees-p)
+                #:agrees-p
+                #:axis-operations
+                #:counts-vector
+                #:expect-right
+                #:verdicts-on)
   (:export #:all))
 
 (in-package #:open-blackfire-photonic-test)
@@ -436,6 +442,21 @@ same one for the back end, with SWAPs and at most one CZ or CNOT."
     (expect (< (confirm-quantum-register (run-quantum-circuit (make-quantum-register 2) bell)
                                          (list (first contexts) (first (last contexts))))
                2/5))))
+
+(deftest photonic-programs-follow-quantum-statistics
+    (:suite statistics
+     :claim "After each operation of a program with one CNOT, the accepted runs of the photonic back end are not refused by any of the four questions about quantum statistics, along all settings of x, y and z. This takes all runs to be lost alike: a back end whose losses depend on the result is not what it refutes")
+  (let* ((program '((:h 0) (:cnot 0 1) (:t 1) (:h 1) (:s 0) (:h 0)))
+         (source (make-photonic-sample-source 2))
+         ;; This seed is never exchanged for another: see tests/quantum-statistics.lisp.
+         (prng (make-prng 20270161))
+         (uniform (lambda () (/ (draw (integers 0 (1- (expt 2 52))) prng) (float (expt 2 52) 1d0)))))
+    (expect-right (verdicts-on (lambda (program step axes runs)
+                                 (counts-vector (sample-group-frequencies
+                                                 (take-sample-group source (append (subseq program 0 step) (axis-operations axes)) runs :uniform uniform))
+                                                2))
+                               2 program :runs 3000)
+                  "the photonic back end")))
 
 (deftest larger-devices-and-threshold-detection
     (:suite known-answers

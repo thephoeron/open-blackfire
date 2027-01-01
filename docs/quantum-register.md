@@ -505,7 +505,7 @@ circuits that go on after something rare, or that count only runs with a rare re
 ### `quantum-register-sampling-bound` *quantum-register*
 
 How far off the state can be that a quantum register began with, because it was
-[found from samples](samples.md#sampled-quantum-register-samples-key-chance-seed-groups-apart), and as the second value the chance that this
+[found from samples](samples.md#sampled-quantum-register-samples-key-chance-seed-groups-apart-estimate), and as the second value the chance that this
 is wrong. Both are 0 for a quantum register that `make-quantum-register` made. Gates, measurements and noise that is given leave them
 as they are, for the same reason. Noise that was itself [found from samples](measured-noise.md#noise-map-bound-noise-map) makes them larger each time it is done.
 
