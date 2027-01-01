@@ -790,7 +790,8 @@ list ORDER."
         (dolist (true (list* (append quantum-circuit (loop for q below count collect (list :depolarize q noise)))
                              (when (= count (first other)) (list (nth-value 1 (operations-of other))))))
           (multiple-value-bind (bound missed)
-              (confirm-quantum-register quantum-register (samples-after count true number seed :settings settings) :quantum-circuit quantum-circuit)
+              ;; For one qubit the bound is wrong just as often as its chance says, so 1/1000 would fail here in some runs of the tests.
+              (confirm-quantum-register quantum-register (samples-after count true number seed :settings settings) :quantum-circuit quantum-circuit :chance (expt 10 -9))
             (expect (<= 0 missed bound 1))
             (expect (<= (trace-distance state (as-floats (state-of (run-quantum-circuit (make-quantum-register count) true))))
                         (+ bound 1d-9)))))))))
