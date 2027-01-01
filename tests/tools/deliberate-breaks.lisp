@@ -1412,9 +1412,48 @@ them.")
            (multiple-value-bind (excess qubits) (call-next-method)
              (if (rest qubits) (values 0 '()) (values excess qubits))))
          '(shared-errors-of-reading-are-noticed))
+   (list "a fidelity doesn't count that the model of the detectors can be wrong about the lost runs"
+         (around-break 'blackfire/samples::%fidelity-from-counts '(samples products prepared chance &optional readout)
+                       '(multiple-value-bind (fidelity bound through its-bound) (funcall original samples products prepared chance readout)
+                         (if (and readout through)
+                             (values fidelity (- bound (/ (svref (blackfire/samples::%readout-biases readout (/ chance 2)) 0) (expt 4 prepared))) through its-bound)
+                             (values fidelity bound through its-bound))))
+         '(bounds-behind-lossy-detectors-are-those-of-the-proofs))
+   (list "how often a run gets through is taken to be known by the detectors exactly, with a fidelity"
+         (around-break 'blackfire/samples::%fidelity-from-counts '(samples products prepared chance &optional readout)
+                       '(multiple-value-bind (fidelity bound through its-bound) (funcall original samples products prepared chance readout)
+                         (if (and readout through)
+                             (values fidelity bound through (- its-bound (svref (blackfire/samples::%readout-biases readout (/ chance 2)) 0)))
+                             (values fidelity bound through its-bound))))
+         '(bounds-behind-lossy-detectors-are-those-of-the-proofs))
+   (list "how often a run gets through is taken to be known by the detectors exactly, in a process"
+         (around-break 'blackfire/noise::%found-table '(samples empty chance &optional readout)
+                       '(multiple-value-bind (table off through-off) (funcall original samples empty chance readout)
+                         (values table off
+                          (if (and readout through-off) (- through-off (svref (blackfire/samples::%readout-biases readout (/ chance 3)) 0)) through-off))))
+         '(bounds-behind-lossy-detectors-are-those-of-the-proofs))
+   (list "the check of the groups takes the model as exact"
+         '(defmethod readout-model-excess :around ((readout blackfire/samples:readout-model) (contexts list) &key &allow-other-keys)
+           (let ((original (fdefinition 'blackfire/samples::%readout-slacks)))
+             (unwind-protect
+                  (progn
+                    (setf (fdefinition 'blackfire/samples::%readout-slacks) (lambda (readout chance) (mapcar (constantly 0) (funcall original readout chance))))
+                    (call-next-method))
+               (setf (fdefinition 'blackfire/samples::%readout-slacks) original))))
+         '(shared-errors-of-reading-are-noticed))
+   (list "a state can get through more often than always until the last step"
+         '(defun blackfire/noise::%rest-before (state)
+           (let ((dimension (isqrt (array-dimension state 0))))
+             (table dimension dimension (lambda (k l) (loop for i below dimension sum (aref state (+ (* dimension k) i) (+ (* dimension l) i)))))))
+         '(no-state-gets-through-more-than-always))
+   (list "a true :ALLOW-OTHER-KEYS is refused like an unknown option"
+         (around-break 'blackfire/samples::%check-options '(options &rest known)
+                       '(progn (apply original options known)
+                         (when (getf options :allow-other-keys) (error 'operation-error :operation :allow-other-keys :reason "unknown"))))
+         '(options-that-no-method-knows))
    (list "an unknown option is ignored"
          (around-break 'blackfire/samples::%check-options '(options &rest known) 't)
-         '(readout-models-are-what-was-found bounds-of-corrected-means-are-those-of-the-proofs processes-are-found-behind-their-detectors))
+         '(readout-models-are-what-was-found bounds-of-corrected-means-are-those-of-the-proofs processes-are-found-behind-their-detectors options-that-no-method-knows))
    (list "errors of reading are taken back twice"
          '(defmethod sampled-fidelity :around ((samples blackfire/samples:state-samples) (target list) &rest options &key empty readout &allow-other-keys)
            (if (and empty readout) (apply #'call-next-method samples target :readout nil options) (call-next-method)))

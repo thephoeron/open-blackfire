@@ -14,10 +14,12 @@
     (%refuse chance "the chance that a bound is wrong is a rational above 0 and below 1")))
 
 (defun %check-options (options &rest known)
-  "Signal an error when the property list OPTIONS has a key that is not one of KNOWN. The generic functions let all keys through, so that a later one breaks no method, and each method looks at what it was given."
-  (loop for (key) on options by #'cddr
-        do (unless (member key known)
-             (%refuse key "it is no option here: these are ~{~S~^, ~}" known))))
+  "Signal an error when the property list OPTIONS has a key that is not one of KNOWN. The generic functions let all keys through, so that a later one breaks no method, and each method looks at what it was given.
+As everywhere in Common Lisp, :ALLOW-OTHER-KEYS is always known, and when its first value is true nothing is refused."
+  (unless (getf options :allow-other-keys)
+    (loop for (key) on options by #'cddr
+          do (unless (or (eq :allow-other-keys key) (member key known))
+               (%refuse key "it is no option here: these are ~{~S~^, ~}" known)))))
 
 (defun %up (number)
   "The rational NUMBER, 0 or more, to 128 significant binary digits, and not below it."

@@ -36,6 +36,9 @@ a proved bound on how far off they can be.
 | The same behind detectors with errors | the same functions with [`:readout`](#errors-of-reading) | readings of each qubit, or group, as well |
 | What noise does it add, for a model of the machine? | [`sampled-noise`](measured-noise.md#noise-from-samples) | the same |
 
+**Options.** `sampled-quantum-register`, `sampled-fidelity`, `sampled-quantum-process`, `sampled-noise`, `sampled-readout`, `corrected-mean` and `readout-model-excess` refuse an option that they don't know with an `operation-error`, so a slip of the keyboard is noticed. `:allow-other-keys t` in the call says to ignore what isn't known, as everywhere in Common Lisp ([CLHS 3.4.1.4.1](https://www.lispworks.com/documentation/HyperSpec/Body/03_dada.htm)). These generic
+functions themselves let all keys through, so that a later option breaks no method of yours.
+
 **Ask for the number that you need.** A fidelity from the counts is far nearer than that of a state or process that was found first, as [the table below](#what-it-finds-and-how-well) shows, and it takes fewer settings.
 
 ## Quick start
@@ -579,6 +582,7 @@ Let *n* be the number of qubits, and *D* the dimension of the state. For a proce
 9. **A lost run is one more result.** A share or a mean is taken of all runs that were started, and a lost one adds 0. So the means are linear in the chances still, and each bound above holds with two changes. The numbers that a run adds now have 0 among them. And a product that is 1 on all measured qubits has to be found as well, as
    it says how often a run gets through: it adds to *s* a quarter of what another product in its settings does, since a run adds 0 or 1 in place of −1 or 1. ∎
 10. **How often each state gets through is kept as it was found.** It is a matrix Q on the qubits before the process: 2ⁿ times the part of the Choi state there. All settings show it together, so it is known far better than the rest. Its eigenvalues are brought between 0 and 1, and the process is the nearest one with this Q, by Dykstra's rule as in step 5.
+    *The cut at 1 matters* when counts are corrected by a model that isn't quite right: with one that says too many runs were lost, more would have got through than were started. Left for the last step, which divides every outcome by the same number, the surplus of one state would take runs from all others.
     Asking only for Q ≤ 1, as Knee and others do, adds runs: cutting off negative eigenvalues makes the trace larger, and nothing takes that back. The last step divides by a number a little above 1 where Q would be above 1, so the process is one exactly.
 11. **The bound of a process that loses runs** is T + *h*/2, where *h* is how far off the share can be that gets through from the even mixture. *Why:* let Δ be the difference of the two states of Bell pairs. The probability of an event changes by the sum of the positive eigenvalues of Δ at most, or by that of the negative ones. The larger of the two
     is (‖Δ‖₁ + |tr Δ|)/2. Here T is at least ‖Δ‖₁/2 by the proof in [measured noise](measured-noise.md#why-the-bounds-hold), which doesn't ask for the trace 0, and |tr Δ| ≤ *h*. ∎ *h* is what the process itself differs from the counts, and Hoeffding's inequality for these. For a step that forgets its state, and one that loses runs as well, the bound is exact, so *h* can't be left out.

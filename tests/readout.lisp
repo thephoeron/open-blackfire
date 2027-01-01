@@ -518,6 +518,97 @@
         (close-p (noise-map-bound found)
                  (/ (+ (funcall deviation spread (/ chance 2)) (* (sqrt 3d0) (funcall bias (/ chance 2)))) 2))))))
 
+(defun read-by-a-lossy-detector (runs axes-before axes-after)
+  "A context of doing nothing to one qubit, with RUNS runs of each prepared state. Before the detector the bit is found on the other side in 1 of 10 runs along the axis of preparing, and the detector then loses 1 in 1 of 5."
+  (flet ((zero-share (bit)
+           (cond ((not (eq axes-before axes-after)) 1/2)
+                 ((= bit (if (eq :y axes-before) 1 0)) 9/10)
+                 (t 1/10))))
+    (make-process-context (list axes-before) (list axes-after)
+                          (loop for bit below 2
+                                for zero = (zero-share bit)
+                                collect (cons (coerce (list bit 0) 'simple-bit-vector) (* runs zero))
+                                collect (cons (coerce (list bit 1) 'simple-bit-vector) (* runs 4/5 (- 1 zero))))
+                          :lost (loop for bit below 2
+                                      collect (cons (coerce (list bit) 'simple-bit-vector) (* runs 1/5 (- 1 (zero-share bit))))))))
+
+(deftest bounds-behind-lossy-detectors-are-those-of-the-proofs
+    (:suite readout-checks
+     :claim "For counts that are written down here, of a detector that loses 1 in 1 of 5 runs, the bounds of a process, of a fidelity and of how often a run gets through are those of docs/tomography.md, worked out apart from the library, to some millionths. Each counts what the detector's model can be off by, for the lost runs as well")
+  (let* ((chance 1/1000)
+         (runs 1000)
+         (readout (sampled-readout (list (make-process-context '(:z) '(:z) '((#*00 . 10000) (#*11 . 8000)) :lost '((#*1 . 2000))))))
+         ;; A found 0 counts 1, a found 1 counts 5/4, and a lost run 0, with the signs 1 and -5/4. There are 2^3 - 2 events for each of two prepared states.
+         (slack (lambda (share) (sqrt (/ (logarithm-of-share 12 share) (* 2 10000)))))
+         (lost-bias (lambda (share) (* 5/4 (funcall slack share))))
+         (bias (lambda (share) (* 9/4 (funcall slack share)))))
+    (flet ((close-p (bound by-hand) (expect (by-little-above-p bound by-hand) (format nil "~F, by hand ~F" (exact-float bound) by-hand))))
+      ;; The chance goes to the means, to the detector and to how often a run gets through, a third to each.
+      (let* ((third (/ chance 3))
+             (found (sampled-quantum-process (make-state-samples (loop for (before after) in (all-axes 2) collect (read-by-a-lossy-detector runs before after)))
+                                             :readout readout :digits 30))
+             ;; Nine products need one setting. Three are 1 before and three 1 after, each in three settings, and the 1 is in all nine.
+             (spread (/ (+ (* 10 (expt 9/8 2)) (* 10/9 (expt 5/8 2))) (* 2d0 runs)))
+             (off (* (sqrt spread) (+ 1 (sqrt (* 2 (logarithm-of-share 1 third))))))
+             (length (sqrt (+ (expt (funcall lost-bias third) 2) (* 3 (expt (funcall bias third) 2)))))
+             (through (+ (hoeffding 5/4 (* 18 runs) third) (funcall lost-bias third))))
+        (multiple-value-bind (fidelity got-through) (fidelity found '(:id 0))
+          (expect-within fidelity (/ (+ 1 (* 3 4/5)) 4) :absolute 1d-5)
+          (expect-within got-through 1 :absolute 1d-5))
+        (close-p (noise-map-bound found) (/ (+ off length through) 2)))
+      ;; F is (1 + X + Y + Z)/4, and each of the three settings has a third of the 1. So the right bit counts 4/3 and the other one -2/3, and a found 1 counts 5/4 of that.
+      (let* ((half (/ chance 2))
+             (groups (list (list '(4/3 9/10) '(-5/6 2/25) '(0 1/50))      ; the right bit is 0
+                           (list '(-2/3 1/10) '(5/3 18/25) '(0 9/50))))    ; the right bit is 1
+             ;; Each is over 4, and has the weight 1/2 in its setting.
+             (ranges '(13/48 7/24))
+             (variances (loop for group in groups
+                              for mean = (loop for (value share) in group sum (* value share))
+                              collect (/ (* (/ runs (1- runs)) (loop for (value share) in group sum (* share (expt (- value mean) 2)))) 64)))
+             (range-bound (sqrt (/ (* (logarithm-of-share 4 half) 3 (loop for range in ranges sum (* range range))) (* 2d0 runs))))
+             (logarithm (logarithm-of-share 8 half))
+             (variance-bound (+ (sqrt (* 2 logarithm (/ (* 3 (reduce #'+ variances)) runs)))
+                                (* logarithm (/ 7/24 runs) (+ 1/3 (* 2 (sqrt (/ runs (- runs 1d0)))))))))
+        (multiple-value-bind (fidelity bound through its-bound)
+            (sampled-fidelity (make-state-samples (loop for axis in '(:x :y :z) collect (read-by-a-lossy-detector runs axis axis))) '(:id 0) :readout readout)
+          (expect-within fidelity (/ (+ 1 (* 3 4/5)) 4) :absolute 2d-6)
+          (expect-equal 1 through)
+          (close-p bound (+ (min range-bound variance-bound) (/ (+ (funcall lost-bias half) (* 3 (funcall bias half))) 4)))
+          (close-p its-bound (+ (hoeffding 5/4 (* 6 runs) half) (funcall lost-bias half))))))))
+
+(deftest no-state-gets-through-more-than-always
+    (:suite readout-checks
+     :claim "When a model says that the detector loses half of the runs with 1, and no run of the samples is lost, more runs than were started would have got through before the detector. The process that is found then lets every state through always. Had the surplus been left for the last step, which divides by it, a part of the runs would be lost in every state but one")
+  (let* ((readout (sampled-readout (list (make-process-context '(:z) '(:z) '((#*00 . 1000) (#*11 . 500)) :lost '((#*1 . 500))))))
+         (samples (process-samples 1 '() 1000)))
+    (expect (< 1 (nth-value 2 (sampled-fidelity samples '(:id 0) :readout readout))))
+    (expect-within (nth-value 1 (fidelity (sampled-quantum-process samples :readout readout) '(:id 0))) 1 :absolute 1/1000)))
+
+(deftest options-that-no-method-knows
+    (:suite readout-checks
+     :claim "Each function with options refuses one that it doesn't know. With :ALLOW-OTHER-KEYS and a true value it ignores that one, and returns what it does without it. With NIL this changes nothing, and of two values the first counts, as the standard says")
+  (let* ((steps (process-samples 1 '() 100 :lost-p nil))
+         (state (state-samples-read 1 '() 100 '()))
+         (readings (list (make-sample-context '(:z :z) '((#*00 . 90) (#*01 . 10) (#*10 . 5) (#*11 . 95)))))
+         (readout (sampled-readout readings))
+         (calls (list (lambda (&rest options) (noise-map-bound (apply #'sampled-noise steps options))
+                      (lambda (&rest options) (noise-map-bound (apply #'sampled-quantum-process steps options)))
+                      (lambda (&rest options) (apply #'sampled-fidelity steps '(:id 0) options))
+                      (lambda (&rest options) (apply #'sampled-fidelity state (make-quantum-register 1) options))
+                      (lambda (&rest options) (quantum-register-sampling-bound (apply #'sampled-quantum-register state options)))
+                      (lambda (&rest options) (readout-model-parts (apply #'sampled-readout readings options)))
+                      (lambda (&rest options) (readout-model-parts (apply #'sampled-readout (make-state-samples readings) options)))
+                      (lambda (&rest options) (apply #'corrected-mean '((#*0 . 10)) readout '(0) options))
+                      (lambda (&rest options) (apply #'readout-model-excess readout readings options))))))
+    (loop for call in calls
+          for plain = (multiple-value-list (funcall call))
+          do (expect-signals operation-error (funcall call :no-such-option 1))
+             (expect-signals operation-error (funcall call :no-such-option 1 :allow-other-keys nil))
+             (expect-signals operation-error (funcall call :allow-other-keys nil :no-such-option 1 :allow-other-keys t))
+             (expect (equalp plain (multiple-value-list (funcall call :allow-other-keys nil))))
+             (expect (equalp plain (multiple-value-list (funcall call :no-such-option 1 :allow-other-keys t))))
+             (expect (equalp plain (multiple-value-list (funcall call :allow-other-keys t :no-such-option 1 :allow-other-keys nil)))))))
+
 (defun probability-of-plus (quantum-register)
   "The probability of |0> + |1> in the state of QUANTUM-REGISTER, which has one qubit, as a float."
   (exact-float (fidelity quantum-register (run-quantum-circuit (make-quantum-register 1) '((:h 0))))))
@@ -558,7 +649,7 @@
 
 (deftest shared-errors-of-reading-are-noticed
     (:suite readout-checks
-     :claim "READOUT-MODEL-EXCESS is below 1 for qubits that are read apart, and above 1 for a pair that is read wrong together in 1 of 20 runs, and it names the pair among three qubits. When the pair is one group it is below 1 again, and 0 when all qubits are one. What doesn't fit is refused")
+     :claim "READOUT-MODEL-EXCESS is below 1 for qubits that are read apart, and above 1 for a pair that is read wrong together in 1 of 20 runs, and it names the pair among three qubits. When the pair is one group it is below 1 again, and 0 when all qubits are one. For counts that are written down here it is the difference over what chance allows both, the model and the runs, worked out by hand. What doesn't fit is refused")
   (let* ((apart (on-each 3 (detector 1/50 6/100)))
          (both (make-quantum-operation '((19/20 . #2A((1 0 0 0) (0 1 0 0) (0 0 1 0) (0 0 0 1))) (1/20 . #2A((0 0 0 1) (0 0 1 0) (0 1 0 0) (1 0 0 0))))))
          (shared (append apart (list (list both 0 2)))))
@@ -571,6 +662,19 @@
         (expect (equal '(0 2) qubits)))
       (expect (< (first (excess shared '((2 0) (1)))) 1))
       (expect-equal 0 (first (excess shared '((0 1 2)))))))
+  ;; Two qubits that take 0 for 1 in 1 of 10 runs and 1 for 0 in 1 of 5, each found from 8,000 runs of both bits. Then 1,000 runs of each list, where after 00 both bits are right together 1 time in 20 more often than that, and wrong together as well.
+  (flet ((context (runs surplus)
+           (make-sample-context '(:z :z :z :z)
+                                (loop for (a b c d) in (all-bits 4)
+                                      for share = (* (if (= 0 a) (if (= 0 c) 9/10 1/10) (if (= 0 c) 1/5 4/5)) (if (= 0 b) (if (= 0 d) 9/10 1/10) (if (= 0 d) 1/5 4/5)))
+                                      collect (cons (coerce (list a b c d) 'simple-bit-vector)
+                                                    (* runs (+ share (if (= 0 a b) (if (= c d) surplus (- surplus)) 0))))))))
+    (multiple-value-bind (excess qubits) (readout-model-excess (sampled-readout (list (context 4000 0))) (list (context 1000 1/20)) :chance 1/1000)
+      ;; The mean of both signs is off by 4/20. Each bit's is known to twice what an event is, for 2 events in each of 4 columns. There are 4 means to compare.
+      (let* ((sign (* 2 (sqrt (/ (logarithm-of-share 8 1/2000) (* 2 8000)))))
+             (allowed (+ sign sign (* sign sign) (sqrt (/ (* 2 (logarithm-of-share 8 1/2000)) 1000)))))
+        (expect-within excess (/ 4/20 allowed) :absolute 5d-6)
+        (expect (equal '(0 1) qubits)))))
   (let ((readout (sampled-readout (readings 2 100 '()))))
     (expect-signals operation-error (readout-model-excess readout (readings 1 100 '())))
     (expect-signals operation-error (readout-model-excess readout (readings 2 100 '()) :chance 2))
