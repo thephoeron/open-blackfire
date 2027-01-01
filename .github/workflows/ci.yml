@@ -141,7 +141,7 @@ jobs:
         if: needs.changes.outputs.test != 'false'
         timeout-minutes: ${{ matrix.lisp == 'clasp' && 25 || 18 }}
         run: |
-          run-lisp .github/ci/run-tests.lisp 2>&1 | tee test.log
+          bash .github/ci/run-tests.sh ${{ matrix.lisp == 'clasp' && 4 || 1 }}
           grep -qx 'OPEN-BLACKFIRE-TESTS-PASSED' test.log
 
       - name: Summarize
@@ -149,6 +149,6 @@ jobs:
         run: |
           {
             grep -m1 '^IMPLEMENTATION:' test.log 2>/dev/null || echo "IMPLEMENTATION: not reached"
-            grep '^cl-falsify: ' test.log 2>/dev/null | tail -n 1 || true
+            grep '^Suite \|^cl-falsify: ' test.log 2>/dev/null || true
             if grep -qx 'OPEN-BLACKFIRE-TESTS-PASSED' test.log 2>/dev/null; then echo "Result: passed"; else echo "Result: failed"; fi
           } >> "$GITHUB_STEP_SUMMARY"

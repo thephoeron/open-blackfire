@@ -7,6 +7,10 @@
 ;;;; on any test failure or error.  The workflow looks for the line as well
 ;;;; as the exit code, because on ECL an internal error can end the run with
 ;;;; exit code 0.
+;;;;
+;;;; With the environment variable TEST_PART, such as 2/4, run only the second of four
+;;;; parts of each suite, and print OPEN-BLACKFIRE-PART-PASSED 2/4 instead.  The parts
+;;;; have every test once together.  Part 0 only loads.  run-tests.sh runs them at the same time.
 
 (load (merge-pathnames "quicklisp/setup.lisp" (user-homedir-pathname)))
 
@@ -15,13 +19,30 @@
 
 (push (uiop:getcwd) asdf:*central-registry*)
 
-(defun run-suite (name)
-  "Run the cl-falsify suite NAME, a string, and print how many seconds its 40 slowest tests took.  Signal an error
-when a test fails."
-  (let* ((report (uiop:symbol-call '#:cl-falsify '#:test-system name))
+(defvar *part* (let ((part (uiop:getenv "TEST_PART")))
+                 (when (plusp (length part))
+                   (mapcar #'parse-integer (uiop:split-string part :separator "/"))))
+  "The part of the tests to run, as a list of its number and that of all parts, or NIL for all tests.")
+
+(defun tests-to-run (package)
+  "The names of the tests in the suite ALL of the package named PACKAGE that are in *PART*."
+  (let ((tests (loop for test in (uiop:symbol-call '#:cl-falsify '#:list-tests (uiop:find-symbol* '#:all package))
+                     collect (uiop:symbol-call '#:cl-falsify '#:test-name test))))
+    (if *part*
+        (loop for test in tests
+              for number from 0
+              when (= (mod number (second *part*)) (1- (first *part*)))
+                collect test)
+        tests)))
+
+(defun run-suite (package)
+  "Run the tests of the package named PACKAGE that are in *PART*, and print how many seconds the 40 slowest took.
+Signal an error when a test fails."
+  (let* ((report (uiop:symbol-call '#:cl-falsify '#:test-system (tests-to-run package)))
          (times (loop for result in (uiop:symbol-call '#:cl-falsify '#:report-results report)
-                      collect (cons (uiop:symbol-call '#:cl-falsify '#:result-elapsed result) (prin1-to-string result)))))
-    (format t "~&The slowest tests of ~A, in seconds:~%" name)
+                      collect (cons (uiop:symbol-call '#:cl-falsify '#:result-elapsed result)
+                                    (uiop:symbol-call '#:cl-falsify '#:result-name result)))))
+    (format t "~&The slowest tests of ~A, in seconds:~%" package)
     (loop for (seconds . test) in (sort times #'> :key #'car)
           repeat 40
           do (format t "~&  ~8,2F  ~A~%" seconds test))
@@ -31,10 +52,11 @@ when a test fails."
     (progn
       (ql:quickload '("open-blackfire/test" "open-blackfire/back-ends/photonic/test"
                       "open-blackfire/benchmarks/test"))
-      (run-suite "OPEN-BLACKFIRE-TEST:ALL")
-      (run-suite "OPEN-BLACKFIRE-PHOTONIC-TEST:ALL")
-      (run-suite "OPEN-BLACKFIRE-BENCHMARKS-TEST:ALL")
-      (format t "~&OPEN-BLACKFIRE-TESTS-PASSED~%")
+      (unless (eql 0 (first *part*))
+        (run-suite '#:open-blackfire-test)
+        (run-suite '#:open-blackfire-photonic-test)
+        (run-suite '#:open-blackfire-benchmarks-test))
+      (format t "~&~:[OPEN-BLACKFIRE-TESTS-PASSED~;OPEN-BLACKFIRE-PART-PASSED ~:*~{~D/~D~}~]~%" *part*)
       (finish-output)
       (uiop:quit 0))
   (serious-condition (condition)
