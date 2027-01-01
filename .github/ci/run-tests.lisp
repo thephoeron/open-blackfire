@@ -24,12 +24,28 @@
                    (mapcar #'parse-integer (uiop:split-string part :separator "/"))))
   "The part of the tests to run, as a list of its number and that of all parts, or NIL for all tests.")
 
+(defvar *slow-tests*
+  '("ROOT-TWO-SAMPLES-AGREE" "SAMPLES-AGREE-WITH-THE-MEAN" "DEEP-QUANTUM-CIRCUITS-AGREE-WITH-AMPLITUDES"
+    "SAMPLES-ARE-OUTCOMES" "ESTIMATES-ARE-WITHIN-THEIR-BOUND" "GROUPS-ARE-WITHIN-THEIR-BOUNDS"
+    "TRUE-STATES-AGREE-AND-OTHERS-ARE-REFUTED" "RESULTS-IN-TIME-FOLLOW-QUANTUM-STATISTICS"
+    "MORE-RUNS-BRING-NOISE-NEARER" "BOUNDS-OF-PROCESSES-HOLD" "GROUPS-REACH-MANY-QUBITS"
+    "DRAWN-PROGRAMS-FOLLOW-QUANTUM-STATISTICS")
+  "The names of tests that take long on Clasp. They are dealt to the parts before all others, so that the parts
+take about as long as each other. A name that is no test is ignored, so nothing depends on this list but the time.")
+
+(defun slow-first (tests)
+  "The list TESTS with those of *SLOW-TESTS* first, in their order there."
+  (let ((slow (loop for name in *slow-tests*
+                    for test = (find name tests :test #'string=)
+                    when test collect test)))
+    (append slow (remove-if (lambda (test) (member test slow)) tests))))
+
 (defun tests-to-run (package)
   "The names of the tests in the suite ALL of the package named PACKAGE that are in *PART*."
   (let ((tests (loop for test in (uiop:symbol-call '#:cl-falsify '#:list-tests (uiop:find-symbol* '#:all package))
                      collect (uiop:symbol-call '#:cl-falsify '#:test-name test))))
     (if *part*
-        (loop for test in tests
+        (loop for test in (slow-first tests)
               for number from 0
               when (= (mod number (second *part*)) (1- (first *part*)))
                 collect test)

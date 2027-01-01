@@ -65,8 +65,8 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     continue-on-error: ${{ matrix.lisp != 'sbcl' }}
-    # The slowest run so far took 2 minutes for SBCL, and 15 for the others, but
-    # for Clasp: that took 17 with version 0.11.0, and more than 18 with 0.12.0.
+    # The slowest run so far took 2 minutes for SBCL, and 16 for the others. Clasp took
+    # longer than 27 with version 0.14.0, so its tests run in four processes at once.
     timeout-minutes: ${{ matrix.lisp == 'sbcl' && 10 || matrix.lisp == 'clasp' && 27 || 20 }}
     strategy:
       fail-fast: false
