@@ -17,17 +17,24 @@
                 #:confirm-quantum-register
                 #:context-axes
                 #:context-counts
+                #:context-lost
                 #:context-size
+                #:corrected-mean
+                #:corrected-shares
                 #:fidelity
                 #:fidelity-axes
+                #:make-process-context
                 #:make-sample-context
                 #:make-state-samples
                 #:part-samples
                 #:quantum-register-distance
+                #:readout-model-excess
+                #:readout-model-parts
                 #:sampled-fidelity
                 #:sampled-groups
                 #:sampled-order
                 #:sampled-quantum-register
+                #:sampled-readout
                 #:state-samples-bound
                 #:undetermined-state
                 #:unseen-axes)

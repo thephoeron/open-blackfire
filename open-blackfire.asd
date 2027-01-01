@@ -105,6 +105,7 @@
                (:file "noise-maps")
                (:file "sampled-noise")
                (:file "tomography")
+               (:file "readout")
                (:file "quantum-statistics")
                (:file "wrong-systems"))
   :perform (asdf:test-op (op c)
