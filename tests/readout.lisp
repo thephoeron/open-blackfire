@@ -591,7 +591,7 @@
          (state (state-samples-read 1 '() 100 '()))
          (readings (list (make-sample-context '(:z :z) '((#*00 . 90) (#*01 . 10) (#*10 . 5) (#*11 . 95)))))
          (readout (sampled-readout readings))
-         (calls (list (lambda (&rest options) (noise-map-bound (apply #'sampled-noise steps options))
+         (calls (list (lambda (&rest options) (noise-map-bound (apply #'sampled-noise steps options)))
                       (lambda (&rest options) (noise-map-bound (apply #'sampled-quantum-process steps options)))
                       (lambda (&rest options) (apply #'sampled-fidelity steps '(:id 0) options))
                       (lambda (&rest options) (apply #'sampled-fidelity state (make-quantum-register 1) options))
@@ -599,7 +599,7 @@
                       (lambda (&rest options) (readout-model-parts (apply #'sampled-readout readings options)))
                       (lambda (&rest options) (readout-model-parts (apply #'sampled-readout (make-state-samples readings) options)))
                       (lambda (&rest options) (apply #'corrected-mean '((#*0 . 10)) readout '(0) options))
-                      (lambda (&rest options) (apply #'readout-model-excess readout readings options))))))
+                      (lambda (&rest options) (apply #'readout-model-excess readout readings options)))))
     (loop for call in calls
           for plain = (multiple-value-list (funcall call))
           do (expect-signals operation-error (funcall call :no-such-option 1))
