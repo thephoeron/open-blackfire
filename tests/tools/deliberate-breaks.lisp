@@ -1355,7 +1355,72 @@ them.")
          '(waiting-pairs-in-noisy-systems)))
   "Breaks that only the counts of whole programs show.")
 
-(setf *breaks* (append *breaks* *tomography-breaks* *statistics-breaks* *measured-noise-breaks* *system-breaks* *sample-breaks* *quantum-register-breaks* *angle-breaks* *noise-breaks* *quantum-circuit-breaks*
+(defparameter *readout-breaks*
+  (list
+   (list "how often each state gets through is let go in the search for a process"
+         '(defmethod blackfire/samples::%nearest-parts :around ((shown blackfire/samples::shown-process) &optional matrix vectors)
+           (declare (ignore matrix vectors))
+           (if (blackfire/samples::%shown-rest shown)
+               (blackfire/samples::%nearest-parts (make-instance 'blackfire/samples::shown-state :matrix (blackfire/samples::%shown-matrix shown) :square (blackfire/samples::%shown-square shown)))
+               (call-next-method)))
+         '(runs-that-get-through-are-not-off-on-average))
+   (list "lost runs of a process are left out of its shares"
+         (around-break 'blackfire/samples::%context-runs '(context prepared lost-p) '(funcall original context prepared nil))
+         '(lossy-processes-are-found))
+   (list "the bound of a process has no part for how often a run gets through"
+         (around-break 'blackfire/noise::%noise-near '(table off qubits digits &optional through-off)
+                       '(multiple-value-bind (outcomes distance way) (funcall original table off qubits digits through-off)
+                         (values outcomes (if through-off (- distance (/ through-off 2)) distance) way)))
+         '(how-often-runs-get-through-is-part-of-the-bound bounds-with-lost-runs-are-those-of-the-proofs))
+   (list "a lost run is no result for the range of a mean"
+         (around-break 'blackfire/samples::%mean-ranges '(readout results lost-p) '(funcall original readout results nil))
+         '(bounds-with-lost-runs-are-those-of-the-proofs))
+   (list "a fidelity from counts forgets the lost runs"
+         (around-break 'blackfire/samples::%group-statistics '(values counts &optional runs) '(funcall original values counts))
+         '(bounds-with-lost-runs-are-those-of-the-proofs processes-are-found-behind-their-detectors))
+   (list "an unknown number of lost runs is taken for none"
+         (around-break 'blackfire/samples::%number-lost '(context) '(or (funcall original context) 0))
+         '(states-are-found-behind-their-detectors bounds-of-corrected-means-are-those-of-the-proofs))
+   (list "the detectors are found without the row for lost runs"
+         '(defmethod sampled-readout :around ((contexts list) &key &allow-other-keys)
+           (if (typep (first contexts) 'blackfire/samples:process-context)
+               (sampled-readout (loop for context in contexts collect (make-sample-context (context-axes context) (context-counts context))))
+               (call-next-method)))
+         '(readout-models-are-what-was-found states-are-found-behind-their-detectors))
+   (list "the matrix of the detectors is transposed"
+         (around-break 'blackfire/samples::%inverse-matrix '(matrix)
+                       '(let ((inverse (funcall original matrix)))
+                         (table (array-dimension inverse 0) (array-dimension inverse 1) (lambda (i j) (aref inverse j i)))))
+         '(corrected-shares-are-those-before-the-detectors states-are-found-behind-their-detectors processes-are-found-behind-their-detectors))
+   (list "a group of the detectors goes by the order of the qubits"
+         (around-break 'blackfire/samples::%chosen-readout '(readout qubits) '(funcall original readout (sort (copy-list qubits) #'<)))
+         '(states-are-found-behind-their-detectors))
+   (list "each of the two errors behind a detector has the whole chance"
+         (around-break 'blackfire/samples::%readout-slacks '(readout chance) '(funcall original readout (* 2 chance)))
+         '(bounds-of-corrected-means-are-those-of-the-proofs bounds-behind-detectors-are-those-of-the-proofs))
+   (list "only the events of one prepared state are counted for the detectors"
+         (around-break 'blackfire/samples::%readout-slacks '(readout chance)
+                       '(funcall original readout (* chance (reduce #'max (blackfire/samples::%readout-parts readout)
+                                                             :key (lambda (part) (array-dimension (blackfire/samples::%part-matrix part) 1))))))
+         '(bounds-of-corrected-means-are-those-of-the-proofs bounds-behind-detectors-are-those-of-the-proofs))
+   (list "the detectors count as known exactly"
+         (around-break 'blackfire/samples::%readout-biases '(readout chance) '(map 'vector (constantly 0) (funcall original readout chance)))
+         '(bounds-behind-detectors-are-those-of-the-proofs))
+   (list "shared errors of reading are looked for in the bits of each group alone"
+         '(defmethod readout-model-excess :around ((readout blackfire/samples:readout-model) contexts &key &allow-other-keys)
+           (multiple-value-bind (excess qubits) (call-next-method)
+             (if (rest qubits) (values 0 '()) (values excess qubits))))
+         '(shared-errors-of-reading-are-noticed))
+   (list "an unknown option is ignored"
+         (around-break 'blackfire/samples::%check-options '(options &rest known) 't)
+         '(readout-models-are-what-was-found bounds-of-corrected-means-are-those-of-the-proofs processes-are-found-behind-their-detectors))
+   (list "errors of reading are taken back twice"
+         '(defmethod sampled-fidelity :around ((samples blackfire/samples:state-samples) (target list) &rest options &key empty readout &allow-other-keys)
+           (if (and empty readout) (apply #'call-next-method samples target :readout nil options) (call-next-method)))
+         '(processes-are-found-behind-their-detectors)))
+  "Breaks of lost runs and of errors of reading.")
+
+(setf *breaks* (append *breaks* *readout-breaks* *tomography-breaks* *statistics-breaks* *measured-noise-breaks* *system-breaks* *sample-breaks* *quantum-register-breaks* *angle-breaks* *noise-breaks* *quantum-circuit-breaks*
                        *order-breaks* *encoding-breaks* *root-two-breaks* *run-breaks*))
 
 (in-package #:open-blackfire-photonic-test)

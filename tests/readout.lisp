@@ -233,6 +233,32 @@
                (expect (by-little-above-p bound (min range-bound variance-bound)) (format nil "~F, by hand ~F and ~F" (exact-float bound) range-bound variance-bound))
                (expect (by-little-above-p its-bound (hoeffding 1 (* 6 runs) chance)))))))
 
+(deftest how-often-runs-get-through-is-part-of-the-bound
+    (:suite readout-checks
+     :claim "For pairs of exact processes that lose runs, among them such as differ in that alone, the probability of no event differs by more than half of the length of the difference of their tables and half of the difference of how often a run gets through. For one that forgets the state and one that loses 1 of 4 runs as well it is just that, so neither part can be left out. What the library finds from the table of one is within its bound from the other")
+  (flet ((check (first second qubits least-share)
+           (let* ((first (process-of first qubits))
+                  (second (process-of second qubits))
+                  (tables (loop for process in (list first second) collect (blackfire/noise::%table-of-noise process)))
+                  (off (blackfire/noise::%length-above (blackfire/samples::%difference (first tables) (second tables))))
+                  (through (abs (- (nth-value 1 (fidelity first (identity-gates qubits))) (nth-value 1 (fidelity second (identity-gates qubits))))))
+                  (worst (worst-event (choi-floats first) (choi-floats second)))
+                  (bound (/ (+ off through) 2)))
+             (expect (<= worst (+ bound 1/1000000)) (format nil "~F, and the bound ~F" worst bound))
+             (expect (<= (* least-share bound) worst) (format nil "~F of ~F" worst bound))
+             (multiple-value-bind (outcomes distance) (blackfire/noise::%noise-near (first tables) off qubits nil through)
+               (expect (<= (worst-event (choi-floats (make-quantum-process (make-quantum-operation outcomes))) (choi-floats second)) distance))))))
+    (check '((:depolarize 0 3/4)) '((:depolarize 0 3/4) (:lose 0 1/4)) 1 999/1000)
+    (check '((:h 0)) '((:h 0) (:lose 0 1/4)) 1 1/2)
+    (check (list (list *filter* 0)) '((:lose 0 3/8)) 1 1/4)
+    (check (list (list *filter* 0)) '() 1 1/4)
+    (check '((:depolarize 0 1 15/16)) '((:depolarize 0 1 15/16) (:lose 1 1/2)) 2 999/1000)
+    (check '((:cnot 0 1)) (list '(:cnot 0 1) (list *filter* 1)) 2 1/8)))
+
+(defun identity-gates (qubits)
+  "A quantum circuit that does nothing to each of QUBITS qubits."
+  (loop for qubit below qubits collect (list :id qubit)))
+
 (deftest lossy-processes-are-within-their-bounds
     (:suite readout-checks
      :claim "Of 60 processes that lose runs, from drawn samples with 50 or 500 runs of each prepared state and a chance of 1/2 to be wrong, no more are farther from the true one than their bound than chance allows, 1 time in a billion excepted, where far means the most that any probability differs. The same holds for the fidelity to H, and for how often a run gets through")
@@ -351,8 +377,8 @@
                (multiple-value-bind (mean bound) (corrected-mean found readout qubits :chance chance)
                  (expect (rationalp mean))
                  (expect (by-little-above-p bound by-hand) (format nil "~S: ~F, by hand ~F" qubits (exact-float bound) by-hand))))))
-      ;; 0 is read as 1 in 1 of 10 runs, and 1 as 0 in 1 of 5. So 1 - 1/10 - 1/5 is 7/10, and the signs become 2/(7/10) apart.
-      (let ((one (sampled-readout (list (make-sample-context '(:z :z) '((#*00 . 900) (#*01 . 100) (#*10 . 200) (#*11 . 800)))))))
+      ;; 0 is read as 1 in 1 of 10 runs, and 1 as 0 in 1 of 5. So 1 - 1/10 - 1/5 is 7/10, and the signs become 2/(7/10) apart. The state with the fewer runs counts.
+      (let ((one (sampled-readout (list (make-sample-context '(:z :z) '((#*00 . 900) (#*01 . 100) (#*10 . 800) (#*11 . 3200)))))))
         (check '((#*0 . 300) (#*1 . 200)) one '(0) 20/7 500 '((20/7 4 1000))))
       ;; Two such qubits, each of them prepared as 0 and as 1 in 2,000 of 4,000 runs. One with the signs 1 and -1 gives 11/7 and -9/7 to what is found, so the product of both is between -99/49 and 121/49.
       (let* ((alone (lambda (found prepared) (if (= 0 prepared) (if (= 0 found) 9/10 1/10) (if (= 0 found) 1/5 4/5))))
@@ -403,10 +429,13 @@
              (expect (< 1/20 (trace-distance true (as-floats (state-of (sampled-quantum-register samples :estimate :nearest))))))
              (expect-within (sampled-fidelity samples target :readout readout)
                             (exact-float (fidelity (run-quantum-circuit (make-quantum-register count) quantum-circuit) target)) :absolute 1/1000))
-    (let* ((samples (state-samples-read 2 '((:h 0) (:x 1)) number apart))
-           (readout (sampled-readout (readings 2 number apart)))
-           (found (sampled-quantum-register samples :readout readout :groups '((1) (0)) :apart t)))
-      (expect-within (exact-float (fidelity found (run-quantum-circuit (make-quantum-register 2) '((:h 0) (:x 1))))) 1 :absolute 1/1000)
+    (let* ((apart (list (list (detector 1/50 6/100) 0) (list (detector 1/10 1/4) 1)))
+           (samples (state-samples-read 2 '((:h 0) (:x 1)) number apart))
+           (readout (sampled-readout (readings 2 number apart))))
+      (dolist (groups '(((1) (0)) ((1 0))))
+        (expect-within (exact-float (fidelity (sampled-quantum-register samples :readout readout :groups groups :apart t)
+                                              (run-quantum-circuit (make-quantum-register 2) '((:h 0) (:x 1)))))
+                       1 :absolute 1/1000))
       (dolist (call (list (lambda () (sampled-quantum-register samples :readout (sampled-readout (readings 2 100 apart) :groups '((0 1))) :groups '((0) (1))))
                           (lambda () (sampled-quantum-register samples :readout (sampled-readout (readings 1 100 '()))))
                           (lambda () (sampled-quantum-register samples :readout :yes))
