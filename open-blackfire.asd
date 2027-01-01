@@ -43,6 +43,7 @@
                               :components ((:file "package")
                                            (:file "bounds")
                                            (:file "contexts")
+                                           (:file "readout")
                                            (:file "eigenvectors")
                                            (:file "shown")
                                            (:file "sampled")

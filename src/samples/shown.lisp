@@ -8,7 +8,7 @@
 ;;;; entries of M. The matrix L has the trace 1, but seldom is a state.
 ;;;;
 ;;;; A process on N qubits is found as the state that it leaves of N Bell pairs when it acts on one half of each. That is a state of
-;;;; 2 N qubits with one property more: what is left of it on the N qubits before the process is the even mixture. So the two
+;;;; 2 N qubits with one property more: what is left of it on the N qubits before the process is the even mixture, or when runs get lost what the samples show of it. So the two
 ;;;; classes here differ in what the nearest one is, and in nothing else. A state is a process with nothing before it.
 ;;;;
 ;;;; How far S is from R in the trace distance is bounded in these ways:
@@ -41,7 +41,9 @@
 
 (defclass shown-process (shown-state)
   ((before :initarg :before :reader %shown-before
-           :documentation "The dimension of the qubits before the process. They are the first ones of the matrix."))
+           :documentation "The dimension of the qubits before the process. They are the first ones of the matrix.")
+   (rest :initarg :rest :initform nil :reader %shown-rest
+         :documentation "What is to be left of the state on these qubits, a matrix in units of 2^-48, or NIL for the even mixture, which is left when no run is lost."))
   (:documentation "What samples show of the state that a process leaves of Bell pairs."))
 
 (defun %matrix-of-means (means)
@@ -70,15 +72,15 @@ product, over the dimension."
 
 ;;; The nearest state, and the nearest process
 
-(defun %kept-values (values)
+(defun %kept-values (values &optional (total +unit+))
   "The list VALUES, in decreasing order and in units of 2^-48, less a number and without those that are not above 0 then.
-The number is such that they add up to 1: these are the eigenvalues of the nearest state."
+The number is such that they add up to TOTAL, in these units too: these are the eigenvalues of the nearest state, or of the nearest matrix without negative ones that has this trace."
   (let ((shift (loop with shift = nil
                      for value in values
                      for k from 1
                      sum value into sum
-                     while (> (* k value) (- sum +unit+))
-                     do (setf shift (/ (- sum +unit+) k))
+                     while (> (* k value) (- sum total))
+                     do (setf shift (/ (- sum total) k))
                      finally (return shift))))
     (loop for value in values
           for rest = (- value shift)
@@ -107,9 +109,23 @@ The number is such that they add up to 1: these are the eigenvalues of the neare
                                        (incf (svref sum k) (* number (svref vector k)))))
                           (map 'simple-vector (lambda (entry) (%fixed (/ entry scale))) sum))))))
 
+(defgeneric %shown-trace (shown)
+  (:documentation "The trace of what SHOWN is about, in units of 2^-48."))
+
+(defmethod %shown-trace ((shown shown-state))
+  "A state has the trace 1."
+  +unit+)
+
+(defmethod %shown-trace ((shown shown-process))
+  "How often a run gets through from the even mixture."
+  (let ((rest (%shown-rest shown)))
+    (if rest
+        (loop for i below (array-dimension rest 0) sum (realpart (aref rest i i)))
+        +unit+)))
+
 (defgeneric %nearest-parts (shown &optional matrix vectors)
   (:documentation "The state of the kind of SHOWN that is nearest to what it shows, or to the Hermitian MATRIX in units of 2^-48, in the length |.|: a list of conses
-(WEIGHT . VECTOR) of a rational above 0 and a vector in these units, whose weights add up to 1. The second value is all eigenvectors that were found last. VECTORS are those of a
+(WEIGHT . VECTOR) of a rational above 0 and a vector in these units, whose weights add up to 1, or to how often a run gets through. The second value is all eigenvectors that were found last. VECTORS are those of a
 matrix near MATRIX, or NIL."))
 
 (defmethod %nearest-parts ((shown shown-state) &optional matrix vectors)
@@ -117,7 +133,7 @@ matrix near MATRIX, or NIL."))
   (let ((pairs (cond ((null matrix) (%shown-pairs shown))
                      (vectors (%eigenpairs-from matrix vectors))
                      (t (%eigenpairs matrix)))))
-    (values (loop for weight in (%kept-values (mapcar #'car pairs))
+    (values (loop for weight in (%kept-values (mapcar #'car pairs) (%shown-trace shown))
                   for (nil . vector) in pairs
                   collect (cons weight vector))
             (mapcar #'cdr pairs))))
@@ -141,21 +157,21 @@ matrix near MATRIX, or NIL."))
             do (setf (aref sum i j) rounded
                      (aref sum j i) (conjugate rounded))))))
 
-(defun %lack-before (matrix before)
-  "What the part of MATRIX on the first factor, of the dimension BEFORE, lacks to the even mixture, in units of 2^-48, and the largest size of its entries."
+(defun %lack-before (matrix before &optional rest)
+  "What the part of MATRIX on the first factor, of the dimension BEFORE, lacks to the matrix REST, or to the even mixture when that is NIL, in units of 2^-48, and the largest size of its entries."
   (let* ((after (/ (array-dimension matrix 0) before))
          (lack (make-array (list before before)))
          (most 0))
     (dotimes (k before)
       (dotimes (l before)
-        (let ((entry (- (if (= k l) (round +unit+ before) 0)
+        (let ((entry (- (cond (rest (aref rest k l)) ((= k l) (round +unit+ before)) (t 0))
                         (loop for i below after sum (aref matrix (+ (* after k) i) (+ (* after l) i))))))
           (setf (aref lack k l) entry
                 most (max most (%size-above entry))))))
     (values lack most)))
 
 (defmethod %nearest-parts ((shown shown-process) &optional matrix vectors)
-  "Go in turn to the nearest state and to the nearest matrix whose part before the process is the even mixture, by the rule of Dykstra, until the state has that as well, as nearly as the
+  "Go in turn to the nearest state and to the nearest matrix whose part before the process is the even mixture, or what it is to be, by the rule of Dykstra, until the state has that as well, as nearly as the
 samples can tell. What is left is for the caller, who makes the process exact."
   (let* ((size (%shown-dimension shown))
          (before (%shown-before shown))
@@ -168,7 +184,7 @@ samples can tell. What is left is for the caller, who makes the process exact."
           do (let ((from (if rest (%sum-of-matrices place rest) place)))
                (multiple-value-bind (parts found) (call-next-method shown (if (or rest matrix) from nil) vectors)
                  (let ((state (%parts-matrix parts size)))
-                   (multiple-value-bind (lack most) (%lack-before state before)
+                   (multiple-value-bind (lack most) (%lack-before state before (%shown-rest shown))
                      (when (or (<= most enough) (= round +most-rounds+))
                        (return (values parts found)))
                      (setf vectors found

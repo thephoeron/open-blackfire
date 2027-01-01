@@ -35,11 +35,14 @@ the matrices 1, X, Y and Z in this order, that of the first qubit being the high
   (:documentation "How near PROCESS comes to the gate TARGET on average over all pure states before it, exactly: the mean of the probability of finding the state that TARGET would have left. TARGET is a gate with its qubits
 such as (:CNOT 0 1), or a list of such gates. It is (D F + P)/(D + 1) for the two values F and P of FIDELITY, so a run that gets lost is a failure."))
 
-(defgeneric sampled-quantum-process (samples &key chance empty digits faithful)
+(defgeneric sampled-quantum-process (samples &key &allow-other-keys)
   (:documentation "The QUANTUM-PROCESS that is nearest to what SAMPLES show, and a rational that says how much of its first bound is the way from the samples to it. If that is most of it, no process fits
-the samples well, as when preparing or reading has errors. SAMPLES, EMPTY, CHANCE and DIGITS are those of SAMPLED-NOISE, and so is the NOISE-MAP-BOUND of the process.
+the samples well, as when preparing or reading has errors. SAMPLES, EMPTY, READOUT, CHANCE and DIGITS are those of SAMPLED-NOISE, and so is the NOISE-MAP-BOUND of the process.
+A process can lose some states more often than others. MAKE-PROCESS-CONTEXT takes the lost runs of each prepared state, and how often each gets through is then kept as SAMPLES show it. Without them only the runs that were found count, which is
+right when all states are lost alike.
 The bound holds whatever preparing and measuring do. When FAITHFUL is true, the caller knows that they have no errors, or only such as are noise of the same kind for every setting, which then belong to
-the process. There is a second bound in that case, which is much smaller for a process near a gate, and the lesser one counts. It is not for samples that are divided by EMPTY.
+the process. There is a second bound in that case, which is much smaller for a process near a gate, and the lesser one counts. It is not for samples that are divided by EMPTY or corrected by READOUT, and when lost runs are counted
+there is only the first bound.
 Signals an UNDETERMINED-STATE error when a setting is missing, and an OPERATION-ERROR when a prepared state had no run, or the samples are too few to divide by."))
 
 ;;; The three forms
@@ -249,21 +252,24 @@ Signals an UNDETERMINED-STATE error when a setting is missing, and an OPERATION-
   "Those of the state that TARGET leaves of Bell pairs."
   (fidelity-axes (%bell-pairs-after target (or qubits (1+ (%highest-qubit (%check-gates target)))))))
 
-(defmethod sampled-fidelity ((samples state-samples) (target list) &key (chance 1/1000) empty)
+(defmethod sampled-fidelity ((samples state-samples) (target list) &rest options &key (chance 1/1000) empty readout)
   "Add up what each run says about the products that count, or take the table that is divided by that of EMPTY."
+  (%check-options options :chance :empty :readout)
   (%check-chance chance)
   (let ((qubits (%check-noise-samples samples)))
     (if empty
         ;; The table of TARGET has the length of the dimension, so the sum of its products with any other table changes by at most that times the length of the change.
-        (multiple-value-bind (table off) (%found-table samples empty chance)
+        (multiple-value-bind (table off through-off) (%found-table samples empty chance readout)
           (let* ((size (array-dimension table 0))
                  (goal (%table-of-noise (%target-process target qubits)))
                  (found (/ (loop for k below (array-total-size table) sum (* (row-major-aref goal k) (row-major-aref table k)))
                            (* +unit+ +unit+ size)))
-                 (shown (/ (round (* 1000000 (min 1 (max 0 found)))) 1000000)))
-            (values shown
-                    (%as-shown (+ (/ off (isqrt size)) (* 2 +slack+) 1/2000000)))))
-        (%fidelity-from-counts samples (%target-products (%bell-pairs-after target qubits)) qubits chance))))
+                 (shown (/ (round (* 1000000 (min 1 (max 0 found)))) 1000000))
+                 (bound (%as-shown (+ (/ off (isqrt size)) (* 2 +slack+) 1/2000000))))
+            (if through-off
+                (values shown bound (/ (aref table 0 0) +unit+) (%as-shown through-off))
+                (values shown bound))))
+        (%fidelity-from-counts samples (%target-products (%bell-pairs-after target qubits)) qubits chance readout))))
 
 ;;; From samples
 
@@ -295,17 +301,18 @@ setting are as many times those of the prepared state with the fewest as there a
          (root (%root-above (/ (* 8 (%logarithm-above (/ (* states states) chance))) (* 3 least)))))
     (if (> root 1) nil root)))
 
-(defmethod sampled-quantum-process ((samples state-samples) &key (chance 1/1000) empty digits faithful)
-  "Find the table, divide, find the nearest process, and take the lesser of two bounds, each with half of the CHANCE, or the first alone."
+(defmethod sampled-quantum-process ((samples state-samples) &rest options &key (chance 1/1000) empty digits faithful readout)
+  "Find the table, divide or correct, find the nearest process, and take the lesser of two bounds, each with half of the CHANCE, or the first alone."
+  (%check-options options :chance :empty :digits :faithful :readout)
   (%check-chance chance)
   (%check-digits digits)
   (let* ((qubits (%check-noise-samples samples))
-         (second-p (and faithful (null empty)))
+         (second-p (and faithful (not (%process-samples-p samples))))
          (share (if second-p (/ chance 2) chance)))
-    (when (and faithful empty)
-      (%refuse empty "samples that are divided by those of an empty quantum circuit have no second bound, so they can't be faithful"))
-    (multiple-value-bind (table off) (%found-table samples empty share)
-      (multiple-value-bind (outcomes distance way) (%noise-near table off qubits digits)
+    (when (and faithful (or empty readout))
+      (%refuse (or empty readout) "samples that are divided by those of an empty quantum circuit, or corrected for errors of reading, have no second bound, so they can't be faithful"))
+    (multiple-value-bind (table off through-off) (%found-table samples empty share readout)
+      (multiple-value-bind (outcomes distance way) (%noise-near table off qubits digits through-off)
         (let ((other (and second-p
                           (%bound-by-parts (%shown-process-of (%state-of-table table) (expt (/ off (expt 2 qubits)) 2)
                                                               (%largest-excess samples qubits share))

@@ -59,19 +59,24 @@ root of 8/3 log(D/CHANCE)/N, for the least number N of SAMPLES along a setting, 
                               3 (reduce #'min (%samples-contexts samples) :key #'context-size)))))
     (if (> root 1) nil root)))
 
-(defun %shown-state (samples chance)
-  "What SAMPLES, which have all settings, show of a state. Each of its two numbers is wrong with half of the CHANCE at most."
-  (let* ((means (%seen-means samples))
-         (dimension (%means-dimension means)))
+(defun %shown-state (samples chance &optional readout)
+  "What SAMPLES, which have all settings, show of a state, corrected by the READOUT-MODEL READOUT unless it is NIL. Each of its two numbers is wrong with half of the CHANCE at most. With READOUT
+there is only the first, and the halves are for what chance did to SAMPLES and to READOUT."
+  (let* ((means (%seen-means samples 0 readout))
+         (dimension (%means-dimension means))
+         (square (%statistical-square (%means-spread means) (/ chance 2))))
     (make-instance 'shown-state
                    :matrix (%matrix-of-means means)
-                   :square (/ (%statistical-square (%means-spread means) (/ chance 2)) dimension)
-                   :threshold (%largest-deviation samples dimension (/ chance 2)))))
+                   :square (/ (if readout
+                                  (expt (+ (%root-above square) (%bias-length (%readout-biases readout (/ chance 2)) t)) 2)
+                                  square)
+                              dimension)
+                   :threshold (if readout nil (%largest-deviation samples dimension (/ chance 2))))))
 
-(defun %estimate (samples chance &key most whole)
+(defun %estimate (samples chance &key most whole readout)
   "The state that SAMPLES, which have all settings, are nearest to, or its largest parts, as a mixture, and a rational that
-its trace distance from the true one is not above, but with the CHANCE. It has MOST parts at most, if that is given, and all of them when WHOLE is true."
-  (%estimate-shown (%shown-state samples chance) :most most :whole whole))
+its trace distance from the true one is not above, but with the CHANCE. It has MOST parts at most, if that is given, and all of them when WHOLE is true. SAMPLES are corrected by READOUT unless it is NIL."
+  (%estimate-shown (%shown-state samples chance readout) :most most :whole whole))
 
 (defun %estimate-shown (shown &key most whole)
   "%ESTIMATE for the SHOWN-STATE SHOWN."
@@ -98,7 +103,7 @@ its trace distance from the true one is not above, but with the CHANCE. It has M
    (make-projection-hyperlattice (make-list qubits :initial-element 2))
    mixture))
 
-(defgeneric sampled-quantum-register (samples &key chance seed groups apart estimate)
+(defgeneric sampled-quantum-register (samples &key &allow-other-keys)
   (:documentation "A new quantum register in the state that SAMPLES, along every setting of x, y and z, are nearest to.
 ESTIMATE says which parts of it are kept. With :SMALLEST-BOUND, the default, small ones are left out where that makes the bound smaller, which is good for states that are
 nearly pure. With :NEAREST all are kept, but for those of a millionth and less, which is better for states that are known to be mixed. QUANTUM-REGISTER-SAMPLING-BOUND is a bound on its
@@ -111,21 +116,25 @@ GROUPS is a list of lists that have each qubit once. The state is then the produ
 of each group alone, which can be measured at the same time. When APART is true, the caller knows that the groups are independent,
 as QUANTUM-CIRCUIT-GROUPS says, and the bound is the sum of theirs. Otherwise the product is of pure states, and the
 bound is the root of that sum. It then proves that the groups are nearly independent, if it is small. The samples that
-gave the idea of the groups can't be used for that."))
+gave the idea of the groups can't be used for that.
+READOUT is a READOUT-MODEL of the qubits, whose errors of reading are then taken back. The bound has a part for how well READOUT is known, and is larger. Qubits that are read together have to be in one group."))
 
-(defmethod sampled-quantum-register ((samples state-samples) &key (chance 1/1000) seed groups apart (estimate :smallest-bound))
+(defmethod sampled-quantum-register ((samples state-samples) &rest options &key (chance 1/1000) seed groups apart (estimate :smallest-bound) readout)
   "Put the estimate, or those of GROUPS, on a hyperlattice."
+  (%check-options options :chance :seed :groups :apart :estimate :readout)
   (%check-chance chance)
+  (%check-no-process samples)
+  (%check-readout readout (%samples-qubits samples))
   (unless (member estimate '(:smallest-bound :nearest))
     (%refuse estimate "an estimate is :SMALLEST-BOUND or :NEAREST"))
   (cond (groups
          (%check-groups groups (%samples-qubits samples))
-         (%grouped-quantum-register samples groups apart chance seed (eq :nearest estimate)))
+         (%grouped-quantum-register samples groups apart chance seed (eq :nearest estimate) readout))
         (apart
          (%refuse samples "only groups can be apart, and none are given"))
         (t
          (%check-determined samples)
-         (multiple-value-bind (mixture bound) (%estimate samples chance :whole (eq :nearest estimate))
+         (multiple-value-bind (mixture bound) (%estimate samples chance :whole (eq :nearest estimate) :readout readout)
            (let ((qubits (%samples-qubits samples)))
              (%quantum-register-in (make-quantum-register qubits :seed seed)
                                    (%hyperlattice-of mixture qubits)

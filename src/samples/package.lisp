@@ -30,6 +30,7 @@
                 #:%refuse
                 #:%quantum-register-in
                 #:%started-quantum-register
+                #:%tabulated
                 #:%terms-matrix)
   (:import-from #:hyperlattices
                 #:density-matrix
@@ -57,6 +58,9 @@
                 #:unitary-factor)
   (:export #:sample-context
            #:make-sample-context
+           #:process-context
+           #:make-process-context
+           #:context-lost
            #:context-axes
            #:context-counts
            #:context-size
@@ -79,6 +83,12 @@
            #:fidelity-axes
            #:quantum-register-distance
            #:state-samples-bound
+           #:readout-model
+           #:sampled-readout
+           #:readout-model-parts
+           #:readout-model-excess
+           #:corrected-mean
+           #:corrected-shares
            #:undetermined-state))
 
 (setf (documentation (find-package '#:blackfire/samples) t)
