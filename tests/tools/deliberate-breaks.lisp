@@ -948,7 +948,8 @@ CLASS."
    (list "ADJOINT keeps the order"
          '(setf (fdefinition 'blackfire/system::%adjoint-quantum-circuit)
            (lambda (quantum-circuit) (loop for operation in quantum-circuit collect (list :adjoint operation))))
-         '(functors-have-their-matrices programs-in-radians-are-undone-exactly))
+         ;; FUNCTORS-HAVE-THEIR-MATRICES draws few gates whose adjoint has an order, and misses this 1 time in 3.
+         '(programs-in-radians-are-undone-exactly))
    (list "a control is on the last operation only"
          '(setf (fdefinition 'blackfire/system::%controlled-quantum-circuit)
            (lambda (controls quantum-circuit)
