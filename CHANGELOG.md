@@ -4,6 +4,30 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.0] - 2026-12-31
+
+### Added
+
+- [Measured noise](docs/measured-noise.md), in the new package `blackfire/noise`, and a method for the last functor of PROTOCOL-PHI,
+  `quantum-chaotic`. It returns a function with the noise of its system in it: on the qubits of each gate, or, with a class as a signature, on
+  all qubits after each step.
+- `noise-map`, a class under `quantum-operation` for noise as an object. `make-noise-map` makes one by name, from outcomes, from another operation or from
+  its one matrix. `noise-map-matrix`, `noise-maps-equal-p`, `noise-map-distance` and `compose-noise-maps` go by that matrix, and
+  `quantum-circuit-noise-map` finds that of a whole program on up to 3 qubits.
+- `noise-model`, the noise of a whole system in parts, with `make-noise-model`, `noise-model-parts`, `move-noise-model` for other qubits, and
+  `system-noise`, which a class of your own can have a method for. `make-virtual-quantum-system` takes a model as `:noise`.
+- `quantum-circuit-steps`: a quantum circuit as steps of gates that share no qubit.
+- Noise from samples. `sampled-noise` finds that of 1 to 3 qubits, with a proved bound, and divides out errors of preparing and measuring.
+  `sampled-noise-model` finds that of a whole system, with noise that pairs share, says how far it is from the samples, and has no proved bound. `noise-model-excess` can refute a
+  model. `system-settings` and `prepared-quantum-circuit` say what to run.
+- `quantum-register-sampling-bound` counts the use of noise that was found from samples.
+- A Hasse diagram, 38 tests and 37 deliberate breaks. Another system, `open-blackfire/test/cl-oqs`, compares noise maps with those of
+  [CL-OQS](https://github.com/thephoeron/cl-oqs), and isn't part of the other tests.
+
+### Changed
+
+- `u`, `u[2]` and `u[3]` are one operation each, `:u`, a new gate. They were three, and have the same matrix. So noise after a gate comes once after them.
+
 ## [0.11.0] - 2026-12-31
 
 ### Added

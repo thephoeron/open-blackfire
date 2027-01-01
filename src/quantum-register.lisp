@@ -45,8 +45,9 @@ in a state that belongs to a result with the probability P can be off by twice t
 (defgeneric quantum-register-sampling-bound (quantum-register)
   (:documentation "The most that the trace distance between the state that QUANTUM-REGISTER began with and the true one
 can be, because it was found from a finite number of samples, and as the second value the chance that this is
-wrong. Both are 0 for a quantum register that MAKE-QUANTUM-REGISTER made. No probability is off by more, before and
-after any operation, for whole runs. A probability in a state that belongs to a result with the probability P
+wrong. Noise that was found from samples adds its own part to both, each time that it is done, and its chance once. Both are 0
+for a quantum register that MAKE-QUANTUM-REGISTER made and that had no such noise. No probability is off by more, before and
+after any operation, for whole runs, and 1 says nothing. A probability in a state that belongs to a result with the probability P
 can be off by twice the bound over P. It stands apart from QUANTUM-REGISTER-ERROR-BOUND, which is never wrong. What a
 run finds is off by the sum of the two at most."))
 
@@ -98,6 +99,8 @@ is the number of the qubit.")
    (sampling-bound :initform '(0 . 0)
                    :documentation "The cons of the bound on the error of a state that samples gave, and of the
 chance that it is wrong.")
+   (sources :initform '()
+            :documentation "The %OPERATION-SOURCES of the operations so far, each once.")
    (seed :initarg :seed
          :documentation "The integer that seeds the generator, or NIL before anyone needs it.")
    (generator :initform nil
@@ -116,9 +119,34 @@ MAKE-QUANTUM-REGISTER."))
     (or seed (setf seed (%fresh-seed)))))
 
 (defmethod quantum-register-sampling-bound ((quantum-register quantum-register))
-  "Both parts of the cons."
-  (with-slots (sampling-bound) quantum-register
-    (values (car sampling-bound) (cdr sampling-bound))))
+  "The bound, rounded up to a millionth when it is no whole number of them, and the sum of the chances."
+  (with-slots (sampling-bound sources) quantum-register
+    (values (min 1 (/ (ceiling (* 1000000 (car sampling-bound))) 1000000))
+            (min 1 (reduce #'+ sources :key #'car :initial-value (cdr sampling-bound))))))
+
+(defgeneric %operation-sampling-bound (operation)
+  (:documentation "The most that OPERATION, a quantum operation that was found from samples, changes the probability of anything that a
+run finds, because the samples were finite. It is 0 for all others.")
+  (:method (operation)
+    "No samples, no such error."
+    (declare (ignore operation))
+    0))
+
+(defgeneric %operation-sources (operation)
+  (:documentation "A list of one cons (CHANCE) for each set of samples that OPERATION was found from: the chance that what it says about its error is
+wrong. The same cons stands for the same samples, so that a chance counts once however often they are used.")
+  (:method (operation)
+    "No samples."
+    (declare (ignore operation))
+    '()))
+
+(defun %bound-after (bound more)
+  "What BOUND, on the trace distance from the true state, is after an operation whose %OPERATION-SAMPLING-BOUND is MORE. The operation makes no distance
+larger. What it does in place of the true one differs by MORE on a state, and by up to MORE (1 + 2 BOUND) on what is that far from one, as it is when
+the samples fit no noise. It is rounded up to 18 decimal digits, so that long programs keep short numbers."
+  (if (zerop more)
+      bound
+      (/ (ceiling (* (expt 10 18) (+ bound (* more (+ 1 (* 2 bound)))))) (expt 10 18))))
 
 (defmethod quantum-register-order ((quantum-register quantum-register))
   "Sort the qubits by their factors."
@@ -188,7 +216,7 @@ BOUND, wrong with the CHANCE, and return it."
 (defun %take-state (quantum-register other seed)
   "Give the new QUANTUM-REGISTER the qubits of the quantum register OTHER, its present state and its
 bounds, and SEED, which can be NIL, and return it."
-  (dolist (name '(qubits hyperlattice places success-probability error-bound sampling-bound))
+  (dolist (name '(qubits hyperlattice places success-probability error-bound sampling-bound sources))
     (setf (slot-value quantum-register name) (slot-value other name)))
   (setf (slot-value quantum-register 'seed) seed)
   quantum-register)
@@ -288,7 +316,9 @@ register that hold them.")
          :documentation "The outcomes that are left, as a list of conses (WEIGHT . MAP), each on those
 qubits only.")
    (error-bound :initarg :error-bound :reader step-error-bound
-                :documentation "The GATE-ERROR-BOUND of a gate, and 0 for noise."))
+                :documentation "The GATE-ERROR-BOUND of a gate, and 0 for noise.")
+   (found :initarg :found :reader %step-found
+          :documentation "The QUANTUM-OPERATION, which can come from samples."))
   (:documentation "An operation of a quantum circuit, checked."))
 
 (defun %quantum-circuit-steps (quantum-circuit count)
@@ -304,7 +334,8 @@ operation is malformed or not exact."
                                  :maps (quantum-operation-maps found)
                                  :error-bound (if (typep found 'gate)
                                                   (gate-error-bound found)
-                                                  0)))))
+                                                  0)
+                                 :found found))))
 
 (defun %quantum-register-steps (quantum-circuit quantum-register)
   "The QUANTUM-CIRCUIT-STEPs of QUANTUM-CIRCUIT on QUANTUM-REGISTER, with factors in place of
@@ -382,6 +413,13 @@ between two others are done in one call. Check every operation first, and set th
     (setf (slot-value quantum-register 'hyperlattice) hyperlattice
           (slot-value quantum-register 'success-probability) success)
     (incf (slot-value quantum-register 'error-bound) (reduce #'+ steps :key #'step-error-bound))
+    (with-slots (sampling-bound sources) quantum-register
+      (dolist (step steps)
+        (let ((found (%step-found step)))
+          (setf sampling-bound (cons (%bound-after (car sampling-bound) (%operation-sampling-bound found))
+                                     (cdr sampling-bound)))
+          (dolist (source (%operation-sources found))
+            (pushnew source sources :test #'eq)))))
     quantum-register))
 
 (defmethod run-quantum-circuit ((quantum-register quantum-register) quantum-circuit)

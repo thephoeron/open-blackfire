@@ -5,7 +5,7 @@ Package: `blackfire/system`, in the system `open-blackfire`.
 A **virtual quantum system** is a [quantum register](quantum-register.md) that a program for
 [PROTOCOL-PHI](https://github.com/thephoeron/protocol-phi/) runs on. PROTOCOL-PHI is a generic interface to quantum
 systems: the names of gates, measurements and functors, as generic functions that take the system first. Here each of
-them has a method, but for one functor, so a program that uses only those names runs on a state in a hyperlattice, and on any
+them has a method, so a program that uses only those names runs on a state in a hyperlattice, and on any
 other system with such methods.
 
 The system *is* a quantum register. So all that works on a quantum register works on it as well:
@@ -67,13 +67,14 @@ means. This one takes the quantum register's:
 The class of these systems, under `quantum-system` of PROTOCOL-PHI and under [`quantum-register`](quantum-register.md#quantum-register). Its
 metaclass is that of PROTOCOL-PHI, `blackfire-class`.
 
-### `make-virtual-quantum-system` *start* `&key` *seed order encoding angle-tolerance*
+### `make-virtual-quantum-system` *start* `&key` *seed order encoding angle-tolerance noise*
 
 A new system. *start* is a number of qubits, which are then all in the state |0⟩, or a quantum
 register, whose state and bounds the system takes. The quantum register stays as it is. *seed*,
 *order* and *encoding* are those of
 [`make-quantum-register`](quantum-register.md#make-quantum-register-qubits-key-seed-order-encoding), and only a number of qubits takes the last two.
-*angle-tolerance* is for [angles in radians](#angles-in-radians).
+*angle-tolerance* is for [angles in radians](#angles-in-radians), and *noise* is a [`noise-model`](measured-noise.md#noise-model) for
+[`quantum-chaotic`](#quantum-chaotic). The gates of the system stay exact with it.
 
 ```lisp
 (defparameter *noisy*
@@ -88,6 +89,10 @@ register, whose state and bounds the system takes. The quantum register stays as
 
 The tolerance of an angle that brings none, in radians, or `NIL`.
 
+### `system-noise` *system*
+
+The noise model of a system. [Measured noise](measured-noise.md#system-noise-system) says how a class of your own gets one.
+
 ## The gates
 
 PROTOCOL-PHI has 36 gates and 26 other names. Each gate returns the system. This is what each of them does, in the
@@ -99,7 +104,7 @@ operations of [the quantum register](quantum-register.md#the-gates):
 | `square-root-of-not`, `pi/4`, `sdg`, `pi/8`, `t-dagger` | `:sqrt-x`, `:s`, `:sdg`, `:t`, `:tdg` |
 | `rotation`, `u[1]` | `:phase` |
 | `r[x]`, `r[y]`, `r[z]` | `:rx`, `:ry`, `:rz` |
-| `u`, `u[3]` with θ, φ and λ | `:rz` by λ, `:ry` by θ, `:rz` by φ |
+| `u`, `u[3]` with θ, φ and λ | `:u` |
 | `u[2]` with φ and λ | the same, with a quarter turn for θ |
 | `u-theta`, `u2` | `:u-theta`, `:u2` |
 | `u[0]` | `:id` |
@@ -119,7 +124,7 @@ phase included. It leaves a few things open, and this is how they are read here:
 - **`u[0]`** is the idle gate `u0` in the header of OpenQASM 2.0,
   [qelib1.inc](https://github.com/Qiskit/qiskit/blob/main/qiskit/qasm/libs/qelib1.inc). Its angle is a length of time there, and is ignored.
 - **`nand`** leaves its result in the third qubit, as QGAME's does.
-- **`u`** is three turns and not `:u3`, which has another phase. An event doesn't show it, but a control does.
+- **`u`** is `:u`, the product of three turns, and not `:u3`, which has another phase. An event doesn't show it, but a control does.
 - **`square-root-of-not`** is √X, as PROTOCOL-PHI documents it. The `srn` of QGAME is another gate, a quarter turn about Y.
 
 ## Angles in radians
@@ -189,9 +194,9 @@ first:
 | [`controlled-adjoint`](#controls) | the same as `controlled` | undoes it when all controls are 1 |
 | [`hermitian`](#hermitian) | one more qubit, and then what the function takes | a Hermitian gate made from it |
 | [`doubled`](#doubled) | pairs of qubits, and then what the function takes | does it, and its complex conjugate on the partners |
-| `quantum-chaotic` | | has no method, so a call signals an error |
+| [`quantum-chaotic`](#quantum-chaotic) | what the function takes | does it, with the noise of the system |
 
-They go together in any order, and all keep the phase:
+The first six go together in any order, and all keep the phase:
 
 ```lisp
 (defparameter *system* (make-virtual-quantum-system 4))
@@ -212,7 +217,8 @@ of AB is that of A times that of B. For the event P that all controls are 1, on 
 **What a function under a functor can't do:**
 
 - *Measure, or look at the state.* Nothing has been done yet when its operations are written down, so the system refuses.
-- *Have noise in it.* What noise did can't be undone, and noise doesn't say what it does with a control.
+- *Have noise in it.* What noise did can't be undone, and noise doesn't say what it does with a control. So `quantum-chaotic` goes
+  around the others and never inside them.
 
 ```lisp
 (funcall (adjoint (lambda (system) (h system 0) (measure system 0))) *system*)
@@ -358,6 +364,28 @@ common phase of U drops out. T between two Hadamard gates shows it:
 Coecke and Kissinger double each wire of a diagram, and a doubled box is the box together with its conjugate. The
 list of pairs is a choice made here. They have no such list, as a diagram shows which wires belong together.
 
+### Quantum-chaotic
+
+`(quantum-chaotic #'f)` does *f* with the noise of the system. The noise is that of the system which the new function is called with. It adds
+measured noise, or noise by name, and makes no claim that the system is chaotic.
+
+```lisp
+(defparameter *lossy* (make-virtual-quantum-system 2 :noise (blackfire/noise:make-noise-model :each '(:damp 9/25))))
+```
+
+There are two ways to call it, and they aren't the same:
+
+- `(quantum-chaotic #'h)` is a *noisy operator*. Only the qubits of each gate have noise, after it.
+- `(quantum-chaotic #'h 'virtual-quantum-system)` names the class whose method is meant, and is an *operator on a noisy system*. All qubits have noise after each step, those that wait included.
+
+```lisp
+(length (function-quantum-circuit *lossy* (quantum-chaotic #'h) 0))  ; => 2
+(length (function-quantum-circuit *lossy* (quantum-chaotic #'h 'virtual-quantum-system) 0))  ; => 3
+```
+
+[Measured noise](measured-noise.md) says [when the two agree and when they differ](measured-noise.md#operators-on-their-own-qubits-and-on-the-whole-system), and
+how to make a model, by hand or from samples.
+
 ## A program as a quantum circuit
 
 ### `function-quantum-circuit` *system function* `&rest` *arguments*
@@ -444,6 +472,7 @@ no [cut](quantum-register.md#the-order-of-the-qubits) is larger than it was, and
 - Take the program `pairs` with a control on each side, `(controlled (controlled #'pairs))`. Which order does `suggest-order` find for it?
 - `(adjoint (doubled f))` and `(doubled (adjoint f))` have the operations in another order. Do they ever differ in what they do?
 - Double a program on two qubits, on systems with the order `(0 1 2 3)` and `(0 2 1 3)`. In which are the cuts smaller?
+- Give a system noise, and do `(quantum-chaotic f)` and then `(quantum-chaotic (adjoint f))`. How far is that from doing nothing?
 - Put `h` before and after `(hermitian #'t-gate)` on the added qubit, on the state |0⟩|+⟩. How likely is that qubit 0 again?
 
 ## Sources

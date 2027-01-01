@@ -21,6 +21,8 @@ exact. A state after a rare result can be farther off than that, and the same pl
 - [What it costs](#what-it-costs)
 - [Experiments](#experiments)
 
+Noise that comes from samples of a machine, and the noise of a whole system, are on a page of their own: [Measured noise](measured-noise.md).
+
 ## Quick start
 
 ```lisp
@@ -292,7 +294,8 @@ Quantum Information*, chapter 8, and its matrices operation elements.
 ### `quantum-operation`
 
 The class of all of them. A [`gate`](quantum-register.md#gate) is a quantum operation: the one with a
-single outcome that is certain.
+single outcome that is certain. A [`noise-map`](measured-noise.md#noise-map) is one that is always noise, and can be compared with others, composed with them, and
+found from samples.
 
 ### `make-quantum-operation` *outcomes*
 

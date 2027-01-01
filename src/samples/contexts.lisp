@@ -233,13 +233,24 @@ the element K, at each M, where K . M counts the common ones. PLUS and MINUS add
                               (svref vector (+ i step)) (funcall minus first second)))))
   vector)
 
-(defun %context-means (context)
-  "The vector of the mean of the product of the bits in M, as signs, for each number M."
-  (let ((sums (make-array (expt 2 (length (%context-axes context))) :initial-element 0))
-        (size (context-size context)))
-    (loop for (bits . count) in (%context-counts context)
-          do (setf (svref sums (%bits-number bits)) count))
-    (map 'simple-vector (lambda (sum) (/ sum size)) (%sign-sums sums #'+ #'-))))
+(defun %context-means (context &optional (prepared 0))
+  "The vector of the mean of the product of the bits in M, as signs, for each number M, and a bound on the variance of each. The first PREPARED bits say
+which of so many states was prepared, and each of these counts the same, however many runs it had. Signals an OPERATION-ERROR when one had none."
+  (let* ((width (length (%context-axes context)))
+         (sums (make-array (expt 2 width) :initial-element 0))
+         (states (expt 2 prepared))
+         (sizes (make-array states :initial-element 0)))
+    (flet ((state-of (number) (ash number (- prepared width))))
+      (loop for (bits . count) in (%context-counts context)
+            do (let ((number (%bits-number bits)))
+                 (setf (svref sums number) count)
+                 (incf (svref sizes (state-of number)) count)))
+      (when (find 0 sizes)
+        (%refuse context "it has no run from the state prepared as ~S" (%number-bits (position 0 sizes) prepared)))
+      (dotimes (number (length sums))
+        (setf (svref sums number) (/ (svref sums number) (* states (svref sizes (state-of number)))))))
+    (values (%sign-sums sums #'+ #'-)
+            (/ (loop for size across sizes sum (/ size)) (* states states)))))
 
 (defclass seen-means ()
   ((dimension :initarg :dimension :reader %means-dimension
@@ -252,15 +263,15 @@ of X and Z for each number Z, or NIL where no setting shows it.")
   (:documentation "The means of the products of Pauli matrices that samples show. When several settings
 show one, its mean is the mean of theirs, each with the same weight."))
 
-(defun %seen-means (samples)
-  "The SEEN-MEANS of SAMPLES."
+(defun %seen-means (samples &optional (prepared 0))
+  "The SEEN-MEANS of SAMPLES. The first PREPARED qubits were not measured: they say which state was prepared, and each state counts the same."
   (let* ((dimension (expt 2 (%samples-qubits samples)))
+         (measured (1- (ash dimension (- prepared))))
          (rows (make-array dimension :initial-element nil))
          (spread 0))
     ;; First each place holds a list of the sum of the means, that of 1/size, and how many settings.
     (dolist (context (%samples-contexts samples))
-      (let ((means (%context-means context))
-            (share (/ (context-size context))))
+      (multiple-value-bind (means share) (%context-means context prepared)
         (multiple-value-bind (x z) (%axes-masks (%context-axes context))
           (dotimes (mask dimension)
             (let ((row (or (svref rows (logand mask x))
@@ -276,7 +287,8 @@ show one, its mean is the mean of theirs, each with the same weight."))
                      for (sum shares number) = (svref row z)
                      when number
                        do (setf (svref row z) (/ sum number))
-                          (unless (= 0 x z)
+                          ;; A product that is 1 on all measured qubits has the mean that the prepared states give it, exactly.
+                          (unless (zerop (logand measured (logior x z)))
                             (incf spread (/ shares number number)))))
     (make-instance 'seen-means :dimension dimension :rows rows :spread spread)))
 

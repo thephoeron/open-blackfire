@@ -594,6 +594,8 @@ for each qubit *q*.
 it is while a quantum circuit runs. After a result that had the probability *p*, the state that belongs
 to it can be off by twice the bound over *p*.
 
+**Noise from samples.** Samples of a state that noise left can also show the noise itself. [Measured noise](measured-noise.md#noise-from-samples) has that, with a bound of the same kind.
+
 ## Experiments
 
 - Take fewer samples along one setting than along the others. The second bound goes by the smallest

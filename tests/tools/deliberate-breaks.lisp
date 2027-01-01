@@ -928,8 +928,8 @@ CLASS."
            (apply #'call-next-method name (append (butlast angles) '(0))))
          '(gates-have-textbook-matrices phi-gates-have-their-documented-matrices))
    (list "U is the operation :U3, which has another phase"
-         '(setf (fdefinition 'blackfire/system::%three-turns)
-           (lambda (qubit theta phi lamda) (list (list :u3 qubit theta phi lamda))))
+         '(defmethod phi:u ((system virtual-quantum-system) qubit theta phi lamda)
+           (apply-operation system (list :u3 qubit theta phi lamda)))
          '(phi-gates-have-their-documented-matrices functors-have-their-matrices))
    (list "the square root of NOT is QGAME's"
          '(defmethod phi:square-root-of-not ((system virtual-quantum-system) qubit)
@@ -1032,7 +1032,177 @@ CLASS."
   "Breaks of the virtual quantum system and its functors, and of what the quantum register got for
 them.")
 
-(setf *breaks* (append *breaks* *system-breaks* *sample-breaks* *quantum-register-breaks* *angle-breaks* *noise-breaks* *quantum-circuit-breaks*
+;;; The names of the noise package that the breaks below change are internal, so they are written whole.
+
+(defun around-break (name lambda-list &rest forms)
+  "A form that makes the function NAME do FORMS with LAMBDA-LIST, in which ORIGINAL is the function that was there."
+  `(let ((original (fdefinition ',name)))
+     (declare (ignorable original))
+     (setf (fdefinition ',name) (lambda ,lambda-list (declare (ignorable ,@(set-difference (mapcar (lambda (x) (if (consp x) (first x) x)) lambda-list)
+                                                                                           lambda-list-keywords)))
+                                  ,@forms))))
+
+(defparameter *measured-noise-breaks*
+  (list
+   (list "a noisy operator has its noise before the gate"
+         (around-break 'blackfire/noise::%noisy-operators '(quantum-circuit model qubits)
+                       '(loop for operation in quantum-circuit
+                              append (let ((both (funcall original (list operation) model qubits)))
+                                       (append (rest both) (list (first both))))))
+         '(both-forms-do-the-noise-of-the-model noisy-functions-are-refused-or-done))
+   (list "qubits that wait have no noise on a noisy system"
+         '(setf (fdefinition 'blackfire/noise::%noisy-system) #'blackfire/noise::%noisy-operators)
+         '(both-forms-do-the-noise-of-the-model forms-differ-as-the-note-says long-programs-differ-more classes-have-their-noise
+           signatures-choose-a-method))
+   (list "a noisy operator has the noise of the whole system"
+         '(setf (fdefinition 'blackfire/noise::%noisy-operators) #'blackfire/noise::%noisy-system)
+         '(both-forms-do-the-noise-of-the-model forms-differ-as-the-note-says long-programs-differ-more))
+   (list "a noisy system has its noise once, at the end"
+         (around-break 'blackfire/noise::%noisy-system '(quantum-circuit model qubits)
+                       '(append quantum-circuit (noise-model-parts model qubits)))
+         '(both-forms-do-the-noise-of-the-model a-program-is-its-pieces-when-no-gate-moves-up long-programs-differ-more))
+   (list "the second step goes into the first"
+         (around-break 'quantum-circuit-steps '(quantum-circuit qubits)
+                       '(let ((steps (funcall original quantum-circuit qubits)))
+                         (if (rest steps) (cons (append (first steps) (second steps)) (rest (rest steps))) steps)))
+         '(steps-are-as-few-as-the-longest-chain both-forms-do-the-noise-of-the-model))
+   (list "steps from a function are not checked"
+         (around-break 'blackfire/noise::%check-steps '(steps quantum-circuit qubits) 'steps)
+         '(steps-can-be-given))
+   (list "a rule for a gate's name comes before one for its qubits"
+         (around-break 'blackfire/noise::%added-noise '(model operation places)
+                       '(let ((by-name (find (first operation) (blackfire/noise::%model-gates model) :key #'car)))
+                         (if by-name
+                             (loop for qubit in places collect (list (cdr by-name) qubit))
+                             (funcall original model operation places))))
+         '(both-forms-do-the-noise-of-the-model))
+   (list "a part that reaches out of a gate is left out"
+         (around-break 'blackfire/noise::%own-part '(part places)
+                       '(when (subsetp (rest part) places) part))
+         '(both-forms-do-the-noise-of-the-model forms-differ-as-the-note-says noise-maps-are-noise))
+   (list "a model moves the other way"
+         (around-break 'move-noise-model '(model qubits)
+                       '(funcall original model (loop for k below (length qubits) collect (or (position k qubits) k))))
+         '(moved-noise-is-the-same-noise))
+   (list "a signature without a method is accepted"
+         (around-break 'blackfire/system::%method-for-p '(function classes) 't)
+         '(signatures-choose-a-method))
+   (list "the noise of a class of one's own is not asked for"
+         '(defmethod system-noise :around ((system virtual-quantum-system))
+           (or (slot-value system 'blackfire/system::noise) (make-noise-model)))
+         '(classes-have-their-noise))
+   (list "a noisy function gets the noise again"
+         '(remove-method #'phi:quantum-chaotic
+           (find-method #'phi:quantum-chaotic '() (list (find-class 'blackfire/system::noisy-function))))
+         '(noisy-functions-are-refused-or-done))
+   (list "U is three operations"
+         '(defmethod phi:u ((system virtual-quantum-system) qubit theta phi lamda)
+           (dolist (operation (list (list :rz qubit lamda) (list :ry qubit theta) (list :rz qubit phi)) system)
+             (apply-operation system operation)))
+         '(noisy-programs-in-radians signatures-choose-a-method))
+   (list "the matrix of noise has no conjugate in it"
+         '(defmethod noise-map-matrix :around ((noise-map noise-map))
+           (let* ((outcomes (blackfire/noise::%outcomes noise-map))
+                  (size (expt 2 (quantum-operation-qubits noise-map))))
+             (table (* size size) (* size size)
+                    (lambda (row column)
+                      (reduce #'exact-sum
+                              (loop for (weight . matrix) in outcomes
+                                    collect (exact-product weight (exact-product (aref matrix (floor row size) (floor column size))
+                                                                                 (aref matrix (mod row size) (mod column size))))))))))
+         '(one-matrix-does-what-the-noise-does matrices-of-all-noises))
+   (list "the matrix of noise has its rows as columns"
+         '(defmethod noise-map-matrix :around ((noise-map noise-map))
+           (let ((matrix (call-next-method)))
+             (table (array-dimension matrix 0) (array-dimension matrix 1) (lambda (i j) (aref matrix j i)))))
+         '(one-matrix-does-what-the-noise-does matrices-of-all-noises))
+   (list "a matrix that is that of no noise is taken for none"
+         (around-break 'blackfire/noise::%outcomes-of-matrix '(matrix)
+                       '(or (funcall original matrix) (list (cons 1 (unit-matrix (isqrt (array-dimension matrix 0)))))))
+         '(wrong-matrices-are-refused))
+   (list "noise maps are composed in the other order"
+         '(defmethod compose-noise-maps :around (first &rest more)
+           (let ((all (reverse (cons first more))))
+             (apply #'call-next-method all)))
+         '(noise-maps-are-composed-and-compared))
+   (list "all noise is at the distance 0"
+         (around-break 'noise-map-distance '(first second) '(progn (funcall original first second) 0))
+         '(noise-maps-are-composed-and-compared noise-with-memory-shows))
+   (list "noise from samples adds nothing to the bound of a quantum register"
+         (around-break 'blackfire/quantum-register::%bound-after '(bound more) 'bound)
+         '(bounds-of-noise-add-up))
+   (list "a chance counts each time that the noise is done"
+         '(defmethod blackfire/quantum-register::%operation-sources :around ((operation noise-map))
+           (mapcar #'copy-list (call-next-method)))
+         '(bounds-of-noise-add-up))
+   (list "the two states along y are exchanged when they are prepared"
+         (around-break 'prepared-quantum-circuit '(axes bits)
+                       '(funcall original axes (loop for axis in axes for bit in bits collect (if (eq :y axis) (- 1 bit) bit))))
+         '(prepared-states-stand-for-bell-pairs noise-is-found-from-exact-samples))
+   (list "the runs of a setting are pooled, whatever was prepared"
+         (around-break 'blackfire/samples::%context-means '(context &optional (prepared 0)) '(funcall original context))
+         '(noise-is-found-from-exact-samples))
+   (list "what is missing to all probabilities is not added"
+         (around-break 'blackfire/noise::%filling '(missing left scale dimension) ''())
+         '(noise-is-found-from-exact-samples bounds-hold-for-drawn-samples shared-noise-is-found))
+   (list "the bound leaves out the way to the nearest noise"
+         (around-break 'blackfire/noise::%noise-near '(table off qubits digits)
+                       '(multiple-value-bind (outcomes distance way) (funcall original table off qubits digits)
+                         (values outcomes (- distance way) way)))
+         '(a-bound-covers-what-fits-no-noise))
+   (list "small parts of the noise are left out"
+         (around-break 'blackfire/noise::%nearest-outcomes '(state) '(list (first (funcall original state))))
+         '(small-errors-stay-in-the-noise noise-is-found-from-exact-samples))
+   (list "the empty quantum circuit is taken to have no errors"
+         (around-break 'blackfire/noise::%divided-table '(table off empty empty-off samples)
+                       '(funcall original table off (blackfire/noise::%unit-table (array-dimension table 0)) empty-off samples))
+         '(errors-of-preparing-and-reading-are-divided-out))
+   (list "the noise is divided from the other side"
+         (around-break 'blackfire/noise::%divided-table '(table off empty empty-off samples)
+                       '(flet ((turned (table) (blackfire/noise::%transposed table)))
+                         (multiple-value-bind (quotient off) (funcall original (turned table) off (turned empty) empty-off samples)
+                           (values (turned quotient) off))))
+         '(errors-of-preparing-and-reading-are-divided-out))
+   (list "a gate that is named is not taken out"
+         (around-break 'blackfire/noise::%gate-table '(gate qubits)
+                       '(progn (funcall original gate qubits) (blackfire/noise::%unit-table (expt 4 qubits))))
+         '(two-qubits-and-a-gate))
+   (list "a line of the settings is there twice"
+         (around-break 'blackfire/noise::%field-product '(a b) '(funcall original (if (= a 8) 7 a) b))
+         '(settings-show-every-pair))
+   (list "a qubit keeps what it has of the shared noise"
+         (around-break 'blackfire/noise::%part-table '(table place) '(blackfire/noise::%unit-table 4))
+         '(shared-noise-is-found))
+   (list "turns that two qubits share are not looked for"
+         (around-break 'blackfire/noise::%shared-step '(numbers off slopes damping)
+                       '(let ((new (funcall original numbers off slopes damping)))
+                          (and new (append (subseq new 0 9) (make-list 9 :initial-element 0)))))
+         '(shared-noise-is-found))
+   (list "the search for shared noise takes steps that lead away"
+         (around-break 'blackfire/noise::%sum-of-squares '(table)
+                       '(progn (funcall original table) (decf (get 'steps 'left 0))))
+         '(the-search-for-shared-noise-leads-to-the-samples))
+   (list "it doesn't matter how little shared noise leaves of a qubit"
+         (around-break 'blackfire/noise::%shared-noise '(table spread singles single-spread pair samples)
+                       '(progn single-spread (funcall original table spread singles 0 pair samples)))
+         '(strong-shared-noise-is-found-from-drawn-samples))
+   (list "the search for shared noise ends after one step"
+         (around-break 'blackfire/noise::%shared-step '(numbers off slopes damping)
+                       '(and (every #'zerop numbers) (funcall original numbers off slopes damping)))
+         '(shared-noise-is-found strong-shared-noise-is-found-from-drawn-samples))
+   (list "the check looks at neighbors alone"
+         (around-break 'blackfire/noise::%sets-of '(qubits most)
+                       '(remove-if (lambda (places) (> (- (first (last places)) (first places)) 1)) (funcall original qubits most)))
+         '(models-are-checked))
+   (list "the check looks at two qubits at most"
+         (around-break 'blackfire/noise::%sets-of '(qubits most) '(funcall original qubits (min 2 most)))
+         '(models-are-checked))
+   (list "the check forgets the errors of reading"
+         (around-break 'blackfire/noise::%before-parts '(product parts readings qubits) '(funcall original product parts nil qubits))
+         '(models-with-errors-of-reading)))
+  "Breaks of noise as an object, of noise from samples, and of QUANTUM-CHAOTIC.")
+
+(setf *breaks* (append *breaks* *measured-noise-breaks* *system-breaks* *sample-breaks* *quantum-register-breaks* *angle-breaks* *noise-breaks* *quantum-circuit-breaks*
                        *order-breaks* *encoding-breaks* *root-two-breaks* *run-breaks*))
 
 (in-package #:open-blackfire-photonic-test)

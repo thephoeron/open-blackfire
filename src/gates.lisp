@@ -23,7 +23,7 @@ operation needs it to tell its angles from its qubits.")
     0))
 
 (defparameter *gate-names*
-  '(:id :x :y :z :h :s :sdg :t :tdg :sqrt-x :phase :rx :ry :rz :u3 :u-theta :u2 :swap :sqrt-swap :ising
+  '(:id :x :y :z :h :s :sdg :t :tdg :sqrt-x :phase :rx :ry :rz :u :u3 :u-theta :u2 :swap :sqrt-swap :ising
     :cnot :cz :ch :barenco :toffoli :fredkin :nand :deutsch)
   "The names of the gates in this file.")
 
@@ -186,6 +186,28 @@ times an angle is what turns, the sine of K times half its error is at most K ti
   (destructuring-bind ((c s error)) (%half-angles name angles '(t))
     (let ((sum (exact-sum c (exact-product #C(0 1) s))))
       (make-gate (%matrix (list (exact-conjugate sum) 0) (list 0 sum)) :error-bound error))))
+
+(defmethod gate-angle-count ((name (eql :u)))
+  "Three angles."
+  3)
+
+(defmethod find-gate ((name (eql :u)) &rest angles)
+  "RZ by the third angle, RY by the first and RZ by the second, as one gate with the phase of the three."
+  (let ((half-angles (%half-angles name angles '(t t t))))
+    (destructuring-bind ((c s error) phi lam) half-angles
+      (declare (ignore error))
+      ;; RZ is the diagonal matrix of the conjugate of this number, and of the number.
+      (flet ((half-unit (half-angle)
+               (exact-sum (first half-angle) (exact-product #C(0 1) (second half-angle)))))
+        (let ((phi (half-unit phi))
+              (lam (half-unit lam)))
+          (flet ((entry (number before after)
+                   (exact-product number (exact-product before after))))
+            (make-gate (%matrix (list (entry c (exact-conjugate lam) (exact-conjugate phi))
+                                      (entry (exact-product -1 s) lam (exact-conjugate phi)))
+                                (list (entry s (exact-conjugate lam) phi)
+                                      (entry c lam phi)))
+                       :error-bound (%error-sum half-angles))))))))
 
 (defmethod gate-angle-count ((name (eql :u3)))
   "Three angles."

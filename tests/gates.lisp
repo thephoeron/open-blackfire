@@ -94,6 +94,7 @@ the angle A with cos(A/2) not 0 has 1 in place of cos(A/2)."
   (case name
     ((:sqrt-x :sqrt-swap) 2)
     ((:rx :ry :rz :u3 :ising) (let ((c (car (first angles)))) (if (zerop c) 1 (/ c))))
+    (:u (reduce #'* angles :key (lambda (angle) (library-factor :rz (list angle)))))
     (t 1)))
 
 (defun tuples (count members)
@@ -107,7 +108,7 @@ the angle A with cos(A/2) not 0 has 1 in place of cos(A/2)."
 ;;; Why three values settle an angle. Let T be its half-tangent, and take the other angles
 ;;; as fixed. The entries of the gate, and those of the textbook times LIBRARY-FACTOR, are
 ;;;
-;;; - for a turn (:RX, :RY, :RZ, :ISING and the first angle of :U3), 1 and T times numbers,
+;;; - for a turn (:RX, :RY, :RZ, :ISING, the first angle of :U3 and each of :U), 1 and T times numbers,
 ;;;   so polynomials of degree 1 or less in T, since cos(A/2) is taken out;
 ;;; - for every other angle, numbers times 1, cos A, sin A or exp(+-i A), which are 1, 1 - T^2,
 ;;;   2 T and (1 +- i T)^2 over 1 + T^2, but for the 1. So they are polynomials of degree 2 or
@@ -119,7 +120,8 @@ the angle A with cos(A/2) not 0 has 1 in place of cos(A/2)."
 (defun turn-angle-p (name position)
   "True if the angle at POSITION of the gate NAME is that of a turn, whose cosine of the half
 LIBRARY-FACTOR takes out."
-  (and (zerop position) (member name '(:rx :ry :rz :ising :u3))))
+  (or (eq :u name)
+      (and (zerop position) (member name '(:rx :ry :rz :ising :u3)))))
 
 (defun divided-difference (points values)
   "The divided difference of VALUES at POINTS. It is 0 for a polynomial of a degree less than
@@ -167,7 +169,7 @@ the number of points minus 1."
 
 (deftest gates-equal-the-textbook-for-every-angle
     (:suite gate-checks
-     :claim "Each of the 25 gates with complex rational entries has its textbook matrix times a known positive number, for 3 values of each half-tangent and the half turn. In each half-tangent T the entries are polynomials of degree 1 or less for a turn, and become polynomials of degree 2 or less when multiplied by 1 + T^2 for every other angle, so this settles every angle")
+     :claim "Each of the 26 gates with complex rational entries has its textbook matrix times a known positive number, for 3 values of each half-tangent and the half turn. In each half-tangent T the entries are polynomials of degree 1 or less for a turn, and become polynomials of degree 2 or less when multiplied by 1 + T^2 for every other angle, so this settles every angle")
   (let ((compared 0))
     (loop for (name qubits number) in *signatures*
           do (dolist (angles (tuples number *grid*))
@@ -177,7 +179,7 @@ the number of points minus 1."
                  (expect (equalp (gate-matrix gate)
                                  (scaled (library-factor name angles) (textbook-matrix name angles)))
                          (format nil "~S ~S" name angles)))))
-    (expect-equal 427 compared)))
+    (expect-equal 491 compared)))
 
 (deftest gates-have-their-classes
     (:suite gate-checks
@@ -190,15 +192,15 @@ the number of points minus 1."
         do (dolist (name names)
              (expect-equal class (class-name-of (find-gate name)))))
   (let ((turn '(:half-tangent 1/3)))
-    (loop for (class . calls) in `((gate (:rx ,turn) (:ry ,turn) (:u3 ,turn 0 0) (:ising ,turn)
+    (loop for (class . calls) in `((gate (:rx ,turn) (:ry ,turn) (:u ,turn 0 0) (:u3 ,turn 0 0) (:ising ,turn)
                                     (:u-theta ,turn) (:u2 0 ,turn 0 0)
                                     (:barenco 0 0 ,turn) (:deutsch ,turn))
                                    (monomial-gate (:rx :half-turn) (:ry :half-turn) (:ising :half-turn)
-                                    (:u3 :half-turn 0 0) (:barenco 0 0 (:half-tangent 1)))
-                                   (diagonal-gate (:phase ,turn) (:rz ,turn) (:u3 0 ,turn 0) (:u2 ,turn 0 ,turn 0)
+                                    (:u :half-turn 0 0) (:u3 :half-turn 0 0) (:barenco 0 0 (:half-tangent 1)))
+                                   (diagonal-gate (:phase ,turn) (:rz ,turn) (:u 0 ,turn 0) (:u3 0 ,turn 0) (:u2 ,turn 0 ,turn 0)
                                     (:barenco 0 ,turn 0) (:deutsch 0))
                                    (permutation-gate (:deutsch (:half-tangent 1)))
-                                   (identity-gate (:phase 0) (:rx 0) (:rz 0) (:ising 0)))
+                                   (identity-gate (:phase 0) (:rx 0) (:rz 0) (:u 0 0 0) (:ising 0)))
           do (dolist (call calls)
                (expect (eq class (class-name-of (apply #'find-gate call))) (format nil "~S" call))))))
 

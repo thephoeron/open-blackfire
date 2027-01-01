@@ -7,14 +7,15 @@
 </blockquote>
 
 Vendor-agnostic Quantum Computing framework for Common Lisp. These pages document
-version 0.11.0.
+version 0.12.0.
 
 | Page | Package | Contents |
 | --- | --- | --- |
 | [The quantum register and its gates](quantum-register.md) | `blackfire/quantum-register` | A quantum register of qubits on a projection hyperlattice, the gates, exact or as near as you ask for, as objects with their classes, how far off a run can be, quantum circuits, the order of the qubits, and what they cost. |
 | [Measurement and noise](noise.md) | `blackfire/quantum-register` | Operations with several outcomes: measuring qubits, flips, dephasing, depolarizing, damping, resets and loss with exact chances, the set of outcomes, their mean, and runs from a seed. |
 | [States from samples](samples.md) | `blackfire/samples` | From counts to states: groups of samples from a quantum register or a back end, the states that agree with them, a quantum register in the nearest state with a proved bound on its error, for groups of qubits too, few samples that confirm a state or a quantum circuit that is known, and guesses at how the qubits are entangled. |
-| [The virtual quantum system](system.md) | `blackfire/system` | A quantum register that programs for PROTOCOL-PHI run on: its 36 gates and their other names, angles in radians, measurement, and the functors, which undo a whole program, put controls on it, make it Hermitian, or do it together with its complex conjugate. |
+| [The virtual quantum system](system.md) | `blackfire/system` | A quantum register that programs for PROTOCOL-PHI run on: its 36 gates and their other names, angles in radians, measurement, and the functors, which undo a whole program, put controls on it, make it Hermitian, do it together with its complex conjugate, or do it with the noise of the system. |
+| [Measured noise](measured-noise.md) | `blackfire/noise` | Noise as an object, for a few qubits or a whole system: made by name, from outcomes, from its one matrix or from samples, compared, composed and moved to another machine, and the functor that puts it on a gate's own qubits or on the whole system. |
 | [Examples of quantum states](states.md) | `blackfire/quantum-register` | 19 states, pure and mixed, each made by a quantum circuit, and which representation suits each: a hyperlattice, a vector, a density matrix, a Bloch vector, a Wigner function, a stabilizer tableau or a decision diagram. |
 | [Benchmarks](benchmarks.md), and [the same with a value for every mark](benchmarks-interactive.html) | `blackfire/benchmarks` | Charts of the times of each version beside published times of other simulators: progress, growth, strengths and weaknesses, and where the time goes. |
 

@@ -65,8 +65,9 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     continue-on-error: ${{ matrix.lisp != 'sbcl' }}
-    # The slowest run so far took 2 minutes for SBCL, and 15 for the others.
-    timeout-minutes: ${{ matrix.lisp == 'sbcl' && 10 || 20 }}
+    # The slowest run so far took 2 minutes for SBCL, and 15 for the others, but
+    # for Clasp: that took 17 with version 0.11.0, and more than 18 with 0.12.0.
+    timeout-minutes: ${{ matrix.lisp == 'sbcl' && 10 || matrix.lisp == 'clasp' && 27 || 20 }}
     strategy:
       fail-fast: false
       matrix:
@@ -136,7 +137,7 @@ jobs:
 
       - name: Run the tests
         if: needs.changes.outputs.test != 'false'
-        timeout-minutes: 18
+        timeout-minutes: ${{ matrix.lisp == 'clasp' && 25 || 18 }}
         run: |
           run-lisp .github/ci/run-tests.lisp 2>&1 | tee test.log
           grep -qx 'OPEN-BLACKFIRE-TESTS-PASSED' test.log

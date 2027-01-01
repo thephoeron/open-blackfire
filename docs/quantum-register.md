@@ -247,7 +247,7 @@ gates do.
 
 ```lisp
 (gate-names)
-;; => (:ID :X :Y :Z :H :S :SDG :T :TDG :SQRT-X :PHASE :RX :RY :RZ :U3 :U-THETA :U2 :SWAP :SQRT-SWAP :ISING :CNOT :CZ :CH :BARENCO :TOFFOLI :FREDKIN :NAND :DEUTSCH)
+;; => (:ID :X :Y :Z :H :S :SDG :T :TDG :SQRT-X :PHASE :RX :RY :RZ :U :U3 :U-THETA :U2 :SWAP :SQRT-SWAP :ISING :CNOT :CZ :CH :BARENCO :TOFFOLI :FREDKIN :NAND :DEUTSCH)
 ```
 
 ## The gates
@@ -272,6 +272,7 @@ On one qubit:
 | `(:rx q A)` | [[cos(A/2), −i sin(A/2)], [−i sin(A/2), cos(A/2)]] |
 | `(:ry q A)` | [[cos(A/2), −sin(A/2)], [sin(A/2), cos(A/2)]] |
 | `(:rz q A)` | [[e^(−iA/2), 0], [0, e^(iA/2)]] |
+| `(:u q θ φ λ)` | `:rz` by λ, then `:ry` by θ, then `:rz` by φ, as one gate |
 | `(:u3 q θ φ λ)` | [[cos(θ/2), −e^(iλ) sin(θ/2)], [e^(iφ) sin(θ/2), e^(i(φ+λ)) cos(θ/2)]] |
 | `(:u-theta q θ)` | [[cos θ, sin θ], [−sin θ, cos θ]], which is `(:ry q −2θ)` |
 | `(:u2 q φ θ ψ α)` | e^(iα) D(φ) [[cos θ, −sin θ], [sin θ, cos θ]] D(ψ), with D(A) = [[e^(−iA), 0], [0, e^(iA)]] |
@@ -505,8 +506,8 @@ circuits that go on after something rare, or that count only runs with a rare re
 
 How far off the state can be that a quantum register began with, because it was
 [found from samples](samples.md#sampled-quantum-register-samples-key-chance-seed-groups-apart), and as the second value the chance that this
-is wrong. Both are 0 for a quantum register that `make-quantum-register` made. Operations leave them
-as they are, for the same reason.
+is wrong. Both are 0 for a quantum register that `make-quantum-register` made. Gates, measurements and noise that is given leave them
+as they are, for the same reason. Noise that was itself [found from samples](measured-noise.md#noise-map-bound-noise-map) makes them larger each time it is done.
 
 ```lisp
 (quantum-register-sampling-bound *third*)  ; => 0, 0
@@ -625,7 +626,7 @@ noise. A gate is the quantum operation with one outcome, which is certain.
 ### `gate`
 
 The class of all gates, and of those that have none of the forms below: `:h`, `:sqrt-x`,
-`:rx`, `:ry`, `:u3`, `:u-theta`, `:u2`, `:sqrt-swap`, `:ising`, `:ch`, `:barenco` and `:deutsch`, for most angles.
+`:rx`, `:ry`, `:u`, `:u3`, `:u-theta`, `:u2`, `:sqrt-swap`, `:ising`, `:ch`, `:barenco` and `:deutsch`, for most angles.
 
 ### `monomial-gate`
 
