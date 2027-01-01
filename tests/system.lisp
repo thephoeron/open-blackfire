@@ -527,7 +527,8 @@ angles that returns its unitary matrix.")
 (deftest functors-refuse-what-they-cannot-do
     (:suite system-checks
      :claim "A functor of a function with noise, a measurement or a look at the state, wrong controls, wrong pairs and wrong arguments all signal an OPERATION-ERROR, and leave the state as it was and the system ready for more")
-  (let ((system (make-virtual-quantum-system 4)))
+  ;; A seed, since a program that measures is refused before it draws, but not when a refusal is broken on purpose.
+  (let ((system (make-virtual-quantum-system 4 :seed 1)))
     (phi:h system 1)
     (let ((before (quantum-register-hyperlattice system)))
       (flet ((refused (description function &rest arguments)
