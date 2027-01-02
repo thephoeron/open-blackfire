@@ -396,7 +396,7 @@ on Windows. The tests run only when Lisp source (`*.lisp`, `*.asd`) or the CI it
 commit on the branch whose run passed with the tests of SBCL on Linux run;
 otherwise every job finishes as skipped, which GitHub counts as passed. A
 newer commit on a pull request cancels the run still going for an older
-one. On all but SBCL and Clozure CL they run in four processes at once. Results of version 0.15.0 (2027-01-02), where no other is named:
+one. On all but SBCL and Clozure CL they run in four processes at once, and for Clasp on two runners with half of the tests each. Results of version 0.15.0 (2027-01-02), where no other is named:
 
 | Implementation | Version | Result |
 |----------------|---------|--------|
