@@ -251,7 +251,8 @@ wrong.
 
 The operations are `:id :x :y :z :h :s :sdg :t :tdg`, `(:rx q angle)`,
 `(:ry q angle)`, `(:rz q angle)`, `(:u3 q theta phi lambda)`, `(:swap a b)`,
-`(:cz control target)` and `(:cnot control target)`, with angles in radians.
+`(:cz control target)` and `(:cnot control target)`, with angles in radians. A gate of one qubit from `make-gate` can stand in place of a name, as it does in
+what `axes-quantum-circuit` returns for other axes than x, y and z.
 Every sample keeps its raw detector pattern, bunched and invalid ones included, its
 decoded basis state (or NIL) and the device's sample record. By default each run gets a
 lossless simulated device; pass `:device` for any other cl-photonic device,

@@ -267,6 +267,29 @@ many CZ or CNOT gates as one of ENTANGLING, at random places.  Each value is
         (expect (<= (distance-to-ideal 2 ops d) +tolerance+) "matches the ideal")
         (expect (near 1/9 success) "accepted with probability 1/9")))))
 
+(deftest gates-of-one-qubit-are-operations
+    (:suite properties
+     :claim "In place of a name a run can have a gate of one qubit itself: 40 gates with drawn rational numbers and with the root of 2 change a qubit as the quantum register says, to 1e-9, alone and before and after a CNOT. What is measured along other axes than x, y and z needs them. A gate of two qubits and noise are refused")
+  (let ((prng (make-prng 20270203)))
+    (loop repeat 40
+          do (flet ((drawn-gate ()
+                      (let ((a (complex (draw (integers -5 5) prng) (draw (integers -5 5) prng)))
+                            (b (complex (draw (integers 1 5) prng) (draw (integers -5 5) prng))))
+                        ;; The second row makes it a multiple of a unitary matrix.
+                        (blackfire/quantum-register:make-gate (make-array '(2 2) :initial-contents (list (list a b) (list (- (conjugate b)) (conjugate a))))))))
+               (let ((operations (list (list (drawn-gate) 0) '(:t 0) (list (drawn-gate) 0) '(:cnot 0 1) (list (drawn-gate) 1) (list (drawn-gate) 0)
+                                       (list (blackfire/quantum-register:find-operation :h) 1))))
+                 (let* ((quantum-register (blackfire/quantum-register:run-quantum-circuit (blackfire/quantum-register:make-quantum-register 2) operations))
+                        (state (hyperlattices:density-matrix (blackfire/quantum-register:quantum-register-hyperlattice quantum-register))))
+                   (loop for (bits . probability) in (exact-basis-distribution (make-photonic-sample-source 2) operations)
+                         for number = (+ (* 2 (aref bits 0)) (aref bits 1))
+                         do (let ((entry (aref state number number)))
+                              (expect (near (+ (hyperlattices:exact-rational-part entry) (* (sqrt 2d0) (hyperlattices:exact-root-part entry))) probability)))))))))
+  (dolist (wrong (list (list (blackfire/quantum-register:find-operation :cnot) 0 1)
+                       (list (blackfire/quantum-register:find-operation :bit-flip 1/10) 0)
+                       (list (blackfire/quantum-register:find-operation :h))))
+    (expect-signals photonic-operation-error (operations-unitary 2 (list wrong)))))
+
 (deftest compiled-runs-are-unitary
     (:suite properties :trials 200 :evidence (:max-failure-rate 1/50)
      :claim "OPERATIONS-UNITARY returns a unitary on 2n modes plus two per entangling gate")

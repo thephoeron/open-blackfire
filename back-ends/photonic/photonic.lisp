@@ -76,6 +76,18 @@ of rows of complex numbers."
                `((,c ,(* -1 (cis* lam) s))
                  (,(* (cis* phi) s) ,(* (cis* (+ phi lam)) c)))))))))
 
+(defun gate-rows (gate)
+  "The 2x2 matrix of GATE, a gate of one qubit as MAKE-GATE returns it, as GATE-MATRIX has it, in double-floats."
+  (let* ((matrix (%terms-matrix (linear-map-terms (gate-map gate)) 1))
+         (rows (loop for i below 2
+                     collect (loop for j below 2
+                                   collect (let ((entry (aref matrix i j)))
+                                             (+ (coerce (exact-rational-part entry) '(complex double-float))
+                                                (* (sqrt 2d0) (coerce (exact-root-part entry) '(complex double-float))))))))
+         ;; Both columns have the same length, since the matrix is a multiple of a unitary one.
+         (length (sqrt (loop for (entry) in rows sum (expt (abs entry) 2)))))
+    (loop for row in rows collect (loop for entry in row collect (/ entry length)))))
+
 (defparameter +operations+
   '((:id 1 0) (:x 1 0) (:y 1 0) (:z 1 0) (:h 1 0) (:s 1 0) (:sdg 1 0)
     (:t 1 0) (:tdg 1 0) (:rx 1 1) (:ry 1 1) (:rz 1 1) (:u3 1 3)
@@ -88,12 +100,14 @@ of rows of complex numbers."
 
 (defun check-operation (operation qubits)
   "Signal PHOTONIC-OPERATION-ERROR unless OPERATION is a well-formed
-operation on QUBITS qubits: (NAME QUBIT... PARAMETER...)."
+operation on QUBITS qubits: (NAME QUBIT... PARAMETER...), or (GATE QUBIT) with a gate of one qubit itself."
   (unless (and (consp operation) (handler-case (list-length operation) (type-error () nil)))
     (refuse operation "an operation is a proper list (NAME QUBIT... PARAMETER...)"))
-  (let ((entry (assoc (first operation) +operations+)))
+  (let ((entry (if (and (typep (first operation) 'gate) (= 1 (gate-qubits (first operation))))
+                   (list (first operation) 1 0)
+                   (assoc (first operation) +operations+))))
     (unless entry
-      (refuse operation "unknown operation; known ones are ~{~S~^ ~}" (operation-names)))
+      (refuse operation "unknown operation; known ones are ~{~S~^ ~} and gates of one qubit from MAKE-GATE" (operation-names)))
     (destructuring-bind (name arity parameters) entry
       (unless (= (length (rest operation)) (+ arity parameters))
         (refuse operation "~S takes ~D qubit~:P and ~D parameter~:P" name arity parameters))
@@ -198,7 +212,8 @@ malformed run, or a MODES too small for it."
                                       (cz-step modes (second op) (third op) next-ancilla)
                                       (single modes (third op) (gate-matrix :h '())))
                            (incf next-ancilla 2)))
-                  (t (list (single modes (second op) (gate-matrix (first op) (cddr op))))))))
+                  (t (list (single modes (second op)
+                                   (if (typep (first op) 'gate) (gate-rows (first op)) (gate-matrix (first op) (cddr op)))))))))
           (dolist (step steps)
             (setf u (matrix* step u))))))))
 

@@ -281,6 +281,10 @@ that are nearly the probabilities, or are drawn from SEED. AFTER comes before th
         (dolist (estimate '(:nearest :smallest-bound))
           (close-p (quantum-register-sampling-bound (sampled-quantum-register samples :estimate estimate)) (/ (deviation state-spread chance) 2)))
         (expect-within (probability-of-plus (sampled-quantum-register samples :estimate :nearest)) 4/5 :absolute 1d-5)
+        ;; The state |0> has one part. The bound by the largest eigenvalue would be smaller for it, and is proved for x, y and z alone.
+        (let ((pure (make-state-samples (loop for axis in *some-axes* for mean in '(0 0 4/5) collect (means-context (list axis) nil mean runs)))))
+          (expect (< (sqrt (/ (* 8 (logarithm-of-share 4 chance)) 3 runs)) (- (/ (deviation state-spread chance) 2) 1/1000)))
+          (close-p (quantum-register-sampling-bound (sampled-quantum-register pure)) (/ (deviation state-spread chance) 2)))
         ;; The errors along x and V come together in the mean of Z, and are 3/4 + 5/4 of one at most.
         (close-p (quantum-register-sampling-bound (sampled-quantum-register blurred :estimate :nearest :readout readout))
                  (/ (+ (deviation (* wider state-spread) (/ chance 2)) (* (sqrt (+ 1 1 4d0)) (funcall bias (/ chance 2)))) 2))

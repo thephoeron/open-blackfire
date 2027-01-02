@@ -1460,7 +1460,101 @@ them.")
          '(processes-are-found-behind-their-detectors)))
   "Breaks of lost runs and of errors of reading.")
 
-(setf *breaks* (append *breaks* *readout-breaks* *tomography-breaks* *statistics-breaks* *measured-noise-breaks* *system-breaks* *sample-breaks* *quantum-register-breaks* *angle-breaks* *noise-breaks* *quantum-circuit-breaks*
+(defparameter *axes-breaks*
+  (list
+   (list "the axis -z has the gate of its formula, which is 0"
+         (around-break 'blackfire/samples::%axis-gate '(numbers)
+                       '(if (= -1 (third numbers)) (make-gate #2A((0 0) (0 0))) (funcall original numbers)))
+         '(axes-have-exact-gates))
+   (list "the gate of an axis is that of its mirror image in the plane of x and z"
+         (around-break 'blackfire/samples::%axis-gate '(numbers) '(destructuring-bind (x y z) numbers (funcall original (list x (- y) z))))
+         '(axes-have-exact-gates states-are-found-along-any-axes))
+   (list "a prepared state along y has its own bit"
+         (around-break 'prepared-quantum-circuit '(axes bits)
+                       '(funcall original (loop for axis in axes collect (if (consp axis) (list (first axis) (- (second axis)) (third axis)) axis)) bits))
+         '(axes-have-exact-gates processes-are-found-from-any-states))
+   (list "other axes are taken for the nearest of x, y and z"
+         (around-break 'blackfire/samples::%axis-numbers '(axis)
+                       '(let* ((numbers (funcall original axis)) (most (reduce #'max numbers :key #'abs)))
+                         (loop for x in numbers collect (if (= most (abs x)) (signum x) 0))))
+         '(states-are-found-along-any-axes processes-are-found-from-any-states))
+   (list "the three numbers of x are another axis than x"
+         (around-break 'blackfire/samples::%as-axis '(axis axes) '(if (equal axis '(1 0 0)) axis (funcall original axis axes)))
+         '(axes-are-kept-and-refused))
+   (list "any three numbers are an axis"
+         (around-break 'blackfire/samples::%as-axis '(axis axes) '(if (and (consp axis) (ignore-errors (every #'realp axis))) (copy-list axis) (funcall original axis axes)))
+         '(axes-are-kept-and-refused))
+   (list "CONTEXT-AXES gives away the axes of the context"
+         '(defmethod context-axes ((context blackfire/samples:sample-context)) (blackfire/samples::%context-axes context))
+         '(axes-are-kept-and-refused))
+   (list "four prepared states have the weights of six"
+         (around-break 'blackfire/samples::%least-squares '(rows)
+                       '(if (= 4 (length (first rows)))
+                         (let ((back (make-array (list 4 (length rows)))))
+                           (loop for row in rows for k from 0 do (loop for x in row for i from 0 do (setf (aref back i k) (/ x (if (zerop i) (length rows) 2)))))
+                           back)
+                         (funcall original rows)))
+         '(processes-are-found-from-any-states bounds-along-any-axes-are-those-of-the-proofs))
+   (list "each axis has its own numbers for weights"
+         (around-break 'blackfire/samples::%least-squares '(rows)
+                       '(if (= 3 (length (first rows)))
+                         (blackfire/samples::%flipped (make-array (list (length rows) 3) :initial-contents rows))
+                         (funcall original rows)))
+         '(states-are-found-along-any-axes bounds-along-any-axes-are-those-of-the-proofs))
+   (list "the spread leaves out the weights of the prepared states"
+         (around-break 'blackfire/samples::%set-weights '(context grid state)
+                       '(if (plusp (blackfire/samples::%grid-prepared grid))
+                         (map 'simple-vector (lambda (x) (* x 5/12)) (funcall original context grid state)) ; 5/3 for six states, in place of 4 for these four
+                         (funcall original context grid state)))
+         '(bounds-along-any-axes-are-those-of-the-proofs the-spread-along-any-axes-is-what-chance-makes-it))
+   (list "the spread is that of x, y and z"
+         (around-break 'blackfire/samples::%set-weights '(context grid state)
+                       '(let ((weights (funcall original context grid state)))
+                         (if (zerop (blackfire/samples::%grid-prepared grid)) (fill weights 1) weights)))
+         '(bounds-along-any-axes-are-those-of-the-proofs))
+   (list "the errors of a readout model don't add up along other axes"
+         (around-break 'blackfire/samples::%grid-bias-factors '(grid) '(loop for three in (funcall original grid) collect '(1 1 1)))
+         '(bounds-along-any-axes-are-those-of-the-proofs))
+   (list "the fidelity leaves out that they add up"
+         (around-break 'blackfire/samples::%product-factor '(product width factors) '1)
+         '(bounds-along-any-axes-are-those-of-the-proofs))
+   (list "how often a run gets through is the mean of all prepared states, however few there are"
+         (around-break 'blackfire/samples::%grid-through-weights '(context grid)
+                       '(map 'simple-vector (lambda (weight) (if (zerop weight) 0 1/12)) (funcall original context grid)))
+         '(processes-are-found-from-any-states bounds-along-any-axes-are-those-of-the-proofs))
+   (list "a fidelity forgets its 1 when lost runs are counted along other axes"
+         (around-break 'blackfire/samples::%grid-values '(products grid samples counted-p) '(funcall original products grid samples nil))
+         '(processes-are-found-from-any-states bounds-along-any-axes-are-those-of-the-proofs))
+   (list "the bound by the largest eigenvalue is used along other axes"
+         '(defun blackfire/samples::%largest-deviation (samples dimension chance)
+           (let ((root (blackfire/samples::%root-above (/ (* 8 (blackfire/samples::%logarithm-above (/ dimension chance)))
+                                                          3 (reduce #'min (blackfire/samples::%samples-contexts samples) :key #'context-size)))))
+             (if (> root 1) nil root)))
+         '(bounds-along-any-axes-are-those-of-the-proofs))
+   (list "a faithful process has the smaller bound along other axes"
+         '(defmethod sampled-quantum-process :around ((samples blackfire/samples:state-samples) &key faithful &allow-other-keys)
+           (let ((process (call-next-method)))
+             (if faithful (make-quantum-process process :bound (* 9/10 (noise-map-bound process))) process)))
+         '(bounds-along-any-axes-are-those-of-the-proofs))
+   (list "two axes of a qubit are enough"
+         (around-break 'blackfire/samples::%axes-to-see '(samples) '(blackfire/samples::%axes-by-qubit samples))
+         '(what-is-missing-along-any-axes))
+   (list "a prepared state without a run is taken for one with"
+         (around-break 'blackfire/samples::%context-states '(context prepared) '(loop for state below (ash 1 prepared) collect state))
+         '(what-is-missing-along-any-axes processes-are-found-from-any-states))
+   (list "what takes x, y and z alone takes other axes for them"
+         (around-break 'blackfire/samples::%check-plain-axes '(samples what) 'nil)
+         '(what-is-missing-along-any-axes))
+   (list "an empty quantum circuit can have other states and axes"
+         (around-break 'blackfire/noise::%same-grid-p '(first second) 't)
+         '(processes-are-found-from-any-states))
+   (list "a product that two settings show counts twice in AGREES-P"
+         (around-break 'blackfire/samples::%other-differences '(matrix samples plus minus times)
+                       '(multiple-value-bind (sum spread) (funcall original matrix samples plus minus times)
+                         (values sum (* 10/9 spread))))
+         '(states-agree-along-any-axes))))
+
+(setf *breaks* (append *breaks* *axes-breaks* *readout-breaks* *tomography-breaks* *statistics-breaks* *measured-noise-breaks* *system-breaks* *sample-breaks* *quantum-register-breaks* *angle-breaks* *noise-breaks* *quantum-circuit-breaks*
                        *order-breaks* *encoding-breaks* *root-two-breaks* *run-breaks*))
 
 (in-package #:open-blackfire-photonic-test)
@@ -1482,6 +1576,11 @@ them.")
               collect (cons (concatenate 'simple-bit-vector bits state) count))
         :lost '()))
      (cz-is-found-with-its-lost-runs))
+    ("a gate that is given itself has its rows for columns"
+     (let ((original #'blackfire/back-ends/photonic::gate-rows))
+       (setf (fdefinition 'blackfire/back-ends/photonic::gate-rows)
+             (lambda (gate) (destructuring-bind ((a b) (c d)) (funcall original gate) (list (list a c) (list b d))))))
+     (gates-of-one-qubit-are-operations))
     ("T is done as S"
      (let ((original #'blackfire/back-ends/photonic::gate-matrix))
        (setf (fdefinition 'blackfire/back-ends/photonic::gate-matrix)
