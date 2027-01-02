@@ -6,7 +6,7 @@
 (in-package #:open-blackfire-test)
 
 ;;; Tests of the state and the process that make samples likeliest. What is likeliest is checked here in floats, from the matrices of all results, by the same theorem that the library stops by: when the largest eigenvalue
-;;; of R - Y x 1 is M, nothing can be likelier by more than the factor exp(N M). The search itself is in whole numbers, so all Lisps have to find the same. What it returns is never likelier than that, and the library promises it for every sample,
+;;; of R - Y x 1 is M, nothing can be likelier by more than the factor exp(N M). The search itself is in whole numbers, so all Lisps have to find the same. Nothing is likelier than what it returns by more than that, and the library promises it for every sample,
 ;;; so there are odd counts here as well, and very many runs.
 
 (defsuite likelihood-checks :parent all

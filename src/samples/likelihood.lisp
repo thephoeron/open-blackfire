@@ -8,15 +8,16 @@
 ;;;; N(K). It is concave in C, so there is one largest value. For the matrix R, the sum of N(K)/(N P(K)) d E(K), with N runs in all, the trace of R C is 1, and where the likelihood is
 ;;;; largest R C is C, or for a process (Y x 1) C with some Y on the qubits before it.
 ;;;;
-;;;; A round goes from C to (1 + e (R - Y)) C (1 + e (R - Y)), over its trace, or for a process divided from both sides by the root of what it leaves before the process. For a state Y is 1, and
-;;;; for a process it is that matrix on the qubits before it, as C has it now. With e = 1 that is R C R for a state, the step of Rehacek and others. That of Anis and Lvovsky for processes leads to
-;;;; the same place. It can go around in a circle. So each step has to pass a test that proves that the likelihood didn't fall, and is tried
-;;;; again with half of e when it doesn't pass. Small steps always rise. After one that passes e grows.
+;;;; The search goes for the largest value of 2^POWER times the logarithm of the likelihood over N, plus the logarithm of the determinant of C. That has one top, inside of all states, and the larger POWER is, the
+;;;; nearer the top is to the likeliest C. A round is a step of Newton's method on C = F F*, to F (1 + t X) F* with what C leaves before a process kept, where the method of conjugate gradients finds X. A short
+;;;; enough step always rises, and POWER grows when a step was short.
 ;;;;
-;;;; It stops when no other state or process can be likelier by more than a factor near 1, which is proved as well, or after many rounds. The bounds on how far off it is don't ask for either.
+;;;; It stops when no other state or process can be likelier by more than a factor near 1, which is proved for the C that it has. If it runs out of rounds before that, that is an error, and no
+;;;; estimate is returned. What is returned has shorter numbers, with as many digits as it takes to keep the likelihood but for a factor near 1.
 ;;;;
 ;;;; Lost runs are one more result of each setting, and errors of reading go into the chances, so the counts stay as they are. When a process can lose runs there is a second matrix for these, on
-;;;; the qubits before it, and both together leave the even mixture there. docs/tomography.md has the proofs. All numbers are integers in units of 2^-48, so every Lisp finds the same.
+;;;; the qubits before it, and both together leave the even mixture there. docs/tomography.md has the proofs. All numbers of the
+;;;; search are integers, in units of 2^-96, or of less with very many runs, and its result is in units of 2^-48. So every Lisp finds the same.
 
 (in-package #:blackfire/samples)
 
