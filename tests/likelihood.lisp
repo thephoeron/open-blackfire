@@ -226,6 +226,22 @@ of a prepared state when PREPARED-P is true. READOUT is the model of the detecto
   "The density matrix of QUANTUM-REGISTER with its qubits in increasing order."
   (blackfire/samples::%density-by-qubits quantum-register 8))
 
+(deftest groups-have-their-likeliest-states
+    (:suite likelihood-checks
+     :claim "The likeliest state of a group is that of its own samples: with both qubits in one group it is the same as without groups, exactly, and not the nearest one. For two qubits that are apart, each read with errors of its own, the product of the likeliest states is within 1/1000 of the true state, from shares that are nearly the probabilities")
+  (let ((drawn (samples-after 2 '((:h 0) (:cnot 0 1) (:depolarize 1 1/10)) 200 20270102)))
+    (flet ((state (&rest options) (ordered-state-of (apply #'sampled-quantum-register drawn options))))
+      (let ((grouped (state :groups '((0 1)) :apart t :estimate :likelihood)))
+        (expect (equalp grouped (state :estimate :likelihood)))
+        (expect (> (trace-distance (as-floats grouped) (as-floats (state :estimate :nearest))) 1/1000)))))
+  (let* ((number 1000000)
+         (quantum-circuit '((:h 0) (:t 0) (:depolarize 0 1/10) (:ry 1 (:half-tangent 1/3))))
+         (after (append (on-each 2 (detector 1/50 1/10)) '((:bit-flip 1 1/20))))
+         (samples (grid-samples '() '((:x :y :z) (:x :y :z)) quantum-circuit number :after after)))
+    (expect (< (trace-distance (as-floats (state-of (run-quantum-circuit (make-quantum-register 2) quantum-circuit)))
+                               (as-floats (ordered-state-of (sampled-quantum-register samples :groups '((1) (0)) :apart t :estimate :likelihood :readout (sampled-readout (readings 2 number after))))))
+               1/1000))))
+
 (deftest the-likeliest-is-nearer-to-the-truth
     (:suite likelihood-checks
      :claim "For 40 H gates with little noise and 300 drawn runs of each prepared state the likeliest process is nearer to the true one on average than the nearest process, by a fifth at least. For 40 Bell pairs with little noise and 500 runs along each setting the likeliest state is nearer than the nearest one, by a tenth at least. These seeds are never exchanged for others")
@@ -280,6 +296,36 @@ of a prepared state when PREPARED-P is true. READOUT is the model of the detecto
     (expect (> way 1/20))
     (expect (by-little-above-p (noise-map-bound found) (/ (+ way off) 2)) (format nil "~F, by hand ~F" (exact-float (noise-map-bound found)) (/ (+ way off) 2)))
     (expect (< (worst-event (choi-floats found) (choi-floats (sampled-quantum-process samples :estimate :likelihood :digits 30))) (/ (exact-float (noise-map-bound found)) 100)))))
+
+(deftest the-second-bound-goes-by-what-was-found
+    (:suite likelihood-checks
+     :claim "For counts along x, y and z that agree with what was prepared in 995, 985 and 995 of 1,000 runs, the smaller bound of the likeliest process is the second one of docs/tomography.md for the process that was found, by a Bell state and what both it and the samples miss of that. That of the nearest process is another one")
+  ;; The state of Bell pairs that they show has the parts 0.9875, twice 0.0075, and -0.0025, which no process has.
+  (let ((samples (make-state-samples (loop for (before after) in (all-axes 2)
+                                           append (loop for bit below 2
+                                                        collect (means-context (list before after) bit
+                                                                               (cond ((not (eq before after)) 0)
+                                                                                     (t (* (if (eq :y before) 97/100 99/100) (if (= bit (if (eq :y before) 1 0)) 1 -1))))
+                                                                               1000)))))
+        (threshold (sqrt (/ (* 8 (logarithm-of-share 4 1/2000)) (* 3 2000)))))
+    (flet ((bounds (estimate)
+             (let ((found (sampled-quantum-process samples :estimate estimate :faithful t :digits 30)))
+               (values (noise-map-bound found) (+ threshold (- 1 79/80) (- 1 (exact-float (fidelity found '(:id 0)))))))))
+      (multiple-value-bind (bound by-hand) (bounds :likelihood)
+        (expect (by-little-above-p bound by-hand) (format nil "~F, by hand ~F" (exact-float bound) by-hand))
+        (expect (> (abs (- bound (bounds :nearest))) 1/50000) (format nil "~F and ~F" (exact-float bound) (exact-float (bounds :nearest))))))))
+
+(deftest lost-runs-are-in-the-bound-of-the-likeliest
+    (:suite likelihood-checks
+     :claim "For counts that a process shows exactly, one that loses 1 of 5 or 9 of 10 runs, the likeliest process is that one, and its bound is half of what chance allows the table and half of what it allows to how often a run gets through, by the formulas in docs/tomography.md, to 1/5000. The second part is 10 times as large at least")
+  (loop for (runs wrong lost) in '((1000 1/10 1/5) (2000 1/20 9/10))
+        for found = (sampled-quantum-process (lossy-idle-samples runs wrong lost) :estimate :likelihood :digits 30)
+        ;; The spread is that of BOUNDS-WITH-LOST-RUNS-ARE-THOSE-OF-THE-PROOFS.
+        for off = (* (sqrt (* (/ (* 2d0 runs)) (+ 9 1 1/4 1/36))) (+ 1 (sqrt (* 2 (logarithm-of-share 2 1/1000)))))
+        for through = (hoeffding 1 (* 18 runs) 1/2000)
+        do (expect-within (nth-value 1 (fidelity found '(:id 0))) (- 1 lost) :absolute 1/10000)
+           (expect (< 1/500 (/ through 2)))
+           (expect-within (exact-float (noise-map-bound found)) (/ (+ off through) 2) :absolute 1/5000)))
 
 (deftest what-the-likelihood-refuses
     (:suite likelihood-checks

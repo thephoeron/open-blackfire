@@ -1621,6 +1621,26 @@ them.")
          (around-break 'blackfire/noise::%noise-near '(table off qubits digits &optional through-off likely lossy-p)
                        '(funcall original table off qubits digits through-off likely (or lossy-p (and likely through-off t))))
          '(likeliest-states-and-processes-are-the-true-ones))
+   (list "the second bound of the likeliest process is that of the nearest one"
+         '(defmethod sampled-quantum-process :around ((samples blackfire/samples:state-samples) &rest options &key estimate faithful &allow-other-keys)
+           (let ((found (call-next-method)))
+             (if (and faithful (eq :likelihood estimate))
+                 (make-quantum-process found :bound (noise-map-bound (apply #'sampled-quantum-process samples :estimate :nearest options)))
+                 found)))
+         '(the-second-bound-goes-by-what-was-found))
+   (list "the bound of the likeliest process leaves out how often a run gets through"
+         (around-break 'blackfire/noise::%noise-near '(table off qubits digits &optional through-off likely lossy-p)
+                       '(multiple-value-bind (outcomes distance way) (funcall original table off qubits digits through-off likely lossy-p)
+                         (values outcomes (if (and likely through-off) (+ way (/ off 2)) distance) way)))
+         '(lost-runs-are-in-the-bound-of-the-likeliest))
+   (list "groups get the nearest state in place of the likeliest"
+         (around-break 'blackfire/samples::%grouped-quantum-register '(samples groups apart chance seed estimate &optional readout)
+                       '(funcall original samples groups apart chance seed (if (eq :likelihood estimate) :nearest estimate) readout))
+         '(groups-have-their-likeliest-states))
+   (list "the likelihood of groups forgets the errors of reading"
+         (around-break 'blackfire/samples::%grouped-quantum-register '(samples groups apart chance seed estimate &optional readout)
+                       '(funcall original samples groups apart chance seed estimate (if (eq :likelihood estimate) nil readout)))
+         '(groups-have-their-likeliest-states))
    (list "the likelihood takes samples of an empty quantum circuit and forgets them"
          '(defmethod sampled-quantum-process :around ((samples blackfire/samples:state-samples) &rest options &key estimate empty &allow-other-keys)
            (if (and empty (eq :likelihood estimate))
