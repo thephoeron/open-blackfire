@@ -1,6 +1,6 @@
 ;;;; src/package.lisp
 
-;;;; Copyright (c) 2022--2026, "the Phoeron" Colin J.E. Lupton <thephoeron@protonmail.com>
+;;;; Copyright (c) 2022--2027, "the Phoeron" Colin J.E. Lupton <thephoeron@me.com>
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
 ;;;; The packages of the OPEN-BLACKFIRE system.  BLACKFIRE exports nothing yet

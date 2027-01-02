@@ -4,6 +4,24 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.15.0] - 2027-01-02
+
+### Added
+
+- [Maximum likelihood](docs/tomography.md#the-likeliest-state-and-the-likeliest-process): `sampled-quantum-register` and `sampled-quantum-process` take `:estimate :likelihood`, for states of up to 4 qubits and processes on 1 or 2. In the means of all trials it comes nearer to the truth than the nearest state or process:
+  for a CNOT more than twice as near, and mostly by less for mixed states. The bound is proved in the same way, and isn't smaller. Lost runs and errors of reading are part of the likelihood. What is returned is proved to be likeliest but for the factor e^(1/10), with up to 10^9 runs in all, its short numbers included, unless `:digits` asks for shorter ones.
+  The search works in whole numbers, so every Lisp finds the same.
+- [Any axes](docs/tomography.md#other-axes-and-other-prepared-states) in place of x, y and z: three rationals whose squares add up to 1, each with an exact gate. And any prepared states of a process, four of them at least. All estimates, fidelities, `agrees-p` and `state-samples-bound` take them, with proved bounds.
+- `all-axes` takes a list of axes as an optional argument.
+- A run on the photonic back end takes a gate of one qubit as an object, as `axes-quantum-circuit` returns it for other axes.
+- 24 tests and 52 deliberate breaks, and three more tables of `tests/tools/tomography.lisp`.
+
+### Changed
+
+- `unseen-axes` goes by the axes that each qubit has. For x, y and z it returns what it did.
+- The e-mail address of the maintainer in the system definitions and the tools.
+- In CI two runners share the tests on Clasp, which took one of them up to 23 minutes. All of them still run.
+
 ## [0.14.0] - 2027-01-01
 
 ### Added

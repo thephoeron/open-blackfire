@@ -40,9 +40,12 @@ such as (:CNOT 0 1), or a list of such gates. It is (D F + P)/(D + 1) for the tw
 the samples well, as when preparing or reading has errors. SAMPLES, EMPTY, READOUT, CHANCE and DIGITS are those of SAMPLED-NOISE, and so is the NOISE-MAP-BOUND of the process.
 A process can lose some states more often than others. MAKE-PROCESS-CONTEXT takes the lost runs of each prepared state, and how often each gets through is then kept as SAMPLES show it. Without them only the runs that were found count, which is
 right when all states are lost alike.
+ESTIMATE says which process it is. With :NEAREST, the default, it is the nearest one to what the samples show. With :LIKELIHOOD it is the one that makes what was counted likeliest, for 2 qubits at most, with the lost runs and
+the errors of READOUT taken into account. No other process is likelier by more than the factor exp(1/10), which is proved, with up to 10^9 runs and without DIGITS. In trials it came nearer to the true one on average, most of all
+for processes near a gate. It can't be had with EMPTY, and the bounds hold for both.
 The bound holds whatever preparing and measuring do. When FAITHFUL is true, the caller knows that they have no errors, or only such as are noise of the same kind for every setting, which then belong to
-the process. There is a second bound in that case, which is much smaller for a process near a gate, and the lesser one counts. It is not for samples that are divided by EMPTY or corrected by READOUT, and when lost runs are counted
-there is only the first bound.
+the process. There is a second bound in that case, which is much smaller for a process near a gate, and the lesser one counts. It is not for samples that are divided by EMPTY or corrected by READOUT, and when lost runs are counted,
+or there are other axes than x, y and z or not all six states, there is only the first bound.
 Signals an UNDETERMINED-STATE error when a setting is missing, and an OPERATION-ERROR when a prepared state had no run, or the samples are too few to divide by."))
 
 ;;; The three forms
@@ -285,8 +288,18 @@ Signals an UNDETERMINED-STATE error when a setting is missing, and an OPERATION-
                             do (incf (aref sum row column) (* weight x (conjugate y))))))
     (%tabulated size size (lambda (i j) (%fixed (/ (aref sum i j) dimension))))))
 
+(defun %lost-before (state)
+  "The matrix, in units of 2^-48, on the qubits before a process of what it loses, when it leaves STATE of Bell pairs: what that lacks there of the even mixture."
+  (let* ((size (array-dimension state 0))
+         (before (isqrt size)))
+    (%tabulated before before
+                (lambda (k l)
+                  (- (if (= k l) (/ +unit+ before) 0)
+                     (loop for i below before sum (aref state (+ (* before k) i) (+ (* before l) i))))))))
+
 (defun %largest-excess (samples qubits chance)
-  "A rational that the largest eigenvalue of the state that SAMPLES of a process on QUBITS qubits show is not above that of the true one by, but with the CHANCE, or NIL when that can't be said. The runs of a
+  "A rational that the largest eigenvalue of the state that SAMPLES of a process on QUBITS qubits show is not above that of the true one by, but with the CHANCE, or NIL when that can't be said. It is proved for the
+axes x, y and z alone, with all six states. The runs of a
 setting are as many times those of the prepared state with the fewest as there are states."
   (let* ((states (expt 2 qubits))
          (least (loop for context in (%samples-contexts samples)
@@ -301,18 +314,29 @@ setting are as many times those of the prepared state with the fewest as there a
          (root (%root-above (/ (* 8 (%logarithm-above (/ (* states states) chance))) (* 3 least)))))
     (if (> root 1) nil root)))
 
-(defmethod sampled-quantum-process ((samples state-samples) &rest options &key (chance 1/1000) empty digits faithful readout)
-  "Find the table, divide or correct, find the nearest process, and take the lesser of two bounds, each with half of the CHANCE, or the first alone."
-  (%check-options options :chance :empty :digits :faithful :readout)
+(defmethod sampled-quantum-process ((samples state-samples) &rest options &key (chance 1/1000) empty digits faithful readout (estimate :nearest))
+  "Find the table, divide or correct, find the nearest process or the likeliest one, and take the lesser of two bounds, each with half of the CHANCE, or the first alone."
+  (%check-options options :chance :empty :digits :faithful :readout :estimate)
+  (unless (member estimate '(:nearest :likelihood))
+    (%refuse estimate "an estimate of a process is :NEAREST or :LIKELIHOOD"))
   (%check-chance chance)
   (%check-digits digits)
   (let* ((qubits (%check-noise-samples samples))
-         (second-p (and faithful (not (%process-samples-p samples))))
+         (second-p (and faithful (not (%process-samples-p samples)) (not (%grid-of samples qubits))))
          (share (if second-p (/ chance 2) chance)))
     (when (and faithful (or empty readout))
       (%refuse (or empty readout) "samples that are divided by those of an empty quantum circuit, or corrected for errors of reading, have no second bound, so they can't be faithful"))
+    (when (and empty (eq :likelihood estimate))
+      (%refuse empty "after a division there are no counts left to be likely, so the likelihood takes no samples of an empty quantum circuit"))
     (multiple-value-bind (table off through-off) (%found-table samples empty share readout)
-      (multiple-value-bind (outcomes distance way) (%noise-near table off qubits digits through-off)
+      (multiple-value-bind (outcomes distance way)
+          (if (eq :likelihood estimate)
+              (multiple-value-bind (likely lost counts) (%proved-likeliest samples qubits readout)
+                (flet ((as-likely-p (outcomes)
+                         (let ((state (%state-of-outcomes outcomes)))
+                           (%as-likely-p counts (if lost (list likely lost) (list likely)) (if lost (list state (%lost-before state)) (list state))))))
+                  (%noise-near table off qubits digits through-off likely (and lost t) #'as-likely-p)))
+              (%noise-near table off qubits digits through-off))
         (let ((other (and second-p
                           (%bound-by-parts (%shown-process-of (%state-of-table table) (expt (/ off (expt 2 qubits)) 2)
                                                               (%largest-excess samples qubits share))

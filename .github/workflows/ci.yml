@@ -1,7 +1,8 @@
 # Run the open-blackfire test suites (cl-falsify) on seven Common
 # Lisp implementations on Linux, each installed from its most recent
 # binary release.  Each implementation is its own job, so each shows its
-# own result; the job for SBCL decides whether the run passes (the other
+# own result.  Clasp, the slowest, has two jobs with half of the tests
+# each.  The job for SBCL decides whether the run passes (the other
 # Lisps have continue-on-error, so a failure there still shows on that
 # job but does not fail the run).  SBCL on macOS and on Windows is
 # optional, and has a workflow of its own, other-systems.yml.
@@ -60,18 +61,25 @@ jobs:
         run: bash .github/ci/changes.sh
 
   test:
-    name: ${{ matrix.lisp }}
+    name: ${{ matrix.lisp }}${{ matrix.half && format(' {0} of 2', matrix.half) || '' }}
     needs: changes
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     continue-on-error: ${{ matrix.lisp != 'sbcl' }}
     # In one process the tests of version 0.14.0 took Clasp longer than 27 minutes, and CLISP
     # and ABCL up to 18. So all but SBCL and Clozure CL run them in four processes at once.
+    # For Clasp that still took 23 minutes on a slow runner, so two runners have half of the
+    # tests each.
     timeout-minutes: ${{ matrix.lisp == 'sbcl' && 10 || matrix.lisp == 'clasp' && 27 || 20 }}
     strategy:
       fail-fast: false
       matrix:
-        lisp: [sbcl, ccl, ecl, abcl, clasp, clisp, cmucl]
+        lisp: [sbcl, ccl, ecl, abcl, clisp, cmucl]
+        include:
+          - lisp: clasp
+            half: 1
+          - lisp: clasp
+            half: 2
     steps:
       - name: Check out open-blackfire
         if: needs.changes.outputs.test != 'false'
@@ -141,7 +149,7 @@ jobs:
         if: needs.changes.outputs.test != 'false'
         timeout-minutes: ${{ matrix.lisp == 'clasp' && 25 || 18 }}
         run: |
-          bash .github/ci/run-tests.sh ${{ contains(fromJSON('["sbcl", "ccl"]'), matrix.lisp) && 1 || 4 }}
+          bash .github/ci/run-tests.sh ${{ contains(fromJSON('["sbcl", "ccl"]'), matrix.lisp) && '1' || matrix.half && format('8 {0} 2', matrix.half) || '4' }}
           grep -qx 'OPEN-BLACKFIRE-TESTS-PASSED' test.log
 
       - name: Summarize

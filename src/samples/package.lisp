@@ -18,6 +18,7 @@
                 #:quantum-register-order
                 #:run-quantum-circuit
                 #:sample-qubits
+                #:make-gate
                 #:operation-error
                 #:step-operation
                 #:step-qubits
@@ -31,6 +32,8 @@
                 #:%quantum-register-in
                 #:%started-quantum-register
                 #:%tabulated
+                #:%times
+                #:%unit-matrix
                 #:%terms-matrix)
   (:import-from #:hyperlattices
                 #:density-matrix

@@ -32,6 +32,15 @@
                 #:exact-distribution
                 #:make-simulated-device
                 #:sample-record-pattern)
+  (:import-from #:hyperlattices
+                #:exact-rational-part
+                #:exact-root-part
+                #:linear-map-terms)
+  (:import-from #:blackfire/quantum-register
+                #:gate
+                #:gate-map
+                #:gate-qubits
+                #:%terms-matrix)
   (:import-from #:blackfire/samples
                 #:make-process-context)
   (:export #:photonic-operation-error

@@ -160,15 +160,7 @@ come from anywhere, such as from another program's estimate, or from these sampl
   (let ((shown (%shown-state samples chance)))
     (unless (= (array-dimension matrix 0) (%shown-dimension shown))
       (%refuse samples "they are of ~D qubit~:P, and the state has the dimension ~D" (%samples-qubits samples) (array-dimension matrix 0)))
-    (let ((rest (%difference (%shown-matrix shown) matrix)))
-      (%as-shown (%least-bound
-                  (%bound-by-rank matrix rank (%shown-matrix shown) (mapcar #'cdr (%eigenpairs rest))
-                                  (%shown-square shown) (%shown-threshold shown) 2)
-                  (%bound-by-parts shown matrix)
-                  (multiple-value-bind (mixture bound) (%estimate-shown shown)
-                    (+ bound
-                       (%half-trace-norm-above (%difference matrix (%mixture-matrix mixture (%shown-dimension shown))))
-                       (/ (* 2 (expt (%shown-dimension shown) 2) (1+ (length mixture))) +unit+))))))))
+    (%bound-of-any shown matrix rank 2)))
 
 (defun %hyperlattice-bound (samples hyperlattice chance)
   "STATE-SAMPLES-BOUND for SAMPLES and the state of HYPERLATTICE, whose factors are the qubits in increasing order."
@@ -265,23 +257,71 @@ one run, and the difference of the largest and the smallest number, as four valu
 
 (defun %through (samples prepared chance &optional readout)
   "How often a run of SAMPLES of a process gets through from the even mixture, for which the first PREPARED bits say what was prepared, and a rational that this is not off by more than, but with the CHANCE. Each
-setting and each prepared state count the same. The counts are corrected by READOUT unless it is NIL, and what that is off by isn't in the second value."
+setting and each prepared state count the same, for x, y and z, and otherwise with their weights in least squares. The counts are corrected by READOUT unless it is NIL, and what that is off by isn't in the second value."
   (let* ((contexts (%samples-contexts samples))
          (states (ash 1 prepared))
+         (grid (%grid-of samples prepared))
          (weight (/ (* states (length contexts))))
          (range (svref (%mean-ranges readout (ash 1 (- (%samples-qubits samples) prepared)) t) 0))
          (sum 0)
          (squares 0))
     (dolist (context contexts)
-      (incf sum (* weight states (svref (%context-means context prepared readout) 0)))
-      (loop for runs across (%context-runs context prepared t)
-            do (incf squares (/ (expt (* weight range) 2) runs))))
+      (multiple-value-bind (shares sizes) (%shares-by-state context prepared readout)
+        (loop with results = (/ (length shares) states)
+              for runs across sizes
+              for state from 0
+              for own across (if grid (%grid-through-weights context grid) (make-array states :initial-element weight))
+              unless (zerop own)
+                do (incf sum (* own (loop for k from (* state results) below (* (1+ state) results) sum (svref shares k))))
+                   (incf squares (/ (expt (* own range) 2) runs)))))
     ;; Hoeffding's inequality for both directions, since a run adds numbers of this range, times its weight.
     (values sum (%root-above (/ (* (%logarithm-above (/ 2 chance)) squares) 2)))))
 
 (defun %setting-share (number settings exact-p)
   "The share that each of SETTINGS has in NUMBER, rounded unless EXACT-P is true, as when it is rounded later."
   (if exact-p (/ number settings) (values (round number settings))))
+
+(defun %product-factor (product width factors)
+  "How much the mean of PRODUCT, a number of the bits X and then Z of WIDTH qubits, takes over of the errors along the axes: the product of the numbers in FACTORS, a list for each of the last qubits, for its own matrices on them."
+  (loop with factor = 1
+        for three in (reverse factors)
+        for place from 0
+        for x-p = (logbitp (+ width place) product)
+        for z-p = (logbitp place product)
+        do (when (or x-p z-p)
+             (setf factor (* factor (nth (cond ((not z-p) 0) (x-p 1) (t 2)) three))))
+        finally (return factor)))
+
+(defun %grid-values (products grid samples counted-p)
+  "The vector of the number that each choice of GRID adds to the sum of PRODUCTS, conses (PRODUCT . MEAN) with the means in units of 2^-48, when its share of the runs of SAMPLES is 1. The product 1 is among them when COUNTED-P is true.
+It is the transpose of what least squares do. The numbers are rationals."
+  (let* ((qubits (%samples-qubits samples))
+         (means (make-hash-table))
+         (vector (make-array (expt 4 qubits))))
+    (loop for (product . mean) in products do (setf (gethash product means) mean))
+    (when counted-p
+      (setf (gethash 0 means) +unit+))
+    (dotimes (number (length vector))
+      (multiple-value-bind (x z) (%product-masks number qubits)
+        (setf (svref vector number) (gethash (logior (ash x qubits) z) means 0))))
+    (%turned vector (mapcar #'%flipped (%grid-backs grid)))))
+
+(defun %plain-values (context means times settings counted-p exact-p)
+  "The vector of the number that each list of bits of CONTEXT, along x, y and z, adds to the sum of the products in the table MEANS. Each of these is shared among as many settings as the table TIMES says, and the product 1
+among all SETTINGS when COUNTED-P is true. The numbers are integers unless EXACT-P is true."
+  (let* ((axes (%context-axes context))
+         (width (length axes))
+         (values (make-array (ash 1 width) :initial-element 0)))
+    (multiple-value-bind (x z) (%axes-masks axes)
+      (when counted-p
+        (setf (svref values 0) (%setting-share +unit+ settings exact-p)))
+      (loop for mask from 1 below (length values)
+            for product = (%shown-product mask x z width)
+            for mean = (gethash product means)
+            when mean
+              do (setf (svref values mask) (%setting-share mean (gethash product times) exact-p))))
+    ;; What a run adds is a sum with the signs of its bits.
+    (%sign-sums values #'+ #'-)))
 
 (defun %fidelity-from-counts (samples products prepared chance &optional readout)
   "The values of SAMPLED-FIDELITY for SAMPLES and the target with PRODUCTS, as %TARGET-PRODUCTS returns them. The first PREPARED qubits say which state was prepared, and each of these
@@ -294,7 +334,12 @@ counts the same. The bits that were measured are corrected by READOUT unless it 
          (dimension (ash 1 width))
          (states (ash 1 prepared))
          (results (/ dimension states))
-         (times (%times-shown products samples))
+         (grid (%grid-of samples prepared))
+         (grid-values (when grid
+                        (%check-determined samples)
+                        (%grid-values products grid samples counted-p)))
+         (times (if grid nil (%times-shown products samples)))
+         (settings (length (%samples-contexts samples)))
          (means (make-hash-table :size (1+ (length products))))
          (sum 0)                        ; of the means of all groups
          (variance 0)                   ; of this sum, or NIL
@@ -304,24 +349,21 @@ counts the same. The bits that were measured are corrected by READOUT unless it 
          (bias 0))                      ; what READOUT can make the sum wrong by
     (loop for (product . mean) in products do (setf (gethash product means) mean))
     (dolist (context (%samples-contexts samples))
-      (multiple-value-bind (x z) (%axes-masks (%context-axes context))
-        (let ((values (make-array dimension :initial-element 0))
-              (counts (make-array dimension :initial-element 0))
-              (runs (when (%lost-count-p context readout) (%context-runs context prepared t))))
-          (when counted-p
-            (setf (svref values 0) (%setting-share +unit+ (length (%samples-contexts samples)) readout)))
-          (loop for mask from 1 below dimension
-                for product = (%shown-product mask x z width)
-                for mean = (gethash product means)
-                when mean
-                  do (setf (svref values mask) (%setting-share mean (gethash product times) readout)))
-          ;; What a run adds is a sum with the signs of its bits.
-          (%sign-sums values #'+ #'-)
-          (when readout
-            (setf values (map 'simple-vector #'round (%correct values readout t))))
-          (loop for (bits . number) in (%context-counts context)
-                do (setf (svref counts (%bits-number bits)) number))
-          (dotimes (state states)
+      (let ((values (if grid
+                        ;; Each state that was prepared has the share 1/STATES below.
+                        (map 'simple-vector (lambda (place) (if place (* states (svref grid-values place)) 0)) (%grid-places context grid))
+                        (%plain-values context means times settings counted-p readout)))
+            (counts (make-array dimension :initial-element 0))
+            (runs (when (%lost-count-p context readout) (%context-runs context prepared t)))
+            (prepared-states (when grid (%context-states context prepared))))
+        (when readout
+          (%correct values readout t))
+        (when (or grid readout)
+          (setf values (map 'simple-vector (lambda (value) (values (round value))) values)))
+        (loop for (bits . number) in (%context-counts context)
+              do (setf (svref counts (%bits-number bits)) number))
+        (dotimes (state states)
+          (when (or (null grid) (member state prepared-states))
             (multiple-value-bind (size mean own range)
                 (%group-statistics (subseq values (* state results) (* (1+ state) results))
                                    (subseq counts (* state results) (* (1+ state) results))
@@ -336,10 +378,13 @@ counts the same. The bits that were measured are corrected by READOUT unless it 
                       least (if least (min least size) size))))))))
     (when readout
       (let ((biases (%readout-biases readout (/ chance 2)))
-            (low (1- (ash 1 width))))
+            (low (1- (ash 1 width)))
+            (factors (if grid (%grid-bias-factors grid) (make-list (- width prepared) :initial-element '(1 1 1)))))
         (setf bias (+ (if counted-p (* +unit+ (svref biases 0)) 0)
                       (loop for (product . mean) in products
-                            sum (* (abs mean) (svref biases (logand (1- results) (logior (ash product (- width)) (logand product low))))))))))
+                            sum (* (abs mean)
+                                     (svref biases (logand (1- results) (logior (ash product (- width)) (logand product low))))
+                                     (%product-factor product width factors)))))))
     (let* ((unit (* dimension +unit+))
            (found (min 1 (max 0 (/ (if counted-p sum (+ +unit+ sum)) unit))))
            (shown (/ (round (* 1000000 found)) 1000000))

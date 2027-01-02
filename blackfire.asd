@@ -1,4 +1,4 @@
-;; Copyright (c) 2022--2026, "the Phoeron" Colin J.E. Lupton <thephoeron@protonmail.com>
+;; Copyright (c) 2022--2027, "the Phoeron" Colin J.E. Lupton <thephoeron@me.com>
 ;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
 ;;; BLACKFIRE is another name for the OPEN-BLACKFIRE system: loading it
@@ -10,7 +10,7 @@
   :author "\"the Phoeron\" Colin J.E. Lupton"
   :source-control (:git "https://github.com/thephoeron/open-blackfire.git")
   :bug-tracker "https://github.com/thephoeron/open-blackfire/issues/"
-  :mailto "thephoeron@protonmail.com"
+  :mailto "thephoeron@me.com"
   :version (:read-file-form "VERSION")
   :license "MIT"
   :depends-on ("open-blackfire"))

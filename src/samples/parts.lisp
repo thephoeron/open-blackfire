@@ -64,11 +64,11 @@ quantum circuit says."
         while (<= (expt (1+ parts) (length groups)) +most-parts+)
         finally (return parts)))
 
-(defun %grouped-quantum-register (samples groups apart chance seed whole &optional readout)
+(defun %grouped-quantum-register (samples groups apart chance seed estimate &optional readout)
   "A quantum register in the product of the states of GROUPS, each found from its own part of
 SAMPLES. APART is true when they are known to be independent. The CHANCE is shared among the
-groups. When WHOLE is true, each state has all its parts. SAMPLES are corrected by READOUT unless it is NIL."
-  (when (and whole (not apart))
+groups. ESTIMATE is that of SAMPLED-QUANTUM-REGISTER. SAMPLES are corrected by READOUT unless it is NIL."
+  (when (not (or apart (eq :smallest-bound estimate)))
     (%refuse groups "groups that are not known to be apart are found as pure states, so they can't keep all parts"))
   (let ((most (cond ((null apart) 1)
                     ;; Fewer parts are a matter of size. The bound holds for any number.
@@ -81,7 +81,7 @@ groups. When WHOLE is true, each state has all its parts. SAMPLES are corrected 
     (mapc #'%check-determined parts)
     (loop for part in parts
           for own-readout in readouts
-          do (multiple-value-bind (mixture bound) (%estimate part (/ chance (length groups)) :most most :whole whole :readout own-readout)
+          do (multiple-value-bind (mixture bound) (%estimate part (/ chance (length groups)) :most most :estimate estimate :readout own-readout)
                (let ((next (%hyperlattice-of mixture (%samples-qubits part))))
                  (setf state (if state (tensor-product state next) next))
                  (incf sum bound))))

@@ -1,4 +1,4 @@
-;; Copyright (c) 2022--2026, "the Phoeron" Colin J.E. Lupton <thephoeron@protonmail.com>
+;; Copyright (c) 2022--2027, "the Phoeron" Colin J.E. Lupton <thephoeron@me.com>
 ;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
 ;;; No DEFPACKAGE here: in 0.0.1 this file and blackfire.asd both made a
@@ -17,7 +17,7 @@
   :author "\"the Phoeron\" Colin J.E. Lupton"
   :source-control (:git "https://github.com/thephoeron/open-blackfire.git")
   :bug-tracker "https://github.com/thephoeron/open-blackfire/issues/"
-  :mailto "thephoeron@protonmail.com"
+  :mailto "thephoeron@me.com"
   :version (:read-file-form "VERSION")
   :license "MIT"
   :depends-on ((:version "hyperlattices" "2.4.0")
@@ -44,8 +44,10 @@
                                            (:file "bounds")
                                            (:file "contexts")
                                            (:file "readout")
+                                           (:file "axes")
                                            (:file "eigenvectors")
                                            (:file "shown")
+                                           (:file "likelihood")
                                            (:file "sampled")
                                            (:file "parts")
                                            (:file "layout")
@@ -77,7 +79,7 @@
   :name "OPEN-BLACKFIRE/TEST"
   :description "The cl-falsify test suite for OPEN-BLACKFIRE."
   :author "\"the Phoeron\" Colin J.E. Lupton"
-  :mailto "thephoeron@protonmail.com"
+  :mailto "thephoeron@me.com"
   :version (:read-file-form "VERSION")
   :license "MIT"
   ;; COMPUTABLE-REALS is a second reference for the tests of angles, on the Lisps where it is known
@@ -106,6 +108,8 @@
                (:file "sampled-noise")
                (:file "tomography")
                (:file "readout")
+               (:file "axes")
+               (:file "likelihood")
                (:file "quantum-statistics")
                (:file "wrong-systems"))
   :perform (asdf:test-op (op c)
@@ -117,7 +121,7 @@
   :name "OPEN-BLACKFIRE/TEST/CL-OQS"
   :description "Tests that compare the noise maps of OPEN-BLACKFIRE with the quantum channels of CL-OQS."
   :author "Claude (Anthropic)"
-  :maintainer "\"the Phoeron\" Colin J.E. Lupton <thephoeron@protonmail.com>"
+  :maintainer "\"the Phoeron\" Colin J.E. Lupton <thephoeron@me.com>"
   :version (:read-file-form "VERSION")
   :license "MIT"
   :depends-on ("open-blackfire/test" "cl-oqs")
@@ -133,7 +137,7 @@
   :name "OPEN-BLACKFIRE/BACK-ENDS/PHOTONIC"
   :description "The photonic back end of OPEN-BLACKFIRE: dual-rail qubits on cl-photonic devices, as a source of samples."
   :author "Claude (Anthropic)"
-  :maintainer "\"the Phoeron\" Colin J.E. Lupton <thephoeron@protonmail.com>"
+  :maintainer "\"the Phoeron\" Colin J.E. Lupton <thephoeron@me.com>"
   :version (:read-file-form "VERSION")
   :license "MIT"
   :depends-on ("open-blackfire" "cl-photonic")
@@ -147,7 +151,7 @@
   :name "OPEN-BLACKFIRE/BACK-ENDS/PHOTONIC/TEST"
   :description "The cl-falsify test suite for the photonic back end of OPEN-BLACKFIRE."
   :author "Claude (Anthropic)"
-  :maintainer "\"the Phoeron\" Colin J.E. Lupton <thephoeron@protonmail.com>"
+  :maintainer "\"the Phoeron\" Colin J.E. Lupton <thephoeron@me.com>"
   :version (:read-file-form "VERSION")
   :license "MIT"
   :depends-on ("open-blackfire/back-ends/photonic" "open-blackfire/test" "cl-photonic"
@@ -162,7 +166,7 @@
   :name "OPEN-BLACKFIRE/BENCHMARKS"
   :description "The benchmark of OPEN-BLACKFIRE, and the comparison with published results."
   :author "Claude (Anthropic)"
-  :maintainer "\"the Phoeron\" Colin J.E. Lupton <thephoeron@protonmail.com>"
+  :maintainer "\"the Phoeron\" Colin J.E. Lupton <thephoeron@me.com>"
   :version (:read-file-form "VERSION")
   :license "MIT"
   :depends-on ("open-blackfire" (:version "cl-isaac" "2.0.0"))
@@ -186,7 +190,7 @@
   :name "OPEN-BLACKFIRE/BENCHMARKS/TEST"
   :description "The cl-falsify test suite for the benchmark of OPEN-BLACKFIRE."
   :author "Claude (Anthropic)"
-  :maintainer "\"the Phoeron\" Colin J.E. Lupton <thephoeron@protonmail.com>"
+  :maintainer "\"the Phoeron\" Colin J.E. Lupton <thephoeron@me.com>"
   :version (:read-file-form "VERSION")
   :license "MIT"
   :depends-on ("open-blackfire/benchmarks" "cl-falsify")

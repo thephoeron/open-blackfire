@@ -17,8 +17,7 @@
 (in-package #:blackfire/samples)
 
 (defgeneric context-axes (context)
-  (:documentation "A fresh list of the axis, :X, :Y or :Z, that each qubit of CONTEXT was measured along,
-qubit 0 first."))
+  (:documentation "A fresh list of the axis that each qubit of CONTEXT was measured along, qubit 0 first: :X, :Y or :Z, or a list of three rationals for any other."))
 
 (defgeneric context-counts (context)
   (:documentation "The counts of CONTEXT as a fresh list of conses (BITS . COUNT), with a bit for each qubit,
@@ -39,11 +38,12 @@ qubits."))
 (defgeneric unseen-axes (samples &key limit)
   (:documentation "The settings of x, y and z that SAMPLES has no context for, as a list of at most LIMIT
 lists of axes, and as the second value how many there are. As long as there is one, two states can agree
-with all probabilities along the settings that were seen."))
+with all probabilities along the settings that were seen. For a qubit that was measured along any other axis the settings are of all axes that it was measured along, and of as many of x, y and z as they need to
+tell every state."))
 
 (defgeneric agrees-p (state samples chance)
   (:documentation "True when STATE, that of a quantum register or hyperlattice, is one that SAMPLES leave
-possible: when the squares of the differences between the means of the products of Pauli matrices that
+possible: when the squares of the differences between the means of the products of Pauli matrices, or of the same along other axes, that
 SAMPLES show, and those in STATE, add up to less than a bound. The bound is such that the state that the
 samples come from agrees with them, but for the CHANCE, a rational between 0 and 1. So a state that doesn't
 agree is refuted, and one that does is not proved. The samples need not have all settings. The second value
@@ -53,7 +53,7 @@ is the sum of the squares, and the third the bound."))
 
 (defclass sample-context ()
   ((axes :initarg :axes :reader %context-axes
-         :documentation "The list of the axis that each qubit was measured along.")
+         :documentation "The list of the axis that each qubit was measured along, as %AS-AXIS returns it.")
    (counts :initarg :counts :reader %context-counts
            :documentation "Conses (BITS . COUNT), each of the bits once, in increasing order.")
    (size :initarg :size :reader context-size
@@ -81,13 +81,39 @@ SAMPLED-QUANTUM-PROCESS. Make instances with MAKE-PROCESS-CONTEXT."))
     (format stream "of ~D along ~{~(~A~)~^ ~}~@[, and ~D lost~]" (context-size context) (%context-axes context)
             (let ((lost (%number-lost context))) (if (eql 0 lost) nil lost)))))
 
-(defun %check-axes (axes)
-  "Signal an error unless AXES is a list with one axis for each qubit."
+(defun %as-axis (axis axes)
+  "AXIS as a fresh one: :X, :Y or :Z, also for the list of their three numbers, or a list of three rationals whose squares add up to 1. Signal an error about AXES when it is none."
+  (cond ((member axis '(:x :y :z)) axis)
+        ((not (consp axis))
+         (%refuse axes "~S is none of the axes :X, :Y and :Z, and no list of three numbers" axis))
+        ((not (and (%proper-list-p axis) (= 3 (length axis)) (every #'rationalp axis) (= 1 (loop for x in axis sum (* x x)))))
+         (%refuse axes "~S is no axis: that is three rationals whose squares add up to 1, such as (3/5 0 4/5)" axis))
+        ((equal axis '(1 0 0)) :x)
+        ((equal axis '(0 1 0)) :y)
+        ((equal axis '(0 0 1)) :z)
+        (t (copy-list axis))))
+
+(defun %as-axes (axes)
+  "AXES as a fresh list of what %AS-AXIS returns. Signal an error unless it is a list with one axis for each qubit."
   (unless (and (%proper-list-p axes) axes)
     (%refuse axes "the axes are a list with one for each qubit"))
-  (dolist (axis axes)
-    (unless (member axis '(:x :y :z))
-      (%refuse axes "~S is none of the axes :X, :Y and :Z" axis))))
+  (loop for axis in axes collect (%as-axis axis axes)))
+
+(defun %axis-numbers (axis)
+  "The three numbers of AXIS."
+  (case axis
+    (:x '(1 0 0))
+    (:y '(0 1 0))
+    (:z '(0 0 1))
+    (t axis)))
+
+(defun %axis-gate (numbers)
+  "The gate that takes the axis of the list NUMBERS to z, and z to it: Z + V over its length, for V the sum of X, Y and Z times NUMBERS. For -z, where that is 0, it is X."
+  (destructuring-bind (x y z) numbers
+    (if (= -1 z)
+        :x
+        (make-gate (make-array '(2 2) :initial-contents (list (list (1+ z) (complex x (- y)))
+                                                              (list (complex x y) (- (1+ z)))))))))
 
 (defun %bits-number (bits)
   "The number with the binary digits of the sequence BITS."
@@ -122,24 +148,24 @@ qubits, and the sum of the counts. Signal an error when it is no such list, or w
             size)))
 
 (defun make-sample-context (axes counts &key lost)
-  "A context: what was found when each qubit was measured along the one of the list AXES, :X, :Y or :Z,
-that has its number. COUNTS is a list of conses (BITS . COUNT) as SAMPLE-QUBITS and SAMPLE-RUNS return it
+  "A context: what was found when each qubit was measured along the one of the list AXES that has its number. An axis is :X, :Y or :Z, or a list of three rationals whose squares add up to 1, such as
+(3/5 0 4/5): the parts of it along x, y and z. COUNTS is a list of conses (BITS . COUNT) as SAMPLE-QUBITS and SAMPLE-RUNS return it
 for all qubits in increasing order, after the gates of AXES-QUANTUM-CIRCUIT. LOST is the number of runs that were started and found nothing, or NIL when nobody counted them. Only a
 READOUT-MODEL that loses runs looks at it. Signals an OPERATION-ERROR
 when they don't fit each other, or when there is no sample."
-  (%check-axes axes)
   (unless (typep lost '(or null (integer 0)))
     (%refuse lost "the lost runs are an integer from 0, or NIL when they weren't counted"))
-  (multiple-value-bind (merged size) (%merged-counts counts (length axes))
-    (make-instance 'sample-context :axes (copy-list axes) :counts merged :size size :lost lost)))
+  (let ((axes (%as-axes axes)))
+    (multiple-value-bind (merged size) (%merged-counts counts (length axes))
+      (make-instance 'sample-context :axes axes :counts merged :size size :lost lost))))
 
 (defun make-process-context (before after counts &key (lost nil lost-p))
   "A context of a process that can lose runs: what was found along the axes of the list AFTER, one for each qubit, when the qubits had been prepared along those of BEFORE, by
 PREPARED-QUANTUM-CIRCUIT. COUNTS is a list of conses (BITS . COUNT), with the bits that were prepared first and then those that were found. LOST is a list of conses (BITS . NUMBER), with the bits
 that were prepared and how many of their runs found nothing. It is () when none did. It has to be given, since without it nobody can say how often a state gets through. Signals an OPERATION-ERROR when
 it is not, or when these don't fit each other."
-  (%check-axes before)
-  (%check-axes after)
+  (setf before (%as-axes before)
+        after (%as-axes after))
   (unless (= (length before) (length after))
     (%refuse after "as many qubits are measured as are prepared, which are ~D" (length before)))
   (unless lost-p
@@ -152,7 +178,7 @@ it is not, or when these don't fit each other."
 
 (defmethod context-axes ((context sample-context))
   "A copy."
-  (copy-list (%context-axes context)))
+  (copy-tree (%context-axes context)))
 
 (defmethod context-counts ((context sample-context))
   "A copy, bits included."
@@ -167,30 +193,31 @@ it is not, or when these don't fit each other."
   (loop for (bits . number) in (%context-lost context) collect (cons (copy-seq bits) number)))
 
 (defun axes-quantum-circuit (axes)
-  "The quantum circuit that takes the list AXES, one of :X, :Y and :Z for each qubit, to z. What a
-measurement along z finds after it is what one along AXES finds before it."
-  (%check-axes axes)
-  (loop for axis in axes
+  "The quantum circuit that takes the list AXES, one for each qubit as MAKE-SAMPLE-CONTEXT has them, to z. What a
+measurement along z finds after it is what one along AXES finds before it. Every gate in it is exact: an axis of three rationals gets one from MAKE-GATE."
+  (loop for axis in (%as-axes axes)
         for qubit from 0
-        append (ecase axis
+        append (case axis
                  (:x (list (list :h qubit)))
                  (:y (list (list :sdg qubit) (list :h qubit)))
-                 (:z '()))))
+                 (:z '())
+                 (t (list (list (%axis-gate axis) qubit))))))
 
-(defun %numbered-axes (number count)
-  "The setting with the NUMBER, from 0 and below 3^COUNT, of COUNT qubits: x, y and z are the digits 0, 1
-and 2, that of qubit 0 first."
+(defun %numbered-axes (number choices)
+  "The setting with the NUMBER, from 0, of those that take one axis of each of CHOICES, a list of a list for each qubit. The places in these are the digits of NUMBER, that of qubit 0 first."
   (let ((axes '()))
-    (loop repeat count
-          do (multiple-value-bind (rest digit) (floor number 3)
-               (push (nth digit '(:x :y :z)) axes)
+    (loop for choice in (reverse choices)
+          do (multiple-value-bind (rest digit) (floor number (length choice))
+               (push (nth digit choice) axes)
                (setf number rest)))
     axes))
 
-(defun all-axes (qubits)
-  "The list of all 3^QUBITS settings that measure each of QUBITS qubits along x, y or z."
+(defun all-axes (qubits &optional (axes '(:x :y :z)))
+  "The list of all settings that measure each of QUBITS qubits along one of the list AXES: 3^QUBITS for x, y and z, which are the default."
   (%check-count qubits)
-  (loop for number below (expt 3 qubits) collect (%numbered-axes number qubits)))
+  (let ((axes (%as-axes axes)))
+    (loop for number below (expt (length axes) qubits)
+          collect (%numbered-axes number (make-list qubits :initial-element axes)))))
 
 ;;; The contexts of one state
 
@@ -271,22 +298,43 @@ they are about different numbers of qubits, or when some are PROCESS-CONTEXTs an
   "Make new ones."
   (make-state-samples (append (%samples-contexts samples) (list context))))
 
+(defun %axes-by-qubit (samples)
+  "The list of the axes that each qubit of SAMPLES was measured along, in the order in which they come."
+  (loop for qubit below (%samples-qubits samples)
+        collect (let ((axes '()))
+                  (dolist (context (%samples-contexts samples) (reverse axes))
+                    (pushnew (elt (%context-axes context) qubit) axes :test #'equal)))))
+
+(defun %axes-to-see (samples)
+  "For each qubit of SAMPLES the list of the axes that it has to be measured along, in all combinations with those of the others: x, y and z, or when it has any other axis those that it has, and as many of x,
+y and z as it takes that no axis is at right angles to all."
+  (loop for axes in (%axes-by-qubit samples)
+        collect (if (every #'keywordp axes)
+                    '(:x :y :z)
+                    (loop for axis in '(:x :y :z)
+                          for rank = (%rank (mapcar #'%axis-numbers axes))
+                          while (< rank 3)
+                          do (let ((more (append axes (list axis))))
+                               (when (> (%rank (mapcar #'%axis-numbers more)) rank)
+                                 (setf axes more)))
+                          finally (return axes)))))
+
 (defmethod unseen-axes ((samples state-samples) &key (limit 1000))
   "Go through the settings in the order of ALL-AXES until there are enough."
   (unless (typep limit '(integer 0))
     (%refuse limit "a limit is an integer from 0"))
-  (let* ((qubits (%samples-qubits samples))
+  (let* ((choices (%axes-to-see samples))
          (seen (make-hash-table :test 'equal))
-         (missing (- (expt 3 qubits) (length (%samples-contexts samples)))))
+         (missing (- (reduce #'* choices :key #'length) (length (%samples-contexts samples)))))
     (dolist (context (%samples-contexts samples))
       (setf (gethash (%context-axes context) seen) t))
     (values (loop with wanted = (min limit missing)
                   for number from 0
                   while (plusp wanted)
-                  for axes = (%numbered-axes number qubits)
+                  for axes = (%numbered-axes number choices)
                   unless (gethash axes seen)
                     do (decf wanted)
-                    and collect axes)
+                    and collect (copy-tree axes))
             missing)))
 
 ;;; Means of products of Pauli matrices
@@ -321,9 +369,12 @@ the element K, at each M, where K . M counts the common ones. PLUS and MINUS add
         (if (listp lost)
             (loop for (bits . number) in lost do (incf (svref sizes (%bits-number bits)) number))
             (incf (svref sizes 0) lost))))
-    (when (find 0 sizes)
-      (%refuse context "it has no run from the state prepared as ~S" (%number-bits (position 0 sizes) prepared)))
     sizes))
+
+(defun %check-runs (sizes context prepared)
+  "Signal an error about CONTEXT when one of SIZES, as %CONTEXT-RUNS returns them for PREPARED bits, is 0."
+  (when (find 0 sizes)
+    (%refuse context "it has no run from the state prepared as ~S" (%number-bits (position 0 sizes) prepared))))
 
 (defun %context-means (context &optional (prepared 0) readout)
   "The vector of the mean of the product of the bits in M, as signs, for each number M, and that of a bound on the variance of each. The first PREPARED bits say
@@ -334,7 +385,9 @@ OPERATION-ERROR when a state had no run."
          (states (expt 2 prepared))
          (results (ash 1 (- width prepared)))
          (lost-p (%lost-count-p context readout))
-         (sizes (%context-runs context prepared lost-p))
+         (sizes (let ((sizes (%context-runs context prepared lost-p)))
+                  (%check-runs sizes context prepared)
+                  sizes))
          (share (/ (loop for size across sizes sum (/ size)) (* states states)))
          (ranges (%mean-ranges readout results lost-p)))
     (loop for (bits . count) in (%context-counts context)
@@ -361,13 +414,20 @@ show one, its mean is the mean of theirs, each with the same weight."))
 
 (defun %seen-means (samples &optional (prepared 0) readout)
   "The SEEN-MEANS of SAMPLES. The first PREPARED qubits were not measured: they say which state was prepared, and each state counts the same. The bits that were measured are corrected by the
-READOUT-MODEL READOUT unless it is NIL."
+READOUT-MODEL READOUT unless it is NIL. When there are other axes than x, y and z, or a state of theirs wasn't prepared, %GRID-MEANS finds them."
+  (%check-readout readout (- (%samples-qubits samples) prepared))
+  (when (zerop prepared)
+    (%check-no-process samples))
+  (let ((grid (%grid-of samples prepared)))
+    (if grid
+        (%grid-means samples grid readout)
+        (%plain-means samples prepared readout))))
+
+(defun %plain-means (samples prepared readout)
+  "%SEEN-MEANS for axes of x, y and z alone, with every state of theirs prepared. Settings can be missing."
   (let* ((dimension (expt 2 (%samples-qubits samples)))
          (rows (make-array dimension :initial-element nil))
          (spread 0))
-    (%check-readout readout (- (%samples-qubits samples) prepared))
-    (when (zerop prepared)
-      (%check-no-process samples))
     ;; First each place holds a list of the sum of the means, that of 1/size, and how many settings.
     (dolist (context (%samples-contexts samples))
       (multiple-value-bind (means variances) (%context-means context prepared readout)
@@ -436,14 +496,19 @@ matrix. Signal an error when SAMPLES don't fit HYPERLATTICE, or are of too many 
   (%check-chance chance)
   (when (> (%samples-qubits samples) +most-qubits+)
     (%refuse samples "this looks at the whole density matrix, of ~D qubits at most" +most-qubits+))
-  (let ((dimension (reduce #'* (factor-dimensions hyperlattice)))
-        (means (%seen-means samples)))
-    (unless (= dimension (%means-dimension means))
+  (let ((dimension (reduce #'* (factor-dimensions hyperlattice))))
+    (unless (= dimension (expt 2 (%samples-qubits samples)))
       (%refuse samples "they are of ~D qubit~:P, and the state has the dimension ~D"
                (%samples-qubits samples) dimension))
-    (let ((sum (%squared-differences (density-matrix hyperlattice) means plus minus times))
-          (bound (%statistical-square (%means-spread means) chance)))
-      (values (funcall at-most-p sum bound) sum bound))))
+    (%check-no-process samples)
+    (multiple-value-bind (sum spread)
+        (if (%plain-axes-p samples)
+            (let ((means (%plain-means samples 0 nil)))
+              (values (%squared-differences (density-matrix hyperlattice) means plus minus times)
+                      (%means-spread means)))
+            (%other-differences (density-matrix hyperlattice) samples plus minus times))
+      (let ((bound (%statistical-square spread chance)))
+        (values (funcall at-most-p sum bound) sum bound)))))
 
 (defmethod agrees-p ((state projection-quantum-hyperlattice) (samples state-samples) chance)
   "The entries of the density matrix are complex rationals."

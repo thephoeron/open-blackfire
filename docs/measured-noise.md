@@ -384,7 +384,7 @@ To find noise on *n* qubits, prepare them in known states, do what has the noise
 ### `prepared-quantum-circuit` *axes bits*
 
 The gates that prepare a qubit for each axis and bit. Along x and z that is the state with this bit. Along y it is the one with the other bit: the state that one half of a Bell pair is in when the
-other half was measured, and found with this bit.
+other half was measured, and found with this bit. [Any other axis](tomography.md#other-axes-and-other-prepared-states) (*a* *b* *c*) goes the same way: for the bit 0 it is the state along (*a* −*b* *c*), and for 1 the opposite one.
 
 ```lisp
 (prepared-quantum-circuit '(:x :y :z) '(0 0 1))  ; => ((:H 0) (:H 1) (:SDG 1) (:X 2))
@@ -418,15 +418,15 @@ This plays the machine, which has damping and two kinds of flips after an idle g
 
 The noise map that the samples are nearest to, for 1 to 3 qubits. As the second value it returns how much of the bound is the way from the samples to the nearest noise.
 
-- *samples* need all 9ⁿ settings of `(all-axes (* 2 n))`, or an `undetermined-state` error names some that are missing. In each setting each prepared state counts the same, however many runs it had, and each has to have one at least.
+- *samples* need all 9ⁿ settings of `(all-axes (* 2 n))`, or an `undetermined-state` error names some that are missing. They can have [other axes, and fewer prepared states](tomography.md#other-axes-and-other-prepared-states), too. In each setting each prepared state counts the same, however many runs it had, and each has to have one at least.
 - *chance* is that of a wrong bound, 1/1000 if none is given.
-- *empty* is samples of the [empty quantum circuit](#errors-of-preparing-and-measuring).
+- *empty* is samples of the [empty quantum circuit](#errors-of-preparing-and-measuring), with the same axes and prepared states.
 - *gate* is an exact operation such as `(:cnot 0 1)`. The samples are then those of this gate with its noise after it, and the noise is what is returned.
 - *readout* is a [readout model](tomography.md#errors-of-reading), which takes back errors of reading in place of *empty*.
 - *digits* is how many binary digits after the point the numbers of the result have, from 1 to 40. Without it these are as few as make the bound larger by less than a hundredth, since [long numbers are slow](#what-it-costs).
 
 The result is noise exactly: its probabilities add up to 1. Small parts are kept, and they matter, as small errors are what noise is made of. [`sampled-quantum-register`](samples.md#sampled-quantum-register-samples-key-chance-seed-groups-apart-estimate-readout) leaves
-them out where that makes its bound smaller, so it is not the way to find noise. To find a gate together with its noise, take [`sampled-quantum-process`](tomography.md#processes-from-samples), and to find only how near it comes to
+them out where that makes its bound smaller, so it is not the way to find noise. To find a gate together with its noise, take [`sampled-quantum-process`](tomography.md#processes-from-samples), which can also take [the likeliest one](tomography.md#the-likeliest-state-and-the-likeliest-process), and to find only how near it comes to
 the gate, [`sampled-fidelity`](tomography.md#the-fidelity-from-counts), which takes far fewer runs.
 
 From simulated samples, by `tests/tools/tomography.lisp`:
@@ -445,7 +445,7 @@ From simulated samples, by `tests/tools/tomography.lisp`:
 - **Since 0.13.0 the noise is the nearest one** to what the samples show, and not only near it. For a CNOT with 3,000 runs that took the mean distance from 0.050 to 0.033.
 - **Weak noise needs repeated gates.** An error of 1/1000 is as large as the distance here. Sample ten or fifty of the same gate in a row, and use the result as the noise of that block. *How often it errs* is the easier question: [the fidelity from counts](tomography.md#the-fidelity-from-counts) was
   0.001 off, or less, with 50,000 runs, and its bound a sixth of this one, or less.
-- **Three qubits are the end.** One takes 9 settings, two take 81 and three 729. With 100 runs of each prepared state this bound says nothing for three. For a gate with its noise there is [a second one](tomography.md#sampled-quantum-process-samples-key-chance-empty-digits-faithful-readout) that does, when preparing and measuring can be trusted.
+- **Three qubits are the end.** One takes 9 settings, two take 81 and three 729. With 100 runs of each prepared state this bound says nothing for three. For a gate with its noise there is [a second one](tomography.md#sampled-quantum-process-samples-key-chance-empty-digits-faithful-readout-estimate) that does, when preparing and measuring can be trusted.
 
 **When runs get lost,** give contexts that [count them](tomography.md#runs-that-get-lost). The noise then loses runs as the samples show it.
 

@@ -801,7 +801,7 @@ is the old one."
   (let ((symbol (find-symbol (symbol-name name) "BLACKFIRE/SAMPLES")))
     `(let ((original (fdefinition ',symbol)))
        (declare (ignorable original))
-       (setf (fdefinition ',symbol) (lambda ,lambda-list (declare (ignorable ,@lambda-list)) ,form)))))
+       (setf (fdefinition ',symbol) (lambda ,lambda-list (declare (ignorable ,@(set-difference lambda-list lambda-list-keywords))) ,form)))))
 
 (defparameter *sample-breaks*
   (list
@@ -862,8 +862,8 @@ is the old one."
            (call-next-method samples (sort (copy-list qubits) (function <))))
          '(parts-have-the-samples-of-their-qubits))
    (list "groups are always taken for independent"
-         (sample-wrapped '#:%grouped-quantum-register '(samples groups apart chance seed)
-                         '(funcall original samples groups t chance seed))
+         (sample-wrapped '#:%grouped-quantum-register '(samples groups apart chance seed estimate &optional readout)
+                         '(funcall original samples groups t chance seed estimate readout))
          '(groups-are-within-their-bounds groups-reach-many-qubits))
    (list "only the last operation joins its qubits"
          (sample-wrapped '#:%joined-groups '(links count) '(funcall original (last links) count))
@@ -1301,7 +1301,7 @@ them.")
          (around-break 'blackfire/samples::%best-rank '(values weights square threshold most) '(length weights))
          '(nearest-states-keep-their-parts))
    (list "small parts of an estimate are left out when all are asked for"
-         (around-break 'blackfire/samples::%estimate '(samples chance &key most whole) '(progn whole (funcall original samples chance :most most)))
+         (around-break 'blackfire/samples::%estimate '(samples chance &key most estimate readout) '(funcall original samples chance :most most :readout readout))
          '(nearest-states-keep-their-parts))
    (list "an estimate of before gets its parts in another way"
          (around-break 'blackfire/samples::%kept-values '(values) '(mapcar (lambda (value) (- value 1/100)) (funcall original values)))
@@ -1460,7 +1460,228 @@ them.")
          '(processes-are-found-behind-their-detectors)))
   "Breaks of lost runs and of errors of reading.")
 
-(setf *breaks* (append *breaks* *readout-breaks* *tomography-breaks* *statistics-breaks* *measured-noise-breaks* *system-breaks* *sample-breaks* *quantum-register-breaks* *angle-breaks* *noise-breaks* *quantum-circuit-breaks*
+(defparameter *axes-breaks*
+  (list
+   (list "only one of two detectors makes its errors along other axes"
+         (around-break 'blackfire/samples::%product-factor '(product width factors)
+                       '(funcall original product width (cons (first factors) (loop repeat (1- (length factors)) collect '(1 1 1)))))
+         '(errors-of-two-detectors-along-any-axes))
+   (list "the axis -z has the gate of its formula, which is 0"
+         (around-break 'blackfire/samples::%axis-gate '(numbers)
+                       '(if (= -1 (third numbers)) (make-gate #2A((0 0) (0 0))) (funcall original numbers)))
+         '(axes-have-exact-gates))
+   (list "the gate of an axis is that of its mirror image in the plane of x and z"
+         (around-break 'blackfire/samples::%axis-gate '(numbers) '(destructuring-bind (x y z) numbers (funcall original (list x (- y) z))))
+         '(axes-have-exact-gates states-are-found-along-any-axes))
+   (list "a prepared state along y has its own bit"
+         (around-break 'prepared-quantum-circuit '(axes bits)
+                       '(funcall original (loop for axis in axes collect (if (consp axis) (list (first axis) (- (second axis)) (third axis)) axis)) bits))
+         '(axes-have-exact-gates processes-are-found-from-any-states))
+   (list "other axes are taken for the nearest of x, y and z"
+         (around-break 'blackfire/samples::%axis-numbers '(axis)
+                       '(let* ((numbers (funcall original axis)) (most (reduce #'max numbers :key #'abs)))
+                         (loop for x in numbers collect (if (= most (abs x)) (signum x) 0))))
+         '(states-are-found-along-any-axes processes-are-found-from-any-states))
+   (list "the three numbers of x are another axis than x"
+         (around-break 'blackfire/samples::%as-axis '(axis axes) '(if (equal axis '(1 0 0)) axis (funcall original axis axes)))
+         '(axes-are-kept-and-refused))
+   (list "any three numbers are an axis"
+         (around-break 'blackfire/samples::%as-axis '(axis axes) '(if (and (consp axis) (ignore-errors (every #'realp axis))) (copy-list axis) (funcall original axis axes)))
+         '(axes-are-kept-and-refused))
+   (list "CONTEXT-AXES gives away the axes of the context"
+         '(defmethod context-axes ((context blackfire/samples:sample-context)) (blackfire/samples::%context-axes context))
+         '(axes-are-kept-and-refused))
+   (list "four prepared states have the weights of six"
+         (around-break 'blackfire/samples::%least-squares '(rows)
+                       '(if (= 4 (length (first rows)))
+                         (let ((back (make-array (list 4 (length rows)))))
+                           (loop for row in rows for k from 0 do (loop for x in row for i from 0 do (setf (aref back i k) (/ x (if (zerop i) (length rows) 2)))))
+                           back)
+                         (funcall original rows)))
+         '(processes-are-found-from-any-states bounds-along-any-axes-are-those-of-the-proofs))
+   (list "each axis has its own numbers for weights"
+         (around-break 'blackfire/samples::%least-squares '(rows)
+                       '(if (= 3 (length (first rows)))
+                         (blackfire/samples::%flipped (make-array (list (length rows) 3) :initial-contents rows))
+                         (funcall original rows)))
+         '(states-are-found-along-any-axes bounds-along-any-axes-are-those-of-the-proofs))
+   (list "the spread leaves out the weights of the prepared states"
+         (around-break 'blackfire/samples::%set-weights '(context grid state)
+                       '(if (plusp (blackfire/samples::%grid-prepared grid))
+                         (map 'simple-vector (lambda (x) (* x 5/12)) (funcall original context grid state)) ; 5/3 for six states, in place of 4 for these four
+                         (funcall original context grid state)))
+         '(bounds-along-any-axes-are-those-of-the-proofs the-spread-along-any-axes-is-what-chance-makes-it))
+   (list "the spread is that of x, y and z"
+         (around-break 'blackfire/samples::%set-weights '(context grid state)
+                       '(let ((weights (funcall original context grid state)))
+                         (if (zerop (blackfire/samples::%grid-prepared grid)) (fill weights 1) weights)))
+         '(bounds-along-any-axes-are-those-of-the-proofs))
+   (list "the errors of a readout model don't add up along other axes"
+         (around-break 'blackfire/samples::%grid-bias-factors '(grid) '(loop for three in (funcall original grid) collect '(1 1 1)))
+         '(bounds-along-any-axes-are-those-of-the-proofs))
+   (list "the fidelity leaves out that they add up"
+         (around-break 'blackfire/samples::%product-factor '(product width factors) '1)
+         '(bounds-along-any-axes-are-those-of-the-proofs))
+   (list "how often a run gets through is the mean of all prepared states, however few there are"
+         (around-break 'blackfire/samples::%grid-through-weights '(context grid)
+                       '(map 'simple-vector (lambda (weight) (if (zerop weight) 0 1/12)) (funcall original context grid)))
+         '(processes-are-found-from-any-states bounds-along-any-axes-are-those-of-the-proofs))
+   (list "a fidelity forgets its 1 when lost runs are counted along other axes"
+         (around-break 'blackfire/samples::%grid-values '(products grid samples counted-p) '(funcall original products grid samples nil))
+         '(processes-are-found-from-any-states bounds-along-any-axes-are-those-of-the-proofs))
+   (list "the bound by the largest eigenvalue is used along other axes"
+         '(defun blackfire/samples::%largest-deviation (samples dimension chance)
+           (let ((root (blackfire/samples::%root-above (/ (* 8 (blackfire/samples::%logarithm-above (/ dimension chance)))
+                                                          3 (reduce #'min (blackfire/samples::%samples-contexts samples) :key #'context-size)))))
+             (if (> root 1) nil root)))
+         '(bounds-along-any-axes-are-those-of-the-proofs))
+   (list "a faithful process has the smaller bound along other axes"
+         '(defmethod sampled-quantum-process :around ((samples blackfire/samples:state-samples) &key faithful &allow-other-keys)
+           (let ((process (call-next-method)))
+             (if faithful (make-quantum-process process :bound (* 9/10 (noise-map-bound process))) process)))
+         '(bounds-along-any-axes-are-those-of-the-proofs))
+   (list "two axes of a qubit are enough"
+         (around-break 'blackfire/samples::%axes-to-see '(samples) '(blackfire/samples::%axes-by-qubit samples))
+         '(what-is-missing-along-any-axes))
+   (list "a prepared state without a run is taken for one with"
+         (around-break 'blackfire/samples::%context-states '(context prepared) '(loop for state below (ash 1 prepared) collect state))
+         '(what-is-missing-along-any-axes processes-are-found-from-any-states))
+   (list "what takes x, y and z alone takes other axes for them"
+         (around-break 'blackfire/samples::%check-plain-axes '(samples what) 'nil)
+         '(what-is-missing-along-any-axes))
+   (list "an empty quantum circuit can have other states and axes"
+         (around-break 'blackfire/noise::%same-grid-p '(first second) 't)
+         '(processes-are-found-from-any-states))
+   (list "a product that two settings show counts twice in AGREES-P"
+         (around-break 'blackfire/samples::%other-differences '(matrix samples plus minus times)
+                       '(multiple-value-bind (sum spread) (funcall original matrix samples plus minus times)
+                         (values sum (* 10/9 spread))))
+         '(states-agree-along-any-axes))))
+
+(defparameter *likelihood-breaks*
+  (list
+   (list "the first state is likely enough"
+         (around-break 'blackfire/samples::%likely-enough-p '(counts slope limit) 't)
+         '(what-is-found-is-likeliest the-search-gets-there-for-any-counts))
+   (list "nothing is ever proved to be likely enough"
+         (around-break 'blackfire/samples::%likely-enough-p '(counts slope limit) 'nil)
+         '(what-is-found-is-likeliest the-search-gets-there-for-any-counts what-is-not-proved-is-not-returned))
+   (list "a hundred times as much may be left to gain"
+         (around-break 'blackfire/samples::%likeliest '(counts &optional (rounds 500))
+                       '(let ((total (blackfire/samples::%counts-total counts)))
+                         (setf (slot-value counts 'blackfire/samples::total) (/ total 100))
+                         (unwind-protect (funcall original counts rounds)
+                           (setf (slot-value counts 'blackfire/samples::total) total))))
+         '(what-is-found-is-likeliest the-search-gets-there-for-any-counts))
+   (list "what is not proved is returned"
+         (around-break 'blackfire/samples::%proved-likeliest '(samples prepared readout &optional (rounds 500))
+                       '(let ((counts (blackfire/samples::%result-counts samples prepared readout)))
+                         (multiple-value-bind (matrix lost-matrix) (blackfire/samples::%likeliest counts rounds)
+                           (values matrix lost-matrix counts))))
+         '(what-is-not-proved-is-not-returned))
+   (list "the search has 96 digits for any number of runs"
+         '(let ((original (fdefinition 'max)))
+           (declare (ignorable original))
+           (setf (fdefinition 'blackfire/samples::%search-unit) (lambda () (setf blackfire/samples::*search-bits* 96) (expt 2 96))))
+         '(the-search-gets-there-for-any-counts))
+   (list "the curvature is that of the determinant alone"
+         (around-break 'blackfire/samples::%result-weights '(function counts &rest vectors)
+                       '(if (rest vectors)
+                         (funcall original (constantly 0) counts (first vectors) (second vectors))
+                         (apply original function counts vectors)))
+         '(what-is-found-is-likeliest))
+   (list "a step is as long as it likes"
+         (around-break 'blackfire/samples::%rises-p '(counts chances changes change size power) 't)
+         '(the-search-gets-there-for-any-counts))
+   (list "the digits of the likeliest process go by its distance alone"
+         (around-break 'blackfire/noise::%as-likely-p '(counts blocks next) 't)
+         '(rounding-keeps-the-likelihood))
+   (list "no digits are enough for the likeliest process"
+         (around-break 'blackfire/noise::%as-likely-p '(counts blocks next) 'nil)
+         '(rounding-keeps-the-likelihood))
+   (list "the likelihood forgets the lost runs"
+         (around-break 'blackfire/samples::%group-lost '(group) '0)
+         '(what-is-found-is-likeliest likeliest-states-and-processes-are-the-true-ones))
+   (list "the likelihood forgets the errors of reading"
+         (around-break 'blackfire/samples::%whole-readout '(readout) ''())
+         '(what-is-found-is-likeliest likeliest-states-and-processes-are-the-true-ones))
+   (list "the likelihood forgets that detectors lose runs"
+         (around-break 'blackfire/samples::%lost-row '(readout) 'nil)
+         '(what-is-found-is-likeliest likeliest-states-and-processes-are-the-true-ones))
+   (list "errors of reading go the same way from a state to chances and back"
+         (around-break 'blackfire/samples::%read-vector '(vector readout back-p) '(funcall original vector readout nil))
+         '(what-is-found-is-likeliest))
+   (list "a step for a process may change what it leaves of the even mixture"
+         (around-break 'blackfire/samples::%moved '(factors change size before)
+                       '(if (= 1 before)
+                         (funcall original factors change size before)
+                         (loop for factor in factors
+                               for matrix in (blackfire/samples::%entrywise (lambda (one x) (+ one (round (* x size)))) (blackfire/samples::%ones change) change)
+                               collect (blackfire/samples::%matrix-product factor (blackfire/samples::%lower-root matrix)))))
+         '(what-is-found-is-likeliest))
+   (list "lengths are single floats"
+         (around-break 'blackfire/samples::%inner-product '(first second) '(rational (coerce (funcall original first second) 'single-float)))
+         '(every-lisp-finds-the-same))
+   (list "the likeliest state is the nearest one"
+         (around-break 'blackfire/samples::%likely-estimate '(shown matrix as-likely-p) '(blackfire/samples::%estimate-shown shown :whole t))
+         '(the-likeliest-is-nearer-to-the-truth bounds-of-the-likeliest-are-those-of-the-proofs))
+   (list "the likeliest process is the nearest one"
+         (around-break 'blackfire/noise::%noise-near '(table off qubits digits &optional through-off likely lossy-p as-likely-p)
+                       '(funcall original table off qubits digits through-off))
+         '(the-likeliest-is-nearer-to-the-truth))
+   (list "the bound of the likeliest process leaves out how far it is from the samples"
+         (around-break 'blackfire/noise::%noise-near '(table off qubits digits &optional through-off likely lossy-p as-likely-p)
+                       '(multiple-value-bind (outcomes distance way) (funcall original table off qubits digits through-off likely lossy-p as-likely-p)
+                         (values outcomes (if likely (- distance way) distance) way)))
+         '(bounds-of-the-likeliest-are-those-of-the-proofs))
+   (list "the bound of a state leaves out how far it is from the samples"
+         (around-break 'blackfire/samples::%length-bound '(rank dimension square distance slack) '(funcall original rank dimension square distance 0))
+         '(bounds-of-the-likeliest-are-those-of-the-proofs))
+   (list "the bound of a state never goes by way of the state with the smallest one"
+         (around-break 'blackfire/samples::%least-bound '(&rest bounds) '(apply original (if (third bounds) (list (first bounds) (second bounds)) bounds)))
+         '(the-likeliest-state-has-the-best-bound-there-is))
+   (list "the way from the state with the smallest bound doesn't count"
+         (around-break 'blackfire/samples::%half-trace-norm-above '(matrix) '(progn (funcall original matrix) 0))
+         '(the-likeliest-state-has-the-best-bound-there-is))
+   (list "the likeliest state has 20 digits with any number of runs"
+         (around-break 'blackfire/samples::%likely-estimate '(shown matrix as-likely-p) '(funcall original shown matrix (constantly t)))
+         '(rounding-keeps-the-likelihood))
+   (list "the likeliest process has as few digits as the bound allows"
+         (around-break 'blackfire/noise::%noise-near '(table off qubits digits &optional through-off likely lossy-p as-likely-p)
+                       '(funcall original table off qubits (or digits (if likely 6 nil)) through-off likely lossy-p as-likely-p))
+         '(bounds-of-the-likeliest-are-those-of-the-proofs likeliest-states-and-processes-are-the-true-ones))
+   (list "a process whose runs were counted always loses some"
+         (around-break 'blackfire/noise::%noise-near '(table off qubits digits &optional through-off likely lossy-p as-likely-p)
+                       '(funcall original table off qubits digits through-off likely (or lossy-p (and likely through-off t)) as-likely-p))
+         '(likeliest-states-and-processes-are-the-true-ones))
+   (list "the second bound of the likeliest process is that of the nearest one"
+         '(defmethod sampled-quantum-process :around ((samples blackfire/samples:state-samples) &rest options &key estimate faithful &allow-other-keys)
+           (let ((found (call-next-method)))
+             (if (and faithful (eq :likelihood estimate))
+                 (make-quantum-process found :bound (noise-map-bound (apply #'sampled-quantum-process samples :estimate :nearest options)))
+                 found)))
+         '(the-second-bound-goes-by-what-was-found))
+   (list "the bound of the likeliest process leaves out how often a run gets through"
+         (around-break 'blackfire/noise::%noise-near '(table off qubits digits &optional through-off likely lossy-p as-likely-p)
+                       '(multiple-value-bind (outcomes distance way) (funcall original table off qubits digits through-off likely lossy-p as-likely-p)
+                         (values outcomes (if (and likely through-off) (+ way (/ off 2)) distance) way)))
+         '(lost-runs-are-in-the-bound-of-the-likeliest))
+   (list "groups get the nearest state in place of the likeliest"
+         (around-break 'blackfire/samples::%grouped-quantum-register '(samples groups apart chance seed estimate &optional readout)
+                       '(funcall original samples groups apart chance seed (if (eq :likelihood estimate) :nearest estimate) readout))
+         '(groups-have-their-likeliest-states))
+   (list "the likelihood of groups forgets the errors of reading"
+         (around-break 'blackfire/samples::%grouped-quantum-register '(samples groups apart chance seed estimate &optional readout)
+                       '(funcall original samples groups apart chance seed estimate (if (eq :likelihood estimate) nil readout)))
+         '(groups-have-their-likeliest-states))
+   (list "the likelihood takes samples of an empty quantum circuit and forgets them"
+         '(defmethod sampled-quantum-process :around ((samples blackfire/samples:state-samples) &rest options &key estimate empty &allow-other-keys)
+           (if (and empty (eq :likelihood estimate))
+               (sampled-quantum-process samples :estimate estimate)
+               (call-next-method)))
+         '(what-the-likelihood-refuses))))
+
+(setf *breaks* (append *breaks* *likelihood-breaks* *axes-breaks* *readout-breaks* *tomography-breaks* *statistics-breaks* *measured-noise-breaks* *system-breaks* *sample-breaks* *quantum-register-breaks* *angle-breaks* *noise-breaks* *quantum-circuit-breaks*
                        *order-breaks* *encoding-breaks* *root-two-breaks* *run-breaks*))
 
 (in-package #:open-blackfire-photonic-test)
@@ -1482,6 +1703,11 @@ them.")
               collect (cons (concatenate 'simple-bit-vector bits state) count))
         :lost '()))
      (cz-is-found-with-its-lost-runs))
+    ("a gate that is given itself has its rows for columns"
+     (let ((original #'blackfire/back-ends/photonic::gate-rows))
+       (setf (fdefinition 'blackfire/back-ends/photonic::gate-rows)
+             (lambda (gate) (destructuring-bind ((a b) (c d)) (funcall original gate) (list (list a c) (list b d))))))
+     (gates-of-one-qubit-are-operations))
     ("T is done as S"
      (let ((original #'blackfire/back-ends/photonic::gate-matrix))
        (setf (fdefinition 'blackfire/back-ends/photonic::gate-matrix)
