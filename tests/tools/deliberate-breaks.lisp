@@ -801,7 +801,7 @@ is the old one."
   (let ((symbol (find-symbol (symbol-name name) "BLACKFIRE/SAMPLES")))
     `(let ((original (fdefinition ',symbol)))
        (declare (ignorable original))
-       (setf (fdefinition ',symbol) (lambda ,lambda-list (declare (ignorable ,@lambda-list)) ,form)))))
+       (setf (fdefinition ',symbol) (lambda ,lambda-list (declare (ignorable ,@(set-difference lambda-list lambda-list-keywords))) ,form)))))
 
 (defparameter *sample-breaks*
   (list
@@ -862,8 +862,8 @@ is the old one."
            (call-next-method samples (sort (copy-list qubits) (function <))))
          '(parts-have-the-samples-of-their-qubits))
    (list "groups are always taken for independent"
-         (sample-wrapped '#:%grouped-quantum-register '(samples groups apart chance seed)
-                         '(funcall original samples groups t chance seed))
+         (sample-wrapped '#:%grouped-quantum-register '(samples groups apart chance seed estimate &optional readout)
+                         '(funcall original samples groups t chance seed estimate readout))
          '(groups-are-within-their-bounds groups-reach-many-qubits))
    (list "only the last operation joins its qubits"
          (sample-wrapped '#:%joined-groups '(links count) '(funcall original (last links) count))
@@ -1301,7 +1301,7 @@ them.")
          (around-break 'blackfire/samples::%best-rank '(values weights square threshold most) '(length weights))
          '(nearest-states-keep-their-parts))
    (list "small parts of an estimate are left out when all are asked for"
-         (around-break 'blackfire/samples::%estimate '(samples chance &key most whole) '(progn whole (funcall original samples chance :most most)))
+         (around-break 'blackfire/samples::%estimate '(samples chance &key most estimate readout) '(funcall original samples chance :most most :readout readout))
          '(nearest-states-keep-their-parts))
    (list "an estimate of before gets its parts in another way"
          (around-break 'blackfire/samples::%kept-values '(values) '(mapcar (lambda (value) (- value 1/100)) (funcall original values)))

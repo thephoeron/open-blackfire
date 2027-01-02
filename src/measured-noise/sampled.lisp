@@ -216,13 +216,16 @@ that is the even mixture to the last unit."
         nil
         part)))
 
+(defun %outcomes-of-parts (parts dimension)
+  "The outcomes of PARTS, conses (VALUE . VECTOR) for a state of Bell pairs of this DIMENSION each side, before they are made to be noise exactly: a list of conses (W . V), of a rational and a vector
+in units of 2^-48. V has the entry (I, K) of an outcome's matrix at D K + I."
+  (loop for (value . vector) in parts
+        collect (cons (/ (* dimension value) (loop for entry across vector sum (/ (%squared-size entry) (* +unit+ +unit+))))
+                      vector)))
+
 (defun %nearest-outcomes (state &optional (square 0) rest)
-  "The noise nearest to STATE, a density matrix of Bell pairs with noise in units of 2^-48, before it is made to be noise exactly: a list of conses (W . V), of a rational and a vector
-in units of 2^-48. V has the entry (I, K) of an outcome's matrix at D K + I. STATE is off by the root of SQUARE from what it shows, so what is much smaller needn't be found. REST is that of %SHOWN-PROCESS-OF."
-  (let* ((size (array-dimension state 0)))
-    (loop for (value . vector) in (%nearest-parts (%shown-process-of state square nil rest))
-          collect (cons (/ (* (isqrt size) value) (loop for entry across vector sum (/ (%squared-size entry) (* +unit+ +unit+))))
-                        vector))))
+  "The noise nearest to STATE, a density matrix of Bell pairs with noise in units of 2^-48, as %OUTCOMES-OF-PARTS returns it. STATE is off by the root of SQUARE from what it shows, so what is much smaller needn't be found. REST is that of %SHOWN-PROCESS-OF."
+  (%outcomes-of-parts (%nearest-parts (%shown-process-of state square nil rest)) (isqrt (array-dimension state 0))))
 
 (defun %most-in-all (pairs dimension)
   "A rational that no state has a larger sum of the probabilities of the outcomes PAIRS, as %NEAREST-OUTCOMES returns them."
@@ -319,6 +322,9 @@ entry of it is no smaller than the sizes of the others in its row, it is a sum o
 (defconstant +most-digits+ 40
   "The most binary digits after the point that a noise map from samples has.")
 
+(defconstant +finer-digits+ 200
+  "How many times less than chance, by the bound, the digits change the likeliest process.")
+
 (defun %through-of (outcomes)
   "How often a run gets through OUTCOMES, conses (WEIGHT . MATRIX) of rationals, from the even mixture."
   (let ((dimension (array-dimension (cdr (first outcomes)) 0)))
@@ -326,18 +332,24 @@ entry of it is no smaller than the sizes of the others in its row, it is a sum o
              sum (* weight (loop for k below (array-total-size matrix) sum (%squared-size (row-major-aref matrix k)))))
        dimension)))
 
-(defun %noise-near (table off qubits digits &optional through-off)
+(defun %noise-near (table off qubits digits &optional through-off likely lossy-p)
   "Outcomes that are noise near TABLE, on QUBITS qubits, a rational that the distance to the true noise is not above, when |TABLE - F0| is not above OFF, and the part
 of it that is the way from TABLE to noise. The numbers have DIGITS binary digits after the point, or if that is NIL as few as make the distance larger by less than a hundredth, and change how often a run gets through by less than a thousandth of that.
 When lost runs were counted THROUGH-OFF is a rational that the first entry of TABLE, which is how often a run gets through from the even mixture, is not off by more than. The outcomes lose runs then, and the distance
-is a bound on the difference of any probability in the two states of Bell pairs."
+is a bound on the difference of any probability in the two states of Bell pairs.
+The noise is the nearest to TABLE, or when LIKELY isn't NIL the one with that density matrix of Bell pairs in units of 2^-48, which loses runs if LOSSY-P is true. The digits are then as few as change it by much less than chance does."
   (let* ((state (%state-of-table table))
          (dimension (expt 2 qubits))
-         (rest (and through-off (%rest-before state)))
+         (rest (and through-off (not likely) (%rest-before state)))
+         (lossy-p (if likely lossy-p rest))
          ;; The table of a state has the length of its matrix, times the dimension.
-         (pairs (%nearest-outcomes state (expt (/ off dimension) 2) rest)))
+         (pairs (if likely
+                    (%outcomes-of-parts (loop for (value . vector) in (%eigenpairs likely)
+                                              when (plusp value) collect (cons (/ value +unit+) vector))
+                                        dimension)
+                    (%nearest-outcomes state (expt (/ off dimension) 2) rest))))
     (flet ((try (digits)
-             (let* ((outcomes (if rest (%short-lossy-noise pairs dimension digits) (%short-noise pairs dimension digits)))
+             (let* ((outcomes (if lossy-p (%short-lossy-noise pairs dimension digits) (%short-noise pairs dimension digits)))
                     (way (/ (%gap-above outcomes state) 2)))
                (values outcomes
                        (+ way (/ off 2)
@@ -351,8 +363,12 @@ is a bound on the difference of any probability in the two states of Bell pairs.
             (loop for digits from 2 to +most-digits+
                   do (multiple-value-bind (outcomes distance way) (try digits)
                        (when (and (<= distance enough)
+                                  ;; It is often much nearer to the truth than OFF says.
+                                  (or (null likely)
+                                      (<= (%gap-above outcomes likely) (/ off +finer-digits+))
+                                      (= digits +most-digits+))
                                   ;; How often a run gets through is known much better than the rest, and a thousandth of it is kept.
-                                  (or (null rest)
+                                  (or (null lossy-p)
                                       (let ((through (/ (aref table 0 0) +unit+)))
                                         (<= (abs (- (%through-of outcomes) through)) (/ (abs through) 1000)))
                                       (= digits +most-digits+)))

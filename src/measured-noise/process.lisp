@@ -40,6 +40,8 @@ such as (:CNOT 0 1), or a list of such gates. It is (D F + P)/(D + 1) for the tw
 the samples well, as when preparing or reading has errors. SAMPLES, EMPTY, READOUT, CHANCE and DIGITS are those of SAMPLED-NOISE, and so is the NOISE-MAP-BOUND of the process.
 A process can lose some states more often than others. MAKE-PROCESS-CONTEXT takes the lost runs of each prepared state, and how often each gets through is then kept as SAMPLES show it. Without them only the runs that were found count, which is
 right when all states are lost alike.
+ESTIMATE says which process it is. With :NEAREST, the default, it is the nearest one to what the samples show. With :LIKELIHOOD it is the one that makes what was counted likeliest, for 2 qubits at most, with the lost runs and
+the errors of READOUT taken into account. In trials it came nearer to the true one for processes near a gate. It can't be had with EMPTY, and the bounds hold for both.
 The bound holds whatever preparing and measuring do. When FAITHFUL is true, the caller knows that they have no errors, or only such as are noise of the same kind for every setting, which then belong to
 the process. There is a second bound in that case, which is much smaller for a process near a gate, and the lesser one counts. It is not for samples that are divided by EMPTY or corrected by READOUT, and when lost runs are counted,
 or there are other axes than x, y and z or not all six states, there is only the first bound.
@@ -302,9 +304,11 @@ setting are as many times those of the prepared state with the fewest as there a
          (root (%root-above (/ (* 8 (%logarithm-above (/ (* states states) chance))) (* 3 least)))))
     (if (> root 1) nil root)))
 
-(defmethod sampled-quantum-process ((samples state-samples) &rest options &key (chance 1/1000) empty digits faithful readout)
-  "Find the table, divide or correct, find the nearest process, and take the lesser of two bounds, each with half of the CHANCE, or the first alone."
-  (%check-options options :chance :empty :digits :faithful :readout)
+(defmethod sampled-quantum-process ((samples state-samples) &rest options &key (chance 1/1000) empty digits faithful readout (estimate :nearest))
+  "Find the table, divide or correct, find the nearest process or the likeliest one, and take the lesser of two bounds, each with half of the CHANCE, or the first alone."
+  (%check-options options :chance :empty :digits :faithful :readout :estimate)
+  (unless (member estimate '(:nearest :likelihood))
+    (%refuse estimate "an estimate of a process is :NEAREST or :LIKELIHOOD"))
   (%check-chance chance)
   (%check-digits digits)
   (let* ((qubits (%check-noise-samples samples))
@@ -312,8 +316,14 @@ setting are as many times those of the prepared state with the fewest as there a
          (share (if second-p (/ chance 2) chance)))
     (when (and faithful (or empty readout))
       (%refuse (or empty readout) "samples that are divided by those of an empty quantum circuit, or corrected for errors of reading, have no second bound, so they can't be faithful"))
+    (when (and empty (eq :likelihood estimate))
+      (%refuse empty "after a division there are no counts left to be likely, so the likelihood takes no samples of an empty quantum circuit"))
     (multiple-value-bind (table off through-off) (%found-table samples empty share readout)
-      (multiple-value-bind (outcomes distance way) (%noise-near table off qubits digits through-off)
+      (multiple-value-bind (outcomes distance way)
+          (if (eq :likelihood estimate)
+              (multiple-value-bind (likely lost) (%likeliest (%result-counts samples qubits readout))
+                (%noise-near table off qubits digits through-off likely (and lost t)))
+              (%noise-near table off qubits digits through-off))
         (let ((other (and second-p
                           (%bound-by-parts (%shown-process-of (%state-of-table table) (expt (/ off (expt 2 qubits)) 2)
                                                               (%largest-excess samples qubits share))

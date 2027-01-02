@@ -76,10 +76,25 @@ there is only the first, and the halves are for what chance did to SAMPLES and t
                               dimension)
                    :threshold (if readout nil (%largest-deviation samples dimension (/ chance 2))))))
 
-(defun %estimate (samples chance &key most whole readout)
-  "The state that SAMPLES, which have all settings, are nearest to, or its largest parts, as a mixture, and a rational that
-its trace distance from the true one is not above, but with the CHANCE. It has MOST parts at most, if that is given, and all of them when WHOLE is true. SAMPLES are corrected by READOUT unless it is NIL."
-  (%estimate-shown (%shown-state samples chance readout) :most most :whole whole))
+(defun %estimate (samples chance &key most (estimate :smallest-bound) readout)
+  "The state that SAMPLES, which have all settings, are nearest to, or its largest parts, or the one that makes them likeliest, as ESTIMATE says, as a mixture, and a rational that
+its trace distance from the true one is not above, but with the CHANCE. For the nearest one it has MOST parts at most, if that is given. SAMPLES are corrected by READOUT unless it is NIL."
+  (let ((shown (%shown-state samples chance readout)))
+    (if (eq :likelihood estimate)
+        (%likely-estimate shown (%likeliest (%result-counts samples 0 readout)))
+        (%estimate-shown shown :most most :whole (eq :nearest estimate)))))
+
+(defun %likely-estimate (shown matrix)
+  "The state with the density MATRIX in units of 2^-48 as a mixture, and a bound on its trace distance from the true one, by what SHOWN says."
+  (let* ((pairs (remove-if-not #'plusp (%eigenpairs matrix) :key #'car))
+         (mixture (%mixture (%shares-of (mapcar #'car pairs)) (mapcar #'cdr pairs)))
+         (state (%mixture-matrix mixture (%shown-dimension shown))))
+    (values mixture
+            (%as-shown (%least-bound
+                        ;; The rest has other eigenvectors than what the samples show.
+                        (%distance-bound mixture (%shown-matrix shown) (mapcar #'cdr (%eigenpairs (%difference (%shown-matrix shown) state)))
+                                         (%shown-square shown) (%shown-threshold shown))
+                        (%bound-by-parts shown state))))))
 
 (defun %estimate-shown (shown &key most whole)
   "%ESTIMATE for the SHOWN-STATE SHOWN."
@@ -110,7 +125,8 @@ its trace distance from the true one is not above, but with the CHANCE. It has M
   (:documentation "A new quantum register in the state that SAMPLES, along every setting of x, y and z, are nearest to. Other axes do as well, as long as each qubit has three that are in no plane, and all combinations of those of all
 qubits are there.
 ESTIMATE says which parts of it are kept. With :SMALLEST-BOUND, the default, small ones are left out where that makes the bound smaller, which is good for states that are
-nearly pure. With :NEAREST all are kept, but for those of a millionth and less, which is better for states that are known to be mixed. QUANTUM-REGISTER-SAMPLING-BOUND is a bound on its
+nearly pure. With :NEAREST all are kept, but for those of a millionth and less, which is better for states that are known to be mixed. With :LIKELIHOOD it is the state that makes what was counted likeliest instead, for 4 qubits at most,
+or groups of so many. In trials it came nearest to the true one of the three, most of all for states that are nearly pure, with about the bound of :NEAREST. QUANTUM-REGISTER-SAMPLING-BOUND is a bound on its
 trace distance from the true state, which is the most that the probability of anything differs. It is wrong with the
 CHANCE at most, a rational between 0 and 1. SEED is that of MAKE-QUANTUM-REGISTER. The state is exact, so the quantum
 register goes on like any other. Signals an UNDETERMINED-STATE error when a setting is missing. It takes 3^N settings
@@ -129,16 +145,16 @@ READOUT is a READOUT-MODEL of the qubits, whose errors of reading are then taken
   (%check-chance chance)
   (%check-no-process samples)
   (%check-readout readout (%samples-qubits samples))
-  (unless (member estimate '(:smallest-bound :nearest))
-    (%refuse estimate "an estimate is :SMALLEST-BOUND or :NEAREST"))
+  (unless (member estimate '(:smallest-bound :nearest :likelihood))
+    (%refuse estimate "an estimate is :SMALLEST-BOUND, :NEAREST or :LIKELIHOOD"))
   (cond (groups
          (%check-groups groups (%samples-qubits samples))
-         (%grouped-quantum-register samples groups apart chance seed (eq :nearest estimate) readout))
+         (%grouped-quantum-register samples groups apart chance seed estimate readout))
         (apart
          (%refuse samples "only groups can be apart, and none are given"))
         (t
          (%check-determined samples)
-         (multiple-value-bind (mixture bound) (%estimate samples chance :whole (eq :nearest estimate) :readout readout)
+         (multiple-value-bind (mixture bound) (%estimate samples chance :estimate estimate :readout readout)
            (let ((qubits (%samples-qubits samples)))
              (%quantum-register-in (make-quantum-register qubits :seed seed)
                                    (%hyperlattice-of mixture qubits)

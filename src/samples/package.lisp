@@ -32,6 +32,8 @@
                 #:%quantum-register-in
                 #:%started-quantum-register
                 #:%tabulated
+                #:%times
+                #:%unit-matrix
                 #:%terms-matrix)
   (:import-from #:hyperlattices
                 #:density-matrix

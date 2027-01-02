@@ -83,7 +83,9 @@
                 #:%means-spread
                 #:%process-samples-p
                 #:%readout-biases
+                #:%likeliest
                 #:%nearest-parts
+                #:%result-counts
                 #:%product-phase
                 #:%root-above
                 #:%samples-contexts
