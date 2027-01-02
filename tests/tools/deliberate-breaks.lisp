@@ -948,7 +948,8 @@ CLASS."
    (list "ADJOINT keeps the order"
          '(setf (fdefinition 'blackfire/system::%adjoint-quantum-circuit)
            (lambda (quantum-circuit) (loop for operation in quantum-circuit collect (list :adjoint operation))))
-         '(functors-have-their-matrices programs-in-radians-are-undone-exactly))
+         ;; FUNCTORS-HAVE-THEIR-MATRICES draws few gates whose adjoint has an order, and misses this 1 time in 3.
+         '(programs-in-radians-are-undone-exactly))
    (list "a control is on the last operation only"
          '(setf (fdefinition 'blackfire/system::%controlled-quantum-circuit)
            (lambda (controls quantum-circuit)
@@ -1355,7 +1356,111 @@ them.")
          '(waiting-pairs-in-noisy-systems)))
   "Breaks that only the counts of whole programs show.")
 
-(setf *breaks* (append *breaks* *tomography-breaks* *statistics-breaks* *measured-noise-breaks* *system-breaks* *sample-breaks* *quantum-register-breaks* *angle-breaks* *noise-breaks* *quantum-circuit-breaks*
+(defparameter *readout-breaks*
+  (list
+   (list "how often each state gets through is let go in the search for a process"
+         '(defmethod blackfire/samples::%nearest-parts :around ((shown blackfire/samples::shown-process) &optional matrix vectors)
+           (declare (ignore matrix vectors))
+           (if (blackfire/samples::%shown-rest shown)
+               (blackfire/samples::%nearest-parts (make-instance 'blackfire/samples::shown-state :matrix (blackfire/samples::%shown-matrix shown) :square (blackfire/samples::%shown-square shown)))
+               (call-next-method)))
+         '(runs-that-get-through-are-not-off-on-average))
+   (list "lost runs of a process are left out of its shares"
+         (around-break 'blackfire/samples::%context-runs '(context prepared lost-p) '(funcall original context prepared nil))
+         '(lossy-processes-are-found))
+   (list "the bound of a process has no part for how often a run gets through"
+         (around-break 'blackfire/noise::%noise-near '(table off qubits digits &optional through-off)
+                       '(multiple-value-bind (outcomes distance way) (funcall original table off qubits digits through-off)
+                         (values outcomes (if through-off (- distance (/ through-off 2)) distance) way)))
+         '(how-often-runs-get-through-is-part-of-the-bound bounds-with-lost-runs-are-those-of-the-proofs))
+   (list "a lost run is no result for the range of a mean"
+         (around-break 'blackfire/samples::%mean-ranges '(readout results lost-p) '(funcall original readout results nil))
+         '(bounds-with-lost-runs-are-those-of-the-proofs))
+   (list "a fidelity from counts forgets the lost runs"
+         (around-break 'blackfire/samples::%group-statistics '(values counts &optional runs) '(funcall original values counts))
+         '(bounds-with-lost-runs-are-those-of-the-proofs processes-are-found-behind-their-detectors))
+   (list "an unknown number of lost runs is taken for none"
+         (around-break 'blackfire/samples::%number-lost '(context) '(or (funcall original context) 0))
+         '(states-are-found-behind-their-detectors bounds-of-corrected-means-are-those-of-the-proofs))
+   (list "the detectors are found without the row for lost runs"
+         '(defmethod sampled-readout :around ((contexts list) &key &allow-other-keys)
+           (if (typep (first contexts) 'blackfire/samples:process-context)
+               (sampled-readout (loop for context in contexts collect (make-sample-context (context-axes context) (context-counts context))))
+               (call-next-method)))
+         '(readout-models-are-what-was-found states-are-found-behind-their-detectors))
+   (list "the matrix of the detectors is transposed"
+         (around-break 'blackfire/samples::%inverse-matrix '(matrix)
+                       '(let ((inverse (funcall original matrix)))
+                         (table (array-dimension inverse 0) (array-dimension inverse 1) (lambda (i j) (aref inverse j i)))))
+         '(corrected-shares-are-those-before-the-detectors states-are-found-behind-their-detectors processes-are-found-behind-their-detectors))
+   (list "a group of the detectors goes by the order of the qubits"
+         (around-break 'blackfire/samples::%chosen-readout '(readout qubits) '(funcall original readout (sort (copy-list qubits) #'<)))
+         '(states-are-found-behind-their-detectors))
+   (list "each of the two errors behind a detector has the whole chance"
+         (around-break 'blackfire/samples::%readout-slacks '(readout chance) '(funcall original readout (* 2 chance)))
+         '(bounds-of-corrected-means-are-those-of-the-proofs bounds-behind-detectors-are-those-of-the-proofs))
+   (list "only the events of one prepared state are counted for the detectors"
+         (around-break 'blackfire/samples::%readout-slacks '(readout chance)
+                       '(funcall original readout (* chance (reduce #'max (blackfire/samples::%readout-parts readout)
+                                                             :key (lambda (part) (array-dimension (blackfire/samples::%part-matrix part) 1))))))
+         '(bounds-of-corrected-means-are-those-of-the-proofs bounds-behind-detectors-are-those-of-the-proofs))
+   (list "the detectors count as known exactly"
+         (around-break 'blackfire/samples::%readout-biases '(readout chance) '(map 'vector (constantly 0) (funcall original readout chance)))
+         '(bounds-behind-detectors-are-those-of-the-proofs))
+   (list "shared errors of reading are looked for in the bits of each group alone"
+         '(defmethod readout-model-excess :around ((readout blackfire/samples:readout-model) contexts &key &allow-other-keys)
+           (multiple-value-bind (excess qubits) (call-next-method)
+             (if (rest qubits) (values 0 '()) (values excess qubits))))
+         '(shared-errors-of-reading-are-noticed))
+   (list "a fidelity doesn't count that the model of the detectors can be wrong about the lost runs"
+         (around-break 'blackfire/samples::%fidelity-from-counts '(samples products prepared chance &optional readout)
+                       '(multiple-value-bind (fidelity bound through its-bound) (funcall original samples products prepared chance readout)
+                         (if (and readout through)
+                             (values fidelity (- bound (/ (svref (blackfire/samples::%readout-biases readout (/ chance 2)) 0) (expt 4 prepared))) through its-bound)
+                             (values fidelity bound through its-bound))))
+         '(bounds-behind-lossy-detectors-are-those-of-the-proofs))
+   (list "how often a run gets through is taken to be known by the detectors exactly, with a fidelity"
+         (around-break 'blackfire/samples::%fidelity-from-counts '(samples products prepared chance &optional readout)
+                       '(multiple-value-bind (fidelity bound through its-bound) (funcall original samples products prepared chance readout)
+                         (if (and readout through)
+                             (values fidelity bound through (- its-bound (svref (blackfire/samples::%readout-biases readout (/ chance 2)) 0)))
+                             (values fidelity bound through its-bound))))
+         '(bounds-behind-lossy-detectors-are-those-of-the-proofs))
+   (list "how often a run gets through is taken to be known by the detectors exactly, in a process"
+         (around-break 'blackfire/noise::%found-table '(samples empty chance &optional readout)
+                       '(multiple-value-bind (table off through-off) (funcall original samples empty chance readout)
+                         (values table off
+                          (if (and readout through-off) (- through-off (svref (blackfire/samples::%readout-biases readout (/ chance 3)) 0)) through-off))))
+         '(bounds-behind-lossy-detectors-are-those-of-the-proofs))
+   (list "the check of the groups takes the model as exact"
+         '(defmethod readout-model-excess :around ((readout blackfire/samples:readout-model) (contexts list) &key &allow-other-keys)
+           (let ((original (fdefinition 'blackfire/samples::%readout-slacks)))
+             (unwind-protect
+                  (progn
+                    (setf (fdefinition 'blackfire/samples::%readout-slacks) (lambda (readout chance) (mapcar (constantly 0) (funcall original readout chance))))
+                    (call-next-method))
+               (setf (fdefinition 'blackfire/samples::%readout-slacks) original))))
+         '(shared-errors-of-reading-are-noticed))
+   (list "a state can get through more often than always until the last step"
+         '(defun blackfire/noise::%rest-before (state)
+           (let ((dimension (isqrt (array-dimension state 0))))
+             (table dimension dimension (lambda (k l) (loop for i below dimension sum (aref state (+ (* dimension k) i) (+ (* dimension l) i)))))))
+         '(no-state-gets-through-more-than-always))
+   (list "a true :ALLOW-OTHER-KEYS is refused like an unknown option"
+         (around-break 'blackfire/samples::%check-options '(options &rest known)
+                       '(progn (apply original options known)
+                         (when (getf options :allow-other-keys) (error 'operation-error :operation :allow-other-keys :reason "unknown"))))
+         '(options-that-no-method-knows))
+   (list "an unknown option is ignored"
+         (around-break 'blackfire/samples::%check-options '(options &rest known) 't)
+         '(readout-models-are-what-was-found bounds-of-corrected-means-are-those-of-the-proofs processes-are-found-behind-their-detectors options-that-no-method-knows))
+   (list "errors of reading are taken back twice"
+         '(defmethod sampled-fidelity :around ((samples blackfire/samples:state-samples) (target list) &rest options &key empty readout &allow-other-keys)
+           (if (and empty readout) (apply #'call-next-method samples target :readout nil options) (call-next-method)))
+         '(processes-are-found-behind-their-detectors)))
+  "Breaks of lost runs and of errors of reading.")
+
+(setf *breaks* (append *breaks* *readout-breaks* *tomography-breaks* *statistics-breaks* *measured-noise-breaks* *system-breaks* *sample-breaks* *quantum-register-breaks* *angle-breaks* *noise-breaks* *quantum-circuit-breaks*
                        *order-breaks* *encoding-breaks* *root-two-breaks* *run-breaks*))
 
 (in-package #:open-blackfire-photonic-test)
@@ -1369,6 +1474,14 @@ them.")
                    (let ((r (/ (sqrt 2d0)))) `((,r ,r) (,(- r) ,r)))
                    (funcall original name parameters)))))
      (exact-matches-ideal bell-pair-from-cnot))
+    ("runs that were not accepted aren't counted as lost"
+     (defun blackfire/back-ends/photonic:process-context-of-group (before after bits group)
+       (blackfire/samples:make-process-context
+        before after
+        (loop for (state . count) in (blackfire/back-ends/photonic:sample-group-frequencies group)
+              collect (cons (concatenate 'simple-bit-vector bits state) count))
+        :lost '()))
+     (cz-is-found-with-its-lost-runs))
     ("T is done as S"
      (let ((original #'blackfire/back-ends/photonic::gate-matrix))
        (setf (fdefinition 'blackfire/back-ends/photonic::gate-matrix)

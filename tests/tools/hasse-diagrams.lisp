@@ -189,6 +189,16 @@ two nodes side by side, and MARGIN the space that the notes get at the right."
                    path :note (lambda (x) (if (zerop x) "no run gets through" (nth x names))) :spacing 130 :margin 90)
   (format t "~&wrote ~A~%" path))
 
+;;; The groups of a readout model in docs/tomography.md
+
+(let* ((groupings '(((0) (1) (2)) ((0 1) (2)) ((0 2) (1)) ((0) (1 2)) ((0 1 2))))
+       (order (make-poset groupings (lambda (a b) (every (lambda (group) (some (lambda (other) (subsetp group other)) b)) a))))
+       (path (merge-pathnames "docs/assets/images/hasse/readout-groups.svg" (uiop:getcwd))))
+  (write-hasse-svg order (constantly "")
+                   "Hasse diagram of the five ways to group three qubits that are read: each by itself at the bottom, one pair and one alone in the middle, in three ways, and all three together at the top"
+                   path :note (lambda (groups) (format nil "~{~{~D~^ ~}~^ | ~}" groups)) :spacing 130 :margin 70)
+  (format t "~&wrote ~A~%" path))
+
 ;;; The example states of docs/states.md
 
 (defun event-index (qubits rays planes)

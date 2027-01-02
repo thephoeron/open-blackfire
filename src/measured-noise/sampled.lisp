@@ -15,6 +15,9 @@
 ;;;;   for any noise Y the states of Bell pairs are apart by (|Y - F| + f)/2 at most.
 ;;;;
 ;;;; Y needs to be nowhere near F for that, and F0 needs to be no noise. docs/measured-noise.md has the reasons.
+;;;;
+;;;; When runs are lost, and were counted, the row of the product 1 says how often a run gets through. What the samples show of that is kept, and the nearest process is looked for among those with it.
+;;;; The probability of an event then differs by half of |Y(1, 1) - F0(1, 1)| more at most. docs/tomography.md has the reasons for this, and for errors of reading.
 
 (in-package #:blackfire/noise)
 
@@ -72,10 +75,10 @@ the mean of it has for the mean of A: the state of the prepared half is the conj
               (+ (* dimension z-before) z-after)
               (if (evenp (logcount (logand x-before z-before))) 1 -1)))))
 
-(defun %seen-table (samples qubits)
-  "The table F that SAMPLES of twice QUBITS qubits show, and a bound on the sum of the variances of its entries."
+(defun %seen-table (samples qubits &optional readout)
+  "The table F that SAMPLES of twice QUBITS qubits show, corrected by the READOUT-MODEL READOUT unless it is NIL, and a bound on the sum of the variances of its entries."
   (%check-determined samples)
-  (let* ((means (%seen-means samples qubits))
+  (let* ((means (%seen-means samples qubits readout))
          (rows (%means-rows means))
          (dimension (expt 2 qubits))
          (size (* dimension dimension)))
@@ -185,15 +188,36 @@ OPERATION-ERROR about SAMPLES when these are too few to say."
 
 ;;; The nearest noise
 
-(defun %shown-process-of (state square &optional threshold)
-  "The SHOWN-PROCESS of STATE, a density matrix of Bell pairs with noise in units of 2^-48, which is off by the root of SQUARE at most, and whose largest eigenvalue is at most THRESHOLD too large."
-  (make-instance 'shown-process :matrix state :square square :threshold threshold :before (isqrt (array-dimension state 0))))
+(defun %shown-process-of (state square &optional threshold rest)
+  "The SHOWN-PROCESS of STATE, a density matrix of Bell pairs with noise in units of 2^-48, which is off by the root of SQUARE at most, and whose largest eigenvalue is at most THRESHOLD too large. REST is
+what is to be left of it before the noise, or NIL for the even mixture."
+  (make-instance 'shown-process :matrix state :square square :threshold threshold :before (isqrt (array-dimension state 0)) :rest rest))
 
-(defun %nearest-outcomes (state &optional (square 0))
+(defun %rest-before (state)
+  "What STATE, as for %SHOWN-PROCESS-OF, has on the qubits before the noise, with its eigenvalues brought between 0 and those of the even mixture, since no state gets through more often than always. NIL when
+that is the even mixture to the last unit."
+  (let* ((dimension (isqrt (array-dimension state 0)))
+         (most (round +unit+ dimension))
+         (part (%tabulated dimension dimension
+                           (lambda (k l) (loop for i below dimension sum (aref state (+ (* dimension k) i) (+ (* dimension l) i))))))
+         (pairs (%eigenpairs part)))
+    (unless (loop for (value) in pairs always (<= 0 value most))
+      (setf part (%tabulated dimension dimension
+                             (lambda (k l)
+                               (%fixed (/ (loop for (value . vector) in pairs
+                                                sum (* (max 0 (min most value)) (svref vector k) (conjugate (svref vector l))))
+                                          (expt +unit+ 3)))))))
+    (if (loop for k below dimension
+              always (loop for l below dimension
+                           always (<= (%size-above (- (aref part k l) (if (= k l) most 0))) (* 4 dimension))))
+        nil
+        part)))
+
+(defun %nearest-outcomes (state &optional (square 0) rest)
   "The noise nearest to STATE, a density matrix of Bell pairs with noise in units of 2^-48, before it is made to be noise exactly: a list of conses (W . V), of a rational and a vector
-in units of 2^-48. V has the entry (I, K) of an outcome's matrix at D K + I. STATE is off by the root of SQUARE from what it shows, so what is much smaller needn't be found."
+in units of 2^-48. V has the entry (I, K) of an outcome's matrix at D K + I. STATE is off by the root of SQUARE from what it shows, so what is much smaller needn't be found. REST is that of %SHOWN-PROCESS-OF."
   (let* ((size (array-dimension state 0)))
-    (loop for (value . vector) in (%nearest-parts (%shown-process-of state square))
+    (loop for (value . vector) in (%nearest-parts (%shown-process-of state square nil rest))
           collect (cons (/ (* (isqrt size) value) (loop for entry across vector sum (/ (%squared-size entry) (* +unit+ +unit+))))
                         vector))))
 
@@ -218,14 +242,7 @@ entry of it is no smaller than the sizes of the others in its row, it is a sum o
          (most (%most-in-all pairs dimension))
          (shrink 0))
     (loop
-      (let* ((kept (loop for (weight . vector) in pairs
-                         for root = (isqrt (floor (* (expt 4 60) (/ weight most) (- 1 shrink))))
-                         for matrix = (flet ((part (x) (values (round (* x root unit) (* +unit+ (expt 2 60))))))
-                                        (%tabulated dimension dimension
-                                                    (lambda (i k)
-                                                      (let ((entry (svref vector (+ (* dimension k) i))))
-                                                        (complex (part (realpart entry)) (part (imagpart entry)))))))
-                         unless (%zero-matrix-p matrix) collect (cons 1 matrix)))
+      (let* ((kept (%rounded-outcomes pairs dimension digits (/ (- 1 shrink) most)))
              (missing (%combined (* unit unit) (%unit-matrix dimension)
                                  -1 (if kept (%weighted-squares kept) (%times 0 (%unit-matrix dimension)))))
              (left (loop for i below dimension
@@ -238,6 +255,32 @@ entry of it is no smaller than the sizes of the others in its row, it is a sum o
         (setf shrink (if (zerop shrink) (/ unit) (* 3/2 shrink)))
         (unless (< shrink 1)
           (setf shrink 1))))))
+
+(defun %rounded-outcomes (pairs dimension digits shrink)
+  "Those of PAIRS as conses (1 . MATRIX), with the weights in the matrices, by roots that are rounded, and times 2^DIGITS, rounded to whole numbers. SHRINK is a factor of the weights. Outcomes that are 0 then are left out."
+  (loop with unit = (expt 2 digits)
+        for (weight . vector) in pairs
+        for root = (isqrt (floor (* (expt 4 60) weight shrink)))
+        for matrix = (flet ((part (x) (values (round (* x root unit) (* +unit+ (expt 2 60))))))
+                       (%tabulated dimension dimension
+                                   (lambda (i k)
+                                     (let ((entry (svref vector (+ (* dimension k) i))))
+                                       (complex (part (realpart entry)) (part (imagpart entry)))))))
+        unless (%zero-matrix-p matrix) collect (cons 1 matrix)))
+
+(defun %short-lossy-noise (pairs dimension digits)
+  "Outcomes near those of PAIRS as %SHORT-NOISE has them, but whose probabilities add up to 1 at most in every state. The rest are runs that get lost."
+  (let* ((unit (expt 2 digits))
+         (most (max 1 (%most-in-all pairs dimension)))
+         (shrink 0))
+    (loop
+      (let ((kept (%rounded-outcomes pairs dimension digits (/ (- 1 shrink) most))))
+        (when (or (null kept)
+                  (%no-negative-eigenvalue-p (%combined (* unit unit) (%unit-matrix dimension) -1 (%weighted-squares kept))))
+          (return (if kept
+                      (loop for (nil . matrix) in kept collect (cons 1 (%times (/ unit) matrix)))
+                      (list (cons 1 (%times 0 (%unit-matrix dimension)))))))
+        (setf shrink (if (zerop shrink) (/ unit) (min 1 (* 3/2 shrink))))))))
 
 (defun %filling (missing left scale dimension)
   "Outcomes whose sum of W K* K is SCALE times MISSING, whose diagonal has LEFT more than the sizes of the others in each row."
@@ -273,23 +316,43 @@ entry of it is no smaller than the sizes of the others in its row, it is a sum o
 (defconstant +most-digits+ 40
   "The most binary digits after the point that a noise map from samples has.")
 
-(defun %noise-near (table off qubits digits)
+(defun %through-of (outcomes)
+  "How often a run gets through OUTCOMES, conses (WEIGHT . MATRIX) of rationals, from the even mixture."
+  (let ((dimension (array-dimension (cdr (first outcomes)) 0)))
+    (/ (loop for (weight . matrix) in outcomes
+             sum (* weight (loop for k below (array-total-size matrix) sum (%squared-size (row-major-aref matrix k)))))
+       dimension)))
+
+(defun %noise-near (table off qubits digits &optional through-off)
   "Outcomes that are noise near TABLE, on QUBITS qubits, a rational that the distance to the true noise is not above, when |TABLE - F0| is not above OFF, and the part
-of it that is the way from TABLE to noise. The numbers have DIGITS binary digits after the point, or if that is NIL as few as make the distance larger by less than a hundredth."
+of it that is the way from TABLE to noise. The numbers have DIGITS binary digits after the point, or if that is NIL as few as make the distance larger by less than a hundredth, and change how often a run gets through by less than a thousandth of that.
+When lost runs were counted THROUGH-OFF is a rational that the first entry of TABLE, which is how often a run gets through from the even mixture, is not off by more than. The outcomes lose runs then, and the distance
+is a bound on the difference of any probability in the two states of Bell pairs."
   (let* ((state (%state-of-table table))
          (dimension (expt 2 qubits))
+         (rest (and through-off (%rest-before state)))
          ;; The table of a state has the length of its matrix, times the dimension.
-         (pairs (%nearest-outcomes state (expt (/ off dimension) 2))))
+         (pairs (%nearest-outcomes state (expt (/ off dimension) 2) rest)))
     (flet ((try (digits)
-             (let* ((outcomes (%short-noise pairs dimension digits))
+             (let* ((outcomes (if rest (%short-lossy-noise pairs dimension digits) (%short-noise pairs dimension digits)))
                     (way (/ (%gap-above outcomes state) 2)))
-               (values outcomes (+ way (/ off 2)) way))))
+               (values outcomes
+                       (+ way (/ off 2)
+                          (if through-off
+                              (/ (+ (abs (- (%through-of outcomes) (/ (aref table 0 0) +unit+))) through-off +slack+) 2)
+                              0))
+                       way))))
       (if digits
           (try digits)
           (let ((enough (* 101/100 (nth-value 1 (try +most-digits+)))))
             (loop for digits from 2 to +most-digits+
                   do (multiple-value-bind (outcomes distance way) (try digits)
-                       (when (<= distance enough)
+                       (when (and (<= distance enough)
+                                  ;; How often a run gets through is known much better than the rest, and a thousandth of it is kept.
+                                  (or (null rest)
+                                      (let ((through (/ (aref table 0 0) +unit+)))
+                                        (<= (abs (- (%through-of outcomes) through)) (/ (abs through) 1000)))
+                                      (= digits +most-digits+)))
                          (return (values outcomes distance way))))))))))
 
 (defun %check-noise-samples (samples)
@@ -307,13 +370,15 @@ of it that is the way from TABLE to noise. The numbers have DIGITS binary digits
     (%refuse gate "only a gate can be taken out of the noise"))
   (%table-of-noise (quantum-circuit-noise-map (list gate) qubits)))
 
-(defgeneric sampled-noise (samples &key chance empty gate digits)
+(defgeneric sampled-noise (samples &key &allow-other-keys)
   (:documentation "The noise map that SAMPLES are nearest to, and a rational that says how much of its NOISE-MAP-BOUND is the way from the samples to the nearest noise. If that is
 most of it, no noise fits the samples well, as when preparing or reading has errors.
 SAMPLES have 2 N qubits for noise on N, 1 to 3: for each of the 9^N settings of ALL-AXES the first N axes say how qubits were prepared, by PREPARED-QUANTUM-CIRCUIT with the first N bits, and the
 others along which axes they were measured after the noise. Each of the 2^N states of a setting counts the same, so the numbers of runs needn't be equal. Samples from N real Bell pairs, one half of each with the noise, serve as well.
 EMPTY is samples of the same kind without what has the noise: prepare, and measure at once. The errors of preparing and measuring are then divided out. What is left of
 them is a change of view that no samples can tell from noise. GATE is an exact operation on the N qubits, such as (:CNOT 0 1), whose noise is looked for, when SAMPLES are of the gate with its noise after it.
+READOUT is a READOUT-MODEL of the N qubits that are measured. Its errors of reading are then taken back, in place of those that EMPTY shows, so only one of the two can be given.
+When SAMPLES have PROCESS-CONTEXTs, with the runs that were lost, the noise loses runs as they show, and its bound has a part for that.
 CHANCE is that of a wrong bound, a rational between 0 and 1. The result is noise exactly, with small parts kept. DIGITS is the number of binary digits after the point in its numbers, 1 to 40. Without it these
 are as few as make the bound larger by less than a hundredth. Signals an UNDETERMINED-STATE error when a setting is missing, and an OPERATION-ERROR when a prepared state had
 no run, or when the samples are too few to divide by."))
@@ -323,31 +388,47 @@ no run, or when the samples are too few to divide by."))
   (unless (typep digits `(or null (integer 1 ,+most-digits+)))
     (%refuse digits "the digits are an integer from 1 to ~D, or NIL" +most-digits+)))
 
-(defun %found-table (samples empty chance)
-  "The table that SAMPLES show, divided by that of EMPTY unless this is NIL, and a rational that |F - F0| is not above, but with the CHANCE."
+(defun %found-table (samples empty chance &optional readout)
+  "The table that SAMPLES show, divided by that of EMPTY unless this is NIL, or corrected by READOUT unless that is NIL, and a rational that |F - F0| is not above, but with the CHANCE. When SAMPLES have their lost runs
+counted the third value is a rational that the first entry of the table is not off by more than, with the same CHANCE for both, and otherwise it is NIL."
   (let* ((qubits (%check-noise-samples samples))
-         (share (if empty (/ chance 2) chance)))
-    (unless (or (null empty) (= qubits (%check-noise-samples empty)))
-      (%refuse empty "the samples of the empty quantum circuit are of other qubits"))
+         (counted-p (%process-samples-p samples))
+         (share (/ chance (+ 1 (if (or empty readout) 1 0) (if (and counted-p (not empty)) 1 0)))))
+    (when (and empty readout)
+      (%refuse readout "errors of reading are taken back by a readout model or by samples of an empty quantum circuit, and both would do it twice"))
+    (%check-readout readout qubits)
+    (when empty
+      (unless (= qubits (%check-noise-samples empty))
+        (%refuse empty "the samples of the empty quantum circuit are of other qubits"))
+      (unless (eq counted-p (%process-samples-p empty))
+        (%refuse empty "lost runs are counted in both, the samples and those of the empty quantum circuit, or in none")))
     (flet ((seen (samples)
-             (multiple-value-bind (table spread) (%seen-table samples qubits)
+             (multiple-value-bind (table spread) (%seen-table samples qubits readout)
                (values table (+ (%root-above (%statistical-square spread share)) +slack+)))))
       (multiple-value-bind (table off) (seen samples)
-        (when empty
-          (multiple-value-bind (empty-table empty-off) (seen empty)
-            (multiple-value-setq (table off) (%divided-table table off empty-table empty-off empty))))
-        (values table off)))))
+        (cond (empty
+               (multiple-value-bind (empty-table empty-off) (seen empty)
+                 (multiple-value-setq (table off) (%divided-table table off empty-table empty-off empty)))
+               (values table off (and counted-p off)))
+              (t
+               (let ((biases (and readout (%readout-biases readout share))))
+                 (values table
+                         (if readout (+ off (%bias-length biases (not counted-p))) off)
+                         (and counted-p
+                              (+ (nth-value 1 (%through samples qubits share readout))
+                                 (if readout (svref biases 0) 0)))))))))))
 
-(defmethod sampled-noise ((samples state-samples) &key (chance 1/1000) empty gate digits)
-  "Find the table, divide, take the gate out, and find the nearest noise."
+(defmethod sampled-noise ((samples state-samples) &rest options &key (chance 1/1000) empty gate digits readout)
+  "Find the table, divide or correct, take the gate out, and find the nearest noise."
+  (%check-options options :chance :empty :gate :digits :readout)
   (%check-chance chance)
   (%check-digits digits)
   (let ((qubits (%check-noise-samples samples)))
-    (multiple-value-bind (table off) (%found-table samples empty chance)
+    (multiple-value-bind (table off through-off) (%found-table samples empty chance readout)
       (when gate
-        ;; The table of a gate changes no length, so its inverse is the transposed one.
+        ;; The table of a gate changes no length, so its inverse is the transposed one. It leaves the even mixture as it is, and so the first entry.
         (setf off (+ off (* +slack+ (+ 1 (%length-above table))))
               table (%table-times table (%transposed (%gate-table gate qubits)))))
-      (multiple-value-bind (outcomes distance way) (%noise-near table off qubits digits)
+      (multiple-value-bind (outcomes distance way) (%noise-near table off qubits digits through-off)
         (values (%noise-of-outcomes outcomes qubits :bound (%millionths distance) :sources (list (list chance)))
                 (%millionths way))))))

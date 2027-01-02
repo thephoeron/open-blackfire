@@ -33,15 +33,27 @@
                 #:all-axes
                 #:axes-quantum-circuit
                 #:confirm-quantum-register
+                #:context-axes
+                #:context-counts
+                #:context-lost
+                #:context-size
+                #:fidelity
+                #:fidelity-axes
                 #:make-sample-context
                 #:make-state-samples
+                #:sampled-fidelity
                 #:sampled-quantum-register)
+  (:import-from #:blackfire/noise
+                #:noise-map-bound
+                #:prepared-quantum-circuit
+                #:sampled-quantum-process)
   (:import-from #:hyperlattices
                 #:density-matrix
                 #:probability
                 #:projection-onto)
   (:import-from #:open-blackfire-test
                 #:agrees-p
+                #:all-bits
                 #:axis-operations
                 #:counts-vector
                 #:expect-right
@@ -443,6 +455,44 @@ same one for the back end, with SWAPs and at most one CZ or CNOT."
                                          (list (first contexts) (first (last contexts))))
                2/5))))
 
+(defun process-contexts-of-cz (settings runs uniform)
+  "What the CZ of the back end does to each prepared state of SETTINGS in RUNS runs, as contexts with their lost runs, drawn by UNIFORM."
+  (loop with source = (make-photonic-sample-source 2)
+        for (first second third fourth) in settings
+        for before = (list first second)
+        for after = (list third fourth)
+        append (loop for bits in (all-bits 2)
+                     collect (process-context-of-group
+                              before after bits
+                              (take-sample-group source (append (prepared-quantum-circuit before bits) '((:cz 0 1)) (axes-quantum-circuit after)) runs :uniform uniform)))))
+
+(deftest cz-is-found-with-its-lost-runs
+    (:suite statistics
+     :claim "From sample groups of the back end alone, its CZ is found as a process that gets through in 1 of 9 runs and does a CZ then. How often it gets through, and its fidelity to CZ, are within their bounds of 1/9, from the 9 settings that the fidelity needs and from all 81. From the runs that were accepted alone the fidelity is 1, as if none was lost")
+  ;; This seed is never exchanged for another.
+  (let* ((numbers (make-prng 20270162))
+         (uniform (lambda () (prng-float numbers)))
+         (cz '(:cz 0 1))
+         (contexts (process-contexts-of-cz (fidelity-axes cz) 400 uniform)))
+    (expect-equal 9 (length (fidelity-axes cz)))
+    (expect-equal (* 36 400) (loop for context in contexts sum (+ (context-size context) (loop for (nil . lost) in (context-lost context) sum lost))))
+    (multiple-value-bind (fidelity bound through through-bound) (sampled-fidelity (make-state-samples contexts) cz)
+      (observe :fidelity (float fidelity))
+      (observe :through (float through))
+      (expect (<= (abs (- fidelity 1/9)) bound))
+      (expect (< bound 1/20))
+      (expect (<= (abs (- through 1/9)) through-bound 1/40)))
+    (expect (< 99/100 (sampled-fidelity (make-state-samples (loop for context in contexts
+                                                                  collect (make-sample-context (context-axes context) (context-counts context))))
+                                        cz)))
+    (let ((process (sampled-quantum-process (make-state-samples (process-contexts-of-cz (all-axes 4) 100 uniform)))))
+      (multiple-value-bind (fidelity through) (fidelity process cz)
+        (observe :fidelity-of-the-process (float fidelity))
+        (observe :through-the-process (float through))
+        (expect (<= (abs (- through 1/9)) (* 2 (noise-map-bound process))))
+        (expect (< (abs (- through 1/9)) 1/40))
+        (expect (< 4/5 (/ fidelity through)))))))
+
 (deftest photonic-programs-follow-quantum-statistics
     (:suite statistics
      :claim "After each operation of a program with one CNOT, the accepted runs of the photonic back end are not refused by any of the four questions about quantum statistics, along all settings of x, y and z. This takes all runs to be lost alike: a back end whose losses depend on the result is not what it refutes")
@@ -531,6 +581,8 @@ same one for the back end, with SWAPs and at most one CZ or CNOT."
   (expect-signals photonic-operation-error (take-sample-group :source '() 1))
   (expect-signals photonic-operation-error (take-sample-group (make-photonic-sample-source 1) '() -1))
   (expect-signals photonic-operation-error (exact-basis-distribution 'source '()))
+  (expect-signals photonic-operation-error (process-context-of-group '(:z) '(:z) '(0) 'group))
+  (expect-signals photonic-operation-error (process-context-of-group '(:z) '(:z) 0 (take-sample-group (make-photonic-sample-source 1) '() 1)))
   (expect-signals photonic-operation-error
                   (take-sample-group (make-photonic-sample-source 2 :device (cl-photonic/devices:make-simulated-device
                                                                              (cl-photonic/hardware:make-processor 4)))

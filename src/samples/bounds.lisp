@@ -1,6 +1,6 @@
 ;;;; src/samples/bounds.lisp
 
-;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
+;;;; Copyright (c) 2026--2027, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
 ;;;; Roots, logarithms and chances that are rounded up, all in rationals, so that every bound on what samples
@@ -12,6 +12,14 @@
   "Signal an error unless CHANCE is a rational between 0 and 1."
   (unless (and (rationalp chance) (< 0 chance 1))
     (%refuse chance "the chance that a bound is wrong is a rational above 0 and below 1")))
+
+(defun %check-options (options &rest known)
+  "Signal an error when the property list OPTIONS has a key that is not one of KNOWN. The generic functions let all keys through, so that a later one breaks no method, and each method looks at what it was given.
+As everywhere in Common Lisp, :ALLOW-OTHER-KEYS is always known, and when its first value is true nothing is refused."
+  (unless (getf options :allow-other-keys)
+    (loop for (key) on options by #'cddr
+          do (unless (or (eq :allow-other-keys key) (member key known))
+               (%refuse key "it is no option here: these are ~{~S~^, ~}" known)))))
 
 (defun %up (number)
   "The rational NUMBER, 0 or more, to 128 significant binary digits, and not below it."
@@ -45,6 +53,10 @@ at that. It is 2 (Z + Z^3/3 + Z^5/5 ...) for Z = (NUMBER - 1)/(NUMBER + 1), at m
   (let* ((digits (1- (integer-length (floor number))))
          (rest (/ number (ash 1 digits))))
     (%up (+ (* digits (%small-logarithm-above 2)) (%small-logarithm-above rest)))))
+
+(defun %in-millionths (number)
+  "The rational NUMBER, rounded up to a millionth."
+  (/ (ceiling (* number 1000000)) 1000000))
 
 (defun %as-shown (bound)
   "The rational BOUND, rounded up to a millionth, and at most 1, as every distance is."

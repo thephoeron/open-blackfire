@@ -57,6 +57,11 @@
                 #:%check-axes
                 #:%check-chance
                 #:%check-determined
+                #:%check-no-process
+                #:%check-options
+                #:%check-readout
+                #:%bias-length
+                #:%through
                 #:%as-shown
                 #:%bound-by-parts
                 #:%context-axes
@@ -70,6 +75,8 @@
                 #:%matrix-of-means
                 #:%means-rows
                 #:%means-spread
+                #:%process-samples-p
+                #:%readout-biases
                 #:%nearest-parts
                 #:%product-phase
                 #:%root-above

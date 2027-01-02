@@ -12,7 +12,7 @@ is a promise of a release date.
 5. [Examples of quantum states](#5-examples-of-quantum-states)
 6. [States from samples](#6-states-from-samples)
 7. [PROTOCOL-PHI on the virtual quantum system](#7-protocol-phi-on-the-virtual-quantum-system),
-   and after it [state and process tomography](#state-and-process-tomography), which has no number of its own
+   and after it [state and process tomography](#state-and-process-tomography) and [kinds of measurement](#kinds-of-measurement), which have no numbers of their own
 8. [A language for quantum circuits](#8-a-language-for-quantum-circuits)
 9. [The back ends](#9-the-back-ends)
 10. [Full review of the code](#10-full-review-of-the-code)
@@ -23,7 +23,7 @@ and noise](docs/noise.md). Milestone 4 is built too: T and controlled Hadamard i
 turns by any angle in 0.9.0. Milestone 5 is built in version 0.9.1: see [Examples of quantum
 states](docs/states.md). Milestone 6 is built in version 0.10.0: see [States from samples](docs/samples.md). Milestone 7
 is built in version 0.11.0: see [The virtual quantum system](docs/system.md). Its second part is built in version 0.12.0: see [Measured
-noise](docs/measured-noise.md). [State and process tomography](#state-and-process-tomography) comes before milestone 8, and its first part is built in version 0.13.0: see [Tomography of states and processes](docs/tomography.md). Milestones 8 and 9 need plans of their own.
+noise](docs/measured-noise.md). [State and process tomography](#state-and-process-tomography) comes before milestone 8, and its first two parts are built, in versions 0.13.0 and 0.14.0: see [Tomography of states and processes](docs/tomography.md). [Kinds of measurement](#kinds-of-measurement) come after it. Milestones 8 and 9 need plans of their own.
 
 **Speed.** Since 0.5.0 [benchmarks/comparison.md](benchmarks/comparison.md) has the times of
 the quantum register beside published times of other simulators, and those of each later version are
@@ -124,7 +124,8 @@ tests here load HYPERLATTICES. Steps 1 to 10 are done.
 10. **OPEN-BLACKFIRE, states from samples**, milestone 6, on HYPERLATTICES 2.4.0 as it is.
 11. **OPEN-BLACKFIRE, PROTOCOL-PHI**, milestone 7, on PROTOCOL-PHI 2.0.0 as it is.
 12. **OPEN-BLACKFIRE, state and process tomography**, in four releases, each on HYPERLATTICES 2.4.0 as it is.
-13. The rest, in order.
+13. **PROTOCOL-PHI 2.1.0 and OPEN-BLACKFIRE, kinds of measurement**, one pull request in each repository, PROTOCOL-PHI first. This version of OPEN-BLACKFIRE asks for PROTOCOL-PHI 2.1.0, and the versions before it need 2.0.0.
+14. The rest, in order.
 
 ## How a gate acts
 
@@ -613,10 +614,10 @@ system to it. The noise is measured: it comes from samples of a machine, or from
 
 ## State and process tomography
 
-*Under way, in four releases. The first is built, in version 0.13.0, and [its documentation](docs/tomography.md) has every name.* It comes before the quantum circuit language. It has no number, so that the other milestones keep theirs. It needs milestone 7, and neither milestone 8 nor 9.
+*Under way, in four releases. The first two are built, in versions 0.13.0 and 0.14.0, and [their documentation](docs/tomography.md) has every name.* It comes before the quantum circuit language. It has no number, so that the other milestones keep theirs. It needs milestone 7, and neither milestone 8 nor 9.
 
-State tomography finds the state that a source sends, and process tomography what a gate or a step of a machine does to every state. Much of both is there: [`sampled-quantum-register`](docs/samples.md#sampled-quantum-register-samples-key-chance-seed-groups-apart-estimate) returns a state
-with a proved bound, and [`sampled-noise`](docs/measured-noise.md#sampled-noise-samples-key-chance-empty-gate-digits)
+State tomography finds the state that a source sends, and process tomography what a gate or a step of a machine does to every state. Much of both is there: [`sampled-quantum-register`](docs/samples.md#sampled-quantum-register-samples-key-chance-seed-groups-apart-estimate-readout) returns a state
+with a proved bound, and [`sampled-noise`](docs/measured-noise.md#sampled-noise-samples-key-chance-empty-gate-digits-readout)
 returns the whole process of a gate when `:gate` is left out. All that is said here about samples comes from simulated ones.
 
 1. **One estimate for both, processes as objects, and fidelity.** A process is found as the state that it leaves of Bell pairs, so one piece of code serves states and processes. They differ in what has to be kept: the trace of a state, and for a process the even mixture before it.
@@ -624,7 +625,7 @@ returns the whole process of a gate when `:gate` is left out. All that is said h
    Pauli transfer matrix, exact. The fidelity to a pure state or to a gate, exact when both are given, and straight from the counts for samples, which is far nearer than by way of the estimate and takes few settings. An estimate of a process that is the nearest one, in place of one that is scaled and
    filled up, and one of a state that keeps its small parts. A bound for any estimate, which for a process near a gate is small on 3 qubits too. With it come [tests of the statistics of quantum mechanics](docs/quantum-statistics.md): six questions about the counts of whole programs.
 2. **Lost runs, and errors of reading.** For a process, lost runs are counted, and how often each state gets through stays as it was found. The CZ of the photonic back end is the first example. Counts are corrected for errors of reading, which for a state is the only way to take them out, and a loss that depends on the result is one of them.
-   For a process the empty quantum circuit can do it as well, and both are never done to the same samples.
+   For a process the empty quantum circuit can do it as well, and both are never done to the same samples. Every corrected mean, state, process and fidelity has a proved bound, which counts that the errors of reading were found from samples too. A check says when detectors that were taken to be apart aren't.
 3. **Maximum likelihood, and other axes.** The bounds hold for any result, so they hold for the most likely state or process as well. An axis can be any three rationals whose squares add up to 1: for such an axis *v* other than −z, which takes X, Z plus X, Y and Z along *v* is a
    multiple of a gate that takes *v* to z, as Hadamard does for x.
 4. **Parts of many qubits.** From runs with drawn axes, and drawn states for a process, come the means of small products on any number of qubits, all at once with one bound.
@@ -632,12 +633,30 @@ returns the whole process of a gate when `:gate` is left out. All that is said h
 **Gate set tomography** estimates gates, preparing and measuring together. It is a later milestone of its own: what it adds are long sequences of gates, which need another kind of
 estimate, and a freedom in the result that no samples remove.
 
-*Open:* a proof of the second bound of a process when preparing and measuring have errors, or when runs are lost; a bound for a loss that depends on the result; and samples of a machine.
+*Open:* a proof of the second bound of a process when preparing and measuring have errors, or when runs are lost; a smaller bound for many detectors that are corrected at once; and samples of a machine.
 
 Sources: M. Guţă, J. Kahn, R. Kueng and J. A. Tropp, [arXiv 1809.11162](https://arxiv.org/abs/1809.11162), for states, as in [States from samples](docs/samples.md#sources); T. Surawy-Stepney, J. Kahn, R. Kueng and M. Guţă, "Projected Least-Squares Quantum Process Tomography", [*Quantum* 6, 844 (2022)](https://quantum-journal.org/papers/q-2022-10-20-844/), the same text as [arXiv 2107.01060v2](https://arxiv.org/abs/2107.01060v2);
 J. Řeháček, Z. Hradil, E. Knill and A. I. Lvovsky, *Phys. Rev. A* 75, 042108 (2007), read as [arXiv quant-ph/0611244v2](https://arxiv.org/abs/quant-ph/0611244v2); A. Anis and A. I. Lvovsky, "Maximum-likelihood coherent-state quantum process tomography", *New J. Phys.* 14, 105021 (2012), read as [arXiv 1204.5936v2](https://arxiv.org/abs/1204.5936v2);
 I. Bongioanni and others, *Phys. Rev. A* 82, 042307 (2010), read as [arXiv 1008.5334v1](https://arxiv.org/abs/1008.5334v1); F. B. Maciejewski, Z. Zimborás and M. Oszmaniec, [*Quantum* 4, 257 (2020)](https://quantum-journal.org/papers/q-2020-04-24-257/), the same text as [arXiv 1907.08518v2](https://arxiv.org/abs/1907.08518v2); E. Nielsen and others, "Gate Set Tomography", [*Quantum* 5, 557
 (2021)](https://quantum-journal.org/papers/q-2021-10-05-557/), the same text as [arXiv 2009.07301v2](https://arxiv.org/abs/2009.07301v2). The others weren't compared with the published version.
+
+## Kinds of measurement
+
+*Planned, for after the last release of tomography.* It has no number either, and it comes before the quantum circuit language, whose `measure` can then take any kind. It needs milestone 7 and PROTOCOL-PHI 2.1.0.
+
+Today `measure` and `non-demolition-measurement` measure along z. The literature has many more kinds, and no closed list of them. What they share, for finitely many results, is the quantum instrument: for each result a few matrices, which together keep the trace. So there is
+one general kind, and a place where anyone adds their own.
+
+- **`measure` takes a quantum register, as now, or a measurement,** an object whose class is the kind and which holds its quantum register. That is the class `quantum-measurement` of PROTOCOL-PHI.
+- **The function says what is left.** `non-demolition-measurement` promises that the same measurement again finds the same, and refuses a kind that can't. Two are new: `destructive-measurement` uses the qubits up, which then refuse every operation until a new one is put in their place, and
+  `measure-and-prepare` puts new qubits in their place and hands them to a function that prepares them for the result. One measurement can keep several of these promises or none, so they are no classes.
+- **Three kinds are built in:** any instrument, given by its matrices or its effects, the Bell measurement, and products of Pauli matrices on any number of qubits. A new kind is a class and one method. Unsharp, adaptive and unambiguous measurements, and one of a process, are worked examples of that.
+- **Every generic function on a quantum system lets later keywords through.** So methods written for PROTOCOL-PHI 2.0.0 need `&key` at the end of their lambda lists. The methods here have it, and refuse an option that they don't know.
+
+*Not in it:* measurements with infinitely many results, such as a continuous one and those of light fields; the SIC of a qubit, whose directions need the root of 3; and quantum combs.
+
+Sources: M. Ozawa, [arXiv 2110.03219v2](https://arxiv.org/abs/2110.03219v2), for instruments; J.-P. Pellonpää, *J. Phys. A* 46, 025302 (2013), read as [arXiv 1202.5905v1](https://arxiv.org/abs/1202.5905v1), for measuring and preparing; C. S. Unnikrishnan, *Current Science* 109, 2052 (2015), read as
+[arXiv 1811.09613v1](https://arxiv.org/abs/1811.09613v1), for non-demolition measurements. None was compared with the published version.
 
 ## 8. A language for quantum circuits
 

@@ -8,7 +8,8 @@
 ;;;; its bits fix, and no state has to be found first. Only products whose mean in the pure state isn't 0 count, so few settings can be enough.
 ;;;;
 ;;;; The same serves for a gate, whose state is the one that it leaves of Bell pairs. The first qubits are then those that were prepared, and the runs of each prepared state are a group of
-;;;; their own. docs/tomography.md has the proofs.
+;;;; their own. A run that is lost adds 0, and one that is found then has its share of the 1 in the sum as well. Errors of reading are taken back from what a run adds, in place of the counts.
+;;;; docs/tomography.md has the proofs.
 
 (in-package #:blackfire/samples)
 
@@ -19,12 +20,15 @@ QUANTUM-PROCESS, or noise, and a gate with its qubits such as (:CNOT 0 1) it is 
 failures there, and the second value is how often a run gets through from the even mixture. Signals an OPERATION-ERROR when both states are mixed, or the two have
 different qubits."))
 
-(defgeneric sampled-fidelity (samples target &key chance empty)
+(defgeneric sampled-fidelity (samples target &key &allow-other-keys)
   (:documentation "The fidelity to TARGET of the state or the process that SAMPLES come from, a rational, found from the counts alone, and a bound on how far off it is, in both directions, which is
 wrong with the CHANCE at most, a rational between 0 and 1. That is much nearer than the fidelity of an estimate.
 TARGET is a quantum register in a pure state, of 10 qubits at most, or for samples of a process, as SAMPLED-QUANTUM-PROCESS takes them, a gate with its qubits such as (:CNOT 0 1), or a list
 of such gates. The settings of FIDELITY-AXES are enough. EMPTY is for a gate alone: samples of the same kind without it, by which the errors of preparing and measuring
-are divided out. That takes all settings, and the bound is then much larger. Signals an UNDETERMINED-STATE error when a setting is missing that is needed."))
+are divided out. That takes all settings, and the bound is then much larger. READOUT is a READOUT-MODEL of the qubits that are measured, whose errors of reading are then taken back, for a state as well. Only one of
+the two can be given.
+For samples of PROCESS-CONTEXTs a lost run is a failure. The third and the fourth value are then how often a run gets through from the even mixture, and a bound on how far off that is, which is wrong with the CHANCE at most
+by itself. The first value over the third is the fidelity of the runs that got through. Signals an UNDETERMINED-STATE error when a setting is missing that is needed."))
 
 (defgeneric fidelity-axes (target &optional qubits)
   (:documentation "Settings that are enough for SAMPLED-FIDELITY with TARGET: a fresh list of lists of axes. They show every product of Pauli matrices whose mean in the state of TARGET isn't 0. There are 3
@@ -239,9 +243,12 @@ then Z, and the mean is in units of 2^-48, rounded down."
                                missing (length products)))))
     times))
 
-(defun %group-statistics (values counts)
+(defun %group-statistics (values counts &optional runs)
   "For the numbers VALUES of the results and the COUNTS of each, two vectors: how many runs there are, the mean, the variance that it has as it is usually estimated, or NIL for
-one run, and the difference of the largest and the smallest number, as four values."
+one run, and the difference of the largest and the smallest number, as four values. With RUNS, the number of those that were started, each one that was lost has the number 0."
+  (when runs
+    (setf values (concatenate 'simple-vector values '(0))
+          counts (concatenate 'simple-vector counts (list (- runs (reduce #'+ counts))))))
   (let ((size (reduce #'+ counts))
         (range (- (reduce #'max values) (reduce #'min values))))
     (cond ((zerop range) (values size (svref values 0) 0 0))
@@ -256,11 +263,34 @@ one run, and the difference of the largest and the smallest number, as four valu
                                                 (/ (- (* size squares) (* sum sum)) (* size size (1- size))))
                                            range)))))))
 
-(defun %fidelity-from-counts (samples products prepared chance)
+(defun %through (samples prepared chance &optional readout)
+  "How often a run of SAMPLES of a process gets through from the even mixture, for which the first PREPARED bits say what was prepared, and a rational that this is not off by more than, but with the CHANCE. Each
+setting and each prepared state count the same. The counts are corrected by READOUT unless it is NIL, and what that is off by isn't in the second value."
+  (let* ((contexts (%samples-contexts samples))
+         (states (ash 1 prepared))
+         (weight (/ (* states (length contexts))))
+         (range (svref (%mean-ranges readout (ash 1 (- (%samples-qubits samples) prepared)) t) 0))
+         (sum 0)
+         (squares 0))
+    (dolist (context contexts)
+      (incf sum (* weight states (svref (%context-means context prepared readout) 0)))
+      (loop for runs across (%context-runs context prepared t)
+            do (incf squares (/ (expt (* weight range) 2) runs))))
+    ;; Hoeffding's inequality for both directions, since a run adds numbers of this range, times its weight.
+    (values sum (%root-above (/ (* (%logarithm-above (/ 2 chance)) squares) 2)))))
+
+(defun %setting-share (number settings exact-p)
+  "The share that each of SETTINGS has in NUMBER, rounded unless EXACT-P is true, as when it is rounded later."
+  (if exact-p (/ number settings) (values (round number settings))))
+
+(defun %fidelity-from-counts (samples products prepared chance &optional readout)
   "The values of SAMPLED-FIDELITY for SAMPLES and the target with PRODUCTS, as %TARGET-PRODUCTS returns them. The first PREPARED qubits say which state was prepared, and each of these
-counts the same."
+counts the same. The bits that were measured are corrected by READOUT unless it is NIL."
   (%check-chance chance)
+  (%check-readout readout (- (%samples-qubits samples) prepared))
   (let* ((width (%samples-qubits samples))
+         (counted-p (%process-samples-p samples)) ; or the trace is known
+         (share (if readout (/ chance 2) chance)) ; for what chance did to SAMPLES
          (dimension (ash 1 width))
          (states (ash 1 prepared))
          (results (/ dimension states))
@@ -270,25 +300,32 @@ counts the same."
          (variance 0)                   ; of this sum, or NIL
          (squares 0)                    ; the sum of (what one run can change)^2 (runs of its group)
          (step 0)                       ; the most that one run can change
-         (least nil))                   ; the runs of the smallest group
+         (least nil)                    ; the runs of the smallest group
+         (bias 0))                      ; what READOUT can make the sum wrong by
     (loop for (product . mean) in products do (setf (gethash product means) mean))
     (dolist (context (%samples-contexts samples))
       (multiple-value-bind (x z) (%axes-masks (%context-axes context))
         (let ((values (make-array dimension :initial-element 0))
-              (counts (make-array dimension :initial-element 0)))
+              (counts (make-array dimension :initial-element 0))
+              (runs (when (%lost-count-p context readout) (%context-runs context prepared t))))
+          (when counted-p
+            (setf (svref values 0) (%setting-share +unit+ (length (%samples-contexts samples)) readout)))
           (loop for mask from 1 below dimension
                 for product = (%shown-product mask x z width)
                 for mean = (gethash product means)
                 when mean
-                  do (setf (svref values mask) (round mean (gethash product times))))
+                  do (setf (svref values mask) (%setting-share mean (gethash product times) readout)))
           ;; What a run adds is a sum with the signs of its bits.
           (%sign-sums values #'+ #'-)
+          (when readout
+            (setf values (map 'simple-vector #'round (%correct values readout t))))
           (loop for (bits . number) in (%context-counts context)
                 do (setf (svref counts (%bits-number bits)) number))
           (dotimes (state states)
             (multiple-value-bind (size mean own range)
                 (%group-statistics (subseq values (* state results) (* (1+ state) results))
-                                   (subseq counts (* state results) (* (1+ state) results)))
+                                   (subseq counts (* state results) (* (1+ state) results))
+                                   (and runs (svref runs state)))
               (unless mean
                 (%refuse context "it has no run from the state prepared as ~S" (%number-bits state prepared)))
               (incf sum (/ mean states))
@@ -297,25 +334,38 @@ counts the same."
                 (incf squares (/ (* range range) (* states states size)))
                 (setf step (max step (/ range (* states size)))
                       least (if least (min least size) size))))))))
+    (when readout
+      (let ((biases (%readout-biases readout (/ chance 2)))
+            (low (1- (ash 1 width))))
+        (setf bias (+ (if counted-p (* +unit+ (svref biases 0)) 0)
+                      (loop for (product . mean) in products
+                            sum (* (abs mean) (svref biases (logand (1- results) (logior (ash product (- width)) (logand product low))))))))))
     (let* ((unit (* dimension +unit+))
-           (found (min 1 (max 0 (/ (+ +unit+ sum) unit))))
+           (found (min 1 (max 0 (/ (if counted-p sum (+ +unit+ sum)) unit))))
            (shown (/ (round (* 1000000 found)) 1000000))
            ;; Of two bounds, each with half of the CHANCE for both directions, the lesser.
            (bound (%least-bound
-                   (%root-above (/ (* (%logarithm-above (/ 4 chance)) squares) (* 2 unit unit)))
+                   (%root-above (/ (* (%logarithm-above (/ 4 share)) squares) (* 2 unit unit)))
                    (when (and variance least)
-                     (let ((logarithm (%logarithm-above (/ 8 chance))))
+                     (let ((logarithm (%logarithm-above (/ 8 share))))
                        (+ (%root-above (/ (* 2 logarithm variance) (* unit unit)))
                           (* (/ step unit) logarithm
                              (+ 1/3 (* 2 (%root-above (/ least (1- least)))))))))))
-           ;; Each product is off by a unit, and by half of one in each setting that shows it.
+           ;; Each product is off by a unit, and by half of one in each setting that shows it, and so is the 1 when it is counted.
            (slack (/ (+ (length products) (* dimension (length (%samples-contexts samples)))) unit)))
-      (values shown (%as-shown (+ bound slack (abs (- shown found))))))))
+      (let ((off (%as-shown (+ bound slack (/ bias unit) (abs (- shown found))))))
+        (if counted-p
+            (multiple-value-bind (through through-off) (%through samples prepared share readout)
+              (values shown off through
+                      (%as-shown (+ through-off (if readout (svref (%readout-biases readout (/ chance 2)) 0) 0)))))
+            (values shown off))))))
 
-(defmethod sampled-fidelity ((samples state-samples) (target quantum-register) &key (chance 1/1000) empty)
+(defmethod sampled-fidelity ((samples state-samples) (target quantum-register) &rest options &key (chance 1/1000) empty readout)
   "Add up what each run says about the products that count."
+  (%check-options options :chance :empty :readout)
+  (%check-no-process samples)
   (when empty
     (%refuse empty "samples of an empty quantum circuit are for the fidelity to a gate, and not to a state"))
   (unless (= (%samples-qubits samples) (quantum-register-qubits target))
     (%refuse samples "they are of ~D qubit~:P, and the quantum register has ~D" (%samples-qubits samples) (quantum-register-qubits target)))
-  (%fidelity-from-counts samples (%target-products target) 0 chance))
+  (%fidelity-from-counts samples (%target-products target) 0 chance readout))

@@ -65,8 +65,8 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     continue-on-error: ${{ matrix.lisp != 'sbcl' }}
-    # The slowest run so far took 2 minutes for SBCL, and 15 for the others, but
-    # for Clasp: that took 17 with version 0.11.0, and more than 18 with 0.12.0.
+    # In one process the tests of version 0.14.0 took Clasp longer than 27 minutes, and CLISP
+    # and ABCL up to 18. So all but SBCL and Clozure CL run them in four processes at once.
     timeout-minutes: ${{ matrix.lisp == 'sbcl' && 10 || matrix.lisp == 'clasp' && 27 || 20 }}
     strategy:
       fail-fast: false
@@ -114,6 +114,8 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: thephoeron/protocol-phi
+          # The methods here don't load on 2.1.0 and later, which ask for &key.
+          ref: v2.0.0
           path: protocol-phi
 
       - name: Install ${{ matrix.lisp }}
@@ -139,7 +141,7 @@ jobs:
         if: needs.changes.outputs.test != 'false'
         timeout-minutes: ${{ matrix.lisp == 'clasp' && 25 || 18 }}
         run: |
-          run-lisp .github/ci/run-tests.lisp 2>&1 | tee test.log
+          bash .github/ci/run-tests.sh ${{ contains(fromJSON('["sbcl", "ccl"]'), matrix.lisp) && 1 || 4 }}
           grep -qx 'OPEN-BLACKFIRE-TESTS-PASSED' test.log
 
       - name: Summarize
@@ -147,6 +149,6 @@ jobs:
         run: |
           {
             grep -m1 '^IMPLEMENTATION:' test.log 2>/dev/null || echo "IMPLEMENTATION: not reached"
-            grep '^cl-falsify: ' test.log 2>/dev/null | tail -n 1 || true
+            grep '^Suite \|^cl-falsify: ' test.log 2>/dev/null || true
             if grep -qx 'OPEN-BLACKFIRE-TESTS-PASSED' test.log 2>/dev/null; then echo "Result: passed"; else echo "Result: failed"; fi
           } >> "$GITHUB_STEP_SUMMARY"

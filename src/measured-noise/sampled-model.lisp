@@ -319,6 +319,7 @@ entries of these. Signals an OPERATION-ERROR about SAMPLES when they don't show 
   "The number of qubits of the system that SAMPLES are of."
   (unless (typep samples 'state-samples)
     (%refuse samples "samples are what MAKE-STATE-SAMPLES returns"))
+  (%check-no-process samples)
   (multiple-value-bind (qubits odd) (floor (%samples-qubits samples) 2)
     (unless (zerop odd)
       (%refuse samples "samples of the noise of N qubits have 2 N: those that were prepared, and those that were measured"))
@@ -451,7 +452,7 @@ or the other, but A not 1. V is the sum of the squares of the weights that the r
          (all (1- (ash 1 width)))
          (entries (make-hash-table)))
     (dolist (context (%samples-contexts (part-samples samples (append places (loop for place in places collect (+ qubits place))))))
-      (multiple-value-bind (means share) (%context-means context width)
+      (multiple-value-bind (means variances) (%context-means context width)
         (multiple-value-bind (x z) (%axes-masks (%context-axes context))
           (dotimes (mask (length means))
             (let ((after (logand mask all))
@@ -465,7 +466,7 @@ or the other, but A not 1. V is the sum of the squares of the weights that the r
                          (entry (or (gethash (+ (ash a (* 2 width)) b) entries)
                                     (setf (gethash (+ (ash a (* 2 width)) b) entries) (list a b 0 0 0)))))
                     (incf (third entry) (* sign (svref means mask)))
-                    (incf (fourth entry) share)
+                    (incf (fourth entry) (svref variances mask))
                     (incf (fifth entry))))))))))
     (loop for (a b sum shares number) being the hash-values of entries
           collect (list a b (/ sum number) (/ shares (* number number))))))

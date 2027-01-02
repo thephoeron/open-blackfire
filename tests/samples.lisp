@@ -153,8 +153,10 @@ QUANTUM-CIRCUIT, which are rational."
     (do-external-symbols (symbol "BLACKFIRE/SAMPLES") (push symbol names))
     (expect-equal '("ADD-CONTEXT" "AGREES-P" "ALL-AXES" "AXES-QUANTUM-CIRCUIT"
                     "CONFIRM-QUANTUM-REGISTER" "CONFIRMING-AXES" "CONTEXT-AXES"
-                    "CONTEXT-COUNTS" "CONTEXT-SIZE" "FIDELITY" "FIDELITY-AXES" "MAKE-SAMPLE-CONTEXT" "MAKE-STATE-SAMPLES" "PART-SAMPLES" "QUANTUM-CIRCUIT-GROUPS"
-                    "QUANTUM-REGISTER-DISTANCE" "SAMPLE-CONTEXT" "SAMPLED-FIDELITY" "SAMPLED-GROUPS" "SAMPLED-ORDER" "SAMPLED-QUANTUM-REGISTER"
+                    "CONTEXT-COUNTS" "CONTEXT-LOST" "CONTEXT-SIZE" "CORRECTED-MEAN" "CORRECTED-SHARES" "FIDELITY" "FIDELITY-AXES"
+                    "MAKE-PROCESS-CONTEXT" "MAKE-SAMPLE-CONTEXT" "MAKE-STATE-SAMPLES" "PART-SAMPLES" "PROCESS-CONTEXT" "QUANTUM-CIRCUIT-GROUPS"
+                    "QUANTUM-REGISTER-DISTANCE" "READOUT-MODEL" "READOUT-MODEL-EXCESS" "READOUT-MODEL-PARTS"
+                    "SAMPLE-CONTEXT" "SAMPLED-FIDELITY" "SAMPLED-GROUPS" "SAMPLED-ORDER" "SAMPLED-QUANTUM-REGISTER" "SAMPLED-READOUT"
                     "STATE-SAMPLES" "STATE-SAMPLES-BOUND" "UNDETERMINED-STATE" "UNSEEN-AXES")
                   (sort (mapcar #'symbol-name names) #'string<))
     (dolist (symbol names)
@@ -788,7 +790,8 @@ list ORDER."
         (dolist (true (list* (append quantum-circuit (loop for q below count collect (list :depolarize q noise)))
                              (when (= count (first other)) (list (nth-value 1 (operations-of other))))))
           (multiple-value-bind (bound missed)
-              (confirm-quantum-register quantum-register (samples-after count true number seed :settings settings) :quantum-circuit quantum-circuit)
+              ;; For one qubit the bound is wrong just as often as its chance says, so 1/1000 would fail here in some runs of the tests.
+              (confirm-quantum-register quantum-register (samples-after count true number seed :settings settings) :quantum-circuit quantum-circuit :chance (expt 10 -9))
             (expect (<= 0 missed bound 1))
             (expect (<= (trace-distance state (as-floats (state-of (run-quantum-circuit (make-quantum-register count) true))))
                         (+ bound 1d-9)))))))))

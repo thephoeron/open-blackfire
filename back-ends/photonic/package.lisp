@@ -1,6 +1,6 @@
 ;;;; back-ends/photonic/package.lisp
 
-;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
+;;;; Copyright (c) 2026--2027, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
 ;;;; The photonic back end: cl-photonic's devices as a source of samples of
@@ -32,6 +32,8 @@
                 #:exact-distribution
                 #:make-simulated-device
                 #:sample-record-pattern)
+  (:import-from #:blackfire/samples
+                #:make-process-context)
   (:export #:photonic-operation-error
            #:photonic-operation-error-operation
            #:photonic-operation-error-reason
@@ -60,6 +62,7 @@
            #:sample-group-device-name
            #:sample-group-detection
            #:take-sample-group
+           #:process-context-of-group
            #:exact-basis-distribution))
 
 (setf (documentation (find-package '#:blackfire/back-ends/photonic) t)

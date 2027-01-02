@@ -1,6 +1,6 @@
 ;;;; back-ends/photonic/photonic.lisp
 
-;;;; Copyright (c) 2026, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
+;;;; Copyright (c) 2026--2027, Claude (Anthropic), author, and "the Phoeron" Colin J.E. Lupton, maintainer.
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
 ;;;; Dual-rail qubits on a linear-optical device, as a source of samples.
@@ -334,6 +334,21 @@ same group again on any Lisp."
                           :programming-distance distance
                           :device-name (device-name device)
                           :detection (device-detection device)))))
+
+(defun process-context-of-group (before after bits group)
+  "The PROCESS-CONTEXT of GROUP, whose qubits were prepared along the axes of the list BEFORE with the list BITS, by PREPARED-QUANTUM-CIRCUIT, and
+measured along those of the list AFTER: what was found, and how many runs weren't accepted, as lost ones. It has one prepared
+state, and MAKE-STATE-SAMPLES puts those of all the others to it. Signals a PHOTONIC-OPERATION-ERROR when GROUP is no sample group, and an
+OPERATION-ERROR when the axes, the bits and its qubits don't fit each other."
+  (unless (sample-group-p group)
+    (refuse group "not a sample group"))
+  (unless (typep bits '(or list bit-vector))
+    (refuse bits "the bits that were prepared are a list of 0 and 1"))
+  (let ((prepared (coerce bits 'simple-bit-vector)))
+    (make-process-context before after
+                          (loop for (state . count) in (sample-group-frequencies group)
+                                collect (cons (concatenate 'simple-bit-vector prepared state) count))
+                          :lost (list (cons prepared (- (sample-group-runs group) (sample-group-accepted group)))))))
 
 (defun exact-basis-distribution (source operations)
   "The exact distribution of the basis states that OPERATIONS on SOURCE
