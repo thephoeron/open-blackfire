@@ -295,12 +295,18 @@ impossible one."
   (let ((slacks (%readout-slacks readout chance)))
     (coerce (loop for set below (ash 1 (%readout-qubits readout)) collect (%set-bias readout set slacks)) 'simple-vector)))
 
-(defun %bias-length (biases known-p)
-  "A rational that the root of the sum of the squared errors of all means is not above, for the vector BIASES. The set of N qubits has 3^N products of Pauli matrices. The mean of the empty one is known when KNOWN-P is true."
-  (%root-above (loop for bias across biases
-                     for set from 0
-                     unless (and known-p (zerop set))
-                       sum (* (expt 3 (logcount set)) bias bias))))
+(defun %bias-length (biases known-p &optional (factors (make-list (1- (integer-length (length biases))) :initial-element '(1 1 1))))
+  "A rational that the root of the sum of the squared errors of all means is not above, for the vector BIASES. The set of N qubits has 3^N products of Pauli matrices. The mean of the empty one is known when KNOWN-P is true.
+FACTORS has for each qubit a list of three numbers, as %GRID-BIAS-FACTORS returns them: how much the mean of X, Y and Z takes over of the errors along its axes."
+  (let ((squares (loop for three in (reverse factors) collect (loop for factor in three sum (* factor factor)))))
+    (%root-above (loop for bias across biases
+                       for set from 0
+                       unless (and known-p (zerop set))
+                         sum (* bias bias (loop with product = 1
+                                                for square in squares
+                                                for place from 0
+                                                when (logbitp place set) do (setf product (* product square))
+                                                finally (return product)))))))
 
 ;;; The mean of a product, and shares
 

@@ -316,10 +316,11 @@ entries of these. Signals an OPERATION-ERROR about SAMPLES when they don't show 
 ;;; The model
 
 (defun %check-system-samples (samples)
-  "The number of qubits of the system that SAMPLES are of."
+  "The number of qubits of the system that SAMPLES are of. Signal an error when they have other axes than x, y and z."
   (unless (typep samples 'state-samples)
     (%refuse samples "samples are what MAKE-STATE-SAMPLES returns"))
   (%check-no-process samples)
+  (%check-plain-axes samples "a noise model")
   (multiple-value-bind (qubits odd) (floor (%samples-qubits samples) 2)
     (unless (zerop odd)
       (%refuse samples "samples of the noise of N qubits have 2 N: those that were prepared, and those that were measured"))

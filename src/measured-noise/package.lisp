@@ -54,13 +54,19 @@
                 #:state-samples
                 #:+unit+
                 #:%axes-masks
-                #:%check-axes
+                #:%as-axes
+                #:%axis-gate
+                #:%bias-length
+                #:%check-plain-axes
+                #:%grid-bias-factors
+                #:%grid-of
+                #:%plain-axes-p
+                #:%same-grid-p
                 #:%check-chance
                 #:%check-determined
                 #:%check-no-process
                 #:%check-options
                 #:%check-readout
-                #:%bias-length
                 #:%through
                 #:%as-shown
                 #:%bound-by-parts

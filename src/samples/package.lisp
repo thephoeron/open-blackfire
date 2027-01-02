@@ -18,6 +18,7 @@
                 #:quantum-register-order
                 #:run-quantum-circuit
                 #:sample-qubits
+                #:make-gate
                 #:operation-error
                 #:step-operation
                 #:step-qubits

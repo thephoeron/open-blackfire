@@ -21,7 +21,7 @@ OPERATION-ERROR-OPERATION is the samples, for UNSEEN-AXES and AGREES-P, and the 
              :operation samples
              :reason (let ((*print-pretty* nil))
                        (format nil "~D of the ~D settings are missing,~{ ~S~}~:[~; and others~], ~A"
-                               missing (expt 3 (%samples-qubits samples)) some
+                               missing (+ missing (length (%samples-contexts samples))) some
                                (> missing (length some))
                                "so more than one state is possible"))))))
 
@@ -54,21 +54,24 @@ units of 2^-48, tell. THRESHOLD is T, or NIL when there is none."
 
 (defun %largest-deviation (samples dimension chance)
   "A rational T that the largest eigenvalue of L - R is not above, but with the CHANCE, or NIL when that can't be said: the
-root of 8/3 log(D/CHANCE)/N, for the least number N of SAMPLES along a setting, when it is at most 1."
+root of 8/3 log(D/CHANCE)/N, for the least number N of SAMPLES along a setting, when it is at most 1. It is proved for the axes x, y and z alone."
   (let ((root (%root-above (/ (* 8 (%logarithm-above (/ dimension chance)))
                               3 (reduce #'min (%samples-contexts samples) :key #'context-size)))))
-    (if (> root 1) nil root)))
+    (if (or (> root 1) (not (%plain-axes-p samples))) nil root)))
 
 (defun %shown-state (samples chance &optional readout)
   "What SAMPLES, which have all settings, show of a state, corrected by the READOUT-MODEL READOUT unless it is NIL. Each of its two numbers is wrong with half of the CHANCE at most. With READOUT
-there is only the first, and the halves are for what chance did to SAMPLES and to READOUT."
+there is only the first, and the halves are for what chance did to SAMPLES and to READOUT. For other axes than x, y and z there is only the first as well, and without READOUT it has all of the CHANCE."
   (let* ((means (%seen-means samples 0 readout))
+         (grid (%grid-of samples 0))
          (dimension (%means-dimension means))
-         (square (%statistical-square (%means-spread means) (/ chance 2))))
+         (square (%statistical-square (%means-spread means) (if (and grid (not readout)) chance (/ chance 2)))))
     (make-instance 'shown-state
                    :matrix (%matrix-of-means means)
                    :square (/ (if readout
-                                  (expt (+ (%root-above square) (%bias-length (%readout-biases readout (/ chance 2)) t)) 2)
+                                  (expt (+ (%root-above square) (let ((biases (%readout-biases readout (/ chance 2))))
+                                                                (if grid (%bias-length biases t (%grid-bias-factors grid)) (%bias-length biases t))))
+                                        2)
                                   square)
                               dimension)
                    :threshold (if readout nil (%largest-deviation samples dimension (/ chance 2))))))
@@ -104,7 +107,8 @@ its trace distance from the true one is not above, but with the CHANCE. It has M
    mixture))
 
 (defgeneric sampled-quantum-register (samples &key &allow-other-keys)
-  (:documentation "A new quantum register in the state that SAMPLES, along every setting of x, y and z, are nearest to.
+  (:documentation "A new quantum register in the state that SAMPLES, along every setting of x, y and z, are nearest to. Other axes do as well, as long as each qubit has three that are in no plane, and all combinations of those of all
+qubits are there.
 ESTIMATE says which parts of it are kept. With :SMALLEST-BOUND, the default, small ones are left out where that makes the bound smaller, which is good for states that are
 nearly pure. With :NEAREST all are kept, but for those of a millionth and less, which is better for states that are known to be mixed. QUANTUM-REGISTER-SAMPLING-BOUND is a bound on its
 trace distance from the true state, which is the most that the probability of anything differs. It is wrong with the

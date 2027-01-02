@@ -72,7 +72,8 @@ number of samples in COLUMNS that show it. A mean is NIL when none do."
 
 (defun %map-dependences (function samples)
   "Call FUNCTION with each two and three qubits, as a list, and with the part of the mean of their product that smaller
-products don't explain and the number of samples behind it, for all axes that SAMPLES show."
+products don't explain and the number of samples behind it, for all axes that SAMPLES show. Signal an error when there are others than x, y and z."
+  (%check-plain-axes samples "a guess of what depends on what")
   (let* ((count (%samples-qubits samples))
          (columns (mapcar #'%bit-columns (%samples-contexts samples)))
          (singles (coerce (loop for a below count collect (%product-means columns (list a))) 'simple-vector))

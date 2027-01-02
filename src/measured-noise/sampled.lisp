@@ -25,18 +25,21 @@
   "More than the rounding to units of 2^-48 can add to |M| for a table of up to 3 qubits.")
 
 (defun prepared-quantum-circuit (axes bits)
-  "The gates that prepare a qubit for each member of the list AXES, :X, :Y or :Z, and of the list BITS, 0 or 1, from |0>: the state that one half of a Bell pair
-is in when a measurement of the other half along that axis found that bit. Along x and z that is the state with this bit, and along y the one with the other bit."
-  (%check-axes axes)
+  "The gates that prepare a qubit for each member of the list AXES, as MAKE-SAMPLE-CONTEXT has them, and of the list BITS, 0 or 1, from |0>: the state that one half of a Bell pair
+is in when a measurement of the other half along that axis found that bit. Along x and z that is the state with this bit, and along y the one with the other bit. So for an axis (A B C) the bit 0 is for the state along (A -B C), and 1
+for the opposite one. Every gate is exact."
+  (setf axes (%as-axes axes))
   (unless (and (%proper-list-p bits) (= (length axes) (length bits)) (every (lambda (bit) (typep bit 'bit)) bits))
     (%refuse bits "the bits are a list of 0 and 1, one for each axis"))
   (loop for axis in axes
         for bit in bits
         for qubit from 0
-        append (loop for name in (ecase axis
+        append (loop for name in (case axis
                                    (:z (if (zerop bit) '() '(:x)))
                                    (:x (if (zerop bit) '(:h) '(:x :h)))
-                                   (:y (if (zerop bit) '(:h :sdg) '(:h :s))))
+                                   (:y (if (zerop bit) '(:h :sdg) '(:h :s)))
+                                   (t (destructuring-bind (x y z) axis
+                                        (append (if (zerop bit) '() '(:x)) (list (%axis-gate (list x (- y) z)))))))
                      collect (list name qubit))))
 
 ;;; Tables
@@ -400,6 +403,9 @@ counted the third value is a rational that the first entry of the table is not o
     (when empty
       (unless (= qubits (%check-noise-samples empty))
         (%refuse empty "the samples of the empty quantum circuit are of other qubits"))
+      ;; Errors along other axes, or of other states, have other parts in what is found.
+      (unless (%same-grid-p (%grid-of samples qubits) (%grid-of empty qubits))
+        (%refuse empty "the samples of the empty quantum circuit have other axes, or other prepared states"))
       (unless (eq counted-p (%process-samples-p empty))
         (%refuse empty "lost runs are counted in both, the samples and those of the empty quantum circuit, or in none")))
     (flet ((seen (samples)
@@ -411,9 +417,12 @@ counted the third value is a rational that the first entry of the table is not o
                  (multiple-value-setq (table off) (%divided-table table off empty-table empty-off empty)))
                (values table off (and counted-p off)))
               (t
-               (let ((biases (and readout (%readout-biases readout share))))
+               (let ((biases (and readout (%readout-biases readout share)))
+                     (grid (and readout (%grid-of samples qubits))))
                  (values table
-                         (if readout (+ off (%bias-length biases (not counted-p))) off)
+                         (cond ((null readout) off)
+                               (grid (+ off (%bias-length biases (not counted-p) (%grid-bias-factors grid))))
+                               (t (+ off (%bias-length biases (not counted-p)))))
                          (and counted-p
                               (+ (nth-value 1 (%through samples qubits share readout))
                                  (if readout (svref biases 0) 0)))))))))))

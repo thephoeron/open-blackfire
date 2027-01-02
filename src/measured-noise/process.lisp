@@ -41,8 +41,8 @@ the samples well, as when preparing or reading has errors. SAMPLES, EMPTY, READO
 A process can lose some states more often than others. MAKE-PROCESS-CONTEXT takes the lost runs of each prepared state, and how often each gets through is then kept as SAMPLES show it. Without them only the runs that were found count, which is
 right when all states are lost alike.
 The bound holds whatever preparing and measuring do. When FAITHFUL is true, the caller knows that they have no errors, or only such as are noise of the same kind for every setting, which then belong to
-the process. There is a second bound in that case, which is much smaller for a process near a gate, and the lesser one counts. It is not for samples that are divided by EMPTY or corrected by READOUT, and when lost runs are counted
-there is only the first bound.
+the process. There is a second bound in that case, which is much smaller for a process near a gate, and the lesser one counts. It is not for samples that are divided by EMPTY or corrected by READOUT, and when lost runs are counted,
+or there are other axes than x, y and z or not all six states, there is only the first bound.
 Signals an UNDETERMINED-STATE error when a setting is missing, and an OPERATION-ERROR when a prepared state had no run, or the samples are too few to divide by."))
 
 ;;; The three forms
@@ -286,7 +286,8 @@ Signals an UNDETERMINED-STATE error when a setting is missing, and an OPERATION-
     (%tabulated size size (lambda (i j) (%fixed (/ (aref sum i j) dimension))))))
 
 (defun %largest-excess (samples qubits chance)
-  "A rational that the largest eigenvalue of the state that SAMPLES of a process on QUBITS qubits show is not above that of the true one by, but with the CHANCE, or NIL when that can't be said. The runs of a
+  "A rational that the largest eigenvalue of the state that SAMPLES of a process on QUBITS qubits show is not above that of the true one by, but with the CHANCE, or NIL when that can't be said. It is proved for the
+axes x, y and z alone, with all six states. The runs of a
 setting are as many times those of the prepared state with the fewest as there are states."
   (let* ((states (expt 2 qubits))
          (least (loop for context in (%samples-contexts samples)
@@ -307,7 +308,7 @@ setting are as many times those of the prepared state with the fewest as there a
   (%check-chance chance)
   (%check-digits digits)
   (let* ((qubits (%check-noise-samples samples))
-         (second-p (and faithful (not (%process-samples-p samples))))
+         (second-p (and faithful (not (%process-samples-p samples)) (not (%grid-of samples qubits))))
          (share (if second-p (/ chance 2) chance)))
     (when (and faithful (or empty readout))
       (%refuse (or empty readout) "samples that are divided by those of an empty quantum circuit, or corrected for errors of reading, have no second bound, so they can't be faithful"))

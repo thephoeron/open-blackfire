@@ -118,6 +118,7 @@ circuit makes another state."))
         (shown '()))
     (unless (= count (%samples-qubits samples))
       (%refuse samples "they are of ~D qubit~:P, and the quantum register has ~D" (%samples-qubits samples) count))
+    (%check-plain-axes samples "a confirmation")
     (when quantum-circuit
       (return-from confirm-quantum-register
         (%confirmed-by-quantum-circuit quantum-register samples quantum-circuit chance)))
