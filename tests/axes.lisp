@@ -352,7 +352,8 @@ that are nearly the probabilities, or are drawn from SEED. AFTER comes before th
                                                                                                        (cons (coerce (list bit 1) 'simple-bit-vector) ones)))))))
                           1)
                        (incf count)
-                       (incf sum (/ (loop for k from 1 below 16 sum (expt (/ (row-major-aref table k) (expt 2 48)) 2)) bound)))
+                       ;; The bounds have other denominators each, so an exact sum would take minutes on some Lisps.
+                       (incf sum (round (/ (loop for k from 1 below 16 sum (expt (row-major-aref table k) 2)) (expt 2 56)) bound)))
                    ;; Few draws are in a plane, or have an axis twice.
                    (undetermined-state () nil)))))
-    (expect (< 9/10 (/ sum tries) 11/10) (format nil "~F" (/ sum tries)))))
+    (expect (< 9/10 (/ sum tries (expt 2 40)) 11/10) (format nil "~F" (/ sum tries (expt 2 40))))))
