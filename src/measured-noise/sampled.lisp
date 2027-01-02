@@ -332,12 +332,12 @@ entry of it is no smaller than the sizes of the others in its row, it is a sum o
              sum (* weight (loop for k below (array-total-size matrix) sum (%squared-size (row-major-aref matrix k)))))
        dimension)))
 
-(defun %noise-near (table off qubits digits &optional through-off likely lossy-p)
+(defun %noise-near (table off qubits digits &optional through-off likely lossy-p as-likely-p)
   "Outcomes that are noise near TABLE, on QUBITS qubits, a rational that the distance to the true noise is not above, when |TABLE - F0| is not above OFF, and the part
 of it that is the way from TABLE to noise. The numbers have DIGITS binary digits after the point, or if that is NIL as few as make the distance larger by less than a hundredth, and change how often a run gets through by less than a thousandth of that.
 When lost runs were counted THROUGH-OFF is a rational that the first entry of TABLE, which is how often a run gets through from the even mixture, is not off by more than. The outcomes lose runs then, and the distance
 is a bound on the difference of any probability in the two states of Bell pairs.
-The noise is the nearest to TABLE, or when LIKELY isn't NIL the one with that density matrix of Bell pairs in units of 2^-48, which loses runs if LOSSY-P is true. The digits are then as few as change it by much less than chance does."
+The noise is the nearest to TABLE, or when LIKELY isn't NIL the one with that density matrix of Bell pairs in units of 2^-48, which loses runs if LOSSY-P is true. The digits are then as few as change it by much less than chance does and for which AS-LIKELY-P, a function of outcomes, is true."
   (let* ((state (%state-of-table table))
          (dimension (expt 2 qubits))
          (rest (and through-off (not likely) (%rest-before state)))
@@ -369,9 +369,16 @@ The noise is the nearest to TABLE, or when LIKELY isn't NIL the one with that de
                                       (= digits +most-digits+))
                                   ;; How often a run gets through is known much better than the rest, and a thousandth of it is kept.
                                   (or (null lossy-p)
-                                      (let ((through (/ (aref table 0 0) +unit+)))
+                                      (let ((through (/ (if likely
+                                                            (loop for k below (array-dimension likely 0) sum (realpart (aref likely k k)))
+                                                            (aref table 0 0))
+                                                        +unit+)))
                                         (<= (abs (- (%through-of outcomes) through)) (/ (abs through) 1000)))
-                                      (= digits +most-digits+)))
+                                      (= digits +most-digits+))
+                                  ;; The likelihood can fall where the distance hardly changes.
+                                  (or (null as-likely-p)
+                                      (= digits +most-digits+)
+                                      (funcall as-likely-p outcomes)))
                          (return (values outcomes distance way))))))))))
 
 (defun %check-noise-samples (samples)

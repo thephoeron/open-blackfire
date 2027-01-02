@@ -81,7 +81,7 @@ there is only the first, and the halves are for what chance did to SAMPLES and t
 its trace distance from the true one is not above, but with the CHANCE. For the nearest one it has MOST parts at most, if that is given. SAMPLES are corrected by READOUT unless it is NIL."
   (let ((shown (%shown-state samples chance readout)))
     (if (eq :likelihood estimate)
-        (%likely-estimate shown (%likeliest (%result-counts samples 0 readout)))
+        (%likely-estimate shown (%proved-likeliest samples 0 readout))
         (%estimate-shown shown :most most :whole (eq :nearest estimate)))))
 
 (defun %likely-estimate (shown matrix)

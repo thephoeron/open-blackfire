@@ -1462,6 +1462,10 @@ them.")
 
 (defparameter *axes-breaks*
   (list
+   (list "only one of two detectors makes its errors along other axes"
+         (around-break 'blackfire/samples::%product-factor '(product width factors)
+                       '(funcall original product width (cons (first factors) (loop repeat (1- (length factors)) collect '(1 1 1)))))
+         '(errors-of-two-detectors-along-any-axes))
    (list "the axis -z has the gate of its formula, which is 0"
          (around-break 'blackfire/samples::%axis-gate '(numbers)
                        '(if (= -1 (third numbers)) (make-gate #2A((0 0) (0 0))) (funcall original numbers)))
@@ -1556,22 +1560,45 @@ them.")
 
 (defparameter *likelihood-breaks*
   (list
-   (list "every step is taken, whatever it does to the likelihood"
-         (around-break 'blackfire/samples::%no-fall-p '(counts chances lost-chances new-chances new-lost-chances) 't)
-         '(the-likelihood-never-falls))
    (list "the first state is likely enough"
-         (around-break 'blackfire/samples::%likely-enough-p '(counts directions) 't)
-         '(what-is-found-is-likeliest likeliest-states-and-processes-are-the-true-ones))
+         (around-break 'blackfire/samples::%likely-enough-p '(counts slope limit) 't)
+         '(what-is-found-is-likeliest the-search-gets-there-for-any-counts))
    (list "nothing is ever proved to be likely enough"
-         (around-break 'blackfire/samples::%likely-enough-p '(counts directions) 'nil)
-         '(what-is-found-is-likeliest))
+         (around-break 'blackfire/samples::%likely-enough-p '(counts slope limit) 'nil)
+         '(what-is-found-is-likeliest the-search-gets-there-for-any-counts what-is-not-proved-is-not-returned))
    (list "a hundred times as much may be left to gain"
-         (around-break 'blackfire/samples::%likely-enough-p '(counts directions)
+         (around-break 'blackfire/samples::%likeliest '(counts &optional (rounds 500))
                        '(let ((total (blackfire/samples::%counts-total counts)))
                          (setf (slot-value counts 'blackfire/samples::total) (/ total 100))
-                         (unwind-protect (funcall original counts directions)
+                         (unwind-protect (funcall original counts rounds)
                            (setf (slot-value counts 'blackfire/samples::total) total))))
+         '(what-is-found-is-likeliest the-search-gets-there-for-any-counts))
+   (list "what is not proved is returned"
+         (around-break 'blackfire/samples::%proved-likeliest '(samples prepared readout &optional (rounds 500))
+                       '(let ((counts (blackfire/samples::%result-counts samples prepared readout)))
+                         (multiple-value-bind (matrix lost-matrix) (blackfire/samples::%likeliest counts rounds)
+                           (values matrix lost-matrix counts))))
+         '(what-is-not-proved-is-not-returned))
+   (list "the search has 96 digits for any number of runs"
+         '(let ((original (fdefinition 'max)))
+           (declare (ignorable original))
+           (setf (fdefinition 'blackfire/samples::%search-unit) (lambda () (setf blackfire/samples::*search-bits* 96) (expt 2 96))))
+         '(the-search-gets-there-for-any-counts))
+   (list "the curvature is that of the determinant alone"
+         (around-break 'blackfire/samples::%result-weights '(function counts &rest vectors)
+                       '(if (rest vectors)
+                         (funcall original (constantly 0) counts (first vectors) (second vectors))
+                         (apply original function counts vectors)))
          '(what-is-found-is-likeliest))
+   (list "a step is as long as it likes"
+         (around-break 'blackfire/samples::%rises-p '(counts chances changes change size power) 't)
+         '(the-search-gets-there-for-any-counts))
+   (list "the digits of the likeliest process go by its distance alone"
+         (around-break 'blackfire/noise::%as-likely-p '(counts blocks next) 't)
+         '(rounding-keeps-the-likelihood))
+   (list "no digits are enough for the likeliest process"
+         (around-break 'blackfire/noise::%as-likely-p '(counts blocks next) 'nil)
+         '(rounding-keeps-the-likelihood))
    (list "the likelihood forgets the lost runs"
          (around-break 'blackfire/samples::%group-lost '(group) '0)
          '(what-is-found-is-likeliest likeliest-states-and-processes-are-the-true-ones))
@@ -1585,41 +1612,38 @@ them.")
          (around-break 'blackfire/samples::%read-vector '(vector readout back-p) '(funcall original vector readout nil))
          '(what-is-found-is-likeliest))
    (list "a step for a process may change what it leaves of the even mixture"
-         (around-break 'blackfire/samples::%back-to-even '(matrix lost-matrix before)
-                       '(if (= 1 before) (funcall original matrix lost-matrix before) (values matrix lost-matrix)))
+         (around-break 'blackfire/samples::%moved '(factors change size before)
+                       '(if (= 1 before)
+                         (funcall original factors change size before)
+                         (loop for factor in factors
+                               for matrix in (blackfire/samples::%entrywise (lambda (one x) (+ one (round (* x size)))) (blackfire/samples::%ones change) change)
+                               collect (blackfire/samples::%matrix-product factor (blackfire/samples::%lower-root matrix)))))
          '(what-is-found-is-likeliest))
-   (list "products are rounded down"
-         '(let ((original (fdefinition 'blackfire/samples::%matrix-product)))
-           (setf (fdefinition 'blackfire/samples::%matrix-product)
-            (lambda (first second)
-              (let ((product (funcall original first second)))
-                (table (array-dimension product 0) (array-dimension product 1)
-                       (lambda (i j)
-                         (let ((sum (loop for k below (array-dimension second 0) sum (* (aref first i k) (aref second k j)))))
-                           (complex (floor (realpart sum) (expt 2 48)) (floor (imagpart sum) (expt 2 48))))))))))
+   (list "lengths are single floats"
+         (around-break 'blackfire/samples::%inner-product '(first second) '(rational (coerce (funcall original first second) 'single-float)))
          '(every-lisp-finds-the-same))
    (list "the likeliest state is the nearest one"
          (around-break 'blackfire/samples::%likely-estimate '(shown matrix) '(blackfire/samples::%estimate-shown shown :whole t))
          '(the-likeliest-is-nearer-to-the-truth bounds-of-the-likeliest-are-those-of-the-proofs))
    (list "the likeliest process is the nearest one"
-         (around-break 'blackfire/noise::%noise-near '(table off qubits digits &optional through-off likely lossy-p)
+         (around-break 'blackfire/noise::%noise-near '(table off qubits digits &optional through-off likely lossy-p as-likely-p)
                        '(funcall original table off qubits digits through-off))
          '(the-likeliest-is-nearer-to-the-truth))
    (list "the bound of the likeliest process leaves out how far it is from the samples"
-         (around-break 'blackfire/noise::%noise-near '(table off qubits digits &optional through-off likely lossy-p)
-                       '(multiple-value-bind (outcomes distance way) (funcall original table off qubits digits through-off likely lossy-p)
+         (around-break 'blackfire/noise::%noise-near '(table off qubits digits &optional through-off likely lossy-p as-likely-p)
+                       '(multiple-value-bind (outcomes distance way) (funcall original table off qubits digits through-off likely lossy-p as-likely-p)
                          (values outcomes (if likely (- distance way) distance) way)))
          '(bounds-of-the-likeliest-are-those-of-the-proofs))
    (list "the bound of a state leaves out how far it is from the samples"
          (around-break 'blackfire/samples::%length-bound '(rank dimension square distance slack) '(funcall original rank dimension square distance 0))
          '(bounds-of-the-likeliest-are-those-of-the-proofs))
    (list "the likeliest process has as few digits as the bound allows"
-         (around-break 'blackfire/noise::%noise-near '(table off qubits digits &optional through-off likely lossy-p)
-                       '(funcall original table off qubits (or digits (if likely 6 nil)) through-off likely lossy-p))
+         (around-break 'blackfire/noise::%noise-near '(table off qubits digits &optional through-off likely lossy-p as-likely-p)
+                       '(funcall original table off qubits (or digits (if likely 6 nil)) through-off likely lossy-p as-likely-p))
          '(bounds-of-the-likeliest-are-those-of-the-proofs likeliest-states-and-processes-are-the-true-ones))
    (list "a process whose runs were counted always loses some"
-         (around-break 'blackfire/noise::%noise-near '(table off qubits digits &optional through-off likely lossy-p)
-                       '(funcall original table off qubits digits through-off likely (or lossy-p (and likely through-off t))))
+         (around-break 'blackfire/noise::%noise-near '(table off qubits digits &optional through-off likely lossy-p as-likely-p)
+                       '(funcall original table off qubits digits through-off likely (or lossy-p (and likely through-off t)) as-likely-p))
          '(likeliest-states-and-processes-are-the-true-ones))
    (list "the second bound of the likeliest process is that of the nearest one"
          '(defmethod sampled-quantum-process :around ((samples blackfire/samples:state-samples) &rest options &key estimate faithful &allow-other-keys)
@@ -1629,8 +1653,8 @@ them.")
                  found)))
          '(the-second-bound-goes-by-what-was-found))
    (list "the bound of the likeliest process leaves out how often a run gets through"
-         (around-break 'blackfire/noise::%noise-near '(table off qubits digits &optional through-off likely lossy-p)
-                       '(multiple-value-bind (outcomes distance way) (funcall original table off qubits digits through-off likely lossy-p)
+         (around-break 'blackfire/noise::%noise-near '(table off qubits digits &optional through-off likely lossy-p as-likely-p)
+                       '(multiple-value-bind (outcomes distance way) (funcall original table off qubits digits through-off likely lossy-p as-likely-p)
                          (values outcomes (if (and likely through-off) (+ way (/ off 2)) distance) way)))
          '(lost-runs-are-in-the-bound-of-the-likeliest))
    (list "groups get the nearest state in place of the likeliest"

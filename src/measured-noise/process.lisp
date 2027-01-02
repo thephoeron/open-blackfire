@@ -287,6 +287,15 @@ Signals an UNDETERMINED-STATE error when a setting is missing, and an OPERATION-
                             do (incf (aref sum row column) (* weight x (conjugate y))))))
     (%tabulated size size (lambda (i j) (%fixed (/ (aref sum i j) dimension))))))
 
+(defun %lost-before (state)
+  "The matrix, in units of 2^-48, on the qubits before a process of what it loses, when it leaves STATE of Bell pairs: what that lacks there of the even mixture."
+  (let* ((size (array-dimension state 0))
+         (before (isqrt size)))
+    (%tabulated before before
+                (lambda (k l)
+                  (- (if (= k l) (/ +unit+ before) 0)
+                     (loop for i below before sum (aref state (+ (* before k) i) (+ (* before l) i))))))))
+
 (defun %largest-excess (samples qubits chance)
   "A rational that the largest eigenvalue of the state that SAMPLES of a process on QUBITS qubits show is not above that of the true one by, but with the CHANCE, or NIL when that can't be said. It is proved for the
 axes x, y and z alone, with all six states. The runs of a
@@ -321,8 +330,11 @@ setting are as many times those of the prepared state with the fewest as there a
     (multiple-value-bind (table off through-off) (%found-table samples empty share readout)
       (multiple-value-bind (outcomes distance way)
           (if (eq :likelihood estimate)
-              (multiple-value-bind (likely lost) (%likeliest (%result-counts samples qubits readout))
-                (%noise-near table off qubits digits through-off likely (and lost t)))
+              (multiple-value-bind (likely lost counts) (%proved-likeliest samples qubits readout)
+                (flet ((as-likely-p (outcomes)
+                         (let ((state (%state-of-outcomes outcomes)))
+                           (%as-likely-p counts (if lost (list likely lost) (list likely)) (if lost (list state (%lost-before state)) (list state))))))
+                  (%noise-near table off qubits digits through-off likely (and lost t) #'as-likely-p)))
               (%noise-near table off qubits digits through-off))
         (let ((other (and second-p
                           (%bound-by-parts (%shown-process-of (%state-of-table table) (expt (/ off (expt 2 qubits)) 2)

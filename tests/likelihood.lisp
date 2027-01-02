@@ -6,7 +6,8 @@
 (in-package #:open-blackfire-test)
 
 ;;; Tests of the state and the process that make samples likeliest. What is likeliest is checked here in floats, from the matrices of all results, by the same theorem that the library stops by: when the largest eigenvalue
-;;; of R - Y x 1 is M, nothing can be likelier by more than the factor exp(N M). The search itself is in whole numbers, so all Lisps have to find the same.
+;;; of R - Y x 1 is M, nothing can be likelier by more than the factor exp(N M). The search itself is in whole numbers, so all Lisps have to find the same. What it returns is never likelier than that, and the library promises it for every sample,
+;;; so there are odd counts here as well, and very many runs.
 
 (defsuite likelihood-checks :parent all
   :documentation "Maximum likelihood.")
@@ -91,6 +92,23 @@ of a prepared state when PREPARED-P is true. READOUT is the model of the detecto
   (loop for (runs own lost) in results
         sum (* runs (log (max 1d-300 (+ (trace-of-both own matrix) (trace-of-both lost lost-matrix)))))))
 
+(defun solution-in-floats (matrix vector)
+  "The vector X for which MATRIX times X is VECTOR, by elimination with the largest pivot."
+  (let* ((size (length vector))
+         (rows (loop for i below size collect (coerce (append (loop for j below size collect (aref matrix i j)) (list (aref vector i))) 'vector)))
+         (done '()))
+    (dotimes (k size)
+      (let ((pivot (reduce (lambda (a b) (if (> (abs (aref a k)) (abs (aref b k))) a b)) rows)))
+        (setf rows (loop for row in rows
+                         unless (eq row pivot)
+                           collect (map 'vector (lambda (x y) (- x (* y (/ (aref row k) (aref pivot k))))) row pivot)))
+        (push pivot done)))
+    (let ((solution (make-array size :initial-element 0)))
+      (loop for row in done
+            for k downfrom (1- size)
+            do (setf (aref solution k) (/ (- (aref row size) (loop for j from (1+ k) below size sum (* (aref row j) (aref solution j)))) (aref row k))))
+      solution)))
+
 (defun left-to-gain (results matrix lost-matrix before)
   "What the logarithm of the likelihood of RESULTS can gain at most by another state or process than the one with MATRIX and LOST-MATRIX. BEFORE is the dimension of the prepared qubits."
   (let* ((size (array-dimension matrix 0))
@@ -100,18 +118,28 @@ of a prepared state when PREPARED-P is true. READOUT is the model of the detecto
          (r (combined-tables (loop for (nil own) in results for share in shares collect (cons share own))))
          (lost-r (when lost-matrix
                    (combined-tables (cons (cons 0 lost-matrix) (loop for (nil nil lost) in results for share in shares when lost collect (cons share lost))))))
-         (product (times r matrix))
-         (left (table before before (lambda (k l)
-                                      (+ (loop for i below after sum (aref product (+ (* k after) i) (+ (* l after) i)))
-                                         (if lost-matrix (loop for m below before sum (* (aref lost-r k m) (aref lost-matrix m l))) 0)))))
-         (y (table before before (lambda (k l) (/ (* before (+ (aref left k l) (conjugate (aref left l k)))) 2)))))
+         ;; Any matrix Y before the process will do for which R is at most Y x 1. This one is as near to R as can be where the process C is, C (R - Y x 1) C leaving nothing before it. What is missing for the condition is added.
+         (numbers (flet ((left (r lost-r)
+                           (let ((product (times matrix (times r matrix)))
+                                 (lost (if lost-matrix (times lost-matrix (times lost-r lost-matrix)) nil)))
+                             (coerce (loop for k below before
+                                           append (loop for l below before
+                                                        collect (+ (loop for i below after sum (aref product (+ (* k after) i) (+ (* l after) i)))
+                                                                   (if lost (aref lost k l) 0))))
+                                     'vector))))
+                    (let ((columns (loop for m below before
+                                         append (loop for n below before
+                                                      collect (let ((unit (table before before (lambda (k l) (if (and (= k m) (= l n)) 1d0 0d0)))))
+                                                                (left (joined unit (table after after (lambda (i j) (if (= i j) 1d0 0d0)))) unit))))))
+                      (solution-in-floats (table (* before before) (* before before) (lambda (i j) (aref (nth j columns) i)))
+                                          (left r lost-r)))))
+         (y (table before before (lambda (k l) (/ (+ (aref numbers (+ (* k before) l)) (conjugate (aref numbers (+ (* l before) k)))) 2)))))
     (flet ((largest (matrix) (reduce #'max (float-eigenvalues matrix))))
-      (expect-within (loop for k below before sum (realpart (aref left k k))) 1 :absolute 1d-9)
-      (* total (max (largest (table size size (lambda (i j)
-                                                (multiple-value-bind (k own) (floor i after)
-                                                  (multiple-value-bind (l other) (floor j after)
-                                                    (- (aref r i j) (if (= own other) (aref y k l) 0)))))))
-                    (if lost-matrix (largest (combined-tables (list (cons 1 lost-r) (cons -1 y)))) 0))))))
+      (expect-within (+ (trace-of-both r matrix) (trace-of-both lost-r lost-matrix)) 1 :absolute 1d-9)
+      (* total (+ (/ (loop for k below before sum (realpart (aref y k k))) before)
+                  -1
+                  (max (largest (combined-tables (list (cons 1 r) (cons -1 (joined y (table after after (lambda (i j) (if (= i j) 1d0 0d0))))))))
+                       (if lost-matrix (largest (combined-tables (list (cons 1 lost-r) (cons -1 y)))) -1d9)))))))
 
 (defparameter *six-states* '((:x . 0) (:x . 1) (:y . 0) (:y . 1) (:z . 0) (:z . 1))
   "The states along x, y and z.")
@@ -136,7 +164,7 @@ of a prepared state when PREPARED-P is true. READOUT is the model of the detecto
 
 (deftest what-is-found-is-likeliest
     (:suite likelihood-checks
-     :claim "For samples of states and processes, with errors of reading and lost runs, no other state or process can be likelier than the one that is found by more than the factor exp(1/10). That is worked out in floats from the matrix of every result, apart from the library. The search says so, and ends within 2,000 rounds. What it finds has the trace 1, and a process with its lost runs leaves the even mixture before it")
+     :claim "For samples of states and processes, with errors of reading and lost runs, no other state or process can be likelier than the one that the search finds by more than the factor exp(1/20). That is worked out in floats from the matrix of every result, apart from the library. The search says so, and ends within 50 rounds. What it finds has the trace 1, and a process with its lost runs leaves the even mixture before it")
   (loop for (name samples count prepared-p readout) in (likelihood-cases)
         do (multiple-value-bind (matrix lost-matrix rounds done-p)
                (blackfire/samples::%likeliest (blackfire/samples::%result-counts samples (if prepared-p count 0) readout))
@@ -146,34 +174,114 @@ of a prepared state when PREPARED-P is true. READOUT is the model of the detecto
                     (after (/ (array-dimension matrix 0) before))
                     (gain (left-to-gain (all-results samples count prepared-p readout) matrix lost-matrix before)))
                (expect done-p name)
-               (expect (< 2 rounds 2000) (format nil "~A: ~D rounds" name rounds))
-               (expect (< gain 0.1001d0) (format nil "~A: ~F" name gain))
+               (expect (< 2 rounds 50) (format nil "~A: ~D rounds" name rounds))
+               (expect (< gain 0.0501d0) (format nil "~A: ~F" name gain))
                (expect (> (reduce #'min (float-eigenvalues matrix)) -1d-9))
                (dotimes (k before)
                  (dotimes (l before)
                    (expect-within (+ (loop for i below after sum (aref matrix (+ (* k after) i) (+ (* l after) i))) (if lost-matrix (aref lost-matrix k l) 0))
                                   (if (= k l) (/ before) 0) :absolute 1d-9)))))))
 
-(deftest the-likelihood-never-falls
+(defun odd-samples (states axes prng lost-p digits)
+  "Samples of one qubit that no state or process explains: how often each result was found is drawn from PRNG, from among 0, 1 and numbers of up to DIGITS digits. STATES are those that were prepared, conses (AXIS . BIT), or () for samples of a state. Lost runs are
+counted when LOST-P is true."
+  (flet ((number () (if (zerop (draw (integers 0 2) prng)) (draw (integers 0 1) prng) (draw (integers 0 (expt 10 (draw (integers 1 digits) prng))) prng))))
+    (make-state-samples
+     (loop for (before . bit) in (or states '(nil))
+           append (loop for after in axes
+                        for found = (loop for own below 2
+                                          for count = (if (zerop own) (1+ (number)) (number))
+                                          unless (zerop count) collect (cons (coerce (if states (list bit own) (list own)) 'simple-bit-vector) count))
+                        collect (cond (lost-p (make-process-context (list before) (list after) found :lost (list (cons (coerce (list bit) 'simple-bit-vector) (number)))))
+                                      (states (make-sample-context (list before after) found))
+                                      (t (make-sample-context (list after) found))))))))
+
+(deftest the-search-gets-there-for-any-counts
     (:suite likelihood-checks
-     :claim "Round by round, for 30 rounds, the likelihood of what the search has rises, for each of the samples above and for three axes near z with 9 of 10 runs found along them. There the step of Rehacek and others goes around in a circle: of the chance P of 0 it makes F^2/P, for the share F, over the sum of both")
-  (let ((near-z (list (rational-axis 1/20 0) (rational-axis -1/40 1/25) (rational-axis 0 -1/30))))
-    (loop for (name samples count prepared-p readout)
-            in (cons (list "near z" (make-state-samples (loop for axis in near-z for zero in '(900 890 905) collect (make-sample-context (list axis) (list (cons #*0 zero) (cons #*1 (- 1000 zero)))))) 1 nil nil)
-                     (likelihood-cases))
-          for counts = (blackfire/samples::%result-counts samples (if prepared-p count 0) readout)
-          for results = (all-results samples count prepared-p readout)
-          do (loop with before = nil
-                   for rounds from 0 to 30
-                   do (multiple-value-bind (matrix lost-matrix) (blackfire/samples::%likeliest counts rounds)
-                        (let ((own (log-likelihood results (in-floats matrix) (in-floats lost-matrix))))
-                          (when before
-                            (expect (>= own (- before 1d-7)) (format nil "~A, round ~D: ~F after ~F" name rounds own before)))
-                          (setf before own)))))))
+     :claim "For 90 samples with drawn numbers between 0 and 10^15, of states and of processes, with lost runs and without, which mostly no state or process explains, the search ends within 100 rounds with what is proved to be likeliest. For those with fewer than a million runs the theorem says so in floats too. It does for three axes near z with 9 of 10 runs found along them, where the steps of Rehacek and others go around in a circle")
+  (let* ((prng (make-prng 2027010207))
+         (near-z (make-state-samples (loop for axis in (list (rational-axis 1/20 0) (rational-axis -1/40 1/25) (rational-axis 0 -1/30))
+                                           for zero in '(900 890 905)
+                                           collect (make-sample-context (list axis) (list (cons #*0 zero) (cons #*1 (- 1000 zero))))))))
+    (loop for (samples prepared) in (cons (list near-z 0)
+                                          (loop for number below 90
+                                                for states = (nth (mod number 3) (list '() *six-states* *four-states*))
+                                                collect (list (odd-samples states (if (zerop (mod number 2)) *some-axes* '(:x :y :z)) prng (and states (zerop (mod (floor number 3) 2))) (if (zerop (mod (floor number 6) 2)) 4 15))
+                                                              (if states 1 0))))
+          for counts = (blackfire/samples::%result-counts samples prepared)
+          do (multiple-value-bind (matrix lost-matrix rounds done-p) (blackfire/samples::%likeliest counts)
+               (expect done-p)
+               (expect (< rounds 100) (format nil "~D rounds" rounds))
+               (when (< (blackfire/samples::%counts-total counts) 1000000)
+                 (let ((gain (left-to-gain (all-results samples 1 (= 1 prepared)) (in-floats matrix) (in-floats lost-matrix) (expt 2 prepared))))
+                   (expect (< gain 0.0501d0) (format nil "~F" gain))))))))
+
+(defun shaken-samples (samples prng)
+  "SAMPLES with each count moved by up to twice its root, as chance does, by numbers from PRNG."
+  (make-state-samples
+   (loop for context in (blackfire/samples::%samples-contexts samples)
+         collect (make-sample-context (context-axes context)
+                                      (loop for (bits . count) in (context-counts context)
+                                            collect (cons bits (max 1 (+ count (round (* (isqrt count) (draw (integers -200 200) prng)) 100)))))))))
+
+(deftest many-runs-make-the-likeliest-no-worse
+    (:suite likelihood-checks
+     :claim "For 10 processes and 10 states of two qubits, along x, y and (3/5 0 4/5), from four states, with 10^4, 10^6 and 10^8 runs each: what is found as likeliest is at least as likely as the true one and as the nearest, but for the factor exp(1/10), and on average no farther from the true one than the nearest by more than a tenth")
+  (let ((prng (make-prng 2027010208)))
+    (dolist (number '(10000 1000000 100000000))
+      (dolist (prepared '(1 0))
+        (let ((likeliest 0)
+              (nearest 0))
+          (dotimes (k 10)
+            (let* ((quantum-circuit (append (if (zerop prepared) '((:h 0) (:cnot 0 1)) '())
+                                            (list (list :ry 0 (list :half-tangent (/ (draw (integers -9 9) prng) 10))) '(:t 0) (list :phase-flip 0 (/ (draw (integers 0 4) prng) 50)))))
+                   (samples (shaken-samples (if (= 1 prepared)
+                                                (grid-samples (list *four-states*) (list *some-axes*) quantum-circuit number)
+                                                (grid-samples '() (list *some-axes* '(:x :y :z)) quantum-circuit number))
+                                            prng))
+                   (results (all-results samples (if (= 1 prepared) 1 2) (= 1 prepared)))
+                   (true (if (= 1 prepared)
+                             (choi-floats (process-of quantum-circuit 1))
+                             (as-floats (state-of (run-quantum-circuit (make-quantum-register 2) quantum-circuit)))))
+                   (near (if (= 1 prepared)
+                             (choi-floats (sampled-quantum-process samples))
+                             (as-floats (state-of (sampled-quantum-register samples :estimate :nearest)))))
+                   (found (in-floats (blackfire/samples::%likeliest (blackfire/samples::%result-counts samples prepared)))))
+              (dolist (other (list true near))
+                (let ((gain (- (log-likelihood results other nil) (log-likelihood results found nil))))
+                  ;; The sum itself is known to about its last digits.
+                  (expect (< gain (+ 1/10 (* number 1d-12))) (format nil "~D runs: ~F" number gain))))
+              (incf likeliest (trace-distance true found))
+              (incf nearest (trace-distance true near))))
+          (expect (< likeliest (* 11/10 nearest)) (format nil "~D runs: ~F and ~F" number (/ likeliest 10) (/ nearest 10))))))))
+
+(deftest rounding-keeps-the-likelihood
+    (:suite likelihood-checks
+     :claim "The process that is returned has shorter numbers than the one that the search finds, of fewer than 40 binary digits, and its samples are less likely by the factor exp(1/20) at most. So no other process is likelier by more than exp(1/10). For 24 gates with little noise, 40, 400 or 4,000 runs of each prepared state, some of them with lost runs")
+  (loop for seed from 1 to 24
+        for lost-p = (zerop (mod seed 2))
+        for operations = (append (list (list :ry 0 (list :half-tangent (/ seed 25))) '(:t 0) (list :phase-flip 0 (/ (mod seed 4) 100))) (when lost-p (list (list *filter* 0))))
+        for samples = (grid-samples (list (if (zerop (mod seed 3)) *four-states* *six-states*)) (list *some-axes*) operations (nth (mod seed 3) '(40 400 4000)) :lost-p lost-p :seed (+ 2027010209000 (* 100 seed)))
+        for results = (all-results samples 1 t)
+        do (multiple-value-bind (matrix lost-matrix) (blackfire/samples::%likeliest (blackfire/samples::%result-counts samples 1))
+             (let* ((choi (quantum-process-choi-matrix (sampled-quantum-process samples :estimate :likelihood)))
+                    (found (as-floats choi))
+                    (lost (when lost-matrix
+                            (table 2 2 (lambda (k l) (- (if (= k l) 1/2 0) (aref found (* 2 k) (* 2 l)) (aref found (1+ (* 2 k)) (1+ (* 2 l)))))))))
+               (expect (< (- (log-likelihood results (in-floats matrix) (in-floats lost-matrix)) (log-likelihood results found lost)) 0.0501d0))
+               (expect (loop for k below 16 always (< (denominator (realpart (row-major-aref choi k))) (expt 2 78))))))))
+
+(deftest what-is-not-proved-is-not-returned
+    (:suite likelihood-checks
+     :claim "When the search has too few rounds to get there, that is an operation-error, and no estimate. With enough it isn't")
+  (let ((samples (second (first (likelihood-cases)))))
+    (expect-signals operation-error (blackfire/samples::%proved-likeliest samples 0 nil 3))
+    (expect (blackfire/samples::%proved-likeliest samples 0 nil))
+    (expect (not (nth-value 3 (blackfire/samples::%likeliest (blackfire/samples::%result-counts samples 0) 3))))))
 
 (deftest every-lisp-finds-the-same
     (:suite likelihood-checks
-     :claim "After 25 rounds for the samples above, and after 5 for counts of a process on two qubits, the sum of all entries of the matrices in units of 2^-48, each times its place, is a number that is written down here")
+     :claim "For the samples above, and after 5 rounds for counts of a process on two qubits, the sum of all entries of the matrices in units of 2^-48, each times its place, is a number that is written down here")
   (flet ((sum-of (matrix)
            (if matrix
                (loop for k below (array-total-size matrix)
@@ -181,11 +289,11 @@ of a prepared state when PREPARED-P is true. READOUT is the model of the detecto
                      sum (* (1+ k) (+ (realpart entry) (* 3 (imagpart entry)))))
                0)))
     (let ((sums (loop for (samples prepared readout rounds)
-                        in (append (loop for (nil samples count prepared-p readout) in (likelihood-cases) collect (list samples (if prepared-p count 0) readout 25))
+                        in (append (loop for (nil samples count prepared-p readout) in (likelihood-cases) collect (list samples (if prepared-p count 0) readout 100))
                                    (list (list (counted-samples 4 (lambda (axes setting result) (declare (ignore axes)) (+ 3 (mod (* 7 (+ result (* 16 setting))) 23)))) 2 nil 5)))
                       collect (multiple-value-bind (matrix lost-matrix) (blackfire/samples::%likeliest (blackfire/samples::%result-counts samples prepared readout) rounds)
                                 (+ (sum-of matrix) (* 1000 (sum-of lost-matrix)))))))
-      (expect-equal '(1503058253094367 4545397548964582 4401533964737318 393414079822993 10124426373258741 -8206070710155739 29725832544414667) sums))))
+      (expect-equal '(1506342071193833 4548448967462553 4418413127834758 391105498871500 9658214871544429 -8027800346086458 31356202357063391) sums))))
 
 ;;; ------------------------------------------------------------------
 ;;; What the library makes of it

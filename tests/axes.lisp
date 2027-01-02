@@ -328,6 +328,22 @@ that are nearly the probabilities, or are drawn from SEED. AFTER comes before th
             (close-p bound (lesser-fidelity-bound groups chance))
             (close-p its-bound (hoeffding 1 (* 6 runs) chance))))))))
 
+(deftest errors-of-two-detectors-along-any-axes
+    (:suite axes-checks
+     :claim "The fidelity of two qubits to |00> is a quarter of 1, two means of one qubit and one of both. Along x, y and (3/5 0 4/5) a mean along z takes over twice the error of a detector, and that of both qubits four times the error of both detectors. So when a readout model comes from 100 times as many runs with the same shares, the bound falls by what that makes of its errors, to some millionths")
+  (flet ((bound (scale)
+           (nth-value 1 (sampled-fidelity (make-state-samples (loop for axes in (all-axes 2 *some-axes*)
+                                                                    collect (make-sample-context axes '((#*00 . 500) (#*01 . 200) (#*10 . 200) (#*11 . 100)))))
+                                          (make-quantum-register 2)
+                                          :readout (sampled-readout (list (make-sample-context '(:z :z :z :z)
+                                                                                               (loop for (bits . count) in '((#*0000 . 81) (#*0001 . 9) (#*0010 . 9) (#*0011 . 1) (#*1111 . 64) (#*1110 . 16) (#*1101 . 16) (#*1100 . 4))
+                                                                                                     collect (cons bits (* 100 scale count)))))))))
+         ;; By the inverse of a detector the two results are 20/7 apart. Both qubits have two events for each of two bits, and half of the chance is for them.
+         (by-hand (scale)
+           (let ((one (* 20/7 (sqrt (/ (logarithm-of-share 8 1/2000) (* 2 10000 scale))))))
+             (/ (+ (* 2 2 one) (* 4 (1- (expt (1+ one) 2)))) 4))))
+    (expect-within (- (bound 1) (bound 100)) (- (by-hand 1) (by-hand 100)) :absolute 5d-6)))
+
 (deftest the-spread-along-any-axes-is-what-chance-makes-it
     (:suite axes-checks
      :claim "For a process that ends in the even mixture, and 400 drawn sets of three to five axes and four to six states, each with 20 to 60 runs of each combination, the mean of |F - F0|^2 over its bound is between 9/10 and 11/10. So what the bound says of chance can be neither smaller nor much larger")
