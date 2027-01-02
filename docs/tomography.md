@@ -11,11 +11,13 @@ a proved bound on how far off they can be.
 - [Quick start](#quick-start)
 - [How near two states are](#how-near-two-states-are)
 - [The fidelity from counts](#the-fidelity-from-counts)
-- [Two estimates of a state](#two-estimates-of-a-state)
+- [Estimates of a state](#estimates-of-a-state)
 - [Processes as objects](#processes-as-objects)
 - [How near a process is to a gate](#how-near-a-process-is-to-a-gate)
 - [Processes from samples](#processes-from-samples)
 - [What it finds, and how well](#what-it-finds-and-how-well)
+- [The likeliest state and the likeliest process](#the-likeliest-state-and-the-likeliest-process)
+- [Other axes, and other prepared states](#other-axes-and-other-prepared-states)
 - [Runs that get lost](#runs-that-get-lost)
 - [Errors of reading](#errors-of-reading)
 - [Why the bounds hold](#why-the-bounds-hold)
@@ -29,9 +31,11 @@ a proved bound on how far off they can be.
 | How near is the source to a pure state that I know? | [`sampled-fidelity`](#sampled-fidelity-samples-target-key-chance-empty-readout) | the few settings of `fidelity-axes`, up to 10 qubits |
 | The same on many qubits, or I only need to know that it is near | [`confirm-quantum-register`](samples.md#confirm-a-state) | two settings for a GHZ state, a few for a shallow quantum circuit. It says how much can be missing, and never how much is |
 | What state is it? | [`sampled-quantum-register`](samples.md#estimate-a-state), with `:estimate :nearest` when it is known to be mixed | all 3ⁿ settings, about 6 qubits, or groups of them |
+| The same, and it should come as near as it can | the same with [`:estimate :likelihood`](#the-likeliest-state-and-the-likeliest-process), for processes too | the same, for states of up to 4 qubits and processes on 1 or 2 |
 | How good is an estimate that another program made? | [`state-samples-bound`](#state-samples-bound-samples-state-key-chance) | the same |
 | How near is a step to the gate that it should be? | `sampled-fidelity` with the gate | the settings of `fidelity-axes` |
-| What does the step do? | [`sampled-quantum-process`](#sampled-quantum-process-samples-key-chance-empty-digits-faithful-readout) | all 9ⁿ settings, for 1 to 3 qubits |
+| What does the step do? | [`sampled-quantum-process`](#sampled-quantum-process-samples-key-chance-empty-digits-faithful-readout-estimate) | all 9ⁿ settings, for 1 to 3 qubits |
+| The same when the axes of the machine aren't quite x, y and z, or it prepares other states | the same functions, with [the true axes](#other-axes-and-other-prepared-states) in the contexts | all combinations of three axes or more, and of four states or more, for each qubit |
 | The same when runs get lost | the same functions, with the lost runs counted | contexts from [`make-process-context`](#make-process-context-before-after-counts-key-lost) |
 | The same behind detectors with errors | the same functions with [`:readout`](#errors-of-reading) | readings of each qubit, or group, as well |
 | What noise does it add, for a model of the machine? | [`sampled-noise`](measured-noise.md#noise-from-samples) | the same |
@@ -177,24 +181,25 @@ Settings that are enough for `sampled-fidelity`: those that show every product o
 
 A state without such zeros takes all 3ⁿ. *qubits* is how many qubits a step has, when its gate is on fewer.
 
-## Two estimates of a state
+## Estimates of a state
 
 [`sampled-quantum-register`](samples.md#estimate-a-state) has the argument `:estimate`:
 
 - `:smallest-bound`, the default, leaves small parts of the state out where that makes the bound smaller. That is good for states that are nearly pure. It gives the same states as the versions before 0.13.0.
 - `:nearest` keeps all parts, but for those of a millionth or less. That is better for states that are known to be mixed, above all with few runs.
+- `:likelihood` takes the state that makes the samples likeliest. It is often the nearest of the three to the truth, and the slowest: see [its own section](#the-likeliest-state-and-the-likeliest-process).
 
 ```lisp
 (defparameter *mixed* '((:h 0) (:cnot 0 1) (:depolarize 0 1/3) (:cnot 1 2) (:damp 1 9/25)))
 
 (let ((samples (samples-of 3 *mixed* (all-axes 3) 200))
       (true (run-quantum-circuit (make-quantum-register 3) *mixed*)))
-  (loop for estimate in '(:smallest-bound :nearest)
+  (loop for estimate in '(:smallest-bound :nearest :likelihood)
         collect (float (quantum-register-distance (sampled-quantum-register samples :estimate estimate) true))))
-;; => (0.456347 0.161563)
+;; => (0.456347 0.161563 0.111862)
 ```
 
-**For anything that small parts matter to, take `:nearest`,** such as the purity. In groups that aren't known to be independent every state has to be pure, so `:nearest` needs `:apart` there.
+**For anything that small parts matter to, take `:nearest` or `:likelihood`,** such as the purity. In groups that aren't known to be independent every state has to be pure, so both need `:apart` there.
 
 ### `state-samples-bound` *samples state* `&key` *chance*
 
@@ -288,9 +293,10 @@ The mean over all pure states before it of the probability to find the state tha
 
 ## Processes from samples
 
-### `sampled-quantum-process` *samples* `&key` *chance empty digits faithful readout*
+### `sampled-quantum-process` *samples* `&key` *chance empty digits faithful readout estimate*
 
-The process that is nearest to what *samples* show, for 1 to 3 qubits, along all 9ⁿ settings of `(all-axes (* 2 n))`. Its `noise-map-bound` is a bound on how far off it is, and the second value how much of that is the way from the samples to the process. *chance*, *empty*, *digits* and *readout* are those of
+The process that is nearest to what *samples* show, for 1 to 3 qubits, along all 9ⁿ settings of `(all-axes (* 2 n))`, or along [other axes](#other-axes-and-other-prepared-states). With *estimate* `:likelihood` in place of `:nearest` it is the one that makes them
+[likeliest](#the-likeliest-state-and-the-likeliest-process). Its `noise-map-bound` is a bound on how far off it is, and the second value how much of that is the way from the samples to the process. *chance*, *empty*, *digits* and *readout* are those of
 [`sampled-noise`](measured-noise.md#sampled-noise-samples-key-chance-empty-gate-digits-readout). The result is a process exactly, and runs in a program like any other operation:
 
 ```lisp
@@ -333,6 +339,133 @@ From simulated samples with fixed seeds, each row one case. F is the true fideli
 - **More runs help with the root.** Half the bound takes four times as many.
 - **`:faithful` pays with few runs and two or three qubits.** With many runs it is a little worse, since each of the two bounds gets half of the chance.
 - **All bounds are cautious,** so that they hold says little. The tests also look at what they are made of: how far the samples are from the truth, against what chance should make of it. And for counts that are written down, they compare the bounds of a fidelity and of a process with the formulas below, worked out apart from the library. So a bound that is too small by a constant is noticed.
+
+## The likeliest state and the likeliest process
+
+Every state gives the counts of some samples a probability, and one of them gives the largest. That state is the *likeliest* one, and `:estimate :likelihood` finds it. For a process it is the same.
+
+**Why it comes nearer.** The nearest state treats all means alike. But a mean near 1 is known far better than one near 0: when 999 of 1,000 runs agree, chance has little room. The likelihood knows that, and the number of runs of each setting as well. So it gains most near a pure state or a gate.
+
+```lisp
+(loop for estimate in '(:nearest :likelihood)
+      for found = (sampled-quantum-process *steps* :estimate estimate)
+      collect (list (float (noise-map-distance found *measured-cnot*)) (float (noise-map-bound found))))
+;; => ((0.025794 0.210945) (0.012039 0.218155))
+```
+
+From simulated samples, each row the mean of ten with other seeds, and N the runs along each setting, for each prepared state:
+
+| What, N | Nearest, off by | Bound | Likeliest, off by | Bound |
+| --- | ---: | ---: | ---: | ---: |
+| Bell state, 500 | 0.035 | 0.264 | 0.020 | 0.259 |
+| 5,000 | 0.012 | 0.083 | 0.007 | 0.082 |
+| Bell state with one qubit depolarized by 1/50, 500 | 0.044 | 0.270 | 0.039 | 0.264 |
+| 5,000 | 0.015 | 0.109 | 0.013 | 0.109 |
+| The mixed state of 3 qubits above, 200 | 0.161 | 1 | 0.117 | 1 |
+| H with depolarizing by 1/50, 500 | 0.032 | 0.254 | 0.028 | 0.258 |
+| 5,000 | 0.011 | 0.076 | 0.011 | 0.078 |
+| The filter of the next section, its lost runs counted, 500 | 0.018 | 0.285 | 0.012 | 0.288 |
+| 5,000 | 0.0069 | 0.089 | 0.0051 | 0.090 |
+| The CNOT of this page, 500 | 0.046 | 0.67 | 0.021 | 0.69 |
+| 5,000 | 0.019 | 0.21 | 0.007 | 0.22 |
+
+- **The bounds don't get smaller.** They go by what chance does to the samples, and hold for any estimate. For a process the one of the likeliest is a little larger, since that isn't the nearest. What gets better is the estimate itself.
+- **Lost runs and errors of reading go into the likelihood** in place of being divided out: a lost run is one more result, and with `:readout` each result has the chance that the detectors give it. So nothing has to be cut off afterwards.
+- **States of up to 4 qubits, and processes on 1 or 2.** It is a search in rounds. For one qubit it takes a quarter of a second in SBCL at most, and for a process on two qubits some seconds. Other Lisps take longer.
+- **It isn't there with `:empty`.** When the samples were divided by those of an empty quantum circuit there are no counts left to be likely, so that is an error.
+- **Every Lisp finds the same,** since the search is in whole numbers.
+- **When does it stop?** When no other state or process can be likelier by more than the factor e^(1/10), which is [proved for what was found](#why-the-bounds-hold), or after 2,000 rounds. With very many runs, 100 million or more, it is the second, and it was right to 0.00005 then. The bounds hold wherever it stops.
+
+*The likeliest isn't the most probable.* That would need to say which states are to be expected before anything was measured, and nothing here says so.
+
+## Other axes, and other prepared states
+
+Where `:x`, `:y` or `:z` stands in a context, a list of three rationals can stand whose squares add up to 1. It is a direction on the Bloch sphere, and the three are what the means of X, Y and Z count for in that of the axis.
+
+```lisp
+(make-sample-context '((3/5 0 4/5) :y) '((#*00 . 60) (#*01 . 40)))  ; => #<SAMPLE-CONTEXT of 100 along (3/5 0 4/5) y>
+```
+
+**Each has an exact gate,** which takes it to z, and no angle has to be rounded:
+
+```lisp
+(fidelity (run-quantum-circuit (make-quantum-register 1)
+                               (append (prepared-quantum-circuit '((3/5 0 4/5)) '(0)) (axes-quantum-circuit '((3/5 0 4/5)))))
+          (make-quantum-register 1))  ; => 1
+```
+
+There are such axes as near to any direction as you like: for two rationals *p* and *q* take (2*p*, 2*q*, 1 − *p*² − *q*²) over 1 + *p*² + *q*².
+
+**What it is good for: a machine that isn't quite aligned.** Here the three axes of a machine are each off by a turn of about 1/20, and that is known:
+
+```lisp
+(defparameter *axes* '((1599/1601 80/1601 0) (0 1599/1601 80/1601) (80/1601 0 1599/1601)))
+
+(defun samples-called (names number)
+  "NUMBER simulated samples of *SOURCE* along each setting of *AXES*, which the contexts call by NAMES."
+  (make-state-samples
+   (loop for axes in (all-axes 2 *axes*)
+         for own in (all-axes 2 names)
+         for seed from 1
+         collect (make-sample-context own
+                                      (sample-runs (make-quantum-register 2 :seed seed) (append *source* (axes-quantum-circuit axes)) '(0 1) number)))))
+
+(loop for names in (list '(:x :y :z) *axes*)
+      collect (float (quantum-register-distance (sampled-quantum-register (samples-called names 20000) :estimate :nearest)
+                                                (run-quantum-circuit (make-quantum-register 2) *source*))))
+;; => (0.040659 0.008047)
+```
+
+The first number takes them for x, y and z. The same for more runs and for a gate, with fixed seeds:
+
+| What, runs in all | Taken for x, y and z, off by | As they are, off by | Bound |
+| --- | ---: | ---: | ---: |
+| Bell state, 18,000 | 0.033 | 0.024 | 0.175 |
+| 180,000 | 0.034 | 0.007 | 0.055 |
+| 1,800,000 | 0.038 | 0.001 | 0.018 |
+| H with depolarizing by 1/50, 18,000 | 0.045 | 0.019 | 0.170 |
+| 180,000 | 0.054 | 0.007 | 0.053 |
+| 1,800,000 | 0.056 | 0.002 | 0.017 |
+
+More runs don't help when the axes are taken for others.
+
+**What it takes.** Each qubit has a list of axes of its own, three or more that are in no plane, and all combinations of those of all qubits are measured. `(all-axes n axes)` lists them, and [`unseen-axes`](samples.md#unseen-axes-samples-key-limit) says which are missing. For a process each qubit also has a list of prepared states: four or more that are in no plane.
+A state is an axis and a bit, in the way of [`prepared-quantum-circuit`](measured-noise.md#prepared-quantum-circuit-axes-bits). When states or axes leave something open, that is an `undetermined-state` error which says what.
+
+**Fewer states.** Four are enough, where x, y and z have six: 0, 1, + and one along y, for which the contexts simply have no runs from the other two. For two qubits that is 144 combinations in place of 324.
+
+```lisp
+(defun from-four-states (operations number)
+  "Simulated samples of what OPERATIONS do to one qubit, with NUMBER runs from each of 0, 1, + and the state with the bit 0 along y."
+  (make-state-samples
+   (loop with seed = 0
+         for (before . bit) in '((:z . 0) (:z . 1) (:x . 0) (:y . 0))
+         append (loop for after in '(:x :y :z)
+                      collect (make-sample-context
+                               (list before after)
+                               (loop for (found . times) in (sample-runs (make-quantum-register 1 :seed (incf seed))
+                                                                         (append (prepared-quantum-circuit (list before) (list bit)) operations (axes-quantum-circuit (list after)))
+                                                                         '(0) number)
+                                     collect (cons (concatenate 'bit-vector (list bit) found) times)))))))
+
+(defparameter *h* '((:h 0) (:depolarize 0 1/50)))
+
+(float (noise-map-distance (sampled-quantum-process (from-four-states *h* 5000)) (make-quantum-process *h*)))  ; => 0.012225
+```
+
+With 18,000 runs in all, for this H, the means of 20 samples:
+
+| States before | Combinations | Nearest, off by | Bound | Likeliest, off by |
+| --- | ---: | ---: | ---: | ---: |
+| all six | 18 | 0.020 | 0.176 | 0.018 |
+| 0, 1, + and one along y | 12 | 0.022 | 0.227 | 0.019 |
+| four near the corners of a cube that are all as far from each other | 12 | 0.019 | 0.176 | 0.019 |
+
+- **Spread the states out.** Four in the corners do as well as six, and their bound is the same. The common choice has a larger one.
+- **More axes than three bring nothing** but more settings, unless they are there anyway.
+- **All estimates take them,** `sampled-fidelity`, `agrees-p`, `state-samples-bound` and [`sampled-noise`](measured-noise.md#noise-from-samples) too, with `:readout` and with lost runs. Samples of an empty quantum circuit need the same axes and states.
+- **Some functions take x, y and z alone,** and say so: `confirm-quantum-register`, `sampled-groups`, `sampled-order` and `sampled-noise-model`, and `:faithful` gives no second bound with others.
+- **The axes have to be known.** The library can't find them from the same samples: a turn of all axes looks like a turn of the state. Nor does it know how far off they are, so that is in no bound.
 
 ## Runs that get lost
 
@@ -598,6 +731,21 @@ Let *n* be the number of qubits, and *D* the dimension of the state. For a proce
 15. **The bound of a corrected state or process.** Let *b*(S) be the bound of step 13 for the set S of qubits. Each S has 3^|S| products of x, y and z, so the vector of all means is off by *e* = √(Σ 3^|S| *b*(S)²) at most, and *f* in the bound T becomes *f* + *e*. *For a process it is the same.* Take the row of a product A of what is measured. What Λ does to it is the
     mean of a matrix E in the state before the process, with ‖E‖ ≤ *b*(S), since step 13 holds for any state. The row of errors has the squares tr(E B)²/4ⁿ, for the products B before the process, and they add up to tr(E²)/2ⁿ ≤ *b*(S)². ∎ That takes the prepared states to be right, as the view of [measured noise](measured-noise.md#errors-of-preparing-and-measuring) doesn't.
 16. **Are two groups apart?** The mean of a product of bits of both is then the product of the two means. By step 13 each of these is off by 2*t* at most, and by Hoeffding's inequality the mean that was found is off by √(2 ln(2*m*/δ)/N) for *m* comparisons. Each half gets half of the chance. ∎
+17. **Another state can be likelier only by so much.** Let result *j* have been found N*ⱼ* times of N, and have the chance *pⱼ* = tr(E*ⱼ* C) in the state or process C. Let R = Σ N*ⱼ* E*ⱼ*/(N *pⱼ*). Then the logarithm of the likelihood, Σ N*ⱼ* ln *pⱼ*, is at most N (tr(R C′) − 1) larger for any other C′. *Why:* ln *x* ≤ *x* − 1, for *x* = *p′ⱼ*/*pⱼ*. ∎
+    Let Y be 2ⁿ times what R C leaves before the process, its Hermitian part. For a state that is the number tr(R C) = 1. *When R ≤ (Y + m) ⊗ 1, no other is likelier by more than the factor* e^(N*m*). *Why:* C′ leaves the even mixture before it, so tr(R C′) is at most the trace of Y + *m* over 2ⁿ, which is 1 + *m*. ∎ When runs get lost, C has a second part, for what the process
+    loses, on the qubits before it alone. Its R is the sum over the lost runs of each prepared state, and has to be at most Y + *m* as well. The library stops when elimination shows this for N*m* = 1/10.
+18. **No step makes the samples less likely.** With the chances *p* before and *p′* after a step, the logarithm grows by Σ N*ⱼ* (1 − *pⱼ*/*p′ⱼ*) at least. *Why:* ln *x* ≥ 1 − 1/*x*. ∎ The library works that sum out in whole numbers, and takes no step for which it is below 0 by more than rounding can make it. It halves the step instead.
+19. **A step that is small enough helps.** Let G = R − Y ⊗ 1. A step takes C to T C T with T = 1 + *e*G, and then to what leaves the even mixture before it, by a matrix W on the qubits before, from both sides. The logarithm grows by 2*e*N tr(G C G), but for the square of *e*. *Why:* T C T is C + *e*(G C + C G) and a square. What this leaves before the process is the even mixture still,
+    since G C leaves that of R C less Y/2ⁿ there, whose Hermitian part is 0. So W is 1 but for a square. The change of the logarithm is N times the trace of R and the change of C, so 2*e*N times the real part of tr(R G C). That of tr((Y ⊗ 1) G C) is 0, and the rest is tr(G G C). ∎ So it ends only where G C = 0, which is what the likeliest one fulfills, and then step 17 says whether it is.
+    *For a state,* T with *e* = 1 is R, which is the iteration R C R of Řeháček and others. It can go around in a circle, which they show as well, so they make a step smaller too. *For a process* Anis and Lvovsky take R C R and then W. Ours ends at the same points, and its small steps are proved to help.
+    Nothing says how many rounds it takes. That is why there is a last one, and why the bounds don't ask.
+20. **The bounds of the likeliest** are those of any other estimate: steps 2, 3 and 5 of [states from samples](samples.md#why-the-bounds-hold) with the result for S, and step 6 here. They compare it with what the samples show, whatever led to it. ∎
+21. **Each axis has an exact gate.** For a unit vector *v* let V be X, Y and Z times its numbers, added up. Then (Z + V) V = Z (Z + V). *Why:* both are 1 + Z V, since V² = Z² = 1. ∎ And (Z + V)² is the number 2 + 2*v*₃. So (Z + V)/√(2 + 2*v*₃) is a gate that takes V to Z. For *v* = −z it would be 0, and X does it. A gate may be given without its root, so its numbers are rational.
+22. **Other axes, by least squares.** Write the axes of a qubit as the rows of a matrix M. The weights are the rows of (MᵗM)⁻¹Mᵗ, which give back x, y and z, as weights times M is 1. For states the rows are (1, *v*), so that there are four columns. The weights of several qubits are products. So each mean is a sum of shares times weights, and right on average. *f* in T is √*s* (1 + √(2 ln(1/δ))) again,
+    where *s* is the sum over all runs of |*g*|², for what one run adds to F. *Why:* the runs are independent, so the mean of |F − F₀|² is at most that sum. Another result of one run moves F by 2|*g*| at most, as its bits only change signs, so McDiarmid's inequality gives the factor. ∎ For x, y and z and all six states *s* is the one of before. The bound by the largest eigenvalue was proved for these alone,
+    so it isn't used for others.
+23. **Errors of reading, with other axes.** A mean for a set S of qubits is a sum over settings, each off by *b*(S) at most. So it is off by *b*(S) times the sum of the sizes of the weights, which is a product over the qubits. In step 15, 3^|S| becomes the sum of the squares of these products. ∎ The prepared states don't matter for it: what is found wrong in one setting is the mean of one matrix E in
+    each of them, and the weights give back the products of that E.
 
 **States and processes share their code.** What samples show is one object, and a process adds to it only what is left *before*. Two steps have a method for each, and all else is the same.
 
@@ -608,6 +756,8 @@ Let *n* be the number of qubits, and *D* the dimension of the state. For a proce
 - *Is it worth all settings?* Give `sampled-fidelity` the same number of runs along all settings, and along those of `fidelity-axes`. Which bound is smaller?
 - *Lose runs on purpose.* Put a filter into the step, and see which fidelity the samples of the runs that got through show.
 - *Which detector is the worst?* Make a readout model of a few qubits with other errors each, and look where the bound of `corrected-mean` comes from.
+- *Is it likelier?* Work out the probability of some counts for the nearest state and for the likeliest one.
+- *How few states?* Take four states that are nearly in a plane, and see what happens to the bound.
 - *Correct too much.* Give `corrected-mean` a model of single qubits for a pair that is read wrong together. Is it nearer than the mean as it was read?
 
 ## Sources
@@ -617,6 +767,8 @@ Read as arXiv texts, in the parts that are named. For one of them the journal's 
 - T. Surawy-Stepney, J. Kahn, R. Kueng and M. Guţă, Projected least-squares quantum process tomography, [arXiv 2107.01060v2](https://arxiv.org/abs/2107.01060v2), sections 2 to 5 and 9: the nearest process, and step 7. [*Quantum* 6, 844 (2022)](https://quantum-journal.org/papers/q-2022-10-20-844/) has the same text as v2. Both have a slip in theorem 3, N in front of
   the exponential where the dimension belongs. The later formulas have it right.
 - G. C. Knee, E. Bolduc, J. Leach and E. M. Gauger, Quantum process tomography via completely positive and trace-preserving projection, [arXiv 1803.10062v2](https://arxiv.org/abs/1803.10062v2), appendices B and C: going to each condition in turn, and processes that lose runs. *Phys. Rev. A* 98, 062336 (2018). v2 is later than the journal, and whether they match isn't settled.
+- J. Řeháček, Z. Hradil, E. Knill and A. I. Lvovsky, Diluted maximum-likelihood algorithm for quantum tomography, [arXiv quant-ph/0611244v2](https://arxiv.org/abs/quant-ph/0611244v2), sections II to IV: the iteration for states, where it fails, and smaller steps. *Phys. Rev. A* 75, 042108 (2007). Not compared.
+- A. Anis and A. I. Lvovsky, Maximum-likelihood coherent-state quantum process tomography, [arXiv 1204.5936v2](https://arxiv.org/abs/1204.5936v2), section 2: the iteration for processes, and loss as one more result. *New J. Phys.* 14, 105021 (2012). Not compared. Steps 17 to 19 here are our own.
 - M. A. Nielsen, A simple formula for the average gate fidelity of a quantum dynamical operation, [arXiv quant-ph/0205035v2](https://arxiv.org/abs/quant-ph/0205035v2). *Phys. Lett. A* 303, 249 (2002). Not compared.
 - I. Bongioanni and others, Experimental quantum process tomography of non trace-preserving maps, [arXiv 1008.5334v1](https://arxiv.org/abs/1008.5334v1), section II: fidelities of processes that lose runs. *Phys. Rev. A* 82, 042307 (2010). Not compared.
 - S. T. Flammia and Y.-K. Liu, Direct fidelity estimation from few Pauli measurements, [arXiv 1104.4695v3](https://arxiv.org/abs/1104.4695v3), the first pages: a fidelity from a part of the products. *Phys. Rev. Lett.* 106, 230501 (2011). Not compared.

@@ -90,7 +90,8 @@ The class of contexts.
 
 ### `make-sample-context` *axes counts* `&key` *lost*
 
-A context of the list *axes*, `:x`, `:y` or `:z` for each qubit, and *counts*, a list of conses of a bit
+A context of the list *axes*, `:x`, `:y` or `:z` for each qubit or a list of three numbers for
+[any other axis](tomography.md#other-axes-and-other-prepared-states), and *counts*, a list of conses of a bit
 vector and a number. This is what [`sample-qubits`](noise.md#sample-qubits-quantum-register-qubits-number),
 [`sample-runs`](noise.md#sample-runs-quantum-register-quantum-circuit-qubits-number) and `sample-group-frequencies` of
 the photonic back end return, when all qubits are measured in increasing order. Equal bits are put
@@ -132,20 +133,21 @@ runs were lost: a number, or NIL when it wasn't said, and for a context of a ste
 
 ### `axes-quantum-circuit` *axes*
 
-The gates to put before a measurement along z, so that it finds what one along *axes* does. The photonic
-back end takes them too.
+The gates to put before a measurement along z, so that it finds what one along *axes* does. Every one is
+exact, for other axes than x, y and z too. The photonic back end takes them as well.
 
 ```lisp
 (axes-quantum-circuit '(:x :y :z))  ; => ((:H 0) (:SDG 1) (:H 1))
 ```
 
-### `all-axes` *qubits*
+### `all-axes` *qubits* `&optional` *axes*
 
-The list of all 3ⁿ settings of *qubits* qubits.
+The list of all 3ⁿ settings of *qubits* qubits, or of all that take each qubit along one of the list *axes*.
 
 ```lisp
 (all-axes 1)           ; => ((:X) (:Y) (:Z))
 (length (all-axes 6))  ; => 729
+(all-axes 2 '(:x (3/5 0 4/5)))  ; => ((:X :X) (:X (3/5 0 4/5)) ((3/5 0 4/5) :X) ((3/5 0 4/5) (3/5 0 4/5)))
 ```
 
 ## What samples leave open
@@ -175,7 +177,9 @@ New samples with one more context. The old ones stay as they are.
 
 ### `unseen-axes` *samples* `&key` *limit*
 
-The settings that have no context, at most *limit* of them, 1000 without it, and how many there are.
+The settings that have no context, at most *limit* of them, 1000 without it, and how many there are. A
+qubit that has other axes than x, y and z needs those that it has, in all combinations, and as many of x, y
+and z as it takes to have three in no plane.
 
 ```lisp
 (defparameter *along-z* (samples-of 2 *bell* '((:z :z)) 1000))
@@ -213,7 +217,8 @@ A new quantum register in the state that *samples* are nearest to. Its bound,
 most, 1/1000 without it. The *seed* is that of
 [`make-quantum-register`](quantum-register.md#make-quantum-register-qubits-key-seed-order-encoding). With *groups*, it estimates
 [groups of qubits](#groups-of-qubits) one by one. With *estimate* `:nearest` it keeps all parts of the state, and not
-only those that make the bound smaller: [when to take which](tomography.md#two-estimates-of-a-state).
+only those that make the bound smaller, and with `:likelihood` it takes the state that makes the samples
+likeliest: [when to take which](tomography.md#estimates-of-a-state).
 *readout* is a [readout model](tomography.md#errors-of-reading), by which errors of reading are taken back. With
 groups each group of the model has to be in one of them.
 

@@ -12,7 +12,7 @@ Vendor-agnostic Quantum Computing framework for Common Lisp.
 
 ## Status
 
-Version 0.14.0 has the hyperlattice virtual quantum system:
+Version 0.15.0 has the hyperlattice virtual quantum system:
 [a quantum register and its gates](#a-quantum-register), and [measurement and
 noise](#measurement-and-noise), in the package `blackfire/quantum-register`, and [states from
 samples](#states-from-samples) in `blackfire/samples`, and [PROTOCOL-PHI on such a
@@ -23,8 +23,8 @@ version 0.0.1 held (see [CHANGELOG.md](./CHANGELOG.md)). The `blackfire` package
 itself exports nothing yet.
 
 What comes next, in the order of [ROADMAP.md](./ROADMAP.md) and with its numbers. The first seven
-milestones are built. Before the eighth come the other two parts of
-[tomography](./ROADMAP.md#state-and-process-tomography), maximum likelihood with other axes, and parts of many qubits, and then more [kinds of measurement](./ROADMAP.md#kinds-of-measurement).
+milestones are built. Before the eighth come the last part of
+[tomography](./ROADMAP.md#state-and-process-tomography), parts of many qubits, and then more [kinds of measurement](./ROADMAP.md#kinds-of-measurement).
 
 8. A small language for quantum circuits, which runs on such a system and on any other that has
    methods for PROTOCOL-PHI. Its syntax is open.
@@ -213,7 +213,8 @@ settings. Here a source of Bell pairs depolarizes one qubit with the chance 1/50
 
 `sampled-quantum-process` finds all that a step does to every state, on up to 3 qubits, as an object that runs in a program, and
 `quantum-process-choi-matrix` and `quantum-process-pauli-matrix` show it. [Tomography of states and processes](./docs/tomography.md) documents every name and says which
-function to use when. It also says how to [count runs that get lost](./docs/tomography.md#runs-that-get-lost), and how to take [errors of
+function to use when. It also says how to find [the likeliest state or process](./docs/tomography.md#the-likeliest-state-and-the-likeliest-process), which comes nearer, how to
+use [other axes than x, y and z](./docs/tomography.md#other-axes-and-other-prepared-states), how to [count runs that get lost](./docs/tomography.md#runs-that-get-lost), and how to take [errors of
 reading](./docs/tomography.md#errors-of-reading) back. The evidence is from simulated samples.
 
 ## The photonic back end
@@ -346,7 +347,8 @@ matrix, by whole matrices and partial traces, and drawn runs with the mean by bi
 tails too. The tests of the benchmark check its quantum circuits, its noise, its charts and its pages, and
 judge no times. The claims about the example states are tested for drawn states too. The bounds on states from samples
 are compared with the trace distance from the true state, for drawn quantum circuits with noise. The gates and functors
-of PROTOCOL-PHI are compared with the matrices that define them, phase included, in any mix of up to three functors. Noise from samples
+of PROTOCOL-PHI are compared with the matrices that define them, phase included, in any mix of up to three functors. What is found as likeliest is
+checked by a theorem that says how much likelier anything else can be. Noise from samples
 is compared with the noise that the samples came from, by matrices worked out in the test file. Six questions ask whether the counts of whole
 programs follow [the statistics of quantum mechanics](./docs/quantum-statistics.md), step by step. A
 pass means the predictions survived the trials run: they are corroborated, not proven.
@@ -422,7 +424,7 @@ the tests with it on Windows, by hand.
 ## About this release
 
 Versions 0.8.0, with the gate T, 0.9.0, with turns by any angle, 0.9.1, with the example states, 0.10.0, with
-states from samples, 0.11.0, with programs for PROTOCOL-PHI, 0.12.0, with measured noise, 0.13.0, with fidelities and processes, and 0.14.0, with lost runs and errors of reading, were prepared by Claude (Anthropic), orchestrated by "the Phoeron" Colin J.E. Lupton, who wrote OPEN-BLACKFIRE and
+states from samples, 0.11.0, with programs for PROTOCOL-PHI, 0.12.0, with measured noise, 0.13.0, with fidelities and processes, 0.14.0, with lost runs and errors of reading, and 0.15.0, with maximum likelihood and other axes, were prepared by Claude (Anthropic), orchestrated by "the Phoeron" Colin J.E. Lupton, who wrote OPEN-BLACKFIRE and
 maintains it.
 
 ## License
