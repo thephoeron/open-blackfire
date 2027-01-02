@@ -142,8 +142,8 @@ is off by half of ROUNDED units at most. The third bound is that of the state wi
 qubits are there.
 ESTIMATE says which parts of it are kept. With :SMALLEST-BOUND, the default, small ones are left out where that makes the bound smaller, which is good for states that are
 nearly pure. With :NEAREST all are kept, but for those of a millionth and less, which is better for states that are known to be mixed. With :LIKELIHOOD it is the state that makes what was counted likeliest instead, for 4 qubits at most,
-or groups of so many. No other state is likelier by more than the factor exp(1/10), which is proved, with up to 10^9 runs. In trials it came nearer to the true one than :NEAREST on average, clearly so for states
-that are nearly pure and by little for mixed ones, with about the same bound. QUANTUM-REGISTER-SAMPLING-BOUND is a bound on its
+or groups of so many. No other state is likelier by more than the factor exp(1/10), which is proved, with up to 10^9 runs. In trials it came nearer to the true one than :NEAREST on average, most of all for states
+that are nearly pure, with about the same bound. QUANTUM-REGISTER-SAMPLING-BOUND is a bound on its
 trace distance from the true state, which is the most that the probability of anything differs. It is wrong with the
 CHANCE at most, a rational between 0 and 1. SEED is that of MAKE-QUANTUM-REGISTER. The state is exact, so the quantum
 register goes on like any other. Signals an UNDETERMINED-STATE error when a setting is missing. It takes 3^N settings

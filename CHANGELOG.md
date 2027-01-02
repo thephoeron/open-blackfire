@@ -9,7 +9,7 @@ All notable changes to OPEN-BLACKFIRE are listed here. The format follows
 ### Added
 
 - [Maximum likelihood](docs/tomography.md#the-likeliest-state-and-the-likeliest-process): `sampled-quantum-register` and `sampled-quantum-process` take `:estimate :likelihood`, for states of up to 4 qubits and processes on 1 or 2. In the means of all trials it comes nearer to the truth than the nearest state or process:
-  for a CNOT more than twice as near, and for mixed states by a few hundredths of the distance. The bound is proved in the same way, and isn't smaller. Lost runs and errors of reading are part of the likelihood. What is returned is proved to be likeliest but for the factor e^(1/10), with up to 10^9 runs in all, its short numbers included, unless `:digits` asks for shorter ones.
+  for a CNOT more than twice as near, and mostly by less for mixed states. The bound is proved in the same way, and isn't smaller. Lost runs and errors of reading are part of the likelihood. What is returned is proved to be likeliest but for the factor e^(1/10), with up to 10^9 runs in all, its short numbers included, unless `:digits` asks for shorter ones.
   The search works in whole numbers, so every Lisp finds the same.
 - [Any axes](docs/tomography.md#other-axes-and-other-prepared-states) in place of x, y and z: three rationals whose squares add up to 1, each with an exact gate. And any prepared states of a process, four of them at least. All estimates, fidelities, `agrees-p` and `state-samples-bound` take them, with proved bounds.
 - `all-axes` takes a list of axes as an optional argument.
