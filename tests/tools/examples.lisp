@@ -1,6 +1,6 @@
 ;;;; tests/tools/examples.lisp
 
-;;;; Copyright (c) 2023--2026, "the Phoeron" Colin J.E. Lupton <thephoeron@protonmail.com>
+;;;; Copyright (c) 2023--2027, "the Phoeron" Colin J.E. Lupton <thephoeron@me.com>
 ;;;; Released under the MIT License. See open-blackfire/LICENSE for more information.
 
 ;;;; Written by Claude (Anthropic) for HYPERLATTICES, and taken from its tests/tools/.
