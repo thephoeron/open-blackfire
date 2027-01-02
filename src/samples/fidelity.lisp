@@ -160,15 +160,7 @@ come from anywhere, such as from another program's estimate, or from these sampl
   (let ((shown (%shown-state samples chance)))
     (unless (= (array-dimension matrix 0) (%shown-dimension shown))
       (%refuse samples "they are of ~D qubit~:P, and the state has the dimension ~D" (%samples-qubits samples) (array-dimension matrix 0)))
-    (let ((rest (%difference (%shown-matrix shown) matrix)))
-      (%as-shown (%least-bound
-                  (%bound-by-rank matrix rank (%shown-matrix shown) (mapcar #'cdr (%eigenpairs rest))
-                                  (%shown-square shown) (%shown-threshold shown) 2)
-                  (%bound-by-parts shown matrix)
-                  (multiple-value-bind (mixture bound) (%estimate-shown shown)
-                    (+ bound
-                       (%half-trace-norm-above (%difference matrix (%mixture-matrix mixture (%shown-dimension shown))))
-                       (/ (* 2 (expt (%shown-dimension shown) 2) (1+ (length mixture))) +unit+))))))))
+    (%bound-of-any shown matrix rank 2)))
 
 (defun %hyperlattice-bound (samples hyperlattice chance)
   "STATE-SAMPLES-BOUND for SAMPLES and the state of HYPERLATTICE, whose factors are the qubits in increasing order."

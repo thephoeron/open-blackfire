@@ -1623,7 +1623,7 @@ them.")
          (around-break 'blackfire/samples::%inner-product '(first second) '(rational (coerce (funcall original first second) 'single-float)))
          '(every-lisp-finds-the-same))
    (list "the likeliest state is the nearest one"
-         (around-break 'blackfire/samples::%likely-estimate '(shown matrix) '(blackfire/samples::%estimate-shown shown :whole t))
+         (around-break 'blackfire/samples::%likely-estimate '(shown matrix as-likely-p) '(blackfire/samples::%estimate-shown shown :whole t))
          '(the-likeliest-is-nearer-to-the-truth bounds-of-the-likeliest-are-those-of-the-proofs))
    (list "the likeliest process is the nearest one"
          (around-break 'blackfire/noise::%noise-near '(table off qubits digits &optional through-off likely lossy-p as-likely-p)
@@ -1637,6 +1637,15 @@ them.")
    (list "the bound of a state leaves out how far it is from the samples"
          (around-break 'blackfire/samples::%length-bound '(rank dimension square distance slack) '(funcall original rank dimension square distance 0))
          '(bounds-of-the-likeliest-are-those-of-the-proofs))
+   (list "the bound of a state never goes by way of the state with the smallest one"
+         (around-break 'blackfire/samples::%least-bound '(&rest bounds) '(apply original (if (third bounds) (list (first bounds) (second bounds)) bounds)))
+         '(the-likeliest-state-has-the-best-bound-there-is))
+   (list "the way from the state with the smallest bound doesn't count"
+         (around-break 'blackfire/samples::%half-trace-norm-above '(matrix) '(progn (funcall original matrix) 0))
+         '(the-likeliest-state-has-the-best-bound-there-is))
+   (list "the likeliest state has 20 digits with any number of runs"
+         (around-break 'blackfire/samples::%likely-estimate '(shown matrix as-likely-p) '(funcall original shown matrix (constantly t)))
+         '(rounding-keeps-the-likelihood))
    (list "the likeliest process has as few digits as the bound allows"
          (around-break 'blackfire/noise::%noise-near '(table off qubits digits &optional through-off likely lossy-p as-likely-p)
                        '(funcall original table off qubits (or digits (if likely 6 nil)) through-off likely lossy-p as-likely-p))

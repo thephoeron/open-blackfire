@@ -257,7 +257,7 @@ counted when LOST-P is true."
 
 (deftest rounding-keeps-the-likelihood
     (:suite likelihood-checks
-     :claim "The process that is returned has shorter numbers than the one that the search finds, of fewer than 40 binary digits, and its samples are less likely by the factor exp(1/20) at most. So no other process is likelier by more than exp(1/10). For 24 gates with little noise, 40, 400 or 4,000 runs of each prepared state, some of them with lost runs")
+     :claim "The process that is returned has shorter numbers than the one that the search finds, of fewer than 40 binary digits, and its samples are less likely by the factor exp(1/20) at most. So no other process is likelier by more than exp(1/10). For 24 gates with little noise, 40, 400 or 4,000 runs of each prepared state, some of them with lost runs. The same holds for 5 states of two qubits with 10^11 runs along each setting, where the 20 digits that are enough for fewer runs aren't")
   (loop for seed from 1 to 24
         for lost-p = (zerop (mod seed 2))
         for operations = (append (list (list :ry 0 (list :half-tangent (/ seed 25))) '(:t 0) (list :phase-flip 0 (/ (mod seed 4) 100))) (when lost-p (list (list *filter* 0))))
@@ -269,7 +269,17 @@ counted when LOST-P is true."
                     (lost (when lost-matrix
                             (table 2 2 (lambda (k l) (- (if (= k l) 1/2 0) (aref found (* 2 k) (* 2 l)) (aref found (1+ (* 2 k)) (1+ (* 2 l)))))))))
                (expect (< (- (log-likelihood results (in-floats matrix) (in-floats lost-matrix)) (log-likelihood results found lost)) 0.0501d0))
-               (expect (loop for k below 16 always (< (denominator (realpart (row-major-aref choi k))) (expt 2 78))))))))
+               (expect (loop for k below 16 always (< (denominator (realpart (row-major-aref choi k))) (expt 2 78)))))))
+  (dotimes (k 5)
+    (let* ((samples (shaken-samples (grid-samples '() (list *some-axes* '(:x :y :z))
+                                                  (list '(:h 0) '(:cnot 0 1) (list :ry 0 (list :half-tangent (/ (1+ k) 11))) '(:t 1) (list :phase-flip 0 (/ k 500)))
+                                                  100000000000)
+                                    (make-prng (+ 2027010211 k))))
+           (results (all-results samples 2 nil)))
+      (expect (< (- (log-likelihood results (in-floats (blackfire/samples::%likeliest (blackfire/samples::%result-counts samples 0))) nil)
+                    (log-likelihood results (as-floats (state-of (sampled-quantum-register samples :estimate :likelihood))) nil))
+                 ;; The sum itself is known to about its last digits.
+                 0.07d0)))))
 
 (deftest what-is-not-proved-is-not-returned
     (:suite likelihood-checks
@@ -375,15 +385,15 @@ counted when LOST-P is true."
 (deftest bounds-of-the-likeliest-are-those-of-the-proofs
     (:suite likelihood-checks
      :claim "For counts that no state and no process fits, the bounds of the likeliest ones are those of docs/tomography.md for what was found, worked out in floats apart from the library: for a state by the distance and the largest eigenvalue of what the samples show less it, and for a process by half of its distance from the table and half of what chance allows this. So they count that it isn't the nearest one. The digits change a process by less than a hundredth of its bound")
-  ;; Along x, y and V all of 1,000 runs are found as 0, 500 as each, and 950 as 0, so X is 1 and Z is 5/4 9/10 - 3/4.
+  ;; Along x, y and V all of 200 runs are found as 0, 100 as each, and 190 as 0, so X is 1 and Z is 5/4 9/10 - 3/4.
   (let* ((chance 1/1000)
-         (samples (make-state-samples (loop for axis in *some-axes* for mean in '(1 0 9/10) collect (means-context (list axis) nil mean 1000))))
+         (samples (make-state-samples (loop for axis in *some-axes* for mean in '(1 0 9/10) collect (means-context (list axis) nil mean 200))))
          (found (sampled-quantum-register samples :estimate :likelihood))
          (shown (combined-tables (list (cons 1/2 (along-axis '(0 0 1))) (cons 1/2 (along-axis '(0 0 -1))) (cons 1/2 (along-axis '(1 0 0))) (cons -1/2 (along-axis '(-1 0 0)))
                                        (cons 3/16 (along-axis '(0 0 1))) (cons -3/16 (along-axis '(0 0 -1))))))
          (state (as-floats (state-of found)))
          (rest (combined-tables (list (cons 1 shown) (cons -1 state))))
-         (off (* (sqrt 33/8000) (+ 1 (sqrt (* 2 (logarithm-of-share 1 chance)))))))
+         (off (* (sqrt 33/1600) (+ 1 (sqrt (* 2 (logarithm-of-share 1 chance)))))))
     ;; |S - R|^2 is at most E^2 - |L - S|^2 and twice the largest eigenvalue of L - S less tr((L - S) S), and the distance is |S - R| over the root of 2.
     (let ((by-hand (sqrt (/ (+ (/ (* off off) 2) (- (trace-of-both rest rest)) (* 2 (- (reduce #'max (float-eigenvalues rest)) (trace-of-both rest state)))) 2))))
       (expect (by-little-above-p (quantum-register-sampling-bound found) by-hand) (format nil "~F, by hand ~F" (exact-float (quantum-register-sampling-bound found)) by-hand))
@@ -422,6 +432,19 @@ counted when LOST-P is true."
       (multiple-value-bind (bound by-hand) (bounds :likelihood)
         (expect (by-little-above-p bound by-hand) (format nil "~F, by hand ~F" (exact-float bound) by-hand))
         (expect (> (abs (- bound (bounds :nearest))) 1/50000) (format nil "~F and ~F" (exact-float bound) (exact-float (bounds :nearest))))))))
+
+(deftest the-likeliest-state-has-the-best-bound-there-is
+    (:suite likelihood-checks
+     :claim "For 500,000 drawn runs along each setting of a Bell pair with one qubit depolarized by 1/50, the bound of the likeliest state is that of the state with the smallest bound and its trace distance from there. That holds for every state, and here it is smaller than what the eigenvalues of the likeliest state itself give. This seed is never exchanged for another")
+  (let* ((quantum-circuit '((:h 0) (:cnot 0 1) (:depolarize 0 1/50)))
+         (samples (samples-after 2 quantum-circuit 500000 2027010210))
+         (found (sampled-quantum-register samples :estimate :likelihood))
+         (best (sampled-quantum-register samples))
+         (way (trace-distance (as-floats (state-of found)) (as-floats (state-of best))))
+         (by-hand (+ (exact-float (quantum-register-sampling-bound best)) way)))
+    (expect (> way 1/10000))
+    (expect (by-little-above-p (quantum-register-sampling-bound found) by-hand) (format nil "~F, by hand ~F" (exact-float (quantum-register-sampling-bound found)) by-hand))
+    (expect (< (trace-distance (as-floats (state-of found)) (as-floats (state-of (run-quantum-circuit (make-quantum-register 2) quantum-circuit)))) by-hand))))
 
 (deftest lost-runs-are-in-the-bound-of-the-likeliest
     (:suite likelihood-checks

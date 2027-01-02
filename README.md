@@ -213,7 +213,7 @@ settings. Here a source of Bell pairs depolarizes one qubit with the chance 1/50
 
 `sampled-quantum-process` finds all that a step does to every state, on up to 3 qubits, as an object that runs in a program, and
 `quantum-process-choi-matrix` and `quantum-process-pauli-matrix` show it. [Tomography of states and processes](./docs/tomography.md) documents every name and says which
-function to use when. It also says how to find [the likeliest state or process](./docs/tomography.md#the-likeliest-state-and-the-likeliest-process), which comes nearer, how to
+function to use when. It also says how to find [the likeliest state or process](./docs/tomography.md#the-likeliest-state-and-the-likeliest-process), which comes nearer on average for nearly pure states and for gates with little noise, how to
 use [other axes than x, y and z](./docs/tomography.md#other-axes-and-other-prepared-states), how to [count runs that get lost](./docs/tomography.md#runs-that-get-lost), and how to take [errors of
 reading](./docs/tomography.md#errors-of-reading) back. The evidence is from simulated samples.
 
@@ -348,7 +348,7 @@ tails too. The tests of the benchmark check its quantum circuits, its noise, its
 judge no times. The claims about the example states are tested for drawn states too. The bounds on states from samples
 are compared with the trace distance from the true state, for drawn quantum circuits with noise. The gates and functors
 of PROTOCOL-PHI are compared with the matrices that define them, phase included, in any mix of up to three functors. What is found as likeliest is
-checked by a theorem that says how much likelier anything else can be. Noise from samples
+checked by a theorem that says how much likelier anything else can be, for counts that no state explains and for up to a hundred million runs. Noise from samples
 is compared with the noise that the samples came from, by matrices worked out in the test file. Six questions ask whether the counts of whole
 programs follow [the statistics of quantum mechanics](./docs/quantum-statistics.md), step by step. A
 pass means the predictions survived the trials run: they are corroborated, not proven.

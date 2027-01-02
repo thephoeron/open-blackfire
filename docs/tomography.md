@@ -31,7 +31,7 @@ a proved bound on how far off they can be.
 | How near is the source to a pure state that I know? | [`sampled-fidelity`](#sampled-fidelity-samples-target-key-chance-empty-readout) | the few settings of `fidelity-axes`, up to 10 qubits |
 | The same on many qubits, or I only need to know that it is near | [`confirm-quantum-register`](samples.md#confirm-a-state) | two settings for a GHZ state, a few for a shallow quantum circuit. It says how much can be missing, and never how much is |
 | What state is it? | [`sampled-quantum-register`](samples.md#estimate-a-state), with `:estimate :nearest` when it is known to be mixed | all 3ⁿ settings, about 6 qubits, or groups of them |
-| The same, and it should come as near as it can | the same with [`:estimate :likelihood`](#the-likeliest-state-and-the-likeliest-process), for processes too | the same, for states of up to 4 qubits and processes on 1 or 2 |
+| The same, and the state is nearly pure or the step is near a gate | the same with [`:estimate :likelihood`](#the-likeliest-state-and-the-likeliest-process), for processes too | the same, for states of up to 4 qubits and processes on 1 or 2 |
 | How good is an estimate that another program made? | [`state-samples-bound`](#state-samples-bound-samples-state-key-chance) | the same |
 | How near is a step to the gate that it should be? | `sampled-fidelity` with the gate | the settings of `fidelity-axes` |
 | What does the step do? | [`sampled-quantum-process`](#sampled-quantum-process-samples-key-chance-empty-digits-faithful-readout-estimate) | all 9ⁿ settings, for 1 to 3 qubits |
@@ -187,7 +187,7 @@ A state without such zeros takes all 3ⁿ. *qubits* is how many qubits a step ha
 
 - `:smallest-bound`, the default, leaves small parts of the state out where that makes the bound smaller. That is good for states that are nearly pure. It gives the same states as the versions before 0.13.0.
 - `:nearest` keeps all parts, but for those of a millionth or less. That is better for states that are known to be mixed, above all with few runs.
-- `:likelihood` takes the state that makes the samples likeliest. It is often the nearest of the three to the truth, and the slowest: see [its own section](#the-likeliest-state-and-the-likeliest-process).
+- `:likelihood` takes the state that makes the samples likeliest. It came nearer to the truth on average than `:nearest` in all trials, most of all for states that are nearly pure, and it is the slowest: see [its own section](#the-likeliest-state-and-the-likeliest-process).
 
 ```lisp
 (defparameter *mixed* '((:h 0) (:cnot 0 1) (:depolarize 0 1/3) (:cnot 1 2) (:damp 1 9/25)))
@@ -196,7 +196,7 @@ A state without such zeros takes all 3ⁿ. *qubits* is how many qubits a step ha
       (true (run-quantum-circuit (make-quantum-register 3) *mixed*)))
   (loop for estimate in '(:smallest-bound :nearest :likelihood)
         collect (float (quantum-register-distance (sampled-quantum-register samples :estimate estimate) true))))
-;; => (0.456347 0.161563 0.111862)
+;; => (0.456347 0.161563 0.112015)
 ```
 
 **For anything that small parts matter to, take `:nearest` or `:likelihood`,** such as the purity. In groups that aren't known to be independent every state has to be pure, so both need `:apart` there.
@@ -344,13 +344,13 @@ From simulated samples with fixed seeds, each row one case. F is the true fideli
 
 Every state gives the counts of some samples a probability, and one of them gives the largest. That state is the *likeliest* one, and `:estimate :likelihood` finds it. For a process it is the same.
 
-**Why it comes nearer.** The nearest state treats all means alike. But a mean near 1 is known far better than one near 0: when 999 of 1,000 runs agree, chance has little room. The likelihood knows that, and the number of runs of each setting as well. So it gains most near a pure state or a gate.
+**When it comes nearer.** The nearest state treats all means alike. But a mean near 1 is known far better than one near 0: when 999 of 1,000 runs agree, chance has little room. The likelihood knows that, and the number of runs of each setting as well. So it gains most near a pure state or a gate, and little for a mixed one. That is so on average: for some samples the nearest one comes closer.
 
 ```lisp
 (loop for estimate in '(:nearest :likelihood)
       for found = (sampled-quantum-process *steps* :estimate estimate)
       collect (list (float (noise-map-distance found *measured-cnot*)) (float (noise-map-bound found))))
-;; => ((0.025794 0.210945) (0.012039 0.218155))
+;; => ((0.025794 0.210945) (0.012056 0.218182))
 ```
 
 From simulated samples, each row the mean of ten with other seeds, and N the runs along each setting, for each prepared state:
@@ -361,20 +361,45 @@ From simulated samples, each row the mean of ten with other seeds, and N the run
 | 5,000 | 0.012 | 0.083 | 0.007 | 0.082 |
 | Bell state with one qubit depolarized by 1/50, 500 | 0.044 | 0.270 | 0.039 | 0.264 |
 | 5,000 | 0.015 | 0.109 | 0.013 | 0.109 |
+| 500,000 | 0.0018 | 0.012 | 0.0018 | 0.012 |
 | The mixed state of 3 qubits above, 200 | 0.161 | 1 | 0.117 | 1 |
 | H with depolarizing by 1/50, 500 | 0.032 | 0.254 | 0.028 | 0.258 |
 | 5,000 | 0.011 | 0.076 | 0.011 | 0.078 |
-| The filter of the next section, its lost runs counted, 500 | 0.018 | 0.285 | 0.012 | 0.288 |
+| 500,000 | 0.0010 | 0.008 | 0.0009 | 0.008 |
+| The filter of the next section, its lost runs counted, 500 | 0.018 | 0.285 | 0.012 | 0.289 |
 | 5,000 | 0.0069 | 0.089 | 0.0051 | 0.090 |
 | The CNOT of this page, 500 | 0.046 | 0.67 | 0.021 | 0.69 |
 | 5,000 | 0.019 | 0.21 | 0.007 | 0.22 |
 
+With more runs both come nearer, and the likeliest stays ahead by a little. Each row is the mean of 40 gates or Bell pairs with a turn and some noise on one qubit. Each count is moved at random by up to twice its root, in place of drawing every run:
+
+| What, and its axes | N | Nearest, off by | Likeliest, off by | It was nearer in |
+| --- | ---: | ---: | ---: | ---: |
+| One-qubit processes, x, y and z | 1,000 | 0.0226 | 0.0203 | 31 of 40 |
+| | 100,000 | 0.00236 | 0.00219 | 29 |
+| | 10,000,000 | 0.000276 | 0.000249 | 35 |
+| | 1,000,000,000 | 0.000027 | 0.000025 | 32 |
+| The same, from four states and along other axes | 1,000 | 0.0433 | 0.0400 | 27 |
+| | 100,000 | 0.00416 | 0.00380 | 20 |
+| | 10,000,000 | 0.000450 | 0.000428 | 20 |
+| | 1,000,000,000 | 0.000051 | 0.000046 | 28 |
+| States of two qubits, x, y and z | 1,000 | 0.0357 | 0.0319 | 35 |
+| | 100,000 | 0.00366 | 0.00340 | 26 |
+| | 10,000,000 | 0.000410 | 0.000379 | 29 |
+| | 1,000,000,000 | 0.000044 | 0.000040 | 35 |
+| The same, along other axes | 1,000 | 0.0438 | 0.0410 | 27 |
+| | 100,000 | 0.00498 | 0.00494 | 19 |
+| | 10,000,000 | 0.000540 | 0.000498 | 27 |
+| | 1,000,000,000 | 0.000062 | 0.000059 | 24 |
+
 - **The bounds don't get smaller.** They go by what chance does to the samples, and hold for any estimate. For a process the one of the likeliest is a little larger, since that isn't the nearest. What gets better is the estimate itself.
 - **Lost runs and errors of reading go into the likelihood** in place of being divided out: a lost run is one more result, and with `:readout` each result has the chance that the detectors give it. So nothing has to be cut off afterwards.
-- **States of up to 4 qubits, and processes on 1 or 2.** It is a search in rounds. For one qubit it takes a quarter of a second in SBCL at most, and for a process on two qubits some seconds. Other Lisps take longer.
+- **States of up to 4 qubits, and processes on 1 or 2.** It is a search in rounds. For one qubit it takes less than a tenth of a second in SBCL, and for a process on two qubits 3 to 10 seconds. Other Lisps take longer.
 - **It isn't there with `:empty`.** When the samples were divided by those of an empty quantum circuit there are no counts left to be likely, so that is an error.
 - **Every Lisp finds the same,** since the search is in whole numbers.
-- **When does it stop?** When no other state or process can be likelier by more than the factor e^(1/10), which is [proved for what was found](#why-the-bounds-hold), or after 2,000 rounds. With very many runs, 100 million or more, it is the second, and it was right to 0.00005 then. The bounds hold wherever it stops.
+- **When does it stop?** When no other state or process can be likelier by more than the factor e^(1/20), which is [proved for what was found](#why-the-bounds-hold). The result has shorter numbers, which make it less likely by no more than that factor again. So no other is likelier than what is returned by more than e^(1/10).
+  That holds for up to 10^9 runs in all. With more, the numbers of the result would need more than the 40 binary digits after the point that those of a process have at most. With `:digits` the numbers are as short as you ask, and then it isn't promised.
+- **What is returned was proved.** The search has 500 rounds. In the tests, with counts of up to 10^15, it takes fewer than 100, and about 30 as a rule. If it ever ran out of them, that would be an `operation-error` and no estimate.
 
 *The likeliest isn't the most probable.* That would need to say which states are to be expected before anything was measured, and nothing here says so.
 
@@ -732,13 +757,16 @@ Let *n* be the number of qubits, and *D* the dimension of the state. For a proce
     mean of a matrix E in the state before the process, with ‖E‖ ≤ *b*(S), since step 13 holds for any state. The row of errors has the squares tr(E B)²/4ⁿ, for the products B before the process, and they add up to tr(E²)/2ⁿ ≤ *b*(S)². ∎ That takes the prepared states to be right, as the view of [measured noise](measured-noise.md#errors-of-preparing-and-measuring) doesn't.
 16. **Are two groups apart?** The mean of a product of bits of both is then the product of the two means. By step 13 each of these is off by 2*t* at most, and by Hoeffding's inequality the mean that was found is off by √(2 ln(2*m*/δ)/N) for *m* comparisons. Each half gets half of the chance. ∎
 17. **Another state can be likelier only by so much.** Let result *j* have been found N*ⱼ* times of N, and have the chance *pⱼ* = tr(E*ⱼ* C) in the state or process C. Let R = Σ N*ⱼ* E*ⱼ*/(N *pⱼ*). Then the logarithm of the likelihood, Σ N*ⱼ* ln *pⱼ*, is at most N (tr(R C′) − 1) larger for any other C′. *Why:* ln *x* ≤ *x* − 1, for *x* = *p′ⱼ*/*pⱼ*. ∎
-    Let Y be 2ⁿ times what R C leaves before the process, its Hermitian part. For a state that is the number tr(R C) = 1. *When R ≤ (Y + m) ⊗ 1, no other is likelier by more than the factor* e^(N*m*). *Why:* C′ leaves the even mixture before it, so tr(R C′) is at most the trace of Y + *m* over 2ⁿ, which is 1 + *m*. ∎ When runs get lost, C has a second part, for what the process
-    loses, on the qubits before it alone. Its R is the sum over the lost runs of each prepared state, and has to be at most Y + *m* as well. The library stops when elimination shows this for N*m* = 1/10.
-18. **No step makes the samples less likely.** With the chances *p* before and *p′* after a step, the logarithm grows by Σ N*ⱼ* (1 − *pⱼ*/*p′ⱼ*) at least. *Why:* ln *x* ≥ 1 − 1/*x*. ∎ The library works that sum out in whole numbers, and takes no step for which it is below 0 by more than rounding can make it. It halves the step instead.
-19. **A step that is small enough helps.** Let G = R − Y ⊗ 1. A step takes C to T C T with T = 1 + *e*G, and then to what leaves the even mixture before it, by a matrix W on the qubits before, from both sides. The logarithm grows by 2*e*N tr(G C G), but for the square of *e*. *Why:* T C T is C + *e*(G C + C G) and a square. What this leaves before the process is the even mixture still,
-    since G C leaves that of R C less Y/2ⁿ there, whose Hermitian part is 0. So W is 1 but for a square. The change of the logarithm is N times the trace of R and the change of C, so 2*e*N times the real part of tr(R G C). That of tr((Y ⊗ 1) G C) is 0, and the rest is tr(G G C). ∎ So it ends only where G C = 0, which is what the likeliest one fulfills, and then step 17 says whether it is.
-    *For a state,* T with *e* = 1 is R, which is the iteration R C R of Řeháček and others. It can go around in a circle, which they show as well, so they make a step smaller too. *For a process* Anis and Lvovsky take R C R and then W. Ours ends at the same points, and its small steps are proved to help.
-    Nothing says how many rounds it takes. That is why there is a last one, and why the bounds don't ask.
+    *Let Y be a Hermitian matrix on the qubits before the process, with the trace* 2ⁿ(1 + *m*). *When R ≤ Y ⊗ 1, no other is likelier by more than the factor* e^(N*m*). *Why:* C′ leaves the even mixture before it, so tr(R C′) is at most the trace of Y over 2ⁿ. ∎ For a state Y is the number 1 + *m*. When runs get lost, C has a second part, for what the process
+    loses, on the qubits before it alone. Its R is the sum over the lost runs of each prepared state, and has to be at most Y as well. The library stops when elimination shows this for some Y with N*m* ≤ 1/20.
+18. **Where the search goes.** Let *D* be the size of C, and with lost runs that of both parts together. For a number *k* let Φ be 2ᵏ Σ N*ⱼ* ln *pⱼ*/N + ln det C, with the determinants of both parts. It is concave, more so than the likelihood, and falls without end towards the edge of the states. So it has one top, and that is inside. *There no other is likelier by more than the factor* e^(N*D*/2ᵏ).
+    *Why:* at the top the slope is a matrix that acts before the process alone: 2ᵏR + C⁻¹ = Z ⊗ 1, and for the second part the same with the same Z. So R ≤ Y ⊗ 1 for Y = Z/2ᵏ. The trace with C gives tr Z/2ⁿ = 2ᵏ + *D*, as tr(R C) = 1. Step 17 does the rest. ∎ The library raises *k* by 4 at a time, to the first for which N*D*/2ᵏ is less than 1/40.
+19. **Each step goes up, and the search ends.** Write C = F F\*, and a step as F (1 + *t*X) F\* with a Hermitian X that leaves 0 before the process. Let G be the slope of Φ in X, and *l*² what the second derivative of −Φ makes of X: |X|², from the determinant, and 2ᵏ Σ N*ⱼ* *uⱼ*²/N, where *uⱼ* is the share by which *pⱼ* changes. *For Newton's X, or what the method of conjugate gradients has of it after any
+    round, Φ grows by* *l* − ln(1 + *l*) *at least when* *t* = 1/(1 + *l*). *Why:* F\*E*ⱼ*F is not below 0, so no |*uⱼ*| is above the largest size of an eigenvalue of X, which is at most |X| ≤ *l*. So the third derivative is at most 2*l* times the second all along, as for the functions that Nesterov and Nemirovskii call self-concordant. The slope along X is *l*² for each such X. Then Φ grows by *t l*² + *t l* + ln(1 − *t l*) at least. ∎
+    A longer step is taken only when Φ still grows there, by its slope, and the whole one when *l* < 1/4, for which the same formula is above 0. *It ends:* the conjugate gradients stop when what is left of G is no longer than 1/2, or *l*/2 if that is more. The second derivative is at least |X|² and at most (1 + 2ᵏ)|X|². So as long as |G| > 1/2, each round raises Φ by more than some fixed number, and Φ has a top.
+    When |G| ≤ 1/2, then F\*(2ᵏR − Z ⊗ 1)F = G − 1 is below 0, and tr Z/2ⁿ is at most 2ᵏ + *D* + √*D*/2. So step 17 holds with N*m* ≤ 3/2 N*D*/2ᵏ, which is less than 1/20. ∎ *That is for exact numbers.* The library rounds to 96 binary digits or more, so it takes none of this on trust. It works out Z, and shows by elimination that the differences in step 17 have no eigenvalue below 0. Only then it stops.
+    *Rounding the result* makes the logarithm fall by Σ N*ⱼ* (*pⱼ*/*p′ⱼ* − 1) at most, as ln *x* ≤ *x* − 1. The library takes the first number of digits for which that sum is at most 1/25. What is left to 1/20 is for the 48 digits of C itself: they cost N‖Y‖ times the trace norm of what they cut off, which is less than 1/100 for 10⁹ runs. ∎ A process gets 40 digits at most. For a CNOT with a turn the sum was then 0.004, 0.014 and 0.043 with 3 · 10⁹, 10¹⁰ and 3 · 10¹⁰ runs in all, and the last is too much.
+    Řeháček and others find the likeliest state by steps C → R C R, and Anis and Lvovsky a process in a similar way. These are simpler. But they can go around in a circle, as the first show, and then a step has to be made smaller. An earlier form of the search here did that, and with a million runs or more it mostly hadn't arrived after 2,000 rounds.
 20. **The bounds of the likeliest** are those of any other estimate: steps 2, 3 and 5 of [states from samples](samples.md#why-the-bounds-hold) with the result for S, and step 6 here. They compare it with what the samples show, whatever led to it. ∎
 21. **Each axis has an exact gate.** For a unit vector *v* let V be X, Y and Z times its numbers, added up. Then (Z + V) V = Z (Z + V). *Why:* both are 1 + Z V, since V² = Z² = 1. ∎ And (Z + V)² is the number 2 + 2*v*₃. So (Z + V)/√(2 + 2*v*₃) is a gate that takes V to Z. For *v* = −z it would be 0, and X does it. A gate may be given without its root, so its numbers are rational.
 22. **Other axes, by least squares.** Write the axes of a qubit as the rows of a matrix M. The weights are the rows of (MᵗM)⁻¹Mᵗ, which give back x, y and z, as weights times M is 1. For states the rows are (1, *v*), so that there are four columns. The weights of several qubits are products. So each mean is a sum of shares times weights, and right on average. *f* in T is √*s* (1 + √(2 ln(1/δ))) again,
@@ -767,8 +795,8 @@ Read as arXiv texts, in the parts that are named. For one of them the journal's 
 - T. Surawy-Stepney, J. Kahn, R. Kueng and M. Guţă, Projected least-squares quantum process tomography, [arXiv 2107.01060v2](https://arxiv.org/abs/2107.01060v2), sections 2 to 5 and 9: the nearest process, and step 7. [*Quantum* 6, 844 (2022)](https://quantum-journal.org/papers/q-2022-10-20-844/) has the same text as v2. Both have a slip in theorem 3, N in front of
   the exponential where the dimension belongs. The later formulas have it right.
 - G. C. Knee, E. Bolduc, J. Leach and E. M. Gauger, Quantum process tomography via completely positive and trace-preserving projection, [arXiv 1803.10062v2](https://arxiv.org/abs/1803.10062v2), appendices B and C: going to each condition in turn, and processes that lose runs. *Phys. Rev. A* 98, 062336 (2018). v2 is later than the journal, and whether they match isn't settled.
-- J. Řeháček, Z. Hradil, E. Knill and A. I. Lvovsky, Diluted maximum-likelihood algorithm for quantum tomography, [arXiv quant-ph/0611244v2](https://arxiv.org/abs/quant-ph/0611244v2), sections II to IV: the iteration for states, where it fails, and smaller steps. *Phys. Rev. A* 75, 042108 (2007). Not compared.
-- A. Anis and A. I. Lvovsky, Maximum-likelihood coherent-state quantum process tomography, [arXiv 1204.5936v2](https://arxiv.org/abs/1204.5936v2), section 2: the iteration for processes, and loss as one more result. *New J. Phys.* 14, 105021 (2012). Not compared. Steps 17 to 19 here are our own.
+- J. Řeháček, Z. Hradil, E. Knill and A. I. Lvovsky, Diluted maximum-likelihood algorithm for quantum tomography, [arXiv quant-ph/0611244v2](https://arxiv.org/abs/quant-ph/0611244v2), sections II to IV: another iteration for states, where it fails, and smaller steps. *Phys. Rev. A* 75, 042108 (2007). Not compared.
+- A. Anis and A. I. Lvovsky, Maximum-likelihood coherent-state quantum process tomography, [arXiv 1204.5936v2](https://arxiv.org/abs/1204.5936v2), section 2: another iteration for processes, and loss as one more result. *New J. Phys.* 14, 105021 (2012). Not compared. Steps 17 to 19 here were worked out for this library. That such a barrier and damped steps of Newton's method lead to the top is known from convex programming (Nesterov and Nemirovskii, *Interior-Point Polynomial Algorithms in Convex Programming*, SIAM, 1994, which wasn't looked up for this page).
 - M. A. Nielsen, A simple formula for the average gate fidelity of a quantum dynamical operation, [arXiv quant-ph/0205035v2](https://arxiv.org/abs/quant-ph/0205035v2). *Phys. Lett. A* 303, 249 (2002). Not compared.
 - I. Bongioanni and others, Experimental quantum process tomography of non trace-preserving maps, [arXiv 1008.5334v1](https://arxiv.org/abs/1008.5334v1), section II: fidelities of processes that lose runs. *Phys. Rev. A* 82, 042307 (2010). Not compared.
 - S. T. Flammia and Y.-K. Liu, Direct fidelity estimation from few Pauli measurements, [arXiv 1104.4695v3](https://arxiv.org/abs/1104.4695v3), the first pages: a fidelity from a part of the products. *Phys. Rev. Lett.* 106, 230501 (2011). Not compared.

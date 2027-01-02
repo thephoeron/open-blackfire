@@ -217,22 +217,25 @@ samples can tell. What is left is for the caller, who makes the process exact."
   (let ((sum (reduce #'+ weights)))
     (loop for weight in weights collect (/ weight sum))))
 
-(defun %short (vector)
-  "VECTOR, in units of 2^-48, with complex integers in units of 2^-20."
+(defconstant +short-bits+ 20
+  "The binary digits after the point that the numbers of a mixture have, unless more are asked for.")
+
+(defun %short (vector &optional (bits +short-bits+))
+  "VECTOR, in units of 2^-48, with complex integers in units of 2^-BITS."
   (map 'simple-vector
        (lambda (entry)
-         (flet ((part (x) (values (round x (expt 2 (- +fraction-bits+ 20))))))
+         (flet ((part (x) (values (round x (expt 2 (- +fraction-bits+ bits))))))
            (complex (part (realpart entry)) (part (imagpart entry)))))
        vector))
 
-(defun %mixture (weights vectors)
+(defun %mixture (weights vectors &optional (bits +short-bits+))
   "A mixture as MAKE-PROJECTION-QUANTUM-HYPERLATTICE takes it, a list of conses of a weight and a
-list, for WEIGHTS and VECTORS, both rounded."
+list, for WEIGHTS and VECTORS, both rounded to units of 2^-BITS."
   (let ((parts (loop for weight in weights
                      for vector in vectors
-                     for whole = (round (* weight (expt 2 20)))
+                     for whole = (round (* weight (expt 2 bits)))
                      unless (zerop whole)
-                       collect (cons whole (coerce (%short vector) 'list)))))
+                       collect (cons whole (coerce (%short vector bits) 'list)))))
     (loop with sum = (reduce #'+ parts :key #'car)
           for (whole . vector) in parts
           collect (cons (/ whole sum) vector))))

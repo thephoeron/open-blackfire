@@ -148,6 +148,33 @@
                                                                     :estimate kind)))
                                 (values found (noise-map-bound found))))))))))
 
+(defun print-many-runs ()
+  "Print how far the nearest and the likeliest states and processes are from the truth for many runs, as means over 40 with other turns and noise each."
+  (format t "~2%docs/tomography.md, the likelihood with many runs~%~%| What | N | Nearest, off by | Likeliest, off by | Times nearer in |~%| --- | ---: | ---: | ---: | ---: |~%")
+  (loop for (name states axes) in (list (list "Processes, x, y and z" *six-states* '(:x :y :z))
+                                        (list "Processes, four states, other axes" *four-states* *some-axes*)
+                                        (list "States of 2 qubits, x, y and z" '() '(:x :y :z))
+                                        (list "States of 2 qubits, other axes" '() *some-axes*))
+        do (loop for number in '(1000 100000 10000000 1000000000)
+                 for prng = (make-prng (+ 2027010212 number))
+                 do (let ((rows (loop repeat 40
+                                      collect (let* ((quantum-circuit (append (if states '() '((:h 0) (:cnot 0 1)))
+                                                                              (list (list :ry 0 (list :half-tangent (/ (draw (integers -9 9) prng) 10))) '(:t 0)
+                                                                                    (list :phase-flip 0 (/ (draw (integers 0 4) prng) 50)))))
+                                                     (samples (shaken-samples (if states
+                                                                                  (grid-samples (list states) (list axes) quantum-circuit number)
+                                                                                  (grid-samples '() (list axes axes) quantum-circuit number))
+                                                                              prng))
+                                                     (true (if states
+                                                               (choi-floats (process-of quantum-circuit 1))
+                                                               (as-floats (state-of (run-quantum-circuit (make-quantum-register 2) quantum-circuit))))))
+                                                (loop for estimate in '(:nearest :likelihood)
+                                                      collect (worst-event true (if states
+                                                                                    (choi-floats (sampled-quantum-process samples :estimate estimate))
+                                                                                    (as-floats (state-of (sampled-quantum-register samples :estimate estimate))))))))))
+                      (format t "| ~A | ~:D | ~,6F | ~,6F | ~D of 40 |~%" name number (mean-of (mapcar #'first rows)) (mean-of (mapcar #'second rows))
+                              (count-if (lambda (row) (< (second row) (first row))) rows))))))
+
 (defun renamed-axes (samples names)
   "SAMPLES with each axis that is the first of a pair of NAMES called by the other."
   (make-state-samples (loop for context in (blackfire/samples::%samples-contexts samples)
@@ -189,6 +216,7 @@
 
 (print-fidelities)
 (print-likelihood)
+(print-many-runs)
 (print-axes)
 (print-lost-runs)
 (print-readout)

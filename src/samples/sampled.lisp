@@ -81,20 +81,36 @@ there is only the first, and the halves are for what chance did to SAMPLES and t
 its trace distance from the true one is not above, but with the CHANCE. For the nearest one it has MOST parts at most, if that is given. SAMPLES are corrected by READOUT unless it is NIL."
   (let ((shown (%shown-state samples chance readout)))
     (if (eq :likelihood estimate)
-        (%likely-estimate shown (%proved-likeliest samples 0 readout))
+        (multiple-value-bind (matrix lost-matrix counts) (%proved-likeliest samples 0 readout)
+          (declare (ignore lost-matrix))
+          (%likely-estimate shown matrix (lambda (state) (%as-likely-p counts (list matrix) (list state)))))
         (%estimate-shown shown :most most :whole (eq :nearest estimate)))))
 
-(defun %likely-estimate (shown matrix)
-  "The state with the density MATRIX in units of 2^-48 as a mixture, and a bound on its trace distance from the true one, by what SHOWN says."
+(defun %likely-estimate (shown matrix as-likely-p)
+  "The state with the density MATRIX in units of 2^-48 as a mixture, and a bound on its trace distance from the true one, by what SHOWN says. Its numbers have as few digits as the other estimates, or as many more as it takes until
+AS-LIKELY-P, a function of its density matrix in the same units, is true."
   (let* ((pairs (remove-if-not #'plusp (%eigenpairs matrix) :key #'car))
-         (mixture (%mixture (%shares-of (mapcar #'car pairs)) (mapcar #'cdr pairs)))
-         (state (%mixture-matrix mixture (%shown-dimension shown))))
-    (values mixture
-            (%as-shown (%least-bound
-                        ;; The rest has other eigenvectors than what the samples show.
-                        (%distance-bound mixture (%shown-matrix shown) (mapcar #'cdr (%eigenpairs (%difference (%shown-matrix shown) state)))
-                                         (%shown-square shown) (%shown-threshold shown))
-                        (%bound-by-parts shown state))))))
+         (shares (%shares-of (mapcar #'car pairs)))
+         (vectors (mapcar #'cdr pairs)))
+    (loop for bits from +short-bits+ to +fraction-bits+ by 4
+          for mixture = (%mixture shares vectors bits)
+          for state = (%mixture-matrix mixture (%shown-dimension shown))
+          when (or (= bits +fraction-bits+) (funcall as-likely-p state))
+            return (values mixture (%bound-of-any shown state (length mixture) (length mixture))))))
+
+(defun %bound-of-any (shown matrix rank rounded)
+  "The least of three bounds on the trace distance of any state from the true one, by what SHOWN says. The state has the density MATRIX in units of 2^-48, of RANK parts at most, and each part of an entry
+is off by half of ROUNDED units at most. The third bound is that of the state with the smallest one, and the way from there to this one."
+  (%as-shown (%least-bound
+              ;; The rest has other eigenvectors than what the samples show.
+              (%bound-by-rank matrix rank (%shown-matrix shown) (mapcar #'cdr (%eigenpairs (%difference (%shown-matrix shown) matrix)))
+                              (%shown-square shown) (%shown-threshold shown) rounded)
+              (%bound-by-parts shown matrix)
+              (multiple-value-bind (mixture bound) (%estimate-shown shown)
+                (+ bound
+                   (%half-trace-norm-above (%difference matrix (%mixture-matrix mixture (%shown-dimension shown))))
+                   ;; More than rounding both matrices can do to half a trace norm, for 2 units or for up to 64 dimensions.
+                   (/ (* 2 (expt (%shown-dimension shown) 2) (1+ (length mixture))) +unit+))))))
 
 (defun %estimate-shown (shown &key most whole)
   "%ESTIMATE for the SHOWN-STATE SHOWN."
@@ -126,7 +142,8 @@ its trace distance from the true one is not above, but with the CHANCE. For the 
 qubits are there.
 ESTIMATE says which parts of it are kept. With :SMALLEST-BOUND, the default, small ones are left out where that makes the bound smaller, which is good for states that are
 nearly pure. With :NEAREST all are kept, but for those of a millionth and less, which is better for states that are known to be mixed. With :LIKELIHOOD it is the state that makes what was counted likeliest instead, for 4 qubits at most,
-or groups of so many. In trials it came nearest to the true one of the three, most of all for states that are nearly pure, with about the bound of :NEAREST. QUANTUM-REGISTER-SAMPLING-BOUND is a bound on its
+or groups of so many. No other state is likelier by more than the factor exp(1/10), which is proved, with up to 10^9 runs. In trials it came nearer to the true one than :NEAREST on average, clearly so for states
+that are nearly pure and by little for mixed ones, with about the same bound. QUANTUM-REGISTER-SAMPLING-BOUND is a bound on its
 trace distance from the true state, which is the most that the probability of anything differs. It is wrong with the
 CHANCE at most, a rational between 0 and 1. SEED is that of MAKE-QUANTUM-REGISTER. The state is exact, so the quantum
 register goes on like any other. Signals an UNDETERMINED-STATE error when a setting is missing. It takes 3^N settings

@@ -577,10 +577,10 @@ returned always is."
       (values matrix lost-matrix counts))))
 
 (defun %as-likely-p (counts blocks next)
-  "True when NEXT, a list of blocks in units of 2^-48, has a logarithm of the likelihood of COUNTS that is smaller by no more than +LIKELIHOOD-SLACK+ than that of BLOCKS."
-  ;; That of a chance falls by the logarithm of old/new, which is at most old/new - 1.
+  "True when NEXT, a list of blocks in units of 2^-48, has a logarithm of the likelihood of COUNTS that is smaller by no more than 4/5 of +LIKELIHOOD-SLACK+ than that of BLOCKS."
+  ;; That of a chance falls by the logarithm of old/new, which is at most old/new - 1. The last fifth is for rounding BLOCKS themselves, which costs less with up to 10^9 runs.
   (loop with sum = (- (* +unit+ (%counts-total counts)))
         for vector in (%result-weights (lambda (count old new) (values (ceiling (* count (max 1 old) +unit+) (max 1 new))))
                                        counts (%result-chances counts blocks) (%result-chances counts next))
         do (incf sum (reduce #'+ vector))
-        finally (return (<= sum (* +likelihood-slack+ +unit+)))))
+        finally (return (<= sum (* 4/5 +likelihood-slack+ +unit+)))))

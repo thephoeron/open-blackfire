@@ -41,7 +41,8 @@ the samples well, as when preparing or reading has errors. SAMPLES, EMPTY, READO
 A process can lose some states more often than others. MAKE-PROCESS-CONTEXT takes the lost runs of each prepared state, and how often each gets through is then kept as SAMPLES show it. Without them only the runs that were found count, which is
 right when all states are lost alike.
 ESTIMATE says which process it is. With :NEAREST, the default, it is the nearest one to what the samples show. With :LIKELIHOOD it is the one that makes what was counted likeliest, for 2 qubits at most, with the lost runs and
-the errors of READOUT taken into account. In trials it came nearer to the true one for processes near a gate. It can't be had with EMPTY, and the bounds hold for both.
+the errors of READOUT taken into account. No other process is likelier by more than the factor exp(1/10), which is proved, with up to 10^9 runs and without DIGITS. In trials it came nearer to the true one on average, clearly so
+for processes near a gate and by little for others. It can't be had with EMPTY, and the bounds hold for both.
 The bound holds whatever preparing and measuring do. When FAITHFUL is true, the caller knows that they have no errors, or only such as are noise of the same kind for every setting, which then belong to
 the process. There is a second bound in that case, which is much smaller for a process near a gate, and the lesser one counts. It is not for samples that are divided by EMPTY or corrected by READOUT, and when lost runs are counted,
 or there are other axes than x, y and z or not all six states, there is only the first bound.

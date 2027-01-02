@@ -86,7 +86,6 @@
                 #:%as-likely-p
                 #:%proved-likeliest
                 #:%nearest-parts
-                #:%result-counts
                 #:%product-phase
                 #:%root-above
                 #:%samples-contexts
